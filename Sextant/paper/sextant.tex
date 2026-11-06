@@ -23,9 +23,11 @@
 \title{\textbf{Boundary-railing of conventional NLLS fits as an assumption-free pseudo-diffusion identifiability diagnostic in IVIM MRI}\\[0.5em]
 \large Quantifying bound-pinned pseudo-diffusion failure modes across open human-abdominal diffusion MRI cohorts}
 
-\author{Avery Karlin\\
-\small Columbia University, New York, NY, USA\\
-\small \texttt{ak5232@columbia.edu}}
+\author{Avery Karlin\\[0.3em]
+\small Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA\\
+\small Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA\\
+\small Annealing Signet Institute, USA\\
+\small Correspondence: Avery Karlin (\texttt{ak5232@columbia.edu})}
 
 \date{}
 
@@ -35,8 +37,28 @@
 
 \begin{abstract}
 \noindent
-In quantitative intravoxel incoherent motion (IVIM) magnetic resonance imaging, validating parameter uncertainty via simulation-based calibration metrics—such as empirical coverage or expected calibration error (ECE)—requires assuming a specific forward signal and noise model. When in vivo tissue microstructure or scanner noise deviates from simulation assumptions, calibration guarantees may not transfer to clinical acquisitions. Here, we evaluate an assumption-free, per-voxel diagnostic of pseudo-diffusion ($D^*$) unidentifiability that requires neither ground truth nor noise-model assumptions: \emph{boundary-railing} of conventional bounded non-linear least-squares (NLLS) bi-exponential fits. Because $D^*$ is weakly constrained at clinical signal-to-noise ratios (SNR) and $b$-value samplings, trust-region optimisers frequently terminate directly on box constraints when the likelihood surface is flat along $D^*$. On an open human-abdominal diffusion MRI acquisition (OSIPI TF2.4), 54.7\% of high-SNR voxels ($n=1,618$) exhibit a bound-railed simultaneous NLLS $D^*$ estimate (95\% bootstrap CI $[52.2, 57.1]$), and 47.8\% ($[47.1, 48.5]$, $n=19,652$) rail across the full abdominal field of view. Under two-step segmented IVIM fitting, the $D^*$ railing fraction is \OsipiHomSegPct{} ($[\OsipiHomSegCI]$) in the homogeneous region and \OsipiFullSegPct{} ($[\OsipiFullSegCI]$) across the full abdomen. Railing persists under deliberately generous parameter bounds (32.1\% and 27.4\%), spans all SNR strata, and replicates on an independent clinical liver diffusion cohort (TCGA-LIHC): 43.7\% ($[43.2, 44.2]$, $n=648,265$) under a 4-$b$ protocol ($b=0, 50, 500, 800\text{ s/mm}^2$) and 73.4\% ($[73.0, 73.9]$, $n=1,544,999$) across three subjects under a sparse 3-$b$ protocol ($b=50, 400, 800\text{ s/mm}^2$). A truth-controlled validation battery—combining in-silico model-misspecification isolation, a known-truth digital reference phantom recovery test, and held-out-$b$ posterior-predictive criticism on the in vivo scan—confirms that boundary-railing reflects intrinsic estimator pathology under weak $D^*$ identifiability rather than forward-model misfit. Finally, we demonstrate how binary railing masks can be integrated into clinical and open-source IVIM pipelines to guide voxel exclusion, pre-fit denoising, or estimator fallback.
+Validating parameter uncertainty in intravoxel incoherent motion (IVIM) magnetic resonance imaging via simulation-based calibration metrics—such as empirical coverage or expected calibration error (ECE)—requires assuming a specific forward signal and noise model. When in vivo tissue microstructure or scanner noise deviates from simulation assumptions, calibration guarantees may not transfer to clinical scans. Here, we evaluate an assumption-free, per-voxel diagnostic of pseudo-diffusion ($D^*$) unidentifiability that requires neither ground truth nor noise-model assumptions: \emph{boundary-railing} of conventional bounded non-linear least-squares (NLLS) bi-exponential fits. Because $D^*$ is weakly constrained at clinical signal-to-noise ratios (SNR) and $b$-value schedules, trust-region optimisers frequently terminate directly on box constraints when the likelihood surface is flat along $D^*$. On an open human-abdominal diffusion MRI dataset (OSIPI TF2.4), 54.7\% of high-SNR voxels ($n=1,618$) exhibit a bound-railed simultaneous NLLS $D^*$ estimate (95\% bootstrap CI $[52.2, 57.1]$), and 47.8\% ($[47.1, 48.5]$, $n=19,652$) rail across the full abdominal field of view. Under two-step segmented IVIM fitting, the $D^*$ railing fraction is \OsipiHomSegPct{} ($[\OsipiHomSegCI]$) in the homogeneous region and \OsipiFullSegPct{} ($[\OsipiFullSegCI]$) across the full abdomen. Railing persists under wide parameter bounds (32.1\% and 27.4\%), spans all SNR strata, and replicates on an independent clinical liver cohort (TCGA-LIHC): 43.7\% ($[43.2, 44.2]$, $n=648,265$) under a 4-$b$ protocol ($b=0, 50, 500, 800\text{ s/mm}^2$) and 73.4\% ($[73.0, \LihcThreeCIhi{}]$, $n=1,544,999$) across three subjects under a sparse 3-$b$ protocol ($b=50, 400, 800\text{ s/mm}^2$). A three-part validation battery confirms that boundary-railing reflects intrinsic estimator pathology under weak $D^*$ identifiability rather than forward-model misfit, and supports a three-tier clinical remediation workflow.
+
+\medskip
+\noindent
+\textbf{Keywords:} intravoxel incoherent motion (IVIM), pseudo-diffusion coefficient ($D^*$), parameter identifiability, nonlinear least squares (NLLS), segmented IVIM fitting, uncertainty quantification, abdominal and liver diffusion MRI
+
+\smallskip
+\noindent
+\textbf{Abbreviations:} CI, confidence interval; CRLB, Cram\'er--Rao lower bound; dMRI, diffusion magnetic resonance imaging; ECE, expected calibration error; FOV, field of view; IQR, interquartile range; IVIM, intravoxel incoherent motion; NLLS, non-linear least squares; OSIPI, Open Source Initiative for Perfusion Imaging; PCA, principal component analysis; QC, quality control; ROI, region of interest; SNR, signal-to-noise ratio; TCIA, The Cancer Imaging Archive.
 \end{abstract}
+
+\section*{Graphical Abstract}
+\noindent
+\begin{minipage}[c]{0.52\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/graphical_abstract.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\textwidth}
+\small
+\textbf{Graphical Abstract Text:} Conventional bounded non-linear least-squares (NLLS) intravoxel incoherent motion (IVIM) fits terminate the pseudo-diffusion coefficient $D^*$ directly on a parameter box constraint in 43.7\%--73.4\% of high-SNR voxels across open human-abdominal (OSIPI) and clinical liver (TCGA-LIHC) cohorts, and in \OsipiHomSegPct{}--\LihcThreeBSegPct{} under consensus two-step segmented fitting. Read directly off the optimiser without ground truth or noise-model assumptions, boundary-railing provides an immediate, assumption-free per-voxel diagnostic of $D^*$ unidentifiability.
+\end{minipage}
+\vspace{0.5em}
 
 \section{Introduction}
 The clinical utility of quantitative diffusion magnetic resonance imaging (dMRI) depends not only on the accuracy of parametric point estimates, but on whether reported parameter uncertainties can be trusted for diagnostic or prognostic decision-making. In intravoxel incoherent motion (IVIM) imaging, separating slow tissue diffusivity ($D$) from fast microvascular pseudo-diffusion ($D^*$) and the perfusion signal fraction ($f$) is notoriously ill-conditioned \cite{lebihan1988ivim, federau2012quantitative}. While $D$ and $f$ can often be estimated reliably, $D^*$ governs rapid signal decay restricted to low $b$-values and frequently exhibits extreme variance.
@@ -170,8 +192,20 @@ The primary OSIPI abdominal analysis evaluates a single benchmark subject; accor
 \section{Conclusion}
 Across open human-abdominal and clinical liver diffusion MRI cohorts, 43.7\% to 73.4\% of high-SNR voxels in simultaneous NLLS IVIM fitting—and \OsipiHomSegPct{} to \LihcThreeBSegPct{} in segmented fitting—terminate directly on a $D^*$ parameter bound. Because boundary-railing is computed directly from the optimiser's output without reference truth or parametric noise assumptions, it provides a rigorous, assumption-free diagnostic of per-voxel $D^*$ unidentifiability that can be deployed immediately for quality control, spatial masking, and adaptive remediation in quantitative IVIM workflows.
 
-\section*{Data and Code Availability}
-All source code, analysis scripts, and automated build pipelines for this study are openly available on GitHub at \url{https://github.com/akarlin3/researchProj/tree/main/Sextant}. Running \texttt{bash reproduce.sh} from the repository root automatically fetches the open imaging datasets (verifying MD5 checksums), executes the seeded simultaneous and segmented fitting pipelines (seed \texttt{20260613}), runs the test suite, and compiles the manuscript metrics from \texttt{results/railing\_results.json}. The primary human-abdominal dataset is publicly available via the OSIPI TF2.4 Zenodo repository (\url{https://doi.org/10.5281/zenodo.14605039}, CC-BY-4.0), and the clinical liver replication dataset is available via The Cancer Imaging Archive (\url{https://doi.org/10.7937/K9/TCIA.2016.IMMQW8UQ}, CC-BY-3.0).
+\section*{Data Availability Statement}
+All source code, analysis scripts, and automated build pipelines for this study are openly available on GitHub at \url{https://github.com/akarlin3/researchProj/tree/main/Sextant}. Running \texttt{bash reproduce.sh} from the repository root automatically fetches the open imaging datasets (verifying MD5/SHA-256 checksums), executes the seeded simultaneous and segmented fitting pipelines (seed \texttt{20260613}), runs the test suite, and compiles the manuscript metrics from \texttt{results/railing\_results.json}. The primary human-abdominal dataset is publicly available via the OSIPI TF2.4 Zenodo repository (\url{https://doi.org/10.5281/zenodo.14605039}, CC-BY-4.0 \cite{kaandorp2021ivimnet}), and the clinical liver replication dataset is publicly available via The Cancer Imaging Archive (\url{https://doi.org/10.7937/K9/TCIA.2016.IMMQW8UQ}, CC-BY-3.0 \cite{tcgalihc2016}). External imaging arrays are fetched on demand and never redistributed in-tree.
+
+\section*{Data Ethics Statement}
+This study used only openly licensed, de-identified, publicly archived in vivo datasets (OSIPI TF2.4, CC-BY-4.0 \cite{kaandorp2021ivimnet}; TCGA-LIHC via The Cancer Imaging Archive, CC-BY-3.0 \cite{tcgalihc2016}), collected and released by their originating consortia under their respective institutional ethical approvals and participant consent. No new human or animal data were acquired for this work, and no attempt was made to re-identify participants.
+
+\section*{Author Contribution Statement}
+\textbf{Avery Karlin:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
+
+\section*{Funding Statement}
+This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
+
+\section*{Conflict of Interest Statement}
+The author declares no potential conflict of interest.
 
 \begin{thebibliography}{9}
 

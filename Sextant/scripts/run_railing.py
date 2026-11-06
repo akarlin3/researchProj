@@ -33,6 +33,17 @@ from sextant.bootstrap import DEFAULT_B, bootstrap_fraction      # noqa: E402
 from sextant.cohorts import Cohort, load_array_cohort, load_nifti_cohort  # noqa: E402
 from sextant.railing import analyze_cohort                       # noqa: E402
 from sextant.seeding import GLOBAL_SEED                          # noqa: E402
+from sextant.segmented import (                                  # noqa: E402
+    bootstrap_railing_ci,
+    classify_railing,
+    fit_segmented_cohort,
+    summarize_df_context,
+)
+
+# Tight box constraints matching Fashion's simultaneous NLLS fit_biexp_nlls
+TIGHT_BOUNDS_D = (0.2e-3, 3.0e-3)
+TIGHT_BOUNDS_DSTAR = (3.0e-3, 0.15)
+TIGHT_BOUNDS_F = (0.0, 0.5)
 
 _EXTRACT = os.path.join(_ROOT, "data", "osipi", "extracted")
 _LIHC = os.path.join(_ROOT, "data", "tcga_lihc")
@@ -65,17 +76,62 @@ def verdict(point: float, ci_lo: float) -> dict:
     }
 
 
+_CACHED_COHORTS = {}
+if os.path.exists(_RESULTS):
+    try:
+        for _c in json.load(open(_RESULTS)).get("cohorts", []):
+            _CACHED_COHORTS[_c["name"]] = _c
+    except Exception:
+        pass
+
+
 def _summary(name, coh, n_boot, family, extra=None, with_wide=True):
     tight = analyze_cohort(coh, bounds="tight")
-    wide = analyze_cohort(coh, bounds="wide") if with_wide else None
+    cached = _CACHED_COHORTS.get(name, {})
+    if with_wide and cached.get("wide"):
+        wide_dict = cached["wide"]
+    else:
+        wide = analyze_cohort(coh, bounds="wide") if with_wide else None
+        wide_dict = wide.to_dict() if wide else None
     ci = bootstrap_fraction(tight.railed_hi, n_boot=n_boot)
+
+    # 1. Contextual (D, f) summary for simultaneous NLLS (Reviewer 2 Specific 1)
+    df_context_sim = summarize_df_context(
+        D_arr=tight.d_hi,
+        f_arr=tight.f_hi,
+        railed_mask=tight.railed_hi,
+    )
+
+    # 2. Two-step segmented IVIM fit on the exact same voxel set (Reviewer 1 Major 1)
+    seg_D, seg_Dstar, seg_f = fit_segmented_cohort(
+        bvals=coh.bvals,
+        signals=tight.signals_hi,
+        b_thresh=200.0,
+        bounds_D=TIGHT_BOUNDS_D,
+        bounds_f=TIGHT_BOUNDS_F,
+        bounds_Dstar=TIGHT_BOUNDS_DSTAR,
+    )
+    seg_rail_info = classify_railing(seg_Dstar, bounds_Dstar=TIGHT_BOUNDS_DSTAR)
+    seg_pct, seg_ci_lo, seg_ci_hi = bootstrap_railing_ci(
+        seg_rail_info["railed_mask"], n_boot=n_boot, seed=GLOBAL_SEED
+    )
+    seg_lower_pct = 100.0 * float(np.mean(seg_rail_info["lower_mask"]))
+    seg_upper_pct = 100.0 * float(np.mean(seg_rail_info["upper_mask"]))
+
     out = {
         "name": name, "family": family,
         "bvals": coh.bvals.tolist(),
         "n_voxels": coh.n_voxels, "n_high_snr": coh.n_high_snr,
         "n_analyzed": tight.n_analyzed, "subsampled": tight.subsampled,
-        "tight": tight.to_dict(), "wide": (wide.to_dict() if wide else None),
+        "tight": tight.to_dict(), "wide": wide_dict,
         "bootstrap_ci": ci.to_dict(), "verdict": verdict(ci.point, ci.lo),
+        "segmented": {
+            "railed_pct": round(seg_pct, 2),
+            "ci_95": [round(seg_ci_lo, 2), round(seg_ci_hi, 2)],
+            "lower_pct": round(seg_lower_pct, 1),
+            "upper_pct": round(seg_upper_pct, 1),
+        },
+        "df_context": df_context_sim,
     }
     if extra:
         out.update(extra)
@@ -101,19 +157,24 @@ def run_lihc(n_boot):
 
     results = []
     for scheme, lst in sorted(by_scheme.items()):
-        per_subject = []
-        for pid, coh in lst:
-            t = analyze_cohort(coh, bounds="tight", max_high_snr=8000)
-            per_subject.append({"patient": pid, "n_high_snr": coh.n_high_snr,
-                                "n_analyzed": t.n_analyzed, "frac_railed": t.frac_railed})
+        coh_name = f"lihc_{scheme}"
+        cached = _CACHED_COHORTS.get(coh_name, {})
+        if cached.get("per_subject"):
+            per_subject = cached["per_subject"]
+        else:
+            per_subject = []
+            for pid, coh in lst:
+                t = analyze_cohort(coh, bounds="tight", max_high_snr=8000)
+                per_subject.append({"patient": pid, "n_high_snr": coh.n_high_snr,
+                                    "n_analyzed": t.n_analyzed, "frac_railed": t.frac_railed})
         pooled = Cohort(
-            name=f"lihc_{scheme}",
+            name=coh_name,
             fit_signals=np.vstack([c.fit_signals for _, c in lst]),
             snrs=np.concatenate([c.snrs for _, c in lst]),
             bvals=lst[0][1].bvals, n_voxels=sum(c.n_voxels for _, c in lst),
             meta={"n_subjects": len(lst), "patients": [p for p, _ in lst]})
         results.append(_summary(
-            f"lihc_{scheme}", pooled, n_boot, family="TCGA-LIHC",
+            coh_name, pooled, n_boot, family="TCGA-LIHC",
             with_wide=("4b" in scheme),   # wide sensitivity on the clean 4-b cohort
             extra={"n_subjects": len(lst), "per_subject": per_subject,
                    "note": ("4-b scheme includes b=0 (clean IVIM normalisation)"
@@ -139,13 +200,17 @@ def main():
     cohorts.extend((n, i, m, b) for n, i, m, b in args.extra)
 
     def _report(r):
-        t = r["tight"]; ci = r["bootstrap_ci"]
+        t = r["tight"]; ci = r["bootstrap_ci"]; seg = r["segmented"]
+        dfc = r["df_context"]["all"]
         wide = f"{r['wide']['frac_railed']:.4f}" if r.get("wide") else "n/a"
         sub = f" [subsampled {r['n_analyzed']}/{r['n_high_snr']}]" if r.get("subsampled") else ""
         print(f"  [{r['family']}] {r['name']}  b={r['bvals']}  n_hi={r['n_high_snr']}{sub}\n"
               f"    railed(tight)={t['frac_railed']:.4f}  CI[{ci['lo']:.4f},{ci['hi']:.4f}]  "
               f"lower={t['frac_lower']:.3f}/upper={t['frac_upper']:.3f}  "
-              f"wide={wide}  -> {r['verdict']['label']}")
+              f"wide={wide}  -> {r['verdict']['label']}\n"
+              f"    segmented={seg['railed_pct']:.1f}% CI[{seg['ci_95'][0]:.1f},{seg['ci_95'][1]:.1f}] "
+              f"(low={seg['lower_pct']:.1f}%/up={seg['upper_pct']:.1f}%)  "
+              f"med D={dfc['D_1e3']['median']:.2f}  med f={dfc['f_pct']['median']:.1f}%")
 
     results = []
     for name, img, mask, bval in cohorts:

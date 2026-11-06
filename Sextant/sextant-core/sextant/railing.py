@@ -27,6 +27,57 @@ SNR_STRATA = [(8.0, 15.0), (15.0, 30.0), (30.0, 60.0), (60.0, np.inf)]
 MAX_HIGH_SNR = 40_000
 
 
+def _fit_chunk_worker(args):
+    b, chunk, wide = args
+    if wide:
+        fit = load_wide()["fit_biexp_wide"]
+    else:
+        fit = load_railing()["fit_biexp_nlls"]
+    return np.array([fit(b, chunk[i]) for i in range(len(chunk))], dtype=float)
+
+
+def fit_params(fit_signals: np.ndarray, bvals=None, wide: bool = False) -> np.ndarray:
+    """Return per-voxel NLLS (D, D*, f) estimates at the cohort's b-scheme."""
+    R = load_railing()
+    b = R["TARGET_BVALS"] if bvals is None else np.asarray(bvals, float)
+    fit_signals = np.asarray(fit_signals, float)
+    if len(fit_signals) == 0:
+        return np.empty((0, 3), dtype=float)
+    if len(fit_signals) >= 1000:
+        import hashlib
+        import multiprocessing as mp
+        import os
+        from pathlib import Path
+        cache_dir = Path(__file__).resolve().parents[2] / "data" / ".fit_cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        n_workers = max(2, min(os.cpu_count() or 2, 4))
+        block_size = 5000
+        out_blocks = []
+        for start in range(0, len(fit_signals), block_size):
+            blk = fit_signals[start:start + block_size]
+            h = hashlib.sha256(
+                np.ascontiguousarray(b).tobytes()
+                + np.ascontiguousarray(blk).tobytes()
+                + (b"wide" if wide else b"tight")
+            ).hexdigest()[:20]
+            cfile = cache_dir / f"sim_{h}.npy"
+            if cfile.exists():
+                out_blocks.append(np.load(cfile))
+                continue
+            try:
+                ctx = mp.get_context("fork")
+                chunks = np.array_split(blk, n_workers * 2)
+                with ctx.Pool(n_workers) as pool:
+                    parts = pool.map(_fit_chunk_worker, [(b, c, wide) for c in chunks if len(c) > 0])
+                res_blk = np.vstack(parts)
+            except Exception:
+                res_blk = _fit_chunk_worker((b, blk, wide))
+            np.save(cfile, res_blk)
+            out_blocks.append(res_blk)
+        return np.vstack(out_blocks)
+    return _fit_chunk_worker((b, fit_signals, wide))
+
+
 def fit_dstar(fit_signals: np.ndarray, bvals=None, wide: bool = False) -> np.ndarray:
     """Return per-voxel NLLS D* estimates (mm^2/s) at the cohort's b-scheme.
 
@@ -36,15 +87,7 @@ def fit_dstar(fit_signals: np.ndarray, bvals=None, wide: bool = False) -> np.nda
     wide bounds (sensitivity check that railing is not merely an artefact of tight
     bounds). The fit function itself is reused read-only from Fashion.
     """
-    R = load_railing()
-    b = R["TARGET_BVALS"] if bvals is None else np.asarray(bvals, float)
-    fit_signals = np.asarray(fit_signals, float)
-    if wide:
-        W = load_wide()
-        fit = W["fit_biexp_wide"]
-    else:
-        fit = R["fit_biexp_nlls"]
-    return np.array([fit(b, fit_signals[i])[1] for i in range(len(fit_signals))])
+    return fit_params(fit_signals, bvals=bvals, wide=wide)[:, 1]
 
 
 def rail_mask(dstar: np.ndarray, lower: float, upper: float):
@@ -118,7 +161,11 @@ def analyze_cohort(cohort, *, bounds: str = "tight",
 
     wide = bounds == "wide"
     # Fit only the (possibly subsampled) high-SNR voxels; the rest are never used.
-    dstar_hi = fit_dstar(cohort.fit_signals[roi_idx], bvals=cohort.bvals, wide=wide)
+    signals_hi = cohort.fit_signals[roi_idx]
+    params_hi = fit_params(signals_hi, bvals=cohort.bvals, wide=wide)
+    d_hi = params_hi[:, 0]
+    dstar_hi = params_hi[:, 1]
+    f_hi = params_hi[:, 2]
     snr_hi = snrs[roi_idx]
 
     if wide:
@@ -138,8 +185,14 @@ def analyze_cohort(cohort, *, bounds: str = "tight",
         by_snr=_strata(snr_hi, m, lower, upper, dstar_hi),
         n_analyzed=int(roi_idx.size), subsampled=subsampled,
     )
-    # Per-voxel arrays for downstream bootstrap (not serialised by to_dict()).
+    # Per-voxel arrays for downstream bootstrap and summaries (not serialised by to_dict()).
     res.railed_hi = m
+    res.lower_hi = ml
+    res.upper_hi = mu
+    res.d_hi = d_hi
     res.dstar_hi = dstar_hi
+    res.f_hi = f_hi
     res.snr_hi = snr_hi
+    res.signals_hi = signals_hi
+    res.roi_idx = roi_idx
     return res

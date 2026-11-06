@@ -10,11 +10,13 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROT="${PROT:-/opt/homebrew/Caskroom/miniforge/base/envs/proteus/bin/python}"
 
-echo "== 1. fetch OSIPI open data (CC-BY-4.0; human-abdominal DWI + DRO) =="
-"$PROT" "$HERE/scripts/fetch_osipi.py" || { echo "fetch FAILED"; exit 1; }
+echo "== 1. fetch OSIPI & TCGA-LIHC open data (CC-BY-4.0 / CC BY 3.0) =="
+"$PROT" "$HERE/scripts/fetch_osipi.py" || { echo "fetch OSIPI FAILED"; exit 1; }
+"$PROT" "$HERE/scripts/fetch_tcga_lihc.py" || { echo "fetch TCGA-LIHC FAILED"; exit 1; }
 
-echo "== 2. boundary-railing analysis (seed 20260613, bootstrap CIs) =="
+echo "== 2. boundary-railing analysis (simultaneous + segmented, seed 20260613) =="
 "$PROT" "$HERE/scripts/run_railing.py" || { echo "analysis FAILED"; exit 1; }
+"$PROT" "$HERE/scripts/plot_spatial_maps.py" || { echo "spatial figure FAILED"; exit 1; }
 
 echo "== 2b. HC2/CS2 robustness battery (truth-controlled; no external data needed "
 echo "       except the OSIPI scan already fetched in step 1) =="

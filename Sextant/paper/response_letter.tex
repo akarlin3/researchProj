@@ -1,0 +1,208 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% Auto-generated numeric macros from results/*.json
+\input{numbers.tex}
+
+% Reviewer quote environment styled cleanly for LaTeX manuscripts
+\newenvironment{reviewercomment}{%
+    \par\medskip\noindent
+    \begin{quote}\itshape\small
+}{%
+    \end{quote}\noindent
+}
+
+\title{\textbf{Author Response to Editor and Reviewers}\\[0.4em]
+\large Manuscript ID \texttt{8729643} --- \emph{NMR in Biomedicine}\\[0.3em]
+\normalsize ``Boundary-railing of conventional NLLS fits as an assumption-free pseudo-diffusion identifiability diagnostic in IVIM MRI''}
+
+\author{Avery Karlin\\
+\small Columbia University, New York, NY, USA\\
+\small \texttt{ak5232@columbia.edu}}
+
+\date{November 2026}
+
+\begin{document}
+
+\maketitle
+
+\noindent
+\textbf{To:} Dr.\ Els Fieremans, Academic Editor, \emph{NMR in Biomedicine}\\
+\textbf{Manuscript ID:} \texttt{8729643}\\
+\textbf{Subject:} Submission of Major Revision
+
+\bigskip
+\noindent
+Dear Dr.\ Fieremans,
+
+\medskip
+\noindent
+Thank you and the two reviewers for the constructive assessment of our manuscript (\texttt{8729643}) and for the opportunity to submit a revised version. We have thoroughly revised the manuscript, codebase, and figures to address every major and minor point raised by both reviewers.
+
+\subsection*{Executive Summary of Major Revisions}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Consensus Two-Step Segmented IVIM Modeling (Reviewer 1, Major 1):} We implemented a standard two-step segmented IVIM fitting pipeline (\texttt{sextant-core/sextant/segmented.py}) across all four open in vivo cohorts (OSIPI homogeneous ROI, OSIPI full abdomen, TCGA-LIHC 4-$b$ liver, and TCGA-LIHC 3-$b$ liver) and report the resulting $D^*$ boundary-railing rates and 95\% bootstrap confidence intervals alongside simultaneous NLLS in the Abstract, Methods (Section~3.1), Results (Section~4.1), and Table~1.
+    \item \textbf{Removal of Meta-Rebuttal Framing and Internal Jargon (Reviewer 1, Minor 2; Reviewer 2, General):} We rewrote the Subtitle, Abstract, Introduction, Methods, Results, and Conclusion to present the work as a self-contained original research article, removing all references to earlier drafts, reviewer critiques, and repository-internal terminology (e.g., \texttt{fashion\_reuse}, \texttt{REPLICATES-STRONG}, ``consistency gate'').
+    \item \textbf{Contextual $(D, f)$ Summary Statistics and $b$-Value vs.\ Perfusion Analysis (Reviewer 2, General \& Specific 1):} We added median and interquartile range (IQR) statistics for $D$ and $f$ across all cohorts in Table~1 and added Section~4.2 explaining how the trade-off between $b$-value sampling density and organ-specific perfusion fraction ($f$) yields similar overall railing rates in the 12-$b$ whole-abdomen OSIPI scan ($47.8\%$) and the 4-$b$ hepatic TCGA-LIHC scan ($43.7\%$), while driving lower-bound collapse ($\LihcThreeLower{}\%$ lower / $\LihcThreeUpper{}\%$ upper) in the $b=0$-absent 3-$b$ protocol ($73.4\%$).
+    \item \textbf{Spatial Parametric Maps and Railed Voxel Overlays (Reviewer 2, General \& Specific 2):} We added a new 8-panel figure (\textbf{Figure~1}, Section~4.3) displaying representative axial slices of baseline $S_0$, $D$, $f$, and $D^*$ overlaid with binary masks of upper- and lower-railed voxels for both the OSIPI abdominal and TCGA-LIHC 4-$b$ liver datasets.
+    \item \textbf{Clinical Impact and Three-Tier Remediation Workflows (Reviewer 2, General \& Specific 3):} We added a dedicated Discussion subsection (Section~6.2) detailing how unflagged upper-bound railing biases ROI biomarker averages and proposing a three-tier remediation workflow (Automated QC Masking/Exclusion, Adaptive Pre-Fit Denoising/Smoothing, and Estimator Fallback) for clinical studies and software packages.
+    \item \textbf{Predecessor Citations and Public GitHub URL (Reviewer 1, Minor 1 \& 3):} We added explicit citations for the previously reported $54.7\%$ baseline on the curated OSIPI dataset and included the full public GitHub URL in the Methods and the Data and Code Availability statement.
+\end{enumerate}
+
+\medskip
+\noindent
+A detailed point-by-point response to each reviewer comment follows below.
+
+\bigskip
+\noindent
+Sincerely,\\[0.5em]
+Avery Karlin\\
+Columbia University, New York, NY, USA\\
+\texttt{ak5232@columbia.edu}
+
+\newpage
+\section{Response to Reviewer 1}
+
+\subsection*{General Assessment}
+\begin{reviewercomment}
+``This study by Karlin investigates $D^*$ boundary-railing, a common problem in IVIM MRI modeling, as a diagnostic metric for abdominal diffusion MRI, in addition to typically reported uncertainty metrics. Estimation of $D^*$ using IVIM is known to be unstable; however, $D^*$ itself represents a clinically relevant parameter, and as with any quantitative parameter, an error bar should be reported... The study is methodologically sound and self-contained, supplies open-source code, and addresses a real problem in the IVIM field. One major weakness is that the underlying IVIM model approach does not reflect current consensus of the IVIM field. It would be interesting to see the resulting $D^*$ railing for a segmented model approach.''
+\end{reviewercomment}
+
+\textbf{Author Response:} We thank Reviewer~1 for the encouraging evaluation of the manuscript's methodology, open-source reproducibility, and relevance to quantitative IVIM MRI. We fully agree that evaluating $D^*$ boundary-railing under a consensus two-step segmented IVIM fitting approach is essential for contextualising our findings within current community standards, and we have added this analysis across all cohorts.
+
+\subsection*{Major Comment 1}
+\begin{reviewercomment}
+``1. The recent consensus paper on analysis of IVIM MRI suggests segmented IVIM modeling as a solution to overcome the instability of $D^*$ estimation. It would be very informative for the reader to see the $D^*$ boundary railing for all datasets using a segmented modeling approach.''
+\end{reviewercomment}
+
+\textbf{Author Response:} We have implemented a consensus two-step segmented IVIM fitting module (\texttt{sextant-core/sextant/segmented.py}) and evaluated it across all four open in vivo cohorts using the exact same high-SNR voxel masks, physiological $D^*$ box constraints, railing tolerance $\varepsilon$, and bootstrap configuration ($5,000$ resamples, random seed \texttt{20260613}). Specifically:
+\begin{enumerate}[label=\textbf{Step \arabic*:}, leftmargin=*]
+    \item \textbf{High-$b$ Mono-Exponential Fit:} Tissue diffusivity $D$ and intercept $S_{\text{int}}$ are estimated via log-linear least squares over high $b$-values ($b \ge 200\text{ s/mm}^2$), where pseudo-diffusion decay is negligible ($e^{-bD^*} \approx 0$), and the perfusion fraction is computed as $\hat{f} = 1 - S_{\text{int}}/S(0)$ subject to physiological bounds:
+    \begin{equation*}
+        \ln S(b) = \ln S_{\text{int}} - bD \quad (b \ge b_{\text{thresh}}), \qquad \hat{f} = 1 - \frac{S_{\text{int}}}{S(0)}.
+    \end{equation*}
+    \item \textbf{Low-$b$ Bounded NLLS Fit for $D^*$:} Holding $\hat{D}$ and $\hat{f}$ fixed, $D^*$ is estimated via bounded trust-region NLLS over the residual low-$b$ signal using identical box constraints $[D^*_{\min}, D^*_{\max}]$ and railing tolerance $\varepsilon$.
+\end{enumerate}
+
+\noindent
+\textbf{Revisions in Manuscript:}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Abstract, Section~4.1, and Table~1:} Added segmented $D^*$ railing fractions and 95\% bootstrap confidence intervals alongside simultaneous NLLS across all four cohorts (reproduced in Table~\ref{tab:rev_table1} below).
+    \item \textbf{Section~3.1 (Methods):} Added the mathematical formulation and implementation details of the two-step segmented estimator and cited the consensus IVIM guidelines.
+    \item \textbf{Section~4.1 \& Section~6 (Results \& Discussion):} Explained why decoupling $(D, f)$ estimation at high $b$-values reduces simultaneous parameter cross-talk, yet Step~2 remains susceptible to $D^*$ boundary-railing in voxels where $\hat{f}$ is small or low-$b$ sampling is sparse.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Updated Table~1 from the revised manuscript comparing simultaneous and segmented NLLS $D^*$ boundary-railing across open human-abdominal cohorts (seed \texttt{20260613}, 5,000 bootstrap resamples), alongside contextual median (IQR) $D$ ($\times 10^{-3}\text{ mm}^2/\text{s}$) and $f$ (\%).}
+\label{tab:rev_table1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Cohort} & \textbf{$n$ (high-SNR)} & \textbf{Sim. Railed [95\% CI]} & \textbf{Low / Up (\%)} & \textbf{Seg. Railed [95\% CI]} & \textbf{Median $D$} & \textbf{Median $f$} \\
+\midrule
+OSIPI Homogeneous ROI & 1,618 & 54.7\% [52.2, 57.1] & 15.6 / 39.1 & \OsipiHomSegRailed & \OsipiHomMedD & \OsipiHomMedF \\
+OSIPI Full Abdomen & 19,652 & 47.8\% [47.1, 48.5] & 4.6 / 43.2 & \OsipiFullSegRailed & \OsipiFullMedD & \OsipiFullMedF \\
+TCGA-LIHC Liver (4-$b$) & 648,265 & 43.7\% [43.2, 44.2] & \LihcFourLower{} / \LihcFourUpper{} & \LihcFourBSegRailed & \LihcFourBMedD & \LihcFourBMedF \\
+TCGA-LIHC Liver (3-$b$) & 1,544,999 & 73.4\% [73.0, \LihcThreeCIhi{}] & \LihcThreeLower{} / \LihcThreeUpper{} & \LihcThreeBSegRailed & \LihcThreeBMedD & \LihcThreeBMedF \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection*{Minor Comment 1}
+\begin{reviewercomment}
+``1. The author compares his results to previously reported $D^*$ railing fractions (Section 2.1 and 3.1). Am I assuming correctly that these were the results from the original dataset? Adding a reference to where these previous results come from would be helpful.''
+\end{reviewercomment}
+
+\textbf{Author Response:} Your assumption is completely correct: the previously reported $54.7\%$ railing fraction ($n=1,618$ high-SNR voxels) was obtained on the exact same curated homogeneous ROI of the OSIPI TF2.4 human-abdominal dataset in our predecessor calibration study. We have added an explicit bibliographic reference (\texttt{\textbackslash cite\{karlin2026prior\}}) in Section~3.1, Section~3.2, and Section~4.1 and clarified in the text that both analyses evaluate the identical $1,618$-voxel OSIPI subset.
+
+\subsection*{Minor Comment 2}
+\begin{reviewercomment}
+``2. The author mentions earlier versions of the manuscript and the changes made in response to reviewers' critiques in the introduction (`... a methods reviewer of an earlier ...' and `... a deliberately narrow claim than the marginal headline an earlier draft carried.'). However, since a new reader is not aware of any earlier versions of the manuscript, it is more confusing than helpful. Please remove. Similarly, remove it from the table caption of Table 4.''
+\end{reviewercomment}
+
+\textbf{Author Response:} We agree completely and thank the reviewer for pointing this out. All references to earlier drafts, reviewer critiques, and ``re-aiming / re-centring'' the contribution have been stripped from the Subtitle, Abstract, Introduction, Results, Table captions, and Conclusion so that the manuscript stands independently as an original research article.
+
+\subsection*{Minor Comment 3}
+\begin{reviewercomment}
+``3. Apologies if I have missed it in the manuscript text. Please add the link to the GitHub repository with the code for this study to the main text and data availability statement.''
+\end{reviewercomment}
+
+\textbf{Author Response:} We have added the full hyperlinked public GitHub URL (\url{https://github.com/akarlin3/researchProj/tree/main/Sextant}) to the Methods section and the \textbf{Data and Code Availability} statement.
+
+\bigskip
+\hrule
+\bigskip
+
+\section{Response to Reviewer 2}
+
+\subsection*{General Assessment}
+\begin{reviewercomment}
+``However, limitations exist in the manuscript. The prose style more adopts a reviewer response dialogue than an original research contribution, and employs terminology highly exclusive to data processing literature, with little discussion of the impact on diagnostic / prognostic applications of the proposed metric adoption. Results are reported for whole organ or whole abdomen fields of view, with little context for the accompanying $f$ and $D$ values (which as the author notes impacts the $D^*$ uncertainty especially for low $f$) and no visualization for the spatial distribution of the voxels identified by the railing observation, which may help understand the diagnostic consequences of their exclusion from consideration. Also, no remediation (smoothing, whole organ ROI averaging, denoising) of the observed untrustworthy voxels / regions is speculated or suggested...''
+\end{reviewercomment}
+
+\textbf{Author Response:} We thank Reviewer~2 for this thorough and constructive critique. We have comprehensively revised both the narrative presentation and the empirical analyses to address each of these points:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Standalone Scientific Prose and Terminology:} We removed all reviewer-response dialogue from the text and replaced repository-internal terms (\texttt{fashion\_reuse}, \texttt{REPLICATES-STRONG}, ``hard corner'', ``consistency gate'') with standard biomedical imaging terminology.
+    \item \textbf{Contextual $D$ and $f$ Summary Statistics:} We added median and interquartile range (IQR) statistics for $D$ and $f$ across all cohorts in Table~1 and stratified railed vs.\ non-railed voxels by their underlying $(D, f)$ distributions in Section~4.2 and Section~4.3.
+    \item \textbf{Spatial Parametric Maps and Railing Overlays:} We generated a new multi-panel figure (\textbf{Figure~1}, Section~4.3) displaying representative axial slices of $S_0$, $D$, $f$, and $D^*$ overlaid with binary masks of lower- and upper-railed voxels for the OSIPI abdominal and TCGA-LIHC liver cohorts.
+    \item \textbf{Clinical Impact and Three-Tier Remediation Workflows:} We added Section~6.2 detailing the clinical consequences of unflagged boundary-railing on ROI biomarkers and proposing a three-tier remediation workflow (QC masking/exclusion, adaptive pre-fit smoothing/PCA denoising/ROI averaging, and estimator fallback) for clinical pipelines and software toolboxes.
+\end{enumerate}
+
+\subsection*{Specific Comment 1}
+\begin{reviewercomment}
+``1. p.4-5, Cohorts. The $b$-value ranges for the OSIPI cohort (12 $b$-values from 0 to $600\text{ s/mm}^2$) and the TCIA cohort ($0,50,500,800$ or $50,400,800$) are somewhat distinct, and in the latter case minimally sampled for $D^*$ estimation. It seems strange that the railing fractions for OSIPI and TCIA (1) would be similar; for TCIA(2) most voxels rail perhaps due to the limited data support for the biexponential fit. Again some more context on organ location might shed light on the universality of the railing fraction, which may impact how it may be implemented in future datasets.''
+\end{reviewercomment}
+
+\textbf{Author Response:} This observation gets to the heart of how protocol design interacts with tissue physiology to govern $D^*$ identifiability. We have added a dedicated subsection (\textbf{Section~4.2: Interaction of $b$-Value Sampling, Perfusion Regime, and Rail Direction}) and expanded \textbf{Table~1} with median (IQR) $D$ and $f$ columns to explain why the 12-$b$ OSIPI full-abdomen scan ($47.8\%$ railed) and the 4-$b$ TCGA-LIHC liver scan ($43.7\%$ railed) yield comparable overall railing fractions, whereas the 3-$b$ liver scan rises to $73.4\%$:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Perfusion Fraction ($f$) vs.\ $b$-Value Sampling Density Trade-off:} Although the OSIPI scan provides denser low-$b$ sampling ($12$ $b$-values spanning $0\text{--}600\text{ s/mm}^2$), its whole-abdomen mask includes large volumes of lower-perfusion abdominal tissues (skeletal muscle, spleen, and renal medulla; median $f = \OsipiFullMedFVal$), where the microvascular signal $f e^{-bD^*}$ is small relative to the noise floor. Conversely, the TCGA-LIHC 4-$b$ volume focuses predominantly on highly perfused hepatic parenchyma (median $f = \LihcFourBMedFVal$). The higher physiological perfusion fraction in liver parenchyma partially compensates for the sparser 4-$b$ protocol ($b=0, 50, 500, 800\text{ s/mm}^2$), producing a comparable net fraction of unidentifiable voxels ($\sim 44\text{--}48\%$).
+    \item \textbf{Upper vs.\ Lower Bound Asymmetry:} Examining the direction of railing reveals the direct signature of the $b$-value schedule. In protocols that include $b=0\text{ s/mm}^2$ and at least one low-$b$ point (OSIPI and TCGA-LIHC 4-$b$), railing is heavily skewed toward the \emph{upper} bound $D^*_{\max}$ ($43.2\%$ upper vs.\ $4.6\%$ lower in OSIPI full abdomen; $\LihcFourUpper{}\%$ upper vs.\ $\LihcFourLower{}\%$ lower in TCGA-LIHC 4-$b$). When a rapid signal drop occurs between $b=0$ and $b=50\text{ s/mm}^2$, any $D^*$ above a critical threshold attenuates $e^{-bD^*}$ to near zero by $b=50\text{ s/mm}^2$, creating an upper-bound identifiability plateau where the optimiser slides to $D^*_{\max}$. In contrast, the 3-$b$ liver protocol ($b=50, 400, 800\text{ s/mm}^2$) lacks a $b=0\text{ s/mm}^2$ volume, meaning nearly all fast microvascular decay has already occurred prior to the first acquired point at $b=50\text{ s/mm}^2$; consequently, $\LihcThreeLower{}\%$ of voxels collapse onto the \emph{lower} bound $D^*_{\min}$ (vs.\ $\LihcThreeUpper{}\%$ upper).
+\end{itemize}
+
+\subsection*{Specific Comment 2}
+\begin{reviewercomment}
+``2. p.6, Results: some example images of locations of railed voxels in the abdominal / liver datasets, along with accompanying $D$, $f$ maps, would be illustrative.''
+\end{reviewercomment}
+
+\textbf{Author Response:} We have added a new 8-panel figure (\textbf{Figure~1}, \texttt{paper/figures/fig\_spatial\_maps.pdf}, described in \textbf{Section~4.3}) showing representative 2D axial slices from both the OSIPI human-abdomen cohort (top row) and the TCGA-LIHC 4-$b$ liver cohort (bottom row). For each cohort, four columns are displayed side-by-side:
+\begin{enumerate}[label=(\Alph*), leftmargin=*]
+    \item \textbf{Baseline $S_0$ anatomical reference image} with the analysed high-SNR ROI contour,
+    \item \textbf{Tissue diffusivity ($D$) map} ($\times 10^{-3}\text{ mm}^2/\text{s}$),
+    \item \textbf{Perfusion fraction ($f$) map} (\%), and
+    \item \textbf{Pseudo-diffusion ($D^*$) map} overlaid with a colour-coded binary mask highlighting upper-railed voxels ($D^*_{\max}$, magenta) and lower-railed voxels ($D^*_{\min}$, cyan).
+\end{enumerate}
+The spatial visualisations demonstrate that railed voxels do not occur merely as isolated salt-and-pepper thermal noise, but cluster spatially within lower-perfusion tissue compartments (low $f$) and along motion-prone physiological interfaces (such as the sub-diaphragmatic liver dome and major vascular boundaries).
+
+\subsection*{Specific Comment 3}
+\begin{reviewercomment}
+``3. Discussion: some attention is given to differentiating this contribution from related work on $D^*$ confidence studies, but proposed strategies for utilization of the proposed metric is left to future work.''
+\end{reviewercomment}
+
+\textbf{Author Response:} We have expanded the Discussion with a dedicated subsection (\textbf{Section~6.2: Clinical Impact and Actionable Remediation Workflows}) that details both the clinical consequences of unflagged boundary-railing and a concrete three-tier remediation strategy for clinical studies and IVIM software packages:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Diagnostic and Prognostic Impact of Unflagged Railing:} Because well-sampled abdominal and hepatic acquisitions rail asymmetrically toward the upper bound $D^*_{\max}$ ($39.1\%\text{--}43.2\%$ upper vs.\ $4.6\%\text{--}15.6\%$ lower in OSIPI), silently averaging railed voxels into whole-organ or lesion ROI summary statistics systematically inflates mean ROI $D^*$ values. Moreover, because $D^*_{\max}$ is an arbitrary software configuration setting (e.g., $0.05$ vs.\ $0.10\text{ mm}^2/\text{s}$), unflagged railing directly confounds inter-study and inter-scanner comparisons and can mask true longitudinal treatment effects.
+    \item \textbf{Tier 1 --- Automated Quality-Control Masking and ROI Exclusion:} Fitting pipelines (such as the OSIPI code collection, DIPY, MITK Diffusion, and commercial consoles) can output a companion binary railing mask ($R \in \{0, 1\}$) alongside $(D, f, D^*)$ maps with zero extra computational overhead. Excluding railed voxels prior to computing regional ROI summary statistics removes bound-pinned outliers and significantly lowers pooled $D^*$ estimation error (with precision $P(\text{unreliable} \mid \text{railed}) = 0.68$, 95\% CI $[0.65, 0.71]$ at SNR 20 in our digital reference phantom benchmark; Section~5.2).
+    \item \textbf{Tier 2 --- Adaptive Pre-Fit Signal Curation:} When regional railing within an organ or lesion ROI exceeds a quality-control threshold (e.g., $>30\%$), software pipelines can automatically trigger pre-fit signal curation—such as local spatial Gaussian smoothing, Marchenko--Pastur PCA denoising, or whole-ROI signal averaging \emph{prior} to NLLS fitting—to boost effective SNR and restore interior $D^*$ identifiability.
+    \item \textbf{Tier 3 --- Estimator Fallback and Protocol Gating:} When cohort-level railing exceeds $50\%$ (as in the sparse 3-$b$ liver protocol at $73.4\%$), the acquisition lacks sufficient low-$b$ support for four-parameter bi-exponential inversion. In this regime, pipelines should automatically suppress voxel-wise $D^*$ reporting and fall back to reporting only segmented $(D, f)$ estimates or regularised Bayesian shrinkage priors.
+\end{enumerate}
+
+\end{document}

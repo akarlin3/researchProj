@@ -90,6 +90,77 @@ def main():
         cmd("lihcDOI", lp["doi"])
         cmd("lihcNseries", lp["n_series"])
 
+    # --- Segmented IVIM & contextual (D, f) macros for NMR in Biomedicine revision --- #
+    cohorts_by_key = dict(cohorts)
+    for k, v in list(cohorts.items()):
+        if k.startswith("lihc_liver_4b"):
+            cohorts_by_key.setdefault("lihc_liver_4b", v)
+        elif k.startswith("lihc_liver_3b"):
+            cohorts_by_key.setdefault("lihc_liver_3b", v)
+
+    for key, tex_prefix in [
+        ("abdomen_homogeneous", "OsipiHom"),
+        ("abdomen_full", "OsipiFull"),
+        ("lihc_liver_4b", "LihcFourB"),
+        ("lihc_liver_3b", "LihcThreeB"),
+    ]:
+        rec = cohorts_by_key.get(key)
+        if not rec or "segmented" not in rec or "df_context" not in rec:
+            continue
+        seg = rec["segmented"]
+        ctx = rec["df_context"]
+
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}SegRailed}}"
+            f"{{{seg['railed_pct']:.1f}\\% [{seg['ci_95'][0]:.1f}, {seg['ci_95'][1]:.1f}]}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}SegPct}}"
+            f"{{{seg['railed_pct']:.1f}\\%}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}SegCI}}"
+            f"{{{seg['ci_95'][0]:.1f}, {seg['ci_95'][1]:.1f}}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}MedD}}"
+            f"{{{ctx['all']['D_1e3']['median']:.2f} "
+            f"({ctx['all']['D_1e3']['q25']:.2f}--{ctx['all']['D_1e3']['q75']:.2f})}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}MedF}}"
+            f"{{{ctx['all']['f_pct']['median']:.1f}\\% "
+            f"({ctx['all']['f_pct']['q25']:.1f}--{ctx['all']['f_pct']['q75']:.1f})}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}MedFVal}}"
+            f"{{{ctx['all']['f_pct']['median']:.1f}\\%}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}RailedMedF}}"
+            f"{{{ctx['railed']['f_pct']['median']:.1f}\\%}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}RailedIQRF}}"
+            f"{{{ctx['railed']['f_pct']['q25']:.1f}, {ctx['railed']['f_pct']['q75']:.1f}}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}InteriorMedF}}"
+            f"{{{ctx['interior']['f_pct']['median']:.1f}\\%}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}InteriorIQRF}}"
+            f"{{{ctx['interior']['f_pct']['q25']:.1f}, {ctx['interior']['f_pct']['q75']:.1f}}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}RailedMedD}}"
+            f"{{{ctx['railed']['D_1e3']['median']:.2f}}}"
+        )
+        lines.append(
+            f"\\newcommand{{\\{tex_prefix}InteriorMedD}}"
+            f"{{{ctx['interior']['D_1e3']['median']:.2f}}}"
+        )
+
     # --- HC2/CS2 robustness battery (Track A) macros, regenerated from results --- #
     _robustness_macros(cmd, problems, homo)
 

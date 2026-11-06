@@ -10,11 +10,13 @@ echo "== CP4 consistency gate =="
 cd "$HERE"
 if command -v tectonic >/dev/null 2>&1; then
   echo "== compiling with tectonic =="
-  tectonic sextant.tex && { echo "built sextant.pdf (tectonic)"; exit 0; }
+  tectonic sextant.tex && tectonic response_letter.tex && { echo "built sextant.pdf and response_letter.pdf (tectonic)"; exit 0; }
 elif command -v pdflatex >/dev/null 2>&1; then
   echo "== compiling with pdflatex (x2) =="
   pdflatex -interaction=nonstopmode -halt-on-error sextant.tex >/dev/null 2>&1
-  pdflatex -interaction=nonstopmode -halt-on-error sextant.tex && { echo "built sextant.pdf (pdflatex)"; exit 0; }
+  pdflatex -interaction=nonstopmode -halt-on-error sextant.tex || exit 1
+  pdflatex -interaction=nonstopmode response_letter.tex >/dev/null 2>&1
+  pdflatex -interaction=nonstopmode response_letter.tex && { echo "built sextant.pdf and response_letter.pdf (pdflatex)"; exit 0; }
 else
   echo "== no LaTeX engine found; consistency gate passed =="
   exit 0

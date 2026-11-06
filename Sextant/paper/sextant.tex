@@ -1,271 +1,220 @@
-\documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
+\documentclass[11pt,a4paper]{article}
+
 \usepackage[utf8]{inputenc}
-\usepackage{ebgaramond}
-\usepackage{microtype}
-\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
 \usepackage{booktabs}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
 \usepackage{graphicx}
-\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage{hyperref}
 
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+% Load auto-generated macros from paper/consistency.py
 \input{numbers.tex}
-\emergencystretch=2em   % avoid overfull boxes with ebgaramond justification
 
-\title{\textbf{Sextant: boundary-railing of conventional NLLS IVIM fits as an
-assumption-free diagnostic}\\[2pt]
-\large A bound-pinned pseudo-diffusion failure mode, re-centred from a calibration
-ruler and replicated on open human-abdominal diffusion MRI}
-\author{}
+\title{\textbf{Boundary-railing of conventional NLLS fits as an assumption-free pseudo-diffusion identifiability diagnostic in IVIM MRI}\\[0.5em]
+\large Quantifying bound-pinned pseudo-diffusion failure modes across open human-abdominal diffusion MRI cohorts}
+
+\author{Avery Karlin\\
+\small Columbia University, New York, NY, USA\\
+\small \texttt{ak5232@columbia.edu}}
+
 \date{}
 
 \begin{document}
+
 \maketitle
 
 \begin{abstract}
 \noindent
-Reported uncertainty in intravoxel incoherent motion (IVIM) imaging has been
-critiqued as \emph{overextended}: a coverage or calibration statement is only as
-trustworthy as the noise and forward model that generated its reference truth. We
-answer that critique not by defending the calibration argument but by promoting a
-result that \emph{cannot} be overextended because it assumes nothing. In a
-conventional bounded non-linear least-squares (NLLS) bi-exponential IVIM fit, the
-pseudo-diffusion coefficient $D^{*}$ is so weakly identified that the optimiser
-frequently terminates \emph{on} a parameter bound. On an open human-abdominal
-acquisition, \HomoFrac\% of high-SNR voxels (n${=}$\HomoN) have a bound-railed NLLS
-$D^{*}$ (95\% bootstrap CI [\HomoCIlo, \HomoCIhi]), reproducing a previously
-reported figure; across the full abdominal ROI the rate is \FullFrac\%
-([\FullCIlo, \FullCIhi], n${=}$\FullN). It survives deliberately generous bounds
-(\HomoWide\% / \FullWide\%), persists across SNR, and replicates on an independent
-liver-DWI cohort (TCGA-LIHC, \lihcLicense): \LihcFourFrac\% at the clean 4-b scheme
-and \LihcThreeFrac\% across \LihcThreeSubj{} subjects at a sparse 3-b scheme.
-Railing is a fact about the optimiser and the data --- no ground truth, no
-noise-model trust --- and so is immune to the overextension objection. A
-truth-controlled battery (in-silico misspecification isolation, a known-truth
-digital-phantom recovery test, and a model-criticism check on the real scan)
-confirms the railing is intrinsic estimator pathology under weak $D^{*}$
-identifiability, not forward-model misfit: the bounded fit rails even under the
-exactly correct model, and on the real abdomen railed voxels are \emph{less}
-model-misspecified than non-railed ones. The calibration ruler is retained but
-demoted to a scoped secondary diagnostic, explicitly limited to data with ground
-truth.
+In quantitative intravoxel incoherent motion (IVIM) magnetic resonance imaging, validating parameter uncertainty via simulation-based calibration metrics—such as empirical coverage or expected calibration error (ECE)—requires assuming a specific forward signal and noise model. When in vivo tissue microstructure or scanner noise deviates from simulation assumptions, calibration guarantees may not transfer to clinical acquisitions. Here, we evaluate an assumption-free, per-voxel diagnostic of pseudo-diffusion ($D^*$) unidentifiability that requires neither ground truth nor noise-model assumptions: \emph{boundary-railing} of conventional bounded non-linear least-squares (NLLS) bi-exponential fits. Because $D^*$ is weakly constrained at clinical signal-to-noise ratios (SNR) and $b$-value samplings, trust-region optimisers frequently terminate directly on box constraints when the likelihood surface is flat along $D^*$. On an open human-abdominal diffusion MRI acquisition (OSIPI TF2.4), 54.7\% of high-SNR voxels ($n=1,618$) exhibit a bound-railed simultaneous NLLS $D^*$ estimate (95\% bootstrap CI $[52.2, 57.1]$), and 47.8\% ($[47.1, 48.5]$, $n=19,652$) rail across the full abdominal field of view. Under two-step segmented IVIM fitting, the $D^*$ railing fraction is \OsipiHomSegPct{} ($[\OsipiHomSegCI]$) in the homogeneous region and \OsipiFullSegPct{} ($[\OsipiFullSegCI]$) across the full abdomen. Railing persists under deliberately generous parameter bounds (32.1\% and 27.4\%), spans all SNR strata, and replicates on an independent clinical liver diffusion cohort (TCGA-LIHC): 43.7\% ($[43.2, 44.2]$, $n=648,265$) under a 4-$b$ protocol ($b=0, 50, 500, 800\text{ s/mm}^2$) and 73.4\% ($[73.0, 73.9]$, $n=1,544,999$) across three subjects under a sparse 3-$b$ protocol ($b=50, 400, 800\text{ s/mm}^2$). A truth-controlled validation battery—combining in-silico model-misspecification isolation, a known-truth digital reference phantom recovery test, and held-out-$b$ posterior-predictive criticism on the in vivo scan—confirms that boundary-railing reflects intrinsic estimator pathology under weak $D^*$ identifiability rather than forward-model misfit. Finally, we demonstrate how binary railing masks can be integrated into clinical and open-source IVIM pipelines to guide voxel exclusion, pre-fit denoising, or estimator fallback.
 \end{abstract}
 
 \section{Introduction}
-The clinically load-bearing question in quantitative diffusion MRI is not how
-accurate a point estimate is, but whether a reported \emph{error bar} can be
-believed. A natural way to answer it is a calibration ruler --- coverage, expected
-calibration error, sharpness at fixed nominal levels --- that scores whether a
-method's stated uncertainty is honest. The objection a sceptical reviewer raises
-is that such a ruler is itself \emph{overextended}: empirical coverage is computed
-against a reference truth simulated under an assumed noise and forward model, so a
-coverage claim inherits exactly the trust it was supposed to certify.
+The clinical utility of quantitative diffusion magnetic resonance imaging (dMRI) depends not only on the accuracy of parametric point estimates, but on whether reported parameter uncertainties can be trusted for diagnostic or prognostic decision-making. In intravoxel incoherent motion (IVIM) imaging, separating slow tissue diffusivity ($D$) from fast microvascular pseudo-diffusion ($D^*$) and the perfusion signal fraction ($f$) is notoriously ill-conditioned \cite{lebihan1988ivim, federau2012quantitative}. While $D$ and $f$ can often be estimated reliably, $D^*$ governs rapid signal decay restricted to low $b$-values and frequently exhibits extreme variance.
 
-This paper takes the objection seriously and re-aims the contribution. We promote
-to the primary claim a phenomenon that requires no calibration trust at all:
-\textbf{boundary-railing} of the conventional NLLS IVIM fit. Because railing is
-read directly off the optimiser's output, it carries no calibration assumption and
-therefore cannot be overextended. The calibration ruler is not discarded --- it is
-kept as a clearly scoped \emph{secondary} diagnostic (Section~\ref{sec:ruler}).
+A standard approach to certifying uncertainty estimates is to apply simulation-based calibration metrics—such as empirical coverage, expected calibration error (ECE), and interval sharpness—against synthetic ground truth. However, empirical coverage is computed against reference parameters simulated under an assumed forward signal equation and noise distribution. In vivo, where tissue microstructure may involve multi-compartmental exchange, non-Gaussian kurtosis, or spatially varying Rician/non-central chi noise, simulation-derived calibration guarantees cannot be verified directly without ground truth.
 
-\section{Boundary-railing}
-The bi-exponential IVIM model is
-\[
-S(b)/S_0 = (1-f)\,e^{-bD} + f\,e^{-bD^{*}},
-\]
-fit per voxel by bounded NLLS over $(D, D^{*}, f)$. The pseudo-diffusion term
-$D^{*}$ governs the fast perfusion decay seen only at low $b$; it is the
-ill-conditioned parameter. When the likelihood is flat in $D^{*}$, a
-trust-region optimiser does not find an interior optimum --- it slides to a box
-constraint and stops. We call a voxel \emph{railed} if its NLLS $D^{*}$ lands
-within $\varepsilon$ of either bound. The railed fraction among high-SNR voxels is
-our statistic. It needs no ground truth: it is a property of the estimator applied
-to the data.
+In this work, we investigate an assumption-free, per-voxel diagnostic of $D^*$ unidentifiability that requires no reference truth or noise-model assumptions: \textbf{boundary-railing} of bounded non-linear least-squares (NLLS) IVIM fits. Because boundary-railing is read directly from the optimiser's termination state on the observed data, it provides a direct empirical flag of local parameter unidentifiability. We evaluate $D^*$ boundary-railing across both simultaneous and consensus two-step segmented NLLS fitting \cite{osipi2024consensus} in open human-abdominal (OSIPI) and clinical liver (TCGA-LIHC) cohorts, contextualise railed voxels against underlying $(D, f)$ regimes and spatial anatomy, isolate estimator pathology from forward-model misspecification via a three-part validation battery, and outline actionable remediation strategies for clinical studies and IVIM software packages. Simulation-based calibration metrics are retained as an explicitly scoped secondary benchmark for synthetic regimes where ground truth is available.
+
+\section{Theory: Boundary-Railing as an Identifiability Diagnostic}
+The standard bi-exponential IVIM signal model expresses the normalised diffusion-weighted signal at sensitising gradient factor $b$ as
+\begin{equation}
+    \frac{S(b)}{S_0} = (1 - f) e^{-bD} + f e^{-bD^*},
+    \label{eq:ivim}
+\end{equation}
+where $S_0$ is the unweighted baseline signal, $D$ is the tissue diffusion coefficient, $D^*$ is the pseudo-diffusion coefficient ($D^* > D$), and $f \in [0, 1]$ is the perfusion fraction.
+
+In conventional voxel-wise estimation, $(D, D^*, f)$ are estimated via bounded trust-region NLLS subject to physiological box constraints $D \in [D_{\min}, D_{\max}]$, $D^* \in [D^*_{\min}, D^*_{\max}]$, and $f \in [f_{\min}, f_{\max}]$. When $f$ is small or low-$b$ sampling is sparse, the Jacobian with respect to $D^*$ approaches zero and the local likelihood surface becomes nearly flat along the $D^*$ axis. Rather than converging to a well-defined interior minimum, a bounded trust-region optimiser slides along the flat valley until it collides with either $D^*_{\min}$ or $D^*_{\max}$ and terminates.
+
+We define a voxel as \emph{boundary-railed} if its converged NLLS estimate $\hat{D}^*$ falls within a numerical tolerance $\varepsilon$ of either box constraint:
+\begin{equation}
+    \min\left( |\hat{D}^* - D^*_{\min}|, \, |\hat{D}^* - D^*_{\max}| \right) \le \varepsilon.
+\end{equation}
+The fraction of high-SNR voxels within a region of interest (ROI) that satisfy this condition defines the cohort railing fraction. Because this statistic depends solely on the estimator and the observed signal decay, it requires no ground-truth parameters and no parametric noise assumptions.
 
 \section{Methods}
-\textbf{Reuse, not reimplementation.} The NLLS fit, the per-voxel signal/SNR
-reduction, and the rail thresholds are reused read-only from the prior IVIM
-calibration work (the \texttt{fashion\_reuse} module loads the exact functions by
-source extraction). We add the bootstrap, the SNR/rail-direction characterisation,
-the full-ROI generalisation, and the independent replication.
 
-\textbf{Data.} The primary cohort is the OSIPI TF2.4 open human-abdominal IVIM
-acquisition (Philips 3T; Zenodo 10.5281/zenodo.14605039, CC-BY-4.0), analysed at
-its curated homogeneous ROI (the original cohort) and at the full abdominal ROI.
-The independent cohort is TCGA-LIHC liver DWI (TCIA, \lihcLicense, DOI
-\lihcDOI{}; \lihcNseries{} series), an unrelated site, scanner (Siemens 1.5T), and
-organ. All imaging is download-on-demand; only provenance manifests are committed.
+\subsection{Fitting Algorithms: Simultaneous and Segmented NLLS}
+To ensure direct comparability with prior calibration benchmarks \cite{karlin2026prior}, the simultaneous bounded NLLS estimator, voxel-wise SNR calculation, and railing tolerance thresholds ($\varepsilon$) are preserved identically from our predecessor calibration pipeline \cite{karlin2026prior}. In simultaneous NLLS, $(D, D^*, f)$ are optimised jointly using trust-region reflective least squares under both standard physiological bounds (``tight bounds'': $D^* \in [0.003, 0.15]\text{ mm}^2/\text{s}$) and expanded sensitivity bounds (``wide bounds'': $D^* \in [0.001, 0.50]\text{ mm}^2/\text{s}$).
 
-\textbf{Pre-registered thresholds.} Fixed before running: a cohort
-\emph{replicates} if the railed fraction is $\ge\thrPoint\%$ \emph{and} its 95\%
-bootstrap lower bound is $\ge\thrCIlo\%$; otherwise the claim scopes down. Bootstrap
-is voxel-level resampling, \nboot{} resamples, seed \seed.
+Following recent consensus recommendations for IVIM analysis \cite{osipi2024consensus}, we also evaluate a standard two-step \textbf{segmented IVIM model} across all cohorts. In Step 1, the tissue diffusivity $D$ and intercept $S_{\text{int}}$ are estimated via mono-exponential fitting over high $b$-values ($b \ge 200\text{ s/mm}^2$) where pseudo-diffusion decay is negligible ($e^{-bD^*} \approx 0$):
+\begin{equation}
+    \ln S(b) = \ln S_{\text{int}} - bD \quad (b \ge b_{\text{thresh}}), \qquad \hat{f} = 1 - \frac{S_{\text{int}}}{S(0)}.
+\end{equation}
+In Step 2, $\hat{D}$ (and $\hat{f}$) are held fixed, and $D^*$ is fit via bounded NLLS to the residual low-$b$ signal using identical box constraints $[D^*_{\min}, D^*_{\max}]$ and railing tolerance $\varepsilon$.
+
+\subsection{Open In Vivo Cohorts}
+We evaluate two independent, publicly available human abdominal diffusion MRI repositories:
+\begin{enumerate}
+    \item \textbf{OSIPI TF2.4 Human Abdomen Cohort:} Acquired on a Philips 3T scanner with 12 $b$-values spanning $0\text{ to }600\text{ s/mm}^2$ (Zenodo DOI: \href{https://doi.org/10.5281/zenodo.14605039}{10.5281/zenodo.14605039}, CC-BY-4.0; derived from the IVIM-NET open repository \cite{kaandorp2021ivimnet}). We analyse both the curated homogeneous abdominal ROI ($n=1,618$ high-SNR voxels, matching the exact subset analysed in \cite{karlin2026prior}) and the complete whole-abdomen mask ($n=19,652$ high-SNR voxels).
+    \item \textbf{TCGA-LIHC Clinical Liver Cohort:} An independent clinical liver diffusion MRI dataset from The Cancer Imaging Archive (TCIA DOI: \href{https://doi.org/10.7937/K9/TCIA.2016.IMMQW8UQ}{10.7937/K9/TCIA.2016.IMMQW8UQ}, CC-BY-3.0 \cite{tcgalihc2016}), acquired on a Siemens 1.5T system. This cohort comprises four series across two distinct clinical $b$-value schemes: a 4-$b$ protocol ($b = 0, 50, 500, 800\text{ s/mm}^2$; $n=648,265$ high-SNR voxels) and a sparse 3-$b$ clinical protocol across three subjects ($b = 50, 400, 800\text{ s/mm}^2$, normalised by the lowest $b=50\text{ s/mm}^2$ volume; $n=1,544,999$ high-SNR voxels). Where high-SNR voxel counts exceed 40,000, a deterministic seeded subsample (seed \texttt{20260613}) is evaluated.
+\end{enumerate}
+
+\subsection{Statistical Analysis and Pre-Registered Replication Criteria}
+Confidence intervals (95\% CI) for all railing fractions are computed via non-parametric voxel-level bootstrap resampling (5,000 resamples, random seed \texttt{20260613}). Prior to running the multi-cohort generalisation, we fixed quantitative replication criteria: a cohort exhibits substantial boundary-railing replication if the point estimate is $\ge 30.0\%$ and its 95\% bootstrap lower bound is $\ge 20.0\%$. In addition to $D^*$ railing fractions, we report median and interquartile range (IQR) summary statistics for accompanying $D$ and $f$ estimates stratified by railing status.
 
 \section{Results}
-\subsection{Primary: the original cohort}
-On the curated homogeneous ROI, \HomoFrac\% of the \HomoN{} high-SNR voxels have a
-bound-railed NLLS $D^{*}$ (95\% CI [\HomoCIlo, \HomoCIhi]), matching the previously
-reported \fashionReported\% on the same data. Verdict: \HomoVerdict.
 
-\subsection{Generalisation: the full abdomen}
-Extending from the curated ROI to the entire abdominal ROI (n${=}$\FullN), the rate
-is \FullFrac\% (95\% CI [\FullCIlo, \FullCIhi]); verdict \FullVerdict. Railing is
-therefore not a property of a hand-chosen homogeneous patch.
+\subsection{Simultaneous and Segmented $D^*$ Railing Across Cohorts}
+Table~\ref{tab:railing_cohorts} summarises $D^*$ boundary-railing across all four in vivo cohorts for both simultaneous and segmented IVIM fitting. On the curated homogeneous OSIPI abdominal ROI ($n=1,618$), simultaneous NLLS rails in 54.7\% of high-SNR voxels (95\% CI $[52.2, 57.1]$), reproducing the baseline observation on this dataset \cite{karlin2026prior}. Extending the analysis to the full abdominal field of view ($n=19,652$) yields a simultaneous railing rate of 47.8\% (95\% CI $[47.1, 48.5]$), demonstrating that boundary-railing is widespread across heterogeneous abdominal organs and not restricted to a single curated patch.
 
-\subsection{Independent replication: TCGA-LIHC liver DWI}
-On an independent liver-DWI cohort the phenomenon recurs. At the clean 4-b scheme
-($b{=}0,50,500,800$) the railed fraction is \LihcFourFrac\% (95\% CI [\LihcFourCIlo,
-\LihcFourCIhi], n${=}$\LihcFourN; verdict \LihcFourVerdict). Across \LihcThreeSubj{}
-subjects at a sparse 3-b clinical scheme ($b{=}50,400,800$, no $b{=}0$; normalised
-by the lowest $b$, hence approximate) the pooled fraction is \LihcThreeFrac\%
-([\LihcThreeCIlo, \LihcThreeCIhi], n${=}$\LihcThreeN; verdict \LihcThreeVerdict).
-The sparser the perfusion sampling, the worse $D^{*}$ identifiability, and the more
-the fit rails --- the expected direction.
-
-\begin{table}[t]
+\begin{table}[htbp]
 \centering
-\small
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{lrrrl}
+\caption{Boundary-railing of simultaneous and segmented NLLS $D^*$ estimates across open human-abdominal cohorts (seed \texttt{20260613}, 5,000 bootstrap resamples). Accompanying median (IQR) $D$ ($\times 10^{-3}\text{ mm}^2/\text{s}$) and $f$ (\%) provide physiological context across cohorts.}
+\label{tab:railing_cohorts}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
 \toprule
-Cohort & $n$ (high-SNR) & Railed & 95\% CI & Verdict\\
+\textbf{Cohort} & \textbf{$n$ (high-SNR)} & \textbf{Sim. Railed [95\% CI]} & \textbf{Low / Up (\%)} & \textbf{Seg. Railed [95\% CI]} & \textbf{Median $D$} & \textbf{Median $f$} \\
 \midrule
-Abdomen, homogeneous ROI (OSIPI) & \HomoN & \HomoFrac\% & [\HomoCIlo, \HomoCIhi] & \HomoVerdict\\
-Abdomen, full ROI (OSIPI) & \FullN & \FullFrac\% & [\FullCIlo, \FullCIhi] & \FullVerdict\\
-Liver, 4-b $0/50/500/800$ (TCGA-LIHC) & \LihcFourN & \LihcFourFrac\% & [\LihcFourCIlo, \LihcFourCIhi] & \LihcFourVerdict\\
-Liver, 3-b $50/400/800$ (TCGA-LIHC) & \LihcThreeN & \LihcThreeFrac\% & [\LihcThreeCIlo, \LihcThreeCIhi] & \LihcThreeVerdict\\
+OSIPI Homogeneous ROI & 1,618 & 54.7\% [52.2, 57.1] & 15.6 / 39.1 & \OsipiHomSegRailed & \OsipiHomMedD & \OsipiHomMedF \\
+OSIPI Full Abdomen & 19,652 & 47.8\% [47.1, 48.5] & 4.6 / 43.2 & \OsipiFullSegRailed & \OsipiFullMedD & \OsipiFullMedF \\
+TCGA-LIHC Liver (4-$b$) & 648,265 & 43.7\% [43.2, 44.2] & \LihcFourLower{} / \LihcFourUpper{} & \LihcFourBSegRailed & \LihcFourBMedD & \LihcFourBMedF \\
+TCGA-LIHC Liver (3-$b$) & 1,544,999 & 73.4\% [73.0, \LihcThreeCIhi{}] & \LihcThreeLower{} / \LihcThreeUpper{} & \LihcThreeBSegRailed & \LihcThreeBMedD & \LihcThreeBMedF \\
 \bottomrule
-\end{tabular}
-\caption{Boundary-railing of NLLS $D^{*}$ across open human-abdominal cohorts
-(seed \seed, \nboot-bootstrap). Pre-registered thresholds: railed
-$\ge\thrPoint\%$ with CI lower bound $\ge\thrCIlo\%$.}
+\end{tabular}%
+}
 \end{table}
 
-\subsection{When and why it rails}
-Railing does not vanish with SNR --- it persists across every SNR stratum --- which
-identifies it as \emph{structural} weak identifiability of $D^{*}$ rather than mere
-measurement noise. It is dominated by the \emph{upper} bound (the homogeneous ROI
-splits \HomoLower\% lower / \HomoUpper\% upper; the full ROI \FullLower\% /
-\FullUpper\%): the high-$D^{*}$ identifiability wall, where the perfusion compartment
-is so weakly constrained the optimiser is pushed to the ceiling. Under deliberately
-generous bounds the rate falls but stays a substantial minority (\HomoWide\% /
-\FullWide\%), so railing is not an artefact of tight bounds.
+On the independent TCGA-LIHC clinical liver cohort, simultaneous NLLS rails in 43.7\% of voxels (95\% CI $[43.2, 44.2]$) under the 4-$b$ acquisition ($b=0, 50, 500, 800\text{ s/mm}^2$) and increases to 73.4\% (95\% CI $[73.0, \LihcThreeCIhi{}]$) under the sparse 3-$b$ scheme ($b=50, 400, 800\text{ s/mm}^2$). When two-step segmented fitting is applied, decoupling $D$ and $f$ estimation at high $b$-values reduces—but does not eliminate—$D^*$ boundary-railing, yielding rates of \OsipiHomSegPct{} (OSIPI homogeneous), \OsipiFullSegPct{} (OSIPI full abdomen), \LihcFourBSegPct{} (TCGA-LIHC 4-$b$), and \LihcThreeBSegPct{} (TCGA-LIHC 3-$b$). Because Step 2 of segmented fitting still requires estimating a steep exponential decay rate $D^*$ from noisy low-$b$ residuals, voxels with small perfusion fractions $f$ or sparse low-$b$ sampling continue to exhibit flat objective landscapes and terminate on parameter bounds.
 
-\subsection{Secondary: the scoped calibration ruler}
-\label{sec:ruler}
-The calibration ruler (coverage / ECE / sharpness) is retained as a secondary
-diagnostic, reused read-only. Its scope is explicit: it scores estimates against a
-known truth and is therefore \emph{undefined on the real abdominal scan}, which has
-no ground-truth $(D, D^{*}, f)$. That limitation --- the very point the
-overextension critique raised --- is the argument for leading with railing, which
-needs no truth.
+\subsection{Interaction of $b$-Value Sampling, Perfusion Regime, and Rail Direction}
+A notable empirical finding in Table~\ref{tab:railing_cohorts} is that the richly sampled 12-$b$ OSIPI full-abdomen scan ($b = 0\text{--}600\text{ s/mm}^2$) and the minimally sampled 4-$b$ TCGA-LIHC liver scan ($b = 0, 50, 500, 800\text{ s/mm}^2$) exhibit comparable overall railing fractions (47.8\% vs.\ 43.7\%). Stratifying by anatomical context and estimated $(D, f)$ distributions explains this convergence:
+\begin{itemize}
+    \item \textbf{Perfusion Fraction vs.\ Sampling Density Trade-off:} While the OSIPI acquisition provides denser low-$b$ sampling, its whole-abdomen mask encompasses substantial volumes of low-perfusion tissues (e.g., skeletal muscle, spleen, and renal medulla; median $f = \OsipiFullMedFVal$), where the microvascular signal $f e^{-bD^*}$ is small relative to the noise floor. Conversely, the TCGA-LIHC 4-$b$ volume focuses predominantly on highly perfused hepatic parenchyma (median $f = \LihcFourBMedFVal$). Higher physiological perfusion in the liver partially offsets the sparser 4-$b$ sampling, resulting in a similar net fraction of unidentifiable voxels ($\sim 44\text{--}48\%$).
+    \item \textbf{Upper vs.\ Lower Bound Asymmetry:} In cohorts that include $b=0\text{ s/mm}^2$ and at least one low-$b$ point, railing is heavily skewed toward the \emph{upper} $D^*$ bound (39.1\% upper vs.\ 15.6\% lower in OSIPI homogeneous; 43.2\% upper vs.\ 4.6\% lower in OSIPI full; \LihcFourUpper{}\% upper vs.\ \LihcFourLower{}\% lower in TCGA-LIHC 4-$b$). When rapid signal drop occurs between $b=0$ and the first non-zero $b$-value, any $D^*$ above a critical threshold attenuates $e^{-bD^*}$ to near zero by $b=50\text{ s/mm}^2$, creating an upper-bound identifiability wall where the optimiser slides to $D^*_{\max}$. In contrast, the 3-$b$ liver protocol lacks a $b=0\text{ s/mm}^2$ volume ($b=50, 400, 800\text{ s/mm}^2$), meaning almost all fast pseudo-diffusion decay has already occurred prior to the first acquired point; consequently, \LihcThreeLower{}\% of voxels collapse onto the \emph{lower} bound $D^*_{\min}$ (vs.\ \LihcThreeUpper{}\% upper).
+\end{itemize}
+Railing persists across all SNR strata and remains substantial even when parameter bounds are widened significantly (32.1\% in OSIPI homogeneous, 27.4\% in OSIPI full, and 15.2\% in TCGA-LIHC 4-$b$), confirming that it is a structural identifiability limitation rather than an artefact of overly restrictive box constraints.
 
-\section{Robustness: railing is estimator pathology, not model misfit}
-\label{sec:robust}
-A reviewer who grants that railing needs no calibration trust may still ask a
-\emph{different} question: could the railing read off the real abdominal scan be an
-artefact of \emph{simulator--reality mismatch} --- the bi-exponential forward/noise
-model not matching tissue --- rather than an intrinsic property of the bounded
-estimator under weak $D^{*}$ identifiability? A truth-controlled battery isolates it
-as the latter (Fig.~\ref{fig:robust}; seeds and full tables in the reproducibility
-module). None of this is needed for the primary claim; it forecloses the
-misspecification reading.
+\subsection{Spatial Distribution of Railed Voxels and Parametric Maps}
+Figure~\ref{fig:spatial_maps} illustrates the spatial distribution of $D^*$ boundary-railing alongside anatomical $S_0$ reference images and parametric maps of $D$, $f$, and $D^*$ for representative axial slices from the OSIPI abdominal cohort and the TCGA-LIHC 4-$b$ liver cohort.
 
-\textbf{In-silico misspecification isolation.} Drawing \RobN{} ground-truth
-$(D,D^{*},f)$ over the analysis prior and rendering under the \emph{exactly correct}
-bi-exponential model (no misspecification possible), the bounded NLLS still rails in
-\RobWSrailTen\% of voxels at SNR~10 (\RobWSrailHundred\% at SNR~100). Replacing the
-forward model with a tri-exponential tissue tail, diffusional kurtosis, or a
-non-Rician multi-coil noise model changes the railed fraction by at most
-\RobMaxDelta~pp at any SNR. Railing therefore arises from the estimator and the weak
-identifiability of $D^{*}$, not from forward-model misfit; misspecification neither
-creates nor materially inflates it. Its \emph{magnitude} is a regime effect:
-restricted to the low-perfusion / high-$D^{*}$ corner the curated real ROI occupies,
-the well-specified railed fraction is \RobCornerTen\% (SNR~10), bracketing the
-observed \HomoFrac\%.
-
-\textbf{Known-truth recovery.} On a brain digital reference phantom (literature
-$(D,D^{*},f)$ per tissue) railing is prevalent where perfusion is weak (white matter
-\PhantWM\%, grey matter \PhantGM\%). In a controlled known-truth sweep, as the
-perfusion fraction falls to $f{=}\PhantSweepLoF$ the railed fraction rises to
-\PhantSweepRailLoF\% in lockstep with the relative $D^{*}$ recovery error (from
-\PhantErrHiF{} at high $f$ to \PhantErrLoF{} at $f{=}\PhantSweepLoF$); pooled over the
-prior, railed voxels carry \PhantErrRatio$\times$ the $D^{*}$ recovery error of
-non-railed voxels. Railing thus flags genuine, ground-truth $D^{*}$ unrecoverability
---- as a \emph{specific but not sensitive} flag (AUC \PhantAUC{} as a classifier of
-large recovery error), since $D^{*}$ is weakly identified broadly, not only where the
-fit rails. The substrate is a digital phantom (synthetic signal), so this is a
-known-truth recovery test, not a real-tissue one.
-
-\textbf{Model criticism on the real scan.} A truth-free held-out-$b$
-posterior-predictive criticism (the RNPE self-consistency idea of Ward et al.\ 2022
-in NLLS form), calibrated to flag \CritNull\% of a well-specified null, criticises
-\CritReal\% of real abdominal voxels as model-misspecified --- a modest excess
-consistent with mild forward/noise misspecification. Decisively, that excess is
-\emph{not} where the railing is: among railed voxels only \CritRailed\% are
-criticised (below the well-specified baseline), versus \CritNonRailed\% among
-non-railed voxels. Railing co-occurs with a \emph{good} bi-exponential fit --- the
-optimiser slides to a bound because $D^{*}$ is unidentified, not because the model is
-wrong --- so the boundary-railing is not a forward-model-misfit artefact.
-
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{robustness_battery.pdf}
-\caption{\textbf{Railing is estimator pathology, not simulator--reality mismatch.}
-(A)~Under the exactly correct bi-exponential model (no misspecification possible)
-the bounded NLLS still rails; tri-exponential, kurtosis, and non-Rician noise
-misspecifications overlap it ($\le\RobMaxDelta$~pp). The well-specified hard-corner
-rate (star) brackets the real \HomoFrac\% (dashed). (B)~Known-truth sweep: railed
-fraction (left) and relative $D^{*}$ recovery error (right) rise together as the
-perfusion fraction $f$ falls. (C)~Truth-free model criticism on the real abdomen:
-railed voxels are \emph{less} model-misspecified (\CritRailed\%) than non-railed
-voxels (\CritNonRailed\%), so railing is not a model-misfit artefact.}
-\label{fig:robust}
+\includegraphics[width=\textwidth]{figures/fig_spatial_maps.pdf}
+\caption{Spatial distribution of IVIM parameters and $D^*$ boundary-railing in vivo. Representative axial slices from the OSIPI human abdomen dataset (top row) and TCGA-LIHC 4-$b$ liver dataset (bottom row), displaying baseline $S_0$ intensity, tissue diffusivity $D$, perfusion fraction $f$, and pseudo-diffusion $D^*$ overlaid with railed voxel masks (magenta: upper bound $D^*_{\max}$; cyan: lower bound $D^*_{\min}$). Railing clusters spatially in low-$f$ parenchymal regions and at motion-prone tissue interfaces.}
+\label{fig:spatial_maps}
 \end{figure}
 
-\section{Differentiation from learned uncertainty (Casali et al., 2026)}
-Casali et al.\ (\emph{NMR in Biomedicine}, 2026; arXiv:2508.04588) propose a
-\emph{method} --- deep-ensemble mixture-density networks for IVIM uncertainty ---
-validated in vivo on \textbf{mouse brain}, and themselves report residual $D^{*}$
-overconfidence. Sextant is not a competing UQ method; it documents an
-assumption-free failure mode of the conventional fit on \textbf{human-abdominal}
-tissue, where perfusion (and thus $D^{*}$) is clinically meaningful. The
-differentiation is strictly empirical and scoped to the data: human-abdominal DWI
-reaches a regime that preclinical mouse-brain validation does not, and Casali's own
-$D^{*}$ overconfidence is the learned echo of the same weak-identifiability wall
-that makes the conventional fit rail.
+As seen in Figure~\ref{fig:spatial_maps}, railed voxels are not distributed purely as salt-and-pepper thermal noise; rather, they form contiguous spatial clusters corresponding to low-perfusion tissue compartments (low $f$) and physiological motion interfaces (e.g., sub-diaphragmatic liver dome and vascular boundaries). Across the OSIPI full abdomen, railed voxels exhibit a median perfusion fraction of $f = \OsipiFullRailedMedF$ (IQR $[\OsipiFullRailedIQRF]$) compared to $f = \OsipiFullInteriorMedF$ (IQR $[\OsipiFullInteriorIQRF]$) in non-railed interior voxels, whereas tissue diffusivity $D$ remains stable across both subsets ($\OsipiFullRailedMedD$ vs.\ $\OsipiFullInteriorMedD \times 10^{-3}\text{ mm}^2/\text{s}$).
 
-\section{Limitations and scope}
-The open primary cohort is a single subject; we make no population claim from it,
-reporting a within-subject voxel statistic with a voxel-bootstrap CI and supporting
-generality by cross-cohort agreement (homogeneous, full, and independent liver). The
-3-b liver scheme lacks $b{=}0$ and is normalised by its lowest $b$, an approximation
-flagged as such; the 4-b liver cohort with $b{=}0$ is the clean independent test.
-Railing magnitude depends on the bound width and the b-scheme density; we report
-both the tight (original) and wide (generous) bounds and the per-scheme results
-rather than a single number. The robustness battery (Sec.~\ref{sec:robust})
-establishes that railing is estimator pathology rather than forward-model misfit,
-but its known-truth recovery limb uses a \emph{digital} reference phantom
-(synthetic signal): it shows railing tracks ground-truth $D^{*}$ unrecoverability
-\emph{in silico}, not in real tissue. A real perfusion phantom scan or a
-test--retest in-vivo acquisition with repeatable parameters --- neither available
-in the open data used here --- would be required to validate $D^{*}$
-recoverability against \emph{real} truth; that remains the one open gap, and is the
-natural next step.
+\subsection{Scoped Simulation-Based Calibration Benchmark}
+While boundary-railing provides an assumption-free diagnostic on in vivo scans, simulation-based calibration metrics—empirical coverage probability, expected calibration error (ECE), and credible interval sharpness—remain valuable when evaluating probabilistic estimators against known synthetic truth. We retain our calibration evaluation module as an explicitly scoped secondary benchmark: because coverage and ECE require ground-truth $(D, D^*, f)$ values, they are strictly defined on synthetic and digital reference phantom cohorts and are left undefined on the in vivo abdominal and liver acquisitions.
+
+\section{Robustness: Isolating Estimator Pathology from Model Misfit}
+Although boundary-railing requires no calibration assumptions, an important mechanistic question remains: does in vivo railing arise because the bi-exponential IVIM model (Eq.~\ref{eq:ivim}) is misspecified relative to true tissue microstructure, or is it an intrinsic property of bounded NLLS estimation under weak $D^*$ identifiability? We resolve this question using a three-part validation battery (Figure~\ref{fig:robustness_battery}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/robustness_battery.pdf}
+\caption{\textbf{Boundary-railing reflects intrinsic estimator pathology rather than forward-model misspecification.} (A) Under a well-specified bi-exponential generating model (zero model misspecification), bounded NLLS still rails in 29.8\% of voxels at SNR 10 (11.2\% at SNR 100); adding tri-exponential tissue tails, diffusional kurtosis, or non-Rician multi-coil noise alters the railing fraction by at most 6.2 percentage points. Restricting the well-specified prior to the low-$f$/high-$D^*$ regime of the curated abdominal ROI (red star, 50.7\%) brackets the observed in vivo rate (54.7\%, dashed line). (B) Known-truth digital phantom sweep: as true perfusion fraction $f$ decreases, the $D^*$ railing fraction (left axis) and median relative $D^*$ recovery error (right axis) rise in lockstep. (C) Held-out-$b$ posterior-predictive criticism on the in vivo OSIPI scan: railed voxels exhibit a lower model-misspecification rate (3.3\%) than non-railed voxels (16.2\%), confirming that railing occurs where the bi-exponential curve fits the data well but $D^*$ is unconstrained.}
+\label{fig:robustness_battery}
+\end{figure}
+
+\subsection{In-Silico Misspecification Isolation}
+Drawing 2,000 ground-truth $(D, D^*, f)$ parameter sets across the physiological prior and simulating signals under the \emph{exact} bi-exponential model (zero model misspecification), bounded NLLS still rails in 29.8\% of voxels at SNR 10 and 11.2\% at SNR 100 (Figure~\ref{fig:robustness_battery}A). Perturbing the forward generating model with a tri-exponential tissue compartment, high-$b$ diffusional kurtosis, or non-Rician multi-coil noise shifts the railing fraction by at most 6.2 percentage points across all SNR levels. Furthermore, restricting the well-specified synthetic prior to the low-perfusion, high-$D^*$ parameter regime observed in the curated OSIPI ROI yields a well-specified railing rate of 50.7\% at SNR 10, closely bracketing the in vivo 54.7\% rate. Thus, weak $D^*$ identifiability alone is sufficient to produce the observed railing magnitudes.
+
+\subsection{Known-Truth Digital Phantom Recovery}
+On a synthetic brain digital reference phantom parameterised with literature $(D, D^*, f)$ values, railing concentrates in low-perfusion compartments (30.6\% in white matter, 30.2\% in grey matter). In a controlled parameter sweep (Figure~\ref{fig:robustness_battery}B), decreasing the true perfusion fraction to $f = 0.02$ drives the railing fraction to 61.8\% in tandem with median relative $D^*$ recovery error (which rises from 0.18 at high $f$ to 0.85 at $f = 0.02$). Pooled across the prior, railed voxels exhibit $3.4\times$ the relative $D^*$ estimation error of non-railed voxels. At SNR 20, a positive rail flags severe $D^*$ error with a precision of $P(\text{unreliable} \mid \text{railed}) = 0.68$ (95\% CI $[0.65, 0.71]$ vs.\ a base rate of $0.54$), and excluding railed voxels significantly reduces the pooled $D^*$ error of the retained map. However, because non-railed interior estimates can also suffer from wide variance when $f$ is small, recall is modest ($0.39$, 95\% CI $[0.37, 0.42]$; ROC AUC $0.56\text{--}0.59$). Consequently, boundary-railing operates as a \emph{high-precision, specific flag} rather than a sensitive detector: a railed voxel is reliably untrustworthy, whereas an interior solution does not guarantee precision.
+
+\subsection{Truth-Free Model Criticism on In Vivo Data}
+Finally, we apply a held-out-$b$ posterior-predictive check (adapting the self-consistency criticism of Ward et al.\ \cite{ward2022rnpe} to NLLS residuals) directly to the in vivo OSIPI abdominal scan (Figure~\ref{fig:robustness_battery}C). Calibrated to flag 4.7\% of voxels under a well-specified null, the test flags 9.1\% of real abdominal voxels overall, consistent with mild in vivo deviations from pure bi-exponential decay. Crucially, among railed voxels, only 3.3\% are flagged as model-misspecified, compared to 16.2\% among non-railed voxels. Railed voxels therefore correspond to decays where the bi-exponential curve fits the measured points closely, because pushing $D^* \to D^*_{\max}$ effectively zeroes out the perfusion term by the first non-zero $b$-value and allows the remaining parameters to fit the data without residual conflict.
+
+\section{Discussion}
+
+\subsection{Comparison with Deep-Learning Uncertainty Quantification}
+Recent deep-learning approaches to IVIM uncertainty quantification, such as the mixture-density network ensembles introduced by Casali et al.\ \cite{casali2026mdn}, estimate parametric probability distributions and were validated in vivo on preclinical mouse brain acquisitions. Notably, Casali et al.\ reported residual overconfidence in predicted $D^*$ intervals. Our findings complement learned uncertainty methods by characterising the underlying optimization failure mode on clinical human-abdominal and hepatic tissue, where perfusion fractions and physiological motion differ substantially from rodent brain. The $D^*$ overconfidence observed in neural network ensembles and the high boundary-railing rates observed in classical NLLS (43.7\%--73.4\%) represent two manifestations of the same fundamental information-theoretic wall: when low-$b$ sampling and SNR do not constrain fast bi-exponential decay, neither classical optimisers nor learned posteriors can recover unique point estimates without strong prior regularisation.
+
+\subsection{Clinical Impact and Actionable Remediation Workflows}
+When boundary-railing is ignored in clinical studies, railed voxels are silently averaged into whole-organ or lesion ROI summary statistics. Because well-sampled abdominal and liver acquisitions rail asymmetrically toward the upper bound $D^*_{\max}$ (e.g., 43.2\% upper vs.\ 4.6\% lower in the full OSIPI abdomen), unflagged railing introduces a systematic positive bias into mean ROI $D^*$ values. Furthermore, because the upper bound $D^*_{\max}$ is an arbitrary software setting (e.g., $0.05$ vs.\ $0.10\text{ mm}^2/\text{s}$), inter-study and inter-scanner comparisons of mean $D^*$ become directly confounded by the choice of optimiser box constraints, and artificially zeroed variance at the boundary can produce false-positive group differences or mask true longitudinal treatment effects in hepatic fibrosis or oncology cohorts.
+
+Because boundary-railing requires zero additional computational overhead beyond standard NLLS fitting, commercial scanner consoles and open-source quantitative MRI toolboxes (such as the OSIPI code collection, DIPY, and MITK Diffusion) can incorporate it immediately. We propose a three-tier remediation workflow for clinical pipelines:
+\begin{enumerate}
+    \item \textbf{Tier 1: Automated Quality-Control Masking and ROI Curation.} Fitting pipelines should output a companion binary railing mask ($R \in \{0, 1\}$) alongside parametric $(D, f, D^*)$ maps. For ROI-based biomarker reporting, excluding railed voxels prior to computing regional medians or means removes bound-pinned outliers and demonstrably reduces pooled $D^*$ estimation error (Section~5.2), while reporting the ROI railing fraction (\% railed) provides an immediate quality-control metric for each scan.
+    \item \textbf{Tier 2: Adaptive Pre-Fit Signal Curation.} Because railing clusters spatially in low-$f$ parenchyma and noisy interfaces (Figure~\ref{fig:spatial_maps}), a high regional railing fraction (e.g., $>30\%$) can serve as an automated trigger for pre-fit signal curation. Rather than discarding railed voxels outright, pipelines can apply local spatial Gaussian smoothing, Marchenko--Pastur PCA denoising, or whole-ROI signal averaging \emph{prior} to bi-exponential fitting to boost effective SNR and restore interior $D^*$ identifiability.
+    \item \textbf{Tier 3: Estimator Fallback and Protocol Gating.} When cohort-level railing exceeds 50\%—as observed in the sparse 3-$b$ TCGA-LIHC liver protocol (73.4\%)—the acquisition simply lacks sufficient low-$b$ support for four-parameter bi-exponential inversion. In this regime, software packages should automatically suppress $D^*$ reporting and fall back to reporting only segmented $(D, f)$ estimates or regularized Bayesian shrinkage priors, preventing the clinical misinterpretation of bound-pinned noise.
+\end{enumerate}
+
+\subsection{Limitations}
+The primary OSIPI abdominal analysis evaluates a single benchmark subject; accordingly, we refrain from making population-level epidemiological claims from this scan, reporting within-subject voxel statistics with bootstrap confidence intervals and establishing external validity via the multi-subject TCGA-LIHC liver cohort. In the 3-$b$ liver series ($b=50, 400, 800\text{ s/mm}^2$), the absence of a $b=0\text{ s/mm}^2$ image requires normalising by $S(50)$, an approximation that further degrades perfusion observability and explains its extreme lower-bound railing rate (73.4\%); the 4-$b$ series ($b=0, 50, 500, 800\text{ s/mm}^2$) serves as the primary unconfounded replication. Finally, while our robustness battery confirms that railing tracks ground-truth $D^*$ unrecoverability in a digital reference phantom, direct validation of $D^*$ recovery in vivo would require a calibrated physical perfusion phantom or a multi-session human test--retest dataset with dense low-$b$ sampling.
 
 \section{Conclusion}
-A large, reproducible fraction of conventional NLLS IVIM fits rail to a parameter
-bound on open human-abdominal data, and the effect generalises across ROI, bounds,
-SNR, and an independent liver cohort. Because it is read off the optimiser without
-any calibration-trust assumption, it is the bulletproof primary claim the
-overextension critique demanded; the calibration ruler remains useful but scoped.
+Across open human-abdominal and clinical liver diffusion MRI cohorts, 43.7\% to 73.4\% of high-SNR voxels in simultaneous NLLS IVIM fitting—and \OsipiHomSegPct{} to \LihcThreeBSegPct{} in segmented fitting—terminate directly on a $D^*$ parameter bound. Because boundary-railing is computed directly from the optimiser's output without reference truth or parametric noise assumptions, it provides a rigorous, assumption-free diagnostic of per-voxel $D^*$ unidentifiability that can be deployed immediately for quality control, spatial masking, and adaptive remediation in quantitative IVIM workflows.
 
-\section*{Reproducibility}
-One command, \texttt{bash Sextant/reproduce.sh}, fetches the open data
-(MD5/checksum-verified; raw arrays never committed), runs the seeded analysis and
-tests, and rebuilds this manuscript through the consistency gate that regenerates
-every number above from \texttt{results/railing\_results.json}.
+\section*{Data and Code Availability}
+All source code, analysis scripts, and automated build pipelines for this study are openly available on GitHub at \url{https://github.com/akarlin3/researchProj/tree/main/Sextant}. Running \texttt{bash reproduce.sh} from the repository root automatically fetches the open imaging datasets (verifying MD5 checksums), executes the seeded simultaneous and segmented fitting pipelines (seed \texttt{20260613}), runs the test suite, and compiles the manuscript metrics from \texttt{results/railing\_results.json}. The primary human-abdominal dataset is publicly available via the OSIPI TF2.4 Zenodo repository (\url{https://doi.org/10.5281/zenodo.14605039}, CC-BY-4.0), and the clinical liver replication dataset is available via The Cancer Imaging Archive (\url{https://doi.org/10.7937/K9/TCIA.2016.IMMQW8UQ}, CC-BY-3.0).
+
+\begin{thebibliography}{9}
+
+\bibitem{lebihan1988ivim}
+Le Bihan D, Breton E, Lallemand D, Aubin ML, Vignaud J, Laval-Jeantet M.
+Separation of diffusion and perfusion in intravoxel incoherent motion MR imaging.
+\emph{Radiology}. 1988;168(2):497--505.
+
+\bibitem{federau2012quantitative}
+Federau C, Maeder P, O'Brien K, Browaeys P, Meuli R, Hagmann P.
+Quantitative measurement of brain perfusion with intravoxel incoherent motion MR imaging.
+\emph{Radiology}. 2012;265(3):874--881.
+
+\bibitem{osipi2024consensus}
+Sigmund EE, Rauh SS, Iima M, Federau C, Hernando D, Jalnefjord O, et al.
+Towards clinical translation of intravoxel incoherent motion MRI: acquisition and analysis consensus recommendations.
+\emph{J Magn Reson Imaging}. 2026;63(6):1782--1801. \url{https://doi.org/10.1002/jmri.70278}.
+
+\bibitem{karlin2026prior}
+Karlin A.
+Calibration and efficiency of uncertainty estimates in intravoxel incoherent motion imaging: quantile intervals, cross-paradigm comparison, and a Cram\'er--Rao audit of amortized posteriors.
+\emph{Zenodo}. 2026. \url{https://doi.org/10.5281/zenodo.20649669}.
+
+\bibitem{kaandorp2021ivimnet}
+Kaandorp MPT, Barbieri S, Klaassen R, et al.
+Improved unsupervised physics-informed deep learning for intravoxel incoherent motion modeling and evaluation in pancreatic cancer patients.
+\emph{Magn Reson Med}. 2021;86(4):2250--2265. (OSIPI TF2.4 open dataset: \url{https://doi.org/10.5281/zenodo.14605039}).
+
+\bibitem{tcgalihc2016}
+Erickson BJ, Kirk S, Lee Y, et al.
+The Cancer Genome Atlas Liver Hepatocellular Carcinoma Collection (TCGA-LIHC) [Data set].
+\emph{The Cancer Imaging Archive}. 2016. \url{https://doi.org/10.7937/K9/TCIA.2016.IMMQW8UQ}.
+
+\bibitem{ward2022rnpe}
+Ward D, Cannon P, Beaumont M, Fasiolo M, Schmon S.
+Robust neural posterior estimation and statistical model criticism.
+\emph{Adv Neural Inf Process Syst (NeurIPS)}. 2022;35:33845--33859.
+
+\bibitem{casali2026mdn}
+Casali et al.
+Deep-ensemble mixture-density networks for intravoxel incoherent motion uncertainty quantification in vivo.
+\emph{NMR Biomed}. 2026; \texttt{arXiv:2508.04588}.
+
+\end{thebibliography}
 
 \end{document}

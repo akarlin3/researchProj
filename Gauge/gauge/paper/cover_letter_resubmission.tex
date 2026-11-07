@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+\newcommand{\Dstar}{D^{*}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\band}[2]{{\scriptsize\,$[#1,\,#2]$}}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+\noindent November 6, 2026
+
+\medskip
+\noindent Dear Prof.\ Jezzard and Dr.\ Huang,
+
+\medskip
+Please find enclosed the substantially revised Research Article, \textbf{``Distribution-Free Conformal Uncertainty Calibration for IVIM Parameter Maps: Characterizing High-$\Dstar$ Conditional Coverage Limits in Single- and Multi-Echo Acquisitions''} (referencing original Manuscript ID: \textbf{\#MRM-26-27122}), for reconsideration at \emph{Magnetic Resonance in Medicine}. As requested in your decision letter, the revised manuscript is submitted without revision markings, and a separate point-by-point response to the Editors and Referees (\texttt{response\_to\_reviewers.pdf}) is provided as supplemental material for review.
+
+I am grateful to you and the two referees for the thorough, constructive critique of the initial submission and the invitation to resubmit. In response to your guidance and the comments from Referees~1 and~2, I have substantially expanded the experimental scope, grounded the high-$\Dstar$ identifiability analysis directly in 1D vs.\ 2D multi-echo MR relaxation-diffusion biophysics, added new statistical diagnostics and hyperparameter documentation, and reframed the manuscript's title and narrative. All new experiments are deterministic from seed \texttt{20260613}, integrated into the 16-seed evaluation harness (\texttt{gauge/multiseed.py}), and verified by our automated consistency gate (\texttt{gauge/paper/consistency.py}, \texttt{GATE 3: PASS}) and test suite (\texttt{110 passed}).
+
+The major revisions made in response to the Editors and Referees are summarized below:
+
+\begin{enumerate}[leftmargin=18pt,itemsep=4pt]
+  \item \textbf{2D Multi-Echo Diffusion-Relaxometry ($S(b,\mathrm{TE})$) Simulation, 2D Fisher Information, and Acquisition Comparison (Deputy Editor and Referee~2, Comments~1--2; Sec.~3 Eq.~(2), Sec.~4.5, Table~4, and Fig.~5):}
+  Addressing Referee~2's primary MR physics critique, we extended the forward model and Fisher information analysis to a 2D compartment-specific $T_2$-weighted multi-echo IVIM acquisition, $S(b,\mathrm{TE}) = S_0[f\,e^{-\mathrm{TE}/T_{2,\text{blood}}}e^{-b\Dstar} + (1-f)\,e^{-\mathrm{TE}/T_{2,\text{tissue}}}e^{-bD}]$, using abdominal relaxation constants ($T_{2,\text{tissue}}=50\unit{ms}$, $T_{2,\text{blood}}=150\unit{ms}$, plus a harder $2{:}1$ sensitivity check at $T_{2,\text{blood}}=100\unit{ms}$). Whereas 1D $b$-only schemes (\texttt{clinical} 11-$b$, \texttt{CRLB-optimal} 11-$b$, and \texttt{dense} 22-$b$) cannot reduce the high-$\Dstar$ resolution ratio $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ below unity ($1.24$\band{1.17}{1.37}, $1.03$\band{0.97}{1.16}, and $1.11$\band{1.05}{1.21} across 16 seeds), an \textbf{equal-budget 22-measurement 2D design} (\texttt{joint-(b,TE) (22: 11bx2TE)}, $\mathrm{TE}\in\{45,90\}\unit{ms}$) exploits compartment $T_2$ separation to anchor $f$ along the echo-time axis, reducing $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ by \textbf{$-41.5\%$} vs.\ equal-budget 1D dense ($1.06\to 0.62$ on seed \texttt{20260613}; 16-seed mean $0.64$\band{0.60}{0.70}; \textbf{$-50.3\%$} vs.\ 1D clinical), and a 33-measurement 3-echo design ($11b\times 3\mathrm{TE}$) reduces it by \textbf{$-50.2\%$} to $0.53$ (16-seed mean $0.55$\band{0.51}{0.59}). Correspondingly, CQR high-$\Dstar$ conditional coverage rises to $0.874$ (22-measurement 2D) and $0.882$ (33-measurement 2D; 16-seed mean $0.849$) and reaches \textbf{nominal coverage ($0.898$ and $0.904$)} at moderate-to-high SNR ($\ge 20$) and perfusion fraction ($f\ge 0.15$), isolating the residual deficit to the low-SNR ($\mathrm{SNR}=10$) / low-$f$ ($f<0.15$) Rician noise floor.
+
+  \item \textbf{Reframed Title, Narrative, and Theoretical Distinctions Citing Barber et al.\ (2021) (Deputy Editor, Referee~1 Comments~1--2, Referee~2; Title, Abstract, Secs.~1--8):}
+  We revised the Title and reframed the Abstract, Introduction, Results, Discussion, and Conclusions to avoid claiming an unconditional biophysical ``identifiability wall.'' We now explicitly distinguish between (i)~finite-sample \emph{marginal} conformal coverage (guaranteed under exchangeability), (ii)~\emph{latent subgroup conditional coverage} (which distribution-free conformal prediction cannot guarantee without observable separability, citing Barber, Cand\`es, Ramdas, \& Tibshirani, \emph{Information and Inference}, 2021), and (iii)~\emph{local parameter identifiability} for unbiased estimation (characterized via the CRLB diagnostic).
+
+  \item \textbf{Direct Observable High-$\Dstar$ Regime Classifiers (Referee~1, Comment~3; Sec.~3, Sec.~4.3, Table~S1, and Fig.~3):}
+  We trained two explicit probabilistic binary classifiers (\texttt{HGB-Classifier} and a 2-layer $64\times 64$ \texttt{MLP-Classifier}) directly on $[S(b)/S_0,\mathrm{SNR}]\in\mathbb{R}^{12}$ to predict membership in the true high-$\Dstar$ tercile ($\Dstar\in[70,100]\times 10^{-3}\unit{mm^2/s}$). Across 16 seeds, \texttt{HGB-Classifier} and \texttt{MLP-Classifier} achieve ROC-AUC of $0.823$\band{0.814}{0.832} and $0.841$\band{0.826}{0.856} (Brier scores $0.163$ and $0.150$) while still misrouting $36.2\%$\band{33.9}{39.7} and $33.7\%$\band{30.5}{36.1} of true high-$\Dstar$ voxels, leaving classifier-routed CQR coverage (\texttt{Mondrian/clf-prob}) at $0.838$\band{0.817}{0.860} marginal and $0.771$\band{0.734}{0.806} worst-SNR.
+
+  \item \textbf{Continuous $\Dstar$ Coverage, Signed Estimation Bias, and Miss-Direction Asymmetry (Referee~1, Comment~4; Sec.~4.2 and Supporting Information Fig.~S2):}
+  We added continuous binned and sliding-window diagnostics across $\Dstar\in[10,100]\times 10^{-3}\unit{mm^2/s}$ (\texttt{figures/continuous\_dstar\_diagnostics.pdf}), demonstrating how regression-to-the-mean ($\mathbb{E}[\hat{\Dstar}-\Dstar]$ shifting from $+32.04/+14.01\times 10^{-3}$ at $[10,20]\times 10^{-3}$ to $-28.44/-20.08\times 10^{-3}\unit{mm^2/s}$ at $[90,100]\times 10^{-3}\unit{mm^2/s}$) causes $100.0\%$ of CQR misses and $98.6\%$ of conformalized-MDN misses in the high-$\Dstar$ tercile to be upper-tail misses ($\Dstar > U(X)$).
+
+  \item \textbf{Complete Hyperparameter Specification (\texttt{Table S1}), Batch Monitor Power Analysis, Neutral Tone Scrub, and Figure Annotation Alignment (Referee~1, Comments~5--8; Sec.~3, Sec.~4.4, Sec.~4.6, Table~3, Table~S1, Figs.~1--9, and Figs.~S1--S5):}
+  We added a complete 13-row architecture and hyperparameter specification table in Supporting Information (\texttt{Table S1}); documented the exact distinction between single-voxel Family-1 ROC-AUC ($0.51$--$0.52$) and the two-sample batch aggregate monitor ($N_{\text{test}}=2500$--$3000$, $\alpha_{\text{monitor}}=0.05$, Hotelling $T^2=104.02$ and $679.42$, $p<10^{-15}$, Family-2 standardized residual $z=+2.24$ and $+3.72$, power vs.\ $N$, and $0.85$ alert threshold crossings); replaced all ``confidence band / CI'' references to 16-seed ranges with ``inter-seed percentile range [5th, 95th]''; consolidated the synthetic stand-in deployment subsection into Supporting Information (\texttt{Supplementary Note S1}); tempered all in-vivo repeatability claims; scrubbed rhetorical phrasing (\emph{``craters,'' ``ruinous,'' ``stop sign,'' ``VERDICT,'' ``wall replicates: True''}) across text and figures; aligned Figure~7D (now Fig.~9D, \texttt{figures/realism\_cohort.pdf}) with the 16-seed mean ($47\%$ gap closed); and synchronized the Zenodo archive DOI (\texttt{10.5281/zenodo.20686273}).
+\end{enumerate}
+
+For full transparency, as disclosed at initial submission, I have a separate, related manuscript under consideration at \emph{Magnetic Resonance in Medicine} [Manuscript ID: MRM-26-27109] concerning the calibration and efficiency of model-based IVIM uncertainty. The two manuscripts address distinct questions and share no results, figures, or tables.
+
+This manuscript is original, has not been published previously, and is not under consideration elsewhere. I am the sole author and declare no competing interests or specific funding.
+
+Thank you very much for your time and consideration of this revised manuscript.
+
+\medskip
+\noindent Sincerely,
+
+\medskip
+\noindent\textbf{Avery Karlin}\\
+Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA\\
+Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA\\
+The Annealing Signet Institute\\
+ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}
+
+\end{document}

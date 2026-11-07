@@ -467,3 +467,173 @@ def crlb_dstar_batch(b, D, Dstar, f, snr, S0=1.0, fix_s0=False):
             except np.linalg.LinAlgError:
                 out[i] = np.inf
     return out
+
+
+# --------------------------------------------------------------------------- #
+# 2D Multi-Echo Diffusion-Relaxometry IVIM Forward Model & Fisher Information
+# (Referee 2 MR physics critique: orthogonal T2 contrast axis S(b, TE)).
+#
+# Standard abdominal 1.5T/3T relaxation constants:
+#   T2_tissue = 50 ms (hepatic/renal parenchyma)
+#   T2_blood  = 150 ms (microvascular blood pool; closer sensitivity check: 100 ms)
+# --------------------------------------------------------------------------- #
+DEFAULT_T2_TISSUE = 50.0
+DEFAULT_T2_BLOOD = 150.0
+CLOSER_T2_BLOOD = 100.0
+DEFAULT_TE_GRID_2 = np.array([45.0, 90.0], dtype=float)
+DEFAULT_TE_GRID_3 = np.array([45.0, 75.0, 110.0], dtype=float)
+
+
+def ivim_signal_2d(b, te, D, Dstar, f, S0=1.0,
+                   T2_tissue=DEFAULT_T2_TISSUE, T2_blood=DEFAULT_T2_BLOOD):
+    """Compartment-specific T2-weighted 2D multi-echo IVIM signal S(b, TE).
+
+    Model:
+        S(b, TE) = S0 * [ f * exp(-TE / T2_blood) * exp(-b * Dstar)
+                        + (1 - f) * exp(-TE / T2_tissue) * exp(-b * D) ]
+
+    Parameters
+    ----------
+    b : float or array, b-values in s/mm^2.
+    te : float or array, echo times TE in ms (same shape as ``b`` or broadcastable).
+    D : tissue diffusion coefficient, mm^2/s.
+    Dstar : pseudo-diffusion coefficient, mm^2/s.
+    f : perfusion fraction in [0, 1].
+    S0 : proton-density reference amplitude.
+    T2_tissue : tissue transverse relaxation time in ms (default 50.0 ms).
+    T2_blood : blood transverse relaxation time in ms (default 150.0 ms).
+    """
+    b = np.asarray(b, dtype=float)
+    te = np.asarray(te, dtype=float)
+    w_b = np.exp(-te / float(T2_blood))
+    w_t = np.exp(-te / float(T2_tissue))
+    return S0 * (f * w_b * np.exp(-b * Dstar) + (1.0 - f) * w_t * np.exp(-b * D))
+
+
+def ivim_reference_signal_2d(te_min, f, S0=1.0,
+                             T2_tissue=DEFAULT_T2_TISSUE,
+                             T2_blood=DEFAULT_T2_BLOOD):
+    """Reference signal S(b=0, TE=TE_min) used to define sigma = S(0, TE_min) / SNR.
+
+    In 1D IVIM acquired at TE = TE_min, T2 weighting at TE_min is absorbed into
+    S0 = 1, so SNR is defined at (b=0, TE=TE_min). Defining the thermal noise SD
+    sigma = S(0, TE_min) / SNR ensures that at the shortest echo time TE_min, the
+    2D acquisition has the exact same b=0 SNR as the 1D acquisition while longer
+    echoes suffer physical T2 attenuation relative to the fixed noise floor sigma.
+    """
+    f = np.asarray(f, dtype=float)
+    w_b0 = np.exp(-float(te_min) / float(T2_blood))
+    w_t0 = np.exp(-float(te_min) / float(T2_tissue))
+    return S0 * (f * w_b0 + (1.0 - f) * w_t0)
+
+
+def ivim_jacobian_2d(b, te, D, Dstar, f, S0=1.0,
+                     T2_tissue=DEFAULT_T2_TISSUE, T2_blood=DEFAULT_T2_BLOOD):
+    """Jacobian J(b, TE) of the 2D multi-echo IVIM signal wrt (D, Dstar, f, S0).
+
+    Returns an ``(n_meas, 4)`` array with columns ordered ``(D, Dstar, f, S0)``:
+
+        dS/dD     = S0 (1-f) exp(-TE/T2_tissue) (-b) exp(-b D)
+        dS/dDstar = S0  f    exp(-TE/T2_blood)  (-b) exp(-b Dstar)
+        dS/df     = S0 (exp(-TE/T2_blood) exp(-b Dstar) - exp(-TE/T2_tissue) exp(-b D))
+        dS/dS0    = f exp(-TE/T2_blood) exp(-b Dstar) + (1-f) exp(-TE/T2_tissue) exp(-b D)
+    """
+    b = np.asarray(b, dtype=float)
+    te = np.asarray(te, dtype=float)
+    w_b = np.exp(-te / float(T2_blood))
+    w_t = np.exp(-te / float(T2_tissue))
+    ed = w_t * np.exp(-b * D)
+    eds = w_b * np.exp(-b * Dstar)
+    dD = S0 * (1.0 - f) * (-b) * ed
+    dDstar = S0 * f * (-b) * eds
+    df = S0 * (eds - ed)
+    dS0 = f * eds + (1.0 - f) * ed
+    return np.stack([dD, dDstar, df, dS0], axis=1)
+
+
+def crlb_2d(b, te, D, Dstar, f, S0=1.0, snr=None, sigma=None,
+            T2_tissue=DEFAULT_T2_TISSUE, T2_blood=DEFAULT_T2_BLOOD,
+            fix_s0=False):
+    """Cramer-Rao lower-bound standard deviations for one 2D (b, TE) IVIM voxel.
+
+    When ``snr`` is given without ``sigma``, the noise scale is defined at
+    (b=0, TE=TE_min): ``sigma = S(0, TE_min) / snr``.
+    """
+    b = np.asarray(b, dtype=float)
+    te = np.asarray(te, dtype=float)
+    if sigma is None:
+        if snr is None:
+            raise ValueError("provide snr or sigma")
+        s_ref = float(ivim_reference_signal_2d(
+            np.min(te), f, S0=S0, T2_tissue=T2_tissue, T2_blood=T2_blood))
+        sigma = s_ref / float(snr)
+    J = ivim_jacobian_2d(b, te, D, Dstar, f, S0=S0,
+                         T2_tissue=T2_tissue, T2_blood=T2_blood)
+    if fix_s0:
+        J = J[:, :3]
+        names = _PARAM_ORDER[:3]
+    else:
+        names = _PARAM_ORDER
+    info = J.T @ J / (sigma * sigma)
+    try:
+        cov = np.linalg.inv(info)
+        var = np.diag(cov)
+    except np.linalg.LinAlgError:
+        var = np.full(len(names), np.inf)
+    out = {}
+    for k, nm in enumerate(names):
+        v = var[k]
+        out[nm] = float(np.sqrt(v)) if np.isfinite(v) and v > 0 else np.inf
+    return out
+
+
+def crlb_dstar_2d_batch(b, te, D, Dstar, f, snr, S0=1.0,
+                        T2_tissue=DEFAULT_T2_TISSUE, T2_blood=DEFAULT_T2_BLOOD,
+                        fix_s0=False):
+    """Vectorized CRLB standard deviation for D* over N voxels under 2D (b, TE) sampling.
+
+    Noise scale is defined at (b=0, TE=TE_min) so ``sigma_i = S_i(0, TE_min) / snr_i``.
+    Returns an ``(N,)`` array of CRLB(D*) std.
+    """
+    b = np.asarray(b, dtype=float)
+    te = np.asarray(te, dtype=float)
+    D = np.asarray(D, dtype=float)
+    Dstar = np.asarray(Dstar, dtype=float)
+    f = np.asarray(f, dtype=float)
+    snr = np.asarray(snr, dtype=float)
+    N = D.shape[0]
+    S0_arr = np.broadcast_to(np.asarray(S0, dtype=float), (N,))
+    s_ref = ivim_reference_signal_2d(
+        np.min(te), f, S0=S0_arr, T2_tissue=T2_tissue, T2_blood=T2_blood)
+    sigma = s_ref / snr
+
+    bb = b[None, :]
+    w_b = np.exp(-te[None, :] / float(T2_blood))
+    w_t = np.exp(-te[None, :] / float(T2_tissue))
+    ed = w_t * np.exp(-bb * D[:, None])                   # (N, n_meas)
+    eds = w_b * np.exp(-bb * Dstar[:, None])              # (N, n_meas)
+    cols = [
+        S0_arr[:, None] * (1.0 - f[:, None]) * (-bb) * ed,    # dD
+        S0_arr[:, None] * f[:, None] * (-bb) * eds,           # dDstar
+        S0_arr[:, None] * (eds - ed),                         # df
+        f[:, None] * eds + (1.0 - f[:, None]) * ed,           # dS0
+    ]
+    if fix_s0:
+        cols = cols[:3]
+    J = np.stack(cols, axis=2)                            # (N, n_meas, P)
+    info = np.einsum("nbi,nbj->nij", J, J) / (sigma * sigma)[:, None, None]
+    out = np.full(N, np.inf)
+    try:
+        cov = np.linalg.inv(info)                         # (N, P, P)
+        var = cov[:, 1, 1]                                # D* is index 1
+        good = np.isfinite(var) & (var > 0)
+        out[good] = np.sqrt(var[good])
+    except np.linalg.LinAlgError:
+        for i in range(N):
+            try:
+                v = np.linalg.inv(info[i])[1, 1]
+                out[i] = np.sqrt(v) if v > 0 else np.inf
+            except np.linalg.LinAlgError:
+                out[i] = np.inf
+    return out
+

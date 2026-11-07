@@ -355,7 +355,8 @@ def _make_figure(r):
     ax1.scatter(dh, ww, s=5, alpha=0.3, color="#8e44ad")
     ax1.set_xlabel("plug-in D-hat*  (1e-3 mm^2/s)")
     ax1.set_ylabel("conformal D* band width  (1e-3 mm^2/s)")
-    ax1.set_title("CP2: D* interval honestly balloons\n(qualitative; no GT in vivo)")
+    ax1.set_title("Conformal D* interval width vs. plug-in D*-hat\n"
+                  "(qualitative; no GT in vivo)")
     # D* width distribution (heavy tail)
     ax2.hist(ww, bins=40, color="#8e44ad", alpha=0.8)
     for p, c in [(50, "#27ae60"), (90, "#c0392b")]:
@@ -661,7 +662,7 @@ def _make_figure_real(r):
     ax1.scatter(dh, ww, s=5, alpha=0.3, color="#16a085")
     ax1.set_xlabel("plug-in D-hat*  (1e-3 mm^2/s)")
     ax1.set_ylabel("conformal D* band width  (1e-3 mm^2/s)")
-    ax1.set_title("REAL in-vivo: D* band vs plug-in D-hat*\n"
+    ax1.set_title("Conformal D* interval width vs. plug-in D*-hat\n"
                   "(qualitative; no coverage claim in vivo)")
     ax2.hist(ww, bins=40, color="#16a085", alpha=0.8)
     for p, c in [(50, "#27ae60"), (90, "#c0392b")]:

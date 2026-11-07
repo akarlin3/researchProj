@@ -935,7 +935,8 @@ def _make_figure(payload, v):
     ax[1].axhline(NOMINAL, ls="--", c="k", lw=1)
     ax[1].set_xticks(t); ax[1].set_xticklabels(["lo D*", "mid D*", "hi D*"])
     ax[1].set_ylim(0, 1.02); ax[1].set_ylabel("conditional coverage (recal)")
-    ax[1].set_title(f"(B) Arm A: hi-D* wall (prev={a['hi_prevalence_fixed']:.2f})")
+    ax[1].set_title(f"(B) Arm A: high-D* tercile coverage "
+                    f"(prev={a['hi_prevalence_fixed']:.2f})")
     ax[1].legend(fontsize=8, loc="lower left")
 
     # Panel C -- Arm B degradation + monitor AUC vs eta. Plot D coverage (the
@@ -957,11 +958,27 @@ def _make_figure(payload, v):
     # native vs count-matched calibration, against the uniform-prior anchor.
     cm = payload["armA_countmatch"]
     cv = payload["control_verdict"]
-    bars = [float(a["recal"]["cqr_terc_fixed"][-1]),
-            float(cm["cm"]["cqr_terc_fixed"][-1]),
-            float(payload["armA_uniform"]["recal"]["cqr_terc_fixed"][-1])]
-    labels = [f"native\n(hi cal={cm['native_hi_count']})",
-              f"count-matched\n(hi cal={cm['matched_hi_count']})",
+    if os.path.exists(_MULTISEED):
+        ms_items = json.load(open(_MULTISEED))["items"]
+        bars = [
+            float(ms_items["realism/armA/published/recal/cqr_hiDstar_fixed"]["point"]),
+            float(ms_items["realism/armA/published/recal_countmatch/cqr_hiDstar_fixed"]["point"]),
+            float(ms_items["realism/armA/uniform/recal/cqr_hiDstar_fixed"]["point"]),
+        ]
+        n_nat = int(round(ms_items["realism/armA/published/countmatch/native_hi_count"]["point"]))
+        n_mat = int(round(ms_items["realism/armA/published/countmatch/matched_hi_count"]["point"]))
+        fgc_pct = ms_items["realism/armA/published/countmatch/frac_gap_closed"]["point"] * 100.0
+        d_title = f"(D) Calibration-size control: {fgc_pct:.0f}% gap closed (16-seed mean)"
+    else:
+        bars = [float(a["recal"]["cqr_terc_fixed"][-1]),
+                float(cm["cm"]["cqr_terc_fixed"][-1]),
+                float(payload["armA_uniform"]["recal"]["cqr_terc_fixed"][-1])]
+        n_nat = cm["native_hi_count"]
+        n_mat = cm["matched_hi_count"]
+        fgc_pct = cv["frac_gap_closed"] * 100.0
+        d_title = f"(D) Calibration-size control: {fgc_pct:.0f}% gap closed"
+    labels = [f"native\n(hi cal={n_nat})",
+              f"count-matched\n(hi cal={n_mat})",
               "uniform\nanchor"]
     cols = ["#c0392b", "#2c7fb8", "#7f8c8d"]
     xb = np.arange(3)
@@ -971,12 +988,11 @@ def _make_figure(payload, v):
         ax[3].text(xi, vi + 0.02, f"{vi:.2f}", ha="center", fontsize=8)
     ax[3].set_xticks(xb); ax[3].set_xticklabels(labels, fontsize=7)
     ax[3].set_ylim(0, 1.02); ax[3].set_ylabel("fixed-edge hi-D* coverage (recal)")
-    ax[3].set_title(f"(D) NF1 control [{cv['branch']}]: "
-                    f"{cv['frac_gap_closed']*100:.0f}% gap closed")
+    ax[3].set_title(d_title, fontsize=8.5)
     ax[3].legend(fontsize=8, loc="lower left")
 
-    fig.suptitle(f"Realism cohort -- VERDICT: {v['branch']} "
-                 f"(realistic synthetic; no in-vivo coverage claim)", fontsize=10)
+    fig.suptitle("Realistic synthetic cohort: correlated/skewed prior (Arm A) "
+                 "and measurement nuisance (Arm B)", fontsize=10)
     fig.tight_layout(rect=[0, 0, 1, 0.95])
     for d in (_FIG_DIR, _PAPER_FIG_DIR):
         os.makedirs(d, exist_ok=True)

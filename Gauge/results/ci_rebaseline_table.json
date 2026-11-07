@@ -842,6 +842,78 @@
       "nn_derived": false
     },
     {
+      "group": "tab:acq (E)",
+      "label": "joint-(b,TE) (22: 11bx2TE) hi-D* marg",
+      "key": "robustness/acq/joint-(b,TE) (22: 11bx2TE)/hi_marg",
+      "committed": null,
+      "new_point_mean": 0.8489,
+      "band": "[0.814, 0.873]",
+      "lo": 0.8138,
+      "hi": 0.8732,
+      "n_seeds": 16,
+      "nn_derived": false
+    },
+    {
+      "group": "tab:acq (E)",
+      "label": "joint-(b,TE) (22: 11bx2TE) hi-D* worst",
+      "key": "robustness/acq/joint-(b,TE) (22: 11bx2TE)/hi_worst",
+      "committed": null,
+      "new_point_mean": 0.7352,
+      "band": "[0.673, 0.777]",
+      "lo": 0.6732,
+      "hi": 0.7766,
+      "n_seeds": 16,
+      "nn_derived": false
+    },
+    {
+      "group": "tab:acq (E)",
+      "label": "joint-(b,TE) (22: 11bx2TE) CRLB/tercile-width",
+      "key": "robustness/acq/joint-(b,TE) (22: 11bx2TE)/crlb_over_width",
+      "committed": null,
+      "new_point_mean": 0.6422,
+      "band": "[0.60, 0.70]",
+      "lo": 0.6014,
+      "hi": 0.6967,
+      "n_seeds": 16,
+      "nn_derived": false
+    },
+    {
+      "group": "tab:acq (E)",
+      "label": "joint-(b,TE) (33: 11bx3TE) hi-D* marg",
+      "key": "robustness/acq/joint-(b,TE) (33: 11bx3TE)/hi_marg",
+      "committed": null,
+      "new_point_mean": 0.849,
+      "band": "[0.824, 0.880]",
+      "lo": 0.824,
+      "hi": 0.8798,
+      "n_seeds": 16,
+      "nn_derived": false
+    },
+    {
+      "group": "tab:acq (E)",
+      "label": "joint-(b,TE) (33: 11bx3TE) hi-D* worst",
+      "key": "robustness/acq/joint-(b,TE) (33: 11bx3TE)/hi_worst",
+      "committed": null,
+      "new_point_mean": 0.7211,
+      "band": "[0.646, 0.786]",
+      "lo": 0.6459,
+      "hi": 0.7856,
+      "n_seeds": 16,
+      "nn_derived": false
+    },
+    {
+      "group": "tab:acq (E)",
+      "label": "joint-(b,TE) (33: 11bx3TE) CRLB/tercile-width",
+      "key": "robustness/acq/joint-(b,TE) (33: 11bx3TE)/crlb_over_width",
+      "committed": null,
+      "new_point_mean": 0.5479,
+      "band": "[0.51, 0.59]",
+      "lo": 0.5131,
+      "hi": 0.5936,
+      "n_seeds": 16,
+      "nn_derived": false
+    },
+    {
       "group": "fig:heatmap hi-D* row cells (E)",
       "label": "raw-MDN hi-cell SNR10",
       "key": "attack/method/raw-MDN/hi_cell/SNR10",

@@ -88,6 +88,12 @@ can fall outside its own band).  '*' = torch-NN-derived.  Human wires these into
   dense (22 b) hi-D* marg                           0.845        0.808    [0.788, 0.836]   -0.037 
   dense (22 b) hi-D* worst                          0.596        0.551    [0.508, 0.597]   -0.045 
   dense (22 b) CRLB/tercile-width                    1.06         1.11      [1.05, 1.21]    +0.05 
+  joint-(b,TE) (22: 11bx2TE) hi-D* marg               n/a        0.849    [0.814, 0.873]        — 
+  joint-(b,TE) (22: 11bx2TE) hi-D* worst              n/a        0.735    [0.673, 0.777]        — 
+  joint-(b,TE) (22: 11bx2TE) CRLB/tercile-width        n/a         0.64      [0.60, 0.70]        — 
+  joint-(b,TE) (33: 11bx3TE) hi-D* marg               n/a        0.849    [0.824, 0.880]        — 
+  joint-(b,TE) (33: 11bx3TE) hi-D* worst              n/a        0.721    [0.646, 0.786]        — 
+  joint-(b,TE) (33: 11bx3TE) CRLB/tercile-width        n/a         0.55      [0.51, 0.59]        — 
 
 --- fig:heatmap hi-D* row cells (E) ---
   number                                        committed  -> new mean              band    delta

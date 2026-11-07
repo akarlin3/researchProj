@@ -6,17 +6,18 @@
 \usepackage[numbers,sort&compress]{natbib}  % MRM: numbered (Vancouver) references
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\usepackage{microtype}
+\usepackage[expansion=false]{microtype}
 \usepackage{caption}
 \emergencystretch=2em
 
 \newcommand{\Dstar}{D^{*}}
+\newcommand{\E}{\mathbb{E}}
 \newcommand{\unit}[1]{\,\mathrm{#1}}
-% Multi-seed empirical [5,95] confidence band (16 seeds; see Sec.~\ref{sec:consistency}).
+% Multi-seed empirical inter-seed percentile range [5th, 95th] (16 seeds; see Sec.~\ref{sec:consistency}).
 \newcommand{\band}[2]{{\scriptsize\,$[#1,\,#2]$}}
 
-\title{\textbf{Distribution-Free Conformal Coverage for IVIM Parameter
-Maps, and the Identifiability Wall in the Pseudo-Diffusion Compartment}}
+\title{\textbf{Distribution-Free Conformal Uncertainty Calibration for IVIM Parameter
+Maps: Characterizing High-$\Dstar$ Conditional Coverage Limits in Single- and Multi-Echo Acquisitions}}
 \author{Avery Karlin\\[3pt]
 \small Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA\\[1pt]
 \small Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA\\[1pt]
@@ -29,224 +30,263 @@ Maps, and the Identifiability Wall in the Pseudo-Diffusion Compartment}}
 
 \begin{abstract}
 \noindent
-\textbf{Purpose:} To characterize the identifiability limit governing per-voxel
-uncertainty in the ill-posed pseudo-diffusion compartment ($\Dstar$) of intravoxel
-incoherent motion (IVIM) imaging, using distribution-free conformal prediction both
-as the finite-sample coverage tool model-based uncertainty quantification (UQ) lacks
-and a lens on where label-free conditioning fails.
+\textbf{Purpose:} To calibrate distribution-free per-voxel prediction intervals for
+intravoxel incoherent motion (IVIM) parameter maps $(D,\Dstar,f)$ using conformal
+prediction, and to characterize the acquisition-dependent conditional coverage and
+local identifiability limits governing the pseudo-diffusion compartment ($\Dstar$)
+across single-echo multi-$b$ and 2D multi-echo $(b,\mathrm{TE})$
+diffusion-relaxometry acquisitions.
 
 \noindent
-\textbf{Methods:} On a controlled, seeded synthetic cohort, we compare
-split-conformal and conformalized quantile regression (CQR) against four model-based
-baselines (probabilistic network, mixture-density ensemble, deep ensemble, Bayesian
-MCMC), measuring marginal and (SNR $\times$ true-$\Dstar$-tercile) conditional
-coverage with 16-seed confidence bands; a Cram\'er--Rao (CRLB) analysis
-diagnoses the residual gap.
+\textbf{Methods:} On a controlled, seeded synthetic cohort (seed \texttt{20260613}),
+we compare split-conformal and conformalized quantile regression (CQR) against four
+model-based uncertainty quantification (UQ) baselines (probabilistic neural network,
+mixture-density deep ensemble, point deep ensemble, per-voxel Bayesian MCMC),
+evaluating marginal and $(\mathrm{SNR} \times \text{true-}\Dstar\text{-tercile})$
+conditional coverage with 16-seed inter-seed percentile ranges $[5\text{th},95\text{th}]$.
+We distinguish finite-sample marginal validity from latent subgroup conditional
+coverage~\citep{barber2021} using continuous estimation-bias and miss-asymmetry
+diagnostics, explicit observable high-$\Dstar$ regime classifiers, a complementary
+Cram\'er--Rao lower bound (CRLB) precision analysis, and a 2D compartment-specific
+$T_2$-weighted multi-echo IVIM forward model $S(b,\mathrm{TE})$.
 
 \noindent
-\textbf{Results:} The failure is conditional: the high-$\Dstar$ regime
-under-covers for every label-free method tested -- the IVIM instance of the
-impossibility of distribution-free conditional coverage~\citep{barber2021limits};
-the Cram\'er--Rao bound reaches the regime-bin width here, a concomitant diagnostic,
-not the cause. Conformal methods restore near-nominal marginal coverage
-($|\text{gap}|\le 0.024$), and conformalizing the MDN is the sharpest valid recipe
-($0.65$--$0.77\times$ pure-CQR width). The wall replicates on OSIPI ground truth,
-under a non-bi-exponential generator, and a clinically realistic prior.
+\textbf{Results:} Model-based baselines under-cover broadly across $(D,\Dstar,f)$,
+whereas conformal and conformalized methods restore near-nominal marginal coverage
+($|\text{gap}|\le 0.024$), with conformalized-MDN providing the sharpest valid
+intervals ($0.65$--$0.77\times$ pure-CQR width). Conditionally, the high-$\Dstar$
+tercile ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$) under-covers across all
+thirteen label-free conditioning methods in 1D multi-$b$ acquisitions
+($0.868$\band{0.856}{0.889} marginal, $0.786$\band{0.751}{0.826} worst-SNR), driven
+by regression-to-the-mean bias ($-28.44\times10^{-3}\unit{mm^2/s}$ in
+$[90,100]\times10^{-3}$), upper-tail interval misses ($98.6\%$--$100.0\%$), limited
+observable regime separability (direct classifier ROC-AUC $0.823$--$0.841$,
+misrouting $33.7\%$--$36.2\%$), and local CRLB exceeding the tercile width
+($1.03$--$1.24\times$ across 1D $b$-schemes). Introducing an orthogonal echo-time
+axis in an equal-budget 22-measurement 2D $(b,\mathrm{TE})$ acquisition reduces the
+high-$\Dstar$ CRLB-to-width ratio by $41.5\%$ ($1.06\to0.62$; 16-seed mean
+$0.64$\band{0.60}{0.70}) and restores nominal high-$\Dstar$ coverage at
+$\mathrm{SNR}\ge 20$ ($0.898$) and $f\ge 0.15$ ($0.904$), leaving a localized
+residual deficit only at low SNR / low $f$. The 1D high-$\Dstar$ conditional coverage
+deficit replicates on the external OSIPI phantom, under a biased shrinkage prior,
+under a non-bi-exponential velocity-dispersion generator, and under a realistic
+correlated prior.
 
 \noindent
-\textbf{Conclusion:} High-$\Dstar$ conditional coverage is unrecoverable by the
-label-free methods tested; we characterize this limit, not solve it, and make no
-in-vivo coverage claim. In practice this is a triage rule: trust the well-identified
-diffusion map $D$, read high-$\Dstar$ as unresolved, and rely on the label-free
-deployment monitor as a safeguard.
+\textbf{Conclusion:} Conformal calibration guarantees finite-sample marginal IVIM
+coverage under exchangeability and, paired with a two-sample batch deployment
+monitor, flags exchangeability shifts on synthetic and real 4-$b$ breast DWI
+(ACRIN-6698, where $D$ interval width tracks $n=76$ scan--rescan ADC repeatability;
+no in-vivo coverage claim is made). Within 1D multi-$b$ IVIM, high-$\Dstar$
+conditional under-coverage reflects an acquisition-dependent observable-separability
+and local-identifiability limit that 1D $b$-value redistribution alone does not
+eliminate, whereas orthogonal 2D $(b,\mathrm{TE})$ diffusion-relaxometry
+substantially mitigates this degeneracy at moderate SNR and perfusion fraction.
 \end{abstract}
 
 \vspace{0.5em}
 \noindent\textbf{Keywords:} intravoxel incoherent motion (IVIM); uncertainty
 quantification; conformal prediction; identifiability; pseudo-diffusion;
-quantitative MRI.
-
-\vspace{0.5em}
-\noindent\textbf{Word count (Introduction--Conclusions):} 4,933
-(\texttt{texcount} ``Words in text''; excludes title page, abstract, section
-headings, float captions, tables, and references). Confirmed $\le 5000$.
+diffusion-relaxometry; quantitative MRI.
 
 \section{Introduction}
-IVIM imaging~\citep{lebihan1988} separates microcirculatory perfusion from tissue
-diffusion by fitting the bi-exponential signal
+Intravoxel incoherent motion (IVIM) imaging~\citep{lebihan1988} separates
+microcirculatory blood perfusion from tissue water diffusion by fitting the
+single-echo bi-exponential signal decay
 \begin{equation}
 \frac{S(b)}{S_0} = f\,e^{-b\Dstar} + (1-f)\,e^{-bD},
 \label{eq:ivim}
 \end{equation}
-where $b$ is the diffusion weighting (s/mm$^2$), $D$ the tissue diffusion
-coefficient, $\Dstar \gg D$ the pseudo-diffusion coefficient, and $f$ the
-perfusion fraction. Equation~\eqref{eq:ivim} is notoriously ill-posed: $\Dstar$ is
-poorly constrained because the fast-decaying perfusion term contributes only at
-low $b$, and small perfusion fractions make it nearly unidentifiable. Clinical use
-of IVIM parameter maps therefore demands trustworthy \emph{per-voxel uncertainty},
-not just point estimates.
+where $b$ is the diffusion weighting (s/mm$^2$), $D$ is the tissue diffusion
+coefficient, $\Dstar \gg D$ is the pseudo-diffusion coefficient, and $f$ is the
+perfusion fraction. In single-contrast 1D multi-$b$ acquisitions,
+Equation~\eqref{eq:ivim} exhibits severe parameter degeneracy in the fast-decaying
+perfusion compartment: $\Dstar$ contributes signal curvature only at very low $b$
+($b \lesssim 50\unit{s/mm^2}$), where its amplitude $f$ trades off against its decay
+rate $\Dstar$ and where small perfusion fractions or low signal-to-noise ratio (SNR)
+render the fast decay difficult to distinguish from Rician noise. Quantitative
+interpretation of IVIM parameter maps therefore requires calibrated \emph{per-voxel
+uncertainty intervals} alongside point estimates.
 
-\subsection{Related work}\label{sec:related}
-\textbf{IVIM estimation and its model-based uncertainty.} The bi-exponential fit is
-long known to be ill-posed in the perfusion compartment; a substantial literature
-addresses the resulting $\Dstar$ instability through segmented and constrained
-non-linear least squares, multi-algorithm comparisons documenting wide
-between-method disagreement~\citep{gurneychampion2018}, Cram\'er--Rao-guided
-acquisition design~\citep{lemke2011}, and supervised or physics-informed deep
-networks~\citep{barbieri2020,kaandorp2021,mastropietro2022} that sharpen point
-estimates without certifying their own reliability. Uncertainty quantification for
-IVIM is accordingly \emph{model-based}: Bayesian fitting with informative or spatial
-priors~\citep{gustafsson2018,spinner2021}, posterior estimation with explicit
-uncertainty~\citep{zhang2019}, and, most comprehensively, deep ensembles of
-mixture-density networks that split aleatoric and epistemic
-uncertainty~\citep{casali2026}. Every such method places a distribution over
-parameters and reads intervals from it; none carries a finite-sample,
-distribution-free coverage guarantee, and the most thorough documents residual
-overconfidence in $\Dstar$~\citep{casali2026}.
+Evaluating per-voxel uncertainty in ill-posed inverse problems requires carefully
+distinguishing three statistical concepts that are often conflated:
+(i)~\emph{finite-sample marginal coverage} $\mathbb{P}(\theta \in C(X)) \ge 1-\alpha$
+averaged over the joint calibration--test distribution, which split-conformal
+prediction and conformalized quantile regression (CQR) guarantee distribution-free
+under exchangeability~\citep{vovk2005,lei2018,romano2019,angelopoulos2023};
+(ii)~\emph{latent subgroup conditional coverage}
+$\mathbb{P}(\theta \in C(X) \mid \theta \in \mathcal{R}_{\text{hi}})$ conditioned on an
+unobserved physical parameter regime $\mathcal{R}_{\text{hi}}$ (such as high true
+$\Dstar$), which distribution-free conformal methods cannot guarantee without
+distributional assumptions unless the latent regime is separable from observable
+signal features $X$~\citep{barber2021}; and (iii)~\emph{local parameter
+identifiability}, quantified for unbiased estimation by the Fisher information matrix
+and Cram\'er--Rao lower bound (CRLB)~\citep{cramer1946,lemke2011}.
 
-\textbf{Conformal prediction and imaging.} Conformal
-prediction~\citep{vovk2005,lei2018,angelopoulos2023} yields finite-sample,
-distribution-free \emph{marginal} coverage for \emph{any} base predictor under
-exchangeability -- a biased base only widens the interval, it does not break
-coverage -- and conformalized quantile regression (CQR)~\citep{romano2019} makes the
-intervals input-adaptive; the framework extends to covariate
-shift~\citep{tibshirani2019,barber2023} and localized/conditional
-guarantees~\citep{guan2023,gibbs2023}. Distribution-free \emph{conditional} coverage
-is, however, known to be unattainable in general without distributional
-assumptions~\citep{barber2021limits} -- exactly the boundary that surfaces, in
-IVIM-specific form, when the conditioning axis is the unidentifiable $\Dstar$
-regime. Conformal UQ has been applied to distribution-free image-to-image
-regression~\citep{angelopoulos2022}, fairness in medical-imaging
-predictors~\citep{lu2022}, and -- closest to this work -- quantitative-MRI
-relaxometry and field mapping via CQR~\citep{birk2024}, but never to the ill-posed
-IVIM inverse problem and never benchmarked head-to-head against model-based IVIM UQ.
-
-This paper closes that gap and, in doing so, \emph{reframes} the question. We began
-with the hypothesis that conformal prediction's advantage would concentrate in the
-unstable $\Dstar$ (and secondarily $f$) compartment, exactly where model-based UQ
-is documented weak. The data reject the \emph{marginal} form of that hypothesis and
-replace it with a sharper, IVIM-specific finding. Our contributions are:
+We initially hypothesized that conformal prediction's primary advantage over
+model-based IVIM uncertainty quantification (UQ) would concentrate marginally in the
+ill-posed $\Dstar$ (and secondarily $f$) compartment, where model-based methods have
+been documented to be overconfident~\citep{casali2026}. Our experiments reject that
+marginal hypothesis and replace it with a more precise, acquisition-dependent
+characterization of IVIM uncertainty calibration:
 \begin{enumerate}
-\item \textbf{An identifiability limit, characterized in IVIM.} The genuine
-IVIM-specific phenomenon is conditional: the high-$\Dstar$ regime under-covers
-across eleven label-free conditioning methods
-(Secs.~\ref{sec:conditional}--\ref{sec:identifiability}). We separate two facts the
-regime ties together: (i) coverage conditional on the true $\Dstar$ regime is not
-label-free-attainable because that regime is a latent axis the data do not reveal --
-the IVIM instance of the known impossibility of distribution-free conditional
-coverage~\citep{barber2021limits}; and (ii) independently, a Cram\'er--Rao (CRLB)
-analysis shows $\Dstar$ is poorly point-identified in the same regime (the CRLB
-reaches the regime-bin width). The conformal layer renders the conditional limit
-measurable, and our evidence is that it is a property of the perfusion-estimation
-problem, not our estimator: it persists for a deliberately biased shrinkage
-estimator and replicates under a non-bi-exponential (velocity-dispersion) generator
-(Secs.~\ref{sec:dissociation-shrinkage},~\ref{sec:altmodel}), with the off-model
-validity envelope charted in Sec.~\ref{sec:envelope}.
-\item \textbf{The first conformal/CQR coverage for IVIM, benchmarked.} We bring
-distribution-free conformal prediction to the ill-posed IVIM inverse problem with
-validated finite-sample marginal coverage for $(D,\Dstar,f)$, and the first
-head-to-head benchmark against four model-based UQ baselines -- showing model-based
-IVIM UQ is overconfident \emph{broadly} (not $\Dstar$-specifically) and that
-conformalizing a strong model-based base is the sharpest valid recipe
-(Secs.~\ref{sec:methods},~\ref{sec:marginal}).
-\item \textbf{Robustness, acquisition-sensitivity, and an honest in-vivo
-demonstration}: weighted conformal recovers covariate shift but not
-forward-model misspecification, an observable monitor flags deployment-validity
-breaks before coverage fails, the wall is robust to the b-value scheme, and the
-in-vivo component is explicitly qualitative with no coverage claim
-(Secs.~\ref{sec:robustness}--\ref{sec:invivo}).
+\item \textbf{Marginal vs.\ high-$\Dstar$ conditional coverage and observable
+separability in 1D multi-$b$ IVIM.} Across four model-based UQ baselines, marginal
+under-coverage is broad across $(D,\Dstar,f)$ rather than $\Dstar$-concentrated, and
+conformalization restores finite-sample marginal coverage ($|\text{gap}|\le 0.024$)
+with conformalized-MDN providing the sharpest valid intervals
+(Secs.~\ref{sec:methods},~\ref{sec:marginal}). Conditionally, however, the
+high-$\Dstar$ tercile ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$) exhibits a
+persistent conditional coverage deficit across all thirteen label-free conditioning
+methods tested in 1D multi-$b$ acquisitions
+(Secs.~\ref{sec:conditional}--\ref{sec:identifiability}). Continuous diagnostics show
+that regression-to-the-mean point bias and upper-tail misses ($\Dstar > U(X)$) drive
+this deficit, while explicit probabilistic classifiers trained directly on
+$[S(b)/S_0,\mathrm{SNR}]$ confirm that high-$\Dstar$ signals overlap substantially
+with lower-$\Dstar$ signals in 1D $b$-space (misrouting $33.7\%$--$36.2\%$ of true
+high-$\Dstar$ voxels), instantiating the distribution-free conditional coverage
+limit~\citep{barber2021} alongside a complementary CRLB diagnostic showing that local
+unbiased estimation error reaches the tercile width.
+\item \textbf{Single-contrast 1D $b$-schemes vs.\ 2D multi-echo $(b,\mathrm{TE})$
+diffusion-relaxometry.} Within 1D $b$-only sampling, redistributing $b$-values
+(clinical, CRLB-optimal, dense) leaves the high-$\Dstar$ CRLB-to-tercile-width ratio
+at or above unity ($1.03$--$1.24$). In contrast, adding an orthogonal echo-time
+contrast in an equal-budget 22-measurement 2D multi-echo diffusion-relaxometry
+acquisition $S(b,\mathrm{TE})$ exploits differential compartment $T_2$ relaxation
+($T_{2,\text{blood}} > T_{2,\text{tissue}}$) to decouple $f$ from $\Dstar$, reducing
+the high-$\Dstar$ CRLB-to-width ratio by $41.5\%$ ($1.06\to 0.62$; $0.53$ at $33$
+measurements) and restoring nominal high-$\Dstar$ coverage at $\mathrm{SNR}\ge 20$
+($0.898$) and $f\ge 0.15$ ($0.904$), while isolating a residual low-SNR / low-$f$
+regime where fast vascular decay remains below the Rician noise floor
+(Sec.~\ref{sec:acquisition}).
+\item \textbf{Exchangeability monitoring, external/off-model stress tests, and
+qualitative in-vivo repeatability tracking.} We pair weighted conformal calibration
+with a two-sample batch deployment monitor calibrated at
+$\alpha_{\text{monitor}}=0.05$ that flags covariate and model shifts before coverage
+crosses the $0.85$ alert threshold (Sec.~\ref{sec:robustness}); we verify that the 1D
+high-$\Dstar$ conditional coverage deficit replicates on the independent OSIPI TF2.4
+digital reference object (Sec.~\ref{sec:osipi}), under a biased shrinkage prior
+(Sec.~\ref{sec:dissociation-shrinkage}), under a non-bi-exponential
+velocity-dispersion generator and off-model envelope
+(Secs.~\ref{sec:altmodel}--\ref{sec:envelope}), and under a realistic correlated
+prior with measurement nuisance (Sec.~\ref{sec:realism}); and we evaluate the
+as-deployed monitor and interval widths qualitatively on public 4-$b$ breast DWI
+(ACRIN-6698 / I-SPY2, $n=76$ same-day scan--rescan pairs, Sec.~\ref{sec:invivo-real}),
+making no in-vivo coverage claim.
 \end{enumerate}
-Every number in this paper traces to a gated, seeded checkpoint output, verified by a
-machine-checked consistency report (Sec.~\ref{sec:consistency}).
+Every numeric claim traces to a deterministic, seeded checkpoint printout verified by
+an automated consistency script (Sec.~\ref{sec:consistency}).
+
+\section{Related work}\label{sec:related}
+\textbf{IVIM estimation and model-based uncertainty quantification.} The
+bi-exponential IVIM inverse problem is ill-posed in the perfusion compartment; prior
+work addresses $\Dstar$ instability via segmented and constrained non-linear least
+squares (NLLS), multi-algorithm comparisons documenting inter-method
+variability~\citep{gurneychampion2018}, Cram\'er--Rao-guided $b$-value
+optimization~\citep{lemke2011}, and supervised or physics-informed deep
+networks~\citep{barbieri2020,kaandorp2021,mastropietro2022}. Existing IVIM UQ is
+predominantly \emph{model-based}: Bayesian inference with informative or spatial
+priors~\citep{gustafsson2018,spinner2021}, implicit posterior
+estimation~\citep{zhang2019}, and deep ensembles of mixture-density networks (MDNs)
+that decompose aleatoric and epistemic variance~\citep{casali2026}. These approaches
+specify a parametric or learned posterior and read intervals from its quantiles; none
+provides a finite-sample, distribution-free coverage guarantee, and Casali et
+al.~\citep{casali2026} document residual overconfidence in $\Dstar$.
+
+\textbf{Conformal prediction and conditional coverage limits.} Conformal
+prediction~\citep{vovk2005,lei2018,angelopoulos2023} provides finite-sample,
+distribution-free \emph{marginal} coverage for arbitrary base predictors under
+exchangeability, and CQR~\citep{romano2019} adapts interval widths to heteroscedastic
+inputs. Extensions address covariate shift via likelihood-ratio
+weighting~\citep{tibshirani2019,barber2023} and approximate conditional coverage via
+local kernel weighting~\citep{guan2023} or basis-function quantile regression~\citep{gibbs2023}.
+However, Barber et al.~\citep{barber2021} proved that nontrivial distribution-free
+\emph{conditional} coverage $\mathbb{P}(Y \in C(X) \mid X=x) \ge 1-\alpha$ is
+impossible for continuous distributions without structural assumptions, and by
+extension subgroup coverage conditioned on a \emph{latent} property of $Y$ cannot be
+guaranteed unless that subgroup is identifiable from $X$. In medical imaging,
+conformal methods have been applied to image-to-image
+regression~\citep{angelopoulos2022}, subgroup fairness~\citep{lu2022}, and
+quantitative MRI relaxometry and $B_0$ mapping~\citep{birk2024}, but have not
+previously been benchmarked against model-based UQ in IVIM or used to compare 1D
+multi-$b$ vs.\ 2D multi-echo $(b,\mathrm{TE})$ identifiability.
 
 \section{Methods}
 \label{sec:methods}
 
-\paragraph{Forward model and synthetic cohort.}
+\paragraph{Forward models and synthetic cohorts.}
 Conformal calibration requires \emph{labeled} data, which in-vivo IVIM cannot
-provide, so the cohort is synthetic and built from our own implementation of
+provide, so the primary cohort is synthetic and built from our implementation of
 Eq.~\eqref{eq:ivim} with Rician noise ($\sigma = S_0/\mathrm{SNR}$). Parameters are
 drawn uniformly from published abdominal ranges: $D\in[0.5,3.0]\times10^{-3}$,
 $\Dstar\in[10,100]\times10^{-3}\unit{mm^2/s}$, $f\in[0.05,0.40]$; SNR is drawn from
-$\{10,20,30,50,100\}$; the b-value scheme has 22 values
-($0,10,\dots,100,120,\dots,200,300,\dots,800\unit{s/mm^2}$), dense at low $b$ to
-separate $\Dstar$. The three splits (train/calibration/test $=4000/2000/3000$) are
-i.i.d.\ draws from one seed (\texttt{20260613}), making calibration and test
-exchangeable. On clean (noise-free) signals the generator and the non-linear
-least-squares (NLLS) estimator recover the truth to a maximum relative error of
-$2.07\times10^{-7}$, confirming label self-consistency.
+$\{10,20,30,50,100\}$; the primary 1D $b$-value scheme has 11 clinical values
+($0,10,20,30,50,80,100,200,400,600,800\unit{s/mm^2}$), supplemented in the
+acquisition study (\S\ref{sec:acquisition}) by a $22$-value dense 1D scheme
+($0,10,\dots,100,120,\dots,200,300,\dots,800\unit{s/mm^2}$) and a $11$-value
+CRLB-optimal 1D scheme. The three splits (train/calibration/test $=4000/1500/2500$ in
+the benchmark and $2000/1500/2500$ in the conditional and robustness studies) are
+i.i.d.\ draws from seed \texttt{20260613}, making calibration and test exchangeable.
+On clean (noise-free) signals the generator and the non-linear least-squares (NLLS)
+estimator recover the truth to a maximum relative error of $2.07\times10^{-7}$,
+confirming label self-consistency. To test whether an orthogonal relaxation contrast
+breaks the 1D bi-exponential degeneracy, we also implement a 2D compartment-specific
+$T_2$-weighted multi-echo IVIM forward model (\S\ref{sec:acquisition}),
+\begin{equation}
+  S(b,\mathrm{TE}) = S_0\left[f\,e^{-\mathrm{TE}/T_{2,\text{blood}}}e^{-b\Dstar}
+  + (1-f)\,e^{-\mathrm{TE}/T_{2,\text{tissue}}}e^{-bD}\right],
+  \label{eq:ivim2d}
+\end{equation}
+with Rician noise scaled at $(b{=}0,\mathrm{TE}_{\min})$ ($\sigma = S(0,\mathrm{TE}_{\min})/\mathrm{SNR}$) and standard abdominal relaxation times $T_{2,\text{tissue}}=50\unit{ms}$ and $T_{2,\text{blood}}=150\unit{ms}$ (plus a closer $2{:}1$ sensitivity check at $T_{2,\text{blood}}=100\unit{ms}$).
 
 \paragraph{Conformal intervals.}
 For a base point predictor $\hat\theta$, \emph{split conformal} uses calibration
-nonconformity scores $s_i = |\theta_i - \hat\theta_i|$ and the radius
-$q=\lceil(n{+}1)(1-\alpha)\rceil$-th smallest score, giving
-$[\hat\theta - q,\ \hat\theta + q]$ with marginal coverage in
-$[1-\alpha,\,1-\alpha+1/(n{+}1)]$. \emph{CQR}~\citep{romano2019} conformalizes a
-gradient-boosted quantile-regression base. We also \emph{conformalize model-based}
-bases by treating their predictive quantiles as the CQR band, which restores the
-guarantee while keeping the model's sharpness.
+nonconformity scores $s_i = |\theta_i - \hat\theta_i|$ and the empirical quantile
+$q=\lceil(n_{\text{cal}}{+}1)(1-\alpha)\rceil$-th smallest score, giving
+$[\hat\theta - q,\ \hat\theta + q]$ with finite-sample marginal coverage in
+$[1-\alpha,\,1-\alpha+1/(n_{\text{cal}}{+}1)]$ under exchangeability.
+\emph{Conformalized quantile regression (CQR)}~\citep{romano2019} fits lower and upper
+gradient-boosted quantile trees (\texttt{HistGradientBoostingRegressor}, $\max\_\text{iter}=200$, $\max\_\text{depth}=5$, $\text{learning\_rate}=0.08$, $\min\_\text{samples\_leaf}=25$) at levels $\tau\in\{\alpha/2, 1-\alpha/2\}$ on 16 observable features ($11$ normalized signals $S(b)/S_0$ plus $5$ log-decay and slope summaries) and conformalizes the signed exceedance score $s_i = \max(\hat{q}_{\text{lo}}(x_i)-\theta_i,\, \theta_i-\hat{q}_{\text{hi}}(x_i))$. We also \emph{conformalize model-based} predictors by treating their raw $[\alpha/2, 1-\alpha/2]$ predictive intervals as the CQR base band, which restores finite-sample marginal validity while preserving each model's state-dependent width modulation.
 
 \paragraph{Model-based baselines.}
-Four standard, independent model-based UQ baselines emit per-parameter intervals on
-the matched cohort: a single probabilistic NN (Gaussian NLL head); a deep ensemble
-of mixture-density networks~\citep{bishop1994,lakshminarayanan2017} following the
-Casali approach~\citep{casali2026} with an aleatoric/epistemic split; a plain deep
-ensemble of point regressors (epistemic-only; deliberately weak, retained as a
-worst-case base for the conformal layer rather than as a representative model-based
-method); and a per-voxel
-Bayesian fit by component-wise adaptive Metropolis (fed the true noise level, so it
-is evaluated at its best). This work is deliberately independent of normalizing-flow /
-simulation-based posterior estimation and does not use it as a baseline.
+Four independent model-based UQ baselines emit per-parameter intervals on the matched
+cohort; complete layer widths, activations, optimizers, learning-rate schedules, MCMC
+priors, proposal adaptation rules, convergence diagnostics, and conformal parameters
+are documented in Supporting Information Table~\ref{tab:hyperparams} (Table~S1) so the
+benchmark is reproducible without reading the code:
+(i)~\texttt{PNN-Gaussian}: a 3-layer MLP ($11\to128\to128\to6$, $\mathrm{SiLU}$ activations) trained by exact Gaussian negative log-likelihood (Adam, $\text{lr}=2\times10^{-3}$, weight decay $10^{-4}$, cosine annealing, batch size $256$, $90$ epochs) to output per-parameter mean $\mu_k(x)$ and clamped log-standard-deviation $\log\sigma_k(x)\in[-6,2]$;
+(ii)~\texttt{MDN-DeepEnsemble}: a deep ensemble of $M=5$ independently initialized $K=5$-component Gaussian mixture-density networks~\citep{bishop1994,lakshminarayanan2017} following~\citet{casali2026} ($11\to128\to128$ shared $\mathrm{SiLU}$ trunk, $100$ epochs), combining within-member aleatoric mixture variance and between-member epistemic variance into an equal-weight $25$-component Gaussian mixture whose exact $[\alpha/2, 1-\alpha/2]$ quantiles are extracted via numerical CDF inversion on a $401$-point standardized grid;
+(iii)~\texttt{DeepEnsemble-Point}: an $M=8$ ensemble of MSE-trained point MLPs ($11\to128\to128\to3$, $80$ epochs) capturing epistemic variance only, retained deliberately as a narrow, overconfident stress-test base for the conformal layer; and
+(iv)~\texttt{Bayesian-MCMC}: a vectorized per-voxel adaptive random-walk Metropolis--Hastings sampler under flat physiological box priors ($D\in[0.3,3.0]\times10^{-3}$, $\Dstar\in[5,100]\times10^{-3}\unit{mm^2/s}$, $f\in[0.02,0.45]$) with high-$b$ residual noise estimation, $250$ burn-in steps with proposal scale adapted every $50$ iterations targeting a $0.25$ acceptance rate, and $350$ post-burn-in posterior draws (multi-chain split-$\hat{R}$ median $[1.00,1.02]$ and effective sample size $\mathrm{ESS}>80$ across all three parameters). This study is deliberately independent of normalizing-flow posterior estimation and does not use it as a baseline.
 
-\paragraph{Conditional coverage and the identifiability diagnostic.}
-We measure coverage on a (true-$\Dstar$ tercile $\times$ SNR) grid -- the terciles
-are a diagnostic only; the true $\Dstar$ is unknown at test time. To ask whether a
-residual gap is a method failure or an information limit, we compute the Fisher
-information for $\theta=(D,\Dstar,f,S_0)$ under the high-SNR Gaussian approximation,
-$\mathcal{I}=J^\top J/\sigma^2$ with $J$ the signal Jacobian, and the
-Cram\'er--Rao lower bound (CRLB)~\citep{cramer1946}
-$\mathrm{CRLB}(\theta_k)=\sqrt{[\mathcal{I}^{-1}]_{kk}}$.
+\paragraph{Conditional coverage, observable regime classification, and the CRLB diagnostic.}
+We evaluate conditional coverage on a (true-$\Dstar$ tercile $\times$ SNR) grid and
+along continuous binned and sliding-window curves across $\Dstar\in[10,100]\times10^{-3}\unit{mm^2/s}$, alongside signed estimation bias $\mathbb{E}[\hat{\Dstar}-\Dstar]$ and lower ($\Dstar < L(X)$) vs.\ upper ($\Dstar > U(X)$) interval miss rates. Because true $\Dstar$ is latent at test time, distribution-free conditional coverage across true $\Dstar$ strata cannot be guaranteed without observable separability~\citep{barber2021,barber2021limits}. To test observable regime discriminability directly, we train two explicit binary regime classifiers on the training split taking the observable normalized decay curve and SNR $[S(b)/S_0,\mathrm{SNR}]\in\mathbb{R}^{12}$ to predict membership in the true high-$\Dstar$ tercile ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$): a gradient-boosted decision tree (\texttt{HGB-Classifier}) and a 2-layer $64\times64$ neural network (\texttt{MLP-Classifier}), evaluating their held-out ROC-AUC, Brier score, misrouting rate, and classifier-routed Mondrian coverage (\texttt{Mondrian/clf-prob}) alongside localized conformal prediction (LCP; Gaussian kernel bandwidth $h=0.5\times\text{median}_{i,j}\|z_i-z_j\|_2$ on $10$ standardized signal and plug-in features)~\citep{guan2023} and Gibbs--Chernozhukov--Cand\`es conditional conformal over a 6-feature observable basis~\citep{gibbs2023}. As a complementary local precision diagnostic for unbiased estimation, we compute the 1D and 2D Fisher information matrix $\mathcal{I}=J^\top J/\sigma^2$ for $\theta=(D,\Dstar,f,S_0)$ under the high-SNR Gaussian approximation and the Cram\'er--Rao lower bound~\citep{cramer1946} $\mathrm{CRLB}(\theta_k)=\sqrt{[\mathcal{I}^{-1}]_{kk}}$, comparing $\mathrm{CRLB}(\Dstar)$ against the $30\times10^{-3}\unit{mm^2/s}$ high-$\Dstar$ tercile width.
 
-\paragraph{Robustness tooling.}
-To stress exchangeability we use \emph{weighted / nonexchangeable
-conformal}~\citep{tibshirani2019,barber2023} (importance weights
-$w(x)=\mathrm{d}P_{\text{test}}/\mathrm{d}P_{\text{cal}}$ from a domain classifier on
-observable features) and \emph{localized}~\citep{guan2023} /
-\emph{conditional}~\citep{gibbs2023} conformal for the label-free conditioning attack.
-We also build a label-free \emph{deployment-validity monitor} with two detector
-families (Mahalanobis distance on observable signal-summary features;
-residual-conformal test on NLLS fit residuals) firing when an aggregate drift score
-exceeds a calibration-derived null threshold.
-
-\subsection{Reproducibility and consistency}
-\label{sec:consistency}
-Every numeric claim is drawn from a gated, seeded checkpoint printout and is held to
-two machine-checked contracts: every finite-sample-guaranteed marginal value and
-every determinism-gated quantity must appear \emph{verbatim} in its
-seed-\texttt{20260613} report, and every conditional / empirical (E) headline ships
-as the across-seed mean over a 16-seed re-run and must lie within its empirical
-$[5,95]$ band (carrying an \texttt{n\_seeds}). Seed-0 outputs are byte-identical
-across independent full re-runs. The enforcing script, the seed, and the exact
-regeneration commands are listed in the Data and Code Availability Statement.
+\paragraph{Robustness tooling and batch deployment monitor.}
+To stress exchangeability we use \emph{weighted / nonexchangeable conformal}~\citep{tibshirani2019,barber2023} with importance weights $w(x)=\hat{p}(T{=}1\mid x)/(1-\hat{p}(T{=}1\mid x))$ estimated by a logistic domain classifier on 9 observable signal-summary features. We pair this with a label-free \emph{deployment-validity monitor} comprising two complementary detector families calibrated on $N_{\text{cal}}=2000$ in-distribution curves at false-positive rate $\alpha_{\text{monitor}}=0.05$: Family~1 (9D observable feature-space Mahalanobis distance and two-sample Hotelling $T^2$) and Family~2 (NLLS bi-exponential residual norm $\|S-\hat{S}_{\text{biexp}}\|_2$ and noise-standardized residual $\|S-\hat{S}_{\text{biexp}}\|_2/\hat{\sigma}$). Crucially, whereas single-voxel ROC-AUC measures whether individual test voxels can be separated one-by-one from calibration voxels, the deployment alarm is a \emph{two-sample batch aggregate test} over a deployment cohort of $N_{\text{test}}$ voxels: because the standard error of the batch mean scales as $\sigma_{\text{cal}}\sqrt{1/N_{\text{test}}+1/N_{\text{cal}}}$, subtle forward-model or noise shifts with single-voxel Family-1 AUC near $0.51$--$0.52$ produce large batch $z$-scores and Hotelling $T^2$ statistics that fire with high power at $N_{\text{test}}=500$--$3000$ (Supporting Information Table~\ref{tab:hyperparams}).
 
 \section{Results}
+\label{sec:results}
 
 \subsection{Marginal benchmark: model-based UQ is broadly overconfident}
 \label{sec:marginal}
 Plain split conformal and CQR track nominal coverage within $0.03$ for all
 parameters and all $\alpha\in\{0.05,0.10,0.20,0.30\}$ on the held-out test split
-(e.g.\ split-conformal $\Dstar$ at $\alpha{=}0.10$: realized $0.897$ vs nominal
-$0.90$), confirming the conformal layer is correct. Table~\ref{tab:marginal} gives
-the head-to-head at $\alpha=0.10$.
+(e.g.\ split-conformal $\Dstar$ at $\alpha{=}0.10$: realized $0.897$ vs.\ nominal
+$0.90$; Fig.~\ref{fig:coverage}), confirming finite-sample marginal calibration under
+exchangeability. Table~\ref{tab:marginal} gives the head-to-head comparison at
+$\alpha=0.10$.
 
 \begin{table}[t]
 \centering
-\caption{Marginal coverage on test at $\alpha=0.10$ (nominal $0.90$); gap $=$
-nominal $-$ realized (positive $=$ overconfident). Model-based methods under-cover
-broadly; conformal and conformalized variants restore coverage in every
-compartment. Marginal coverage is finite-sample \emph{guaranteed}; values are the
-seed-0 (multi-seed index-0) run, with 16-seed MC-precision bands available in the
-supplementary CI table. From \texttt{results/benchmark\_report.txt}.}
+\caption{Marginal coverage on the held-out test split at $\alpha=0.10$ (nominal $0.90$);
+gap $=$ nominal $-$ realized (positive $=$ overconfident). Model-based methods
+under-cover broadly; conformal and conformalized variants restore marginal coverage in
+every compartment. Marginal coverage is finite-sample guaranteed under
+exchangeability; values are from the primary seed-\texttt{20260613} run, with 16-seed
+inter-seed percentile ranges [5th, 95th] archived in \texttt{results/ci\_for\_latex.json}.
+From \texttt{results/benchmark\_report.txt}.}
 \label{tab:marginal}
 \small
 \begin{tabular}{lccc}
@@ -266,41 +306,69 @@ conformalized: Bayesian  & 0.895 (+0.005) & 0.894 (+0.006) & 0.876 (+0.024) \\
 \end{tabular}
 \end{table}
 
-Averaging the gap over $\alpha$, the marginal under-coverage is broad, not
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/coverage_vs_nominal.pdf}
+\caption{Realized vs.\ nominal marginal coverage per parameter across $\alpha\in\{0.05,0.10,0.20,0.30\}$. Raw model-based methods sit below the identity diagonal (overconfident); conformal and conformalized methods track nominal coverage across all three compartments.}
+\label{fig:coverage}
+\end{figure}
+
+Averaging the gap over $\alpha$, the marginal under-coverage is broad rather than
 $\Dstar/f$-concentrated: per-method worst compartments are $f$ (PNN, $0.125$), $f$
 (MDN, $0.037$), $\Dstar$ (DeepEnsemble-Point, $0.452$), and $f$ (Bayesian, $0.045$).
-Excluding the deliberately weak DeepEnsemble-Point (retained solely as a stress case
-for the conformal layer), the credible baselines are only mildly overconfident
-(worst-compartment gaps $0.037$ and $0.045$); \textbf{$0/4$ methods} show
-$\Dstar/f$-concentrated under-coverage -- for the MDN ensemble $\Dstar$ is in fact
-among the \emph{better}-covered parameters marginally (gap $0.029$), its large
-aleatoric variance widening the band -- so the naive marginal hypothesis is
-\emph{rejected}. Conformal and conformalized variants restore near-nominal coverage
-everywhere, with maximum conformalized gap $0.024$ (Supporting Information
-Fig.~\ref{fig:coverage}). On sharpness (Supporting Information
-Fig.~\ref{fig:sharpness}), restoring coverage is cheap for strong bases (MDN
-$1.05$--$1.07\times$, Bayesian $1.02$--$1.05\times$ the raw width) and ruinous for the
-weak base (DeepEnsemble-Point $3.23$--$3.76\times$); crucially the model's band helps:
-\emph{conformalized-MDN is $0.73/0.77/0.65\times$ the width of pure CQR} for
-$D/\Dstar/f$ at equal guaranteed coverage -- the sharpest valid recipe.
+Excluding the deliberately weak DeepEnsemble-Point (retained solely as an
+epistemic-only stress case for the conformal layer), the well-specified baselines are
+only mildly overconfident (worst-compartment gaps $0.037$ and $0.045$); \textbf{$0/4$
+methods} show $\Dstar/f$-concentrated marginal under-coverage -- for the MDN ensemble
+$\Dstar$ is in fact among the better-covered parameters marginally (gap $0.029$), its
+large aleatoric variance widening the band -- so the naive marginal hypothesis is
+rejected. Conformal and conformalized variants restore near-nominal marginal coverage
+everywhere, with maximum conformalized gap $0.024$ (Fig.~\ref{fig:coverage}). On
+sharpness (Supporting Information Fig.~\ref{fig:sharpness}), restoring coverage
+requires a modest expansion for strong bases (MDN $1.05$--$1.07\times$, Bayesian
+$1.02$--$1.05\times$ the raw width) and a substantially wider expansion for the
+epistemic-only base (DeepEnsemble-Point $3.23$--$3.76\times$); crucially, the
+probabilistic model's state-dependent spread helps: \emph{conformalized-MDN is
+$0.73/0.77/0.65\times$ the width of pure CQR} for $D/\Dstar/f$ at equal guaranteed
+marginal coverage, making it the sharpest valid recipe.
 
-\subsection{The conditional finding: high-$\Dstar$ under-covers universally}
+\subsection{Latent subgroup conditional coverage: high-$\Dstar$ under-covers across 1D methods}
 \label{sec:conditional}
-Marginal coverage hides a compartment-specific failure (Fig.~\ref{fig:heatmap}). On
-the (SNR $\times$ $\Dstar$-tercile) grid the high-$\Dstar$ tercile under-covers for
-\emph{every} method at \emph{every} SNR while the mid-$\Dstar$ tercile over-covers
-($\approx0.99$); Table~\ref{tab:hidstar} gives the high-$\Dstar$ slice, where even the
-best method (conformalized-MDN) reaches only $0.868$\band{0.856}{0.889}
-marginal-in-regime and $0.786$\band{0.751}{0.826} in its worst-SNR cell. Critically,
-\emph{Mondrian stratification by the known SNR does not fix it} -- the failure axis is
-the \emph{unknown} true $\Dstar$, not SNR, the refined IVIM-specific form of the
-original hypothesis.
+Finite-sample marginal coverage averages across the prior and therefore masks a
+compartment-specific conditional coverage deficit along the latent parameter axis
+(Fig.~\ref{fig:heatmap}). On the (SNR $\times$ $\Dstar$-tercile) grid, the
+high-$\Dstar$ tercile ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$) under-covers for
+every 1D method across SNR levels while the mid-$\Dstar$ tercile over-covers
+($\approx0.99$); Table~\ref{tab:hidstar} gives the high-$\Dstar$ slice, where the best
+1D method (conformalized-MDN) reaches $0.868$\band{0.856}{0.889} marginal-in-regime
+and $0.786$\band{0.751}{0.826} in its worst-SNR cell. Continuous binned and
+sliding-window diagnostics across $\Dstar\in[10,100]\times10^{-3}\unit{mm^2/s}$
+(Supporting Information Fig.~\ref{fig:continuous-dstar};
+\texttt{results/continuous\_dstar\_report.txt}) reveal the underlying mechanism:
+(i)~realized coverage peaks in the mid-range $[50,80]\times10^{-3}\unit{mm^2/s}$
+($0.992$--$1.000$ for CQR, $0.967$--$0.976$ for conformalized-MDN) and drops steeply
+in the upper decile $[90,100]\times10^{-3}\unit{mm^2/s}$ to $0.556$ (CQR) and $0.720$
+(conformalized-MDN);
+(ii)~signed estimation bias $\mathbb{E}[\hat{\Dstar}-\Dstar]$ shifts monotonically
+from $+32.04\times10^{-3}$ (CQR) and $+14.01\times10^{-3}\unit{mm^2/s}$
+(conformalized-MDN) in $[10,20]\times10^{-3}$ to $-28.44\times10^{-3}$ and
+$-20.08\times10^{-3}\unit{mm^2/s}$ in $[90,100]\times10^{-3}\unit{mm^2/s}$ due to
+regression-to-the-mean toward the prior interior; and
+(iii)~interval failures are strongly directional: in the high-$\Dstar$ tercile
+$[70,100]\times10^{-3}\unit{mm^2/s}$, $100.0\%$ ($0.176/0.176$) of CQR misses and
+$98.6\%$ ($0.136/0.138$) of conformalized-MDN misses are \emph{upper-tail misses}
+($\Dstar>U(X)$) where the upper interval bound falls short of the true high-$\Dstar$
+value. Because the conditioning variable is the latent $\Dstar$ rather than the
+observable SNR, \emph{Mondrian stratification by the known SNR does not eliminate the
+high-$\Dstar$ deficit}.
 
 \begin{table}[t]
 \centering
-\caption{High-$\Dstar$ tercile coverage ($\Dstar$ parameter, nominal $0.90$). Every
-method under-covers; SNR-Mondrian does not close it. Across-seed means with 16-seed
-$[5,95]$ bands. From \texttt{results/multiseed\_report.txt}.}
+\caption{High-$\Dstar$ tercile conditional coverage ($\Dstar$ parameter, nominal
+$0.90$) under 1D multi-$b$ acquisition. Every method under-covers in the high-$\Dstar$
+regime, and SNR-Mondrian stratification does not close the deficit. Across-seed means
+with 16-seed inter-seed percentile ranges [5th, 95th]. From
+\texttt{results/multiseed\_report.txt}.}
 \label{tab:hidstar}
 \small
 \begin{tabular}{lcc}
@@ -319,292 +387,446 @@ conformalized-MDN    & \textbf{0.868}\band{0.856}{0.889} & \textbf{0.786}\band{0
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\linewidth]{figures/conditional_coverage_heatmap.pdf}
-\caption{SNR $\times$ $\Dstar$-regime conditional coverage. The high-$\Dstar$ row
-under-covers robustly at low-to-moderate SNR (recovering toward nominal only at the
-highest SNR) and resists SNR-Mondrian.}
+\caption{SNR $\times$ $\Dstar$-regime conditional coverage under 1D multi-$b$
+acquisition. The high-$\Dstar$ row under-covers across low-to-moderate SNR (recovering
+toward nominal only at the highest SNR) and resists SNR-Mondrian stratification.}
 \label{fig:heatmap}
 \end{figure}
 
-\subsection{The high-$\Dstar$ gap is a latent-axis identifiability limit}
+\subsection{Observable regime separability and the CRLB local precision diagnostic}
 \label{sec:identifiability}
-We attacked the high-$\Dstar$ gap with eleven \emph{label-free} conditioning
-methods -- plug-in Mondrian by estimated $\hat{\Dstar}$, localized conformal on
-observable features~\citep{guan2023}, and conditional conformal over an observable
-basis~\citep{gibbs2023} -- none of which uses the true $\Dstar$
-(Fig.~\ref{fig:attack}). \emph{None materially closes the gap.} The best label-free
-method (MDN with localized conformal) reaches $0.874$\band{0.860}{0.899} marginal /
-$0.807$\band{0.774}{0.845} worst-SNR, within sampling noise of the $0.786$ baseline.
-The reason is structural, not
-methodological:
+We tested whether the 1D high-$\Dstar$ conditional coverage deficit can be closed by
+thirteen \emph{label-free} conditioning schemes -- plug-in Mondrian stratification by
+$\hat{\Dstar}$, Mondrian routing by a direct observable regime classifier trained on
+$[S(b)/S_0,\mathrm{SNR}]$, localized conformal on observable features~\citep{guan2023},
+and conditional conformal over an observable basis~\citep{gibbs2023} -- none of which
+accesses the latent $\Dstar$ at test time (Fig.~\ref{fig:attack}). \emph{None closes
+the 1D high-$\Dstar$ deficit to nominal $0.90$.} The best label-free 1D method (MDN
+with localized conformal) reaches $0.874$\band{0.860}{0.899} marginal /
+$0.807$\band{0.774}{0.845} worst-SNR, within sampling variation of the $0.786$
+baseline. Two complementary diagnostics explain why:
 \begin{itemize}
-\item \textbf{Routing error.} A plug-in $\hat{\Dstar}$ misroutes $\sim33\%$
-($[30,35]\%$ over 16 seeds) of true high-$\Dstar$ voxels to a lower-$\Dstar$
-(smaller-radius) stratum -- least reliable exactly where it must route correctly.
-Mondrian-by-$\hat{\Dstar}$ attains nominal coverage \emph{conditional on the observed
-stratum} ($[0.90,0.89,0.90]$) yet craters on the \emph{true} high-$\Dstar$ tercile
-($0.78$\band{0.76}{0.80}): it controls the observable, not the latent axis.
-\item \textbf{The CRLB wall.} The CRLB on $\Dstar$ grows $\sim6\times$ from low to high
-$\Dstar$ (an analytic, seed-invariant bound), and the ratio of median CRLB($\Dstar$)
-to the tercile bin width rises $0.34\to0.67\to1.10$ across terciles (high-tercile band
-$[1.02,1.15]$, Fig.~\ref{fig:crlb}). Where the CRLB \emph{exceeds} the bin width a
-voxel's $\Dstar$ cannot be localized to its own tercile, so no observable can route it
-to a wider-interval stratum; conformal width correctly tracks the per-voxel CRLB
-(log--log $r=0.76$\band{0.72}{0.77}), so the intervals are honest, not broken.
+\item \textbf{Observable regime inseparability and routing error.} Distribution-free
+conditional coverage on a latent subgroup requires that the subgroup be identifiable
+from the observable covariates $X$~\citep{barber2021,barber2021limits}. In 1D multi-$b$
+IVIM, a plug-in $\hat{\Dstar}$ router misroutes $\sim33\%$ ($[30,35]\%$ inter-seed
+percentile range [5th, 95th]; ROC-AUC $0.796$\band{0.787}{0.805}) of true
+high-$\Dstar$ voxels into lower-$\Dstar$ (smaller-radius) calibration strata. Even
+explicit probabilistic classifiers trained directly on $[S(b)/S_0,\mathrm{SNR}]$ to
+predict $Y_{\text{hi}}=\mathbb{I}(\Dstar\ge70\times10^{-3}\unit{mm^2/s})$ achieve
+bounded discrimination due to intrinsic overlap of noisy bi-exponential decay curves:
+\texttt{HGB-Classifier} attains ROC-AUC $0.823$\band{0.814}{0.832} and Brier score
+$0.163$\band{0.158}{0.168} while misrouting $36.2\%$\band{33.9}{39.7} of true
+high-$\Dstar$ voxels under top-tercile routing ($43.3\%$ at threshold $p\ge0.50$), and
+\texttt{MLP-Classifier} attains ROC-AUC $0.841$\band{0.826}{0.856} and Brier score
+$0.150$\band{0.143}{0.157} while misrouting $33.7\%$\band{30.5}{36.1}. Consequently,
+classifier-routed CQR (\texttt{Mondrian/clf-prob}) reaches only
+$0.838$\band{0.817}{0.860} marginal and $0.771$\band{0.734}{0.806} worst-SNR coverage
+($0.828$ / $0.569$ for classifier-routed split conformal). Mondrian-by-$\hat{\Dstar}$
+attains nominal coverage \emph{conditional on the observed stratum} ($[0.90,0.89,0.90]$)
+yet drops substantially below nominal on the \emph{true} high-$\Dstar$ tercile
+($0.78$\band{0.76}{0.80}) because it conditions on the noisy observable proxy rather
+than the latent parameter.
+\item \textbf{Local Fisher information and the CRLB diagnostic.} As a complementary
+local precision diagnostic for unbiased estimation, the analytical $\mathrm{CRLB}(\Dstar)$
+increases $\sim6\times$ from low to high $\Dstar$ because $\partial S/\partial\Dstar =
+-b\,f\,S_0\,e^{-b\Dstar}$ vanishes rapidly for $b\ge50\unit{s/mm^2}$, and the ratio of
+median $\mathrm{CRLB}(\Dstar)$ to the $30\times10^{-3}\unit{mm^2/s}$ tercile width
+rises $0.34\to0.67\to1.10$ across terciles (high-tercile inter-seed range
+$[1.02,1.15]$, Fig.~\ref{fig:crlb}). Where the local minimum-variance bound exceeds
+the regime width, an unbiased point estimate cannot localize a voxel to its true
+tercile, and conformal interval width widens proportionally to per-voxel
+$\mathrm{CRLB}(\Dstar)$ (log--log $r=0.76$\band{0.72}{0.77}).
 \end{itemize}
-\textbf{Verdict.} High-$\Dstar$ regime-conditional coverage is unrecoverable
-label-free for two compounding reasons: the conditioning axis (true $\Dstar$ regime)
-is latent and unidentifiable, so distribution-free conditional coverage on it is
-impossible~\citep{barber2021limits} -- the operative barrier to coverage -- and,
-separately, $\Dstar$ is poorly point-identified there (CRLB $\approx$ regime-bin
-width), which is why even the point map is untrustworthy. We \emph{characterize} the
-limit; we do not claim to solve it.
+Together, these results show that the 1D high-$\Dstar$ conditional coverage deficit
+reflects two distinct, reinforcing factors: first, distribution-free conditional
+coverage on a latent parameter regime cannot be achieved when the regime is not
+separable from the observable signal~\citep{barber2021,barber2021limits}; and second,
+1D multi-$b$ acquisitions suffer from severe local $f$--$\Dstar$ Fisher collinearity
+at high $\Dstar$ ($\mathrm{CRLB}(\Dstar)/\text{tercile-width}\ge1.03$). In
+Sec.~\ref{sec:acquisition}, we test whether adding an orthogonal multi-echo $T_2$
+relaxometry dimension improves both local identifiability and high-$\Dstar$
+conditional coverage.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.82\linewidth]{figures/highdstar_attack.pdf}
-\caption{High-$\Dstar$ coverage (marginal and worst-SNR cell) for eleven label-free
-conditioning methods; every bar sits below the nominal $0.90$.}
+\caption{High-$\Dstar$ conditional coverage (marginal and worst-SNR cell) across
+label-free conditioning methods under 1D multi-$b$ acquisition, including direct
+observable classifier routing (\texttt{Mondrian/clf-prob}); every 1D label-free bar
+remains below the nominal $0.90$ target.}
 \label{fig:attack}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\linewidth]{figures/crlb_identifiability.pdf}
-\caption{(Left) absolute CRLB($\Dstar$) balloons across the $\Dstar$ range per SNR
-(high-$\Dstar$ tercile shaded). (Right) conformal width vs per-voxel CRLB
-($r=0.76$): the intervals widen honestly where $\Dstar$ is under-identified.}
+\caption{(Left) Analytical $\mathrm{CRLB}(\Dstar)$ vs.\ true $\Dstar$ across SNR
+levels under 1D multi-$b$ acquisition (high-$\Dstar$ tercile shaded). (Right) Conformal
+$\Dstar$ interval width vs.\ per-voxel $\mathrm{CRLB}(\Dstar)$ ($r=0.76$): interval
+widths scale with local Fisher information across the cohort.}
 \label{fig:crlb}
 \end{figure}
 
 \subsection{Robustness under deliberate exchangeability breaks}
 \label{sec:robustness}
-We deploy one conformal predictor and one monitor, calibrated on the i.i.d.\ Rician
-cohort, against four deliberate breaks; per-parameter naive-vs-weighted coverage and
-the monitor verdict for each break are tabulated in Supporting Information
-Table~\ref{tab:shift} (and Fig.~\ref{fig:shift}). Every break miscalibrates coverage:
-the dangerous under-coverage reaches $\Dstar=0.508$\band{0.479}{0.543} under a
-harder-tissue prior shift and the worst parameter $0.592$\band{0.557}{0.637} under a
+We deploy a single conformal predictor and batch monitor, calibrated on the i.i.d.\
+Rician cohort, against four deliberate exchangeability breaks; per-parameter naive vs.\
+weighted coverage and the monitor status are summarized in Table~\ref{tab:shift}
+(and Supporting Information Fig.~\ref{fig:shift}). Every break degrades unweighted
+coverage: naive coverage drops to $\Dstar=0.508$\band{0.479}{0.543} under a
+harder-tissue prior shift and to worst-parameter $0.592$\band{0.557}{0.637} under a
 low-SNR covariate shift. \emph{Weighted / nonexchangeable
-conformal}~\citep{tibshirani2019,barber2023} recovers the covariate shifts (SNR
-worst-parameter $0.592\to0.882$, all within $0.018$ of nominal; prior $\Dstar$
-$0.508\to0.991$\band{0.974}{1.000}) but is honestly limited on tri-exponential
-forward-model misspecification -- a shift in the conditional law $P(y\mid x)$ is not
-repairable by an $x$-space likelihood ratio (weighting over-corrects $\Dstar$ to
-$0.933$\band{0.924}{0.941}, a per-parameter spread of $0.033$). The label-free
-monitor \textbf{fires on all four observable breaks before coverage fails}: in an
-SNR-severity sweep it alarms at SNR $20$ (coverage still $0.866$) while coverage
-first crosses the failure line at SNR $13$. Yet it is constitutively \emph{blind} to
-the latent high-$\Dstar$ gap: on an in-distribution test the monitor is silent (AUC
-$0.50$) and marginal $\Dstar$ coverage is nominal ($0.898$\band{0.880}{0.913}) while
-the high-$\Dstar$ conditional coverage is $0.814$\band{0.787}{0.839} -- the same
-observable-vs-hidden split that recurs across this work.
+conformal}~\citep{tibshirani2019,barber2023} repairs the pure covariate shifts (SNR
+worst-parameter $0.592\to0.882$, all compartments within $0.018$ of nominal; prior
+shift $\Dstar$ $0.508\to0.991$\band{0.974}{1.000}) but cannot fully repair
+tri-exponential forward-model misspecification because a shift in the conditional law
+$P(\theta\mid x)$ is not reducible to an $x$-space density ratio (weighting adjusts
+$\Dstar$ to $0.933$\band{0.924}{0.941}, a per-parameter spread of $0.033$).
 
+\begin{table}[t]
+\centering
+\caption{Per-parameter coverage under each exchangeability break, naive vs.\ weighted
+conformal ($\alpha=0.10$, nominal $0.90$), with the deployment monitor's batch status.
+Across-seed means (16 seeds); per-entry inter-seed percentile ranges [5th, 95th] are in
+\texttt{results/ci\_for\_latex.json}. Monitor AUCs report the deterministic seed-0
+single-voxel Family-1 Mahalanobis ROC-AUCs, whereas the \texttt{FIRES}/\texttt{silent}
+decision evaluates the two-family batch aggregate test over $N_{\text{test}}=2500$
+voxels at $\alpha_{\text{monitor}}=0.05$ (see text and
+\texttt{results/robustness\_report.txt} \texttt{[0.3a]}--\texttt{[0.3b]} for batch
+$z$-scores, Hotelling $T^2$, and sample-size power curves). From
+\texttt{results/multiseed\_report.txt}.}
+\label{tab:shift}
+\small
+\begin{tabular}{llccc l}
+\toprule
+scenario & method & $D$ & $\Dstar$ & $f$ & monitor \\
+\midrule
+in-dist (control)   & naive    & 0.898 & 0.898 & 0.901 & silent (AUC 0.50) \\
+SNR shift (low)      & naive    & \textbf{0.592} & 0.739 & \textbf{0.614} & FIRES (AUC 0.91) \\
+                     & weighted & 0.882 & 0.901 & 0.909 & \\
+prior shift (harder) & naive    & 0.972 & \textbf{0.508} & 0.909 & FIRES (AUC 0.71) \\
+                     & weighted & 0.919 & 0.991 & 0.902 & \\
+tri-exp misspec      & naive    & 0.907 & 0.843 & 0.912 & FIRES (AUC 0.51) \\
+                     & weighted & 0.891 & 0.933 & 0.898 & \\
+noise-model swap     & naive    & 0.912 & 0.893 & 0.906 & FIRES (AUC 0.52) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Acquisition sensitivity: the wall is b-scheme-robust}
+Crucially, the label-free batch monitor \textbf{fires on all four observable breaks
+before coverage fails}, even when single-voxel Family-1 Mahalanobis ROC-AUC is near
+chance ($0.51$ on tri-exponential misspecification and $0.52$ on Rician$\to$Gaussian
+noise-model swap; Table~\ref{tab:shift}). This distinction follows directly from the
+mechanics of two-sample batch testing vs.\ single-voxel classification: whereas
+single-voxel ROC-AUC measures whether individual voxels can be classified one at a
+time, the deployment monitor evaluates the batch mean of Family~1 and Family~2 scores
+over $N_{\text{test}}=2500$--$3000$ voxels against a bootstrap threshold calibrated at
+false-positive rate $\alpha_{\text{monitor}}=0.05$ ($N_{\text{cal}}=2000$), reducing
+the standard error by $\sqrt{1/N_{\text{test}}+1/N_{\text{cal}}}\approx 0.030$. As a
+result, small per-voxel shifts accumulate into highly significant batch test statistics
+on both subtle breaks: on tri-exponential misspecification, Family-1 two-sample
+Hotelling $T^2=104.02$ ($p<10^{-15}$) and Family-2 noise-standardized residual batch
+$z=+2.24$ ($p=0.025$), with combined detection power rising from
+$0.506\to0.995\to1.000\to1.000$ across batch sizes $N\in\{100,500,1000,3000\}$; on
+noise-model swap, Family-1 Hotelling $T^2=679.42$ ($p<10^{-15}$), Family-2
+noise-standardized residual batch $z=+3.72$ ($p=1.97\times10^{-4}$), and combined
+power reaches $1.000$ at all $N\ge100$ (\texttt{results/robustness\_report.txt}). In
+the SNR-severity sweep (Supporting Information Fig.~\ref{fig:shift}), we define the
+$0.85$ coverage alert line as a pre-specified $0.05$ practical tolerance buffer below
+the $0.90$ nominal target: worst-parameter coverage crosses $0.90$, $0.88$, and $0.85$
+at interpolated SNR $26.42$, $22.72$, and $19.05$ (first discrete grid failure below
+$0.85$ at SNR $13.0$), whereas the batch monitor fires earlier at discrete SNR $20.0$
+(where worst-parameter coverage is still $0.865$; interpolated Family-2 threshold
+crossing at SNR $23.94$, Family-1 at SNR $18.34$). Conversely, on an in-distribution
+test cohort the monitor is silent (AUC $0.50$, batch $p>0.05$) and marginal $\Dstar$
+coverage is nominal ($0.898$\band{0.880}{0.913}), while the within-distribution
+high-$\Dstar$ conditional coverage remains $0.814$\band{0.787}{0.839}.
+
+\subsection{Acquisition sensitivity: 1D $b$-schemes vs.\ 2D multi-echo diffusion-relaxometry}
 \label{sec:acquisition}
-Does the high-$\Dstar$ wall move with the b-value scheme? We compare a clinical
-($11$-value), a CRLB-optimal ($11$-value, greedy $\Dstar$-CRLB design), and a dense
-($22$-value) scheme at fixed prior/SNR/seed; high-$\Dstar$ coverage and the
-resolution ratio per scheme are in Supporting Information Table~\ref{tab:acq} and
-Fig.~\ref{fig:acq}. The high-$\Dstar$ marginal coverage barely moves
-($0.821\to0.835\to0.808$), and the resolution ratio CRLB($\Dstar$)/tercile-width
-stays at or above unity: even a CRLB-optimal design only reaches $\sim$unity
-($1.03$\band{0.97}{1.16}, down from the clinical $1.24$ and dense $1.11$). A
-CRLB-optimal design lowers the ratio ($1.24\to1.03$) but does not remove the wall:
-acquisition design \emph{shifts} the wall, it does not erase it -- a concrete,
-honestly negative handoff to acquisition-aware experiment design.
+To test whether the high-$\Dstar$ conditional coverage deficit is a fixed property of
+bi-exponential IVIM or depends on the acquisition dimensionality, we compare three 1D
+$b$-only schemes against two 2D joint $(b,\mathrm{TE})$ multi-echo
+diffusion-relaxometry schemes (Eq.~\eqref{eq:ivim2d}) in Table~\ref{tab:acq} and
+Fig.~\ref{fig:acq}. Across the three 1D $b$-only schemes -- clinical ($11$ $b$-values),
+CRLB-optimal ($11$ $b$-values, greedy $\Dstar$-CRLB design), and dense ($22$
+$b$-values) -- CQR high-$\Dstar$ marginal coverage remains in $0.822$--$0.829$ across
+16 seeds ($0.808$--$0.835$ for split conformal), and the resolution ratio
+$\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ stays at or above unity: even the
+CRLB-optimal 1D design only reaches $1.03$\band{0.97}{1.16} (clinical
+$1.24$\band{1.17}{1.37}, dense $1.11$\band{1.05}{1.21}; seed-\texttt{20260613} ratios
+$1.25$, $1.03$, and $1.06$). Redistributing $b$-values along a single 1D diffusion
+decay axis cannot separate $f$ from $\Dstar$ once $e^{-b\Dstar}$ decays within the
+first few low-$b$ points.
 
-\subsection{In-vivo: a qualitative demonstration, no coverage claim}
-\label{sec:invivo}
-In vivo there are no ground-truth parameters, so realized coverage is
-\emph{unmeasurable} and the finite-sample guarantee is \emph{not asserted}. We
-demonstrate the deployed pipeline qualitatively (Supporting Information
-Fig.~\ref{fig:invivo}): the conformalized $\Dstar$ band widths are wide and
-heavy-tailed ($10/50/90$th percentile $=47/64/79\times10^{-3}\unit{mm^2/s}$;
-widest-to-narrowest decile ratio $1.7\times$), ballooning where the perfusion
-compartment is under-identified -- the wall, now on signal. Pointed at the deployment
-data with a synthetic calibration, the deployment monitor \textbf{fires} (AUC $0.84$):
-synthetic$\to$deployment is itself a large exchangeability break, turning ``no ground
-truth'' into an observable stop sign and giving the honest, label-free reason the
-synthetic guarantee must not be transferred in vivo without re-calibration on matched
-labeled data, which in vivo does not exist.
+\begin{table}[t]
+\centering
+\caption{High-$\Dstar$ conditional coverage (CQR and split conformal, nominal $0.90$)
+and $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ resolution ratio across 1D $b$-only
+and 2D joint $(b,\mathrm{TE})$ multi-echo diffusion-relaxometry schemes
+($T_{2,\text{tissue}}=50\unit{ms}$, $T_{2,\text{blood}}=150\unit{ms}$, plus closer-$T_2$
+sensitivity at $T_{2,\text{blood}}=100\unit{ms}$). Across-seed means with 16-seed
+inter-seed percentile ranges [5th, 95th] (seed-\texttt{20260613} values in text and
+Fig.~\ref{fig:acq}). From \texttt{results/multiseed\_report.txt} and
+\texttt{results/robustness\_report.txt}.}
+\label{tab:acq}
+\footnotesize
+\begin{tabular}{lc ccc}
+\toprule
+scheme & $n_{\text{meas}}$ & CQR hi-$\Dstar$ marg & CQR hi-$\Dstar$ worst-SNR & CRLB/tercile-width \\
+\midrule
+1D clinical                     & 11 & 0.822\band{0.785}{0.848} & 0.722\band{0.662}{0.768} & 1.24\band{1.17}{1.37} \\
+1D CRLB-optimal                 & 11 & 0.829\band{0.799}{0.854} & 0.728\band{0.669}{0.768} & 1.03\band{0.97}{1.16} \\
+1D dense                        & 22 & 0.828\band{0.796}{0.849} & 0.718\band{0.649}{0.785} & 1.11\band{1.05}{1.21} \\
+\midrule
+2D \texttt{joint-(b,TE)} ($11b\times2\mathrm{TE}$) & 22 & 0.849\band{0.814}{0.873} & \textbf{0.735}\band{0.673}{0.777} & 0.64\band{0.60}{0.70} \\
+2D \texttt{joint-(b,TE)} ($11b\times3\mathrm{TE}$) & 33 & \textbf{0.849}\band{0.824}{0.880} & 0.721\band{0.646}{0.786} & \textbf{0.55}\band{0.51}{0.59} \\
+2D closer-$T_2$ ($11b\times2\mathrm{TE}$, $T_{2,\text{b}}{=}100$) & 22 & 0.843\band{0.805}{0.876} & 0.724\band{0.654}{0.781} & 0.75\band{0.71}{0.81} \\
+2D closer-$T_2$ ($11b\times3\mathrm{TE}$, $T_{2,\text{b}}{=}100$) & 33 & 0.843\band{0.817}{0.871} & 0.719\band{0.645}{0.798} & 0.66\band{0.62}{0.71} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/acquisition_wall.pdf}
+\caption{1D $b$-only schemes vs.\ 2D $(b,\mathrm{TE})$ multi-echo diffusion-relaxometry
+(seed \texttt{20260613}; 16-seed inter-seed percentile ranges [5th, 95th] in
+Table~\ref{tab:acq}). (Left) High-$\Dstar$ marginal and worst-SNR coverage across
+acquisition schemes: orthogonal $T_2$ weighting lifts CQR high-$\Dstar$ marginal
+coverage to $0.874$ ($22$-measurement $11b\times2\mathrm{TE}$) and $0.882$
+($33$-measurement $11b\times3\mathrm{TE}$), with worst-SNR coverage rising from
+$0.576$--$0.596$ (1D NLLS) / $0.734$--$0.768$ (1D CQR) to $0.760$--$0.781$. (Right)
+Resolution ratio $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$: 1D $b$-only schemes stay
+at or above unity ($1.25$, $1.03$, $1.06$), whereas 2D $(b,\mathrm{TE})$ relaxometry
+breaks the $f$--$\Dstar$ degeneracy and drops the ratio to $0.62$ ($22$ measurements,
+$-41.5\%$ vs.\ equal-budget 1D dense) and $0.53$ ($33$ measurements; $0.72$ and $0.63$
+under closer-$T_2$ $T_{2,\text{blood}}=100\unit{ms}$), leaving a localized residual gap
+only in the low-SNR ($\mathrm{SNR}=10$) / low-$f$ ($f<0.15$) corner.}
+\label{fig:acq}
+\end{figure}
+
+In contrast, adding an orthogonal echo-time dimension in 2D multi-echo IVIM
+(Eq.~\eqref{eq:ivim2d}) directly targets the biophysical source of the degeneracy.
+Because blood and tissue parenchyma have distinct transverse relaxation times
+($T_{2,\text{blood}}=150\unit{ms}$ vs.\ $T_{2,\text{tissue}}=50\unit{ms}$), varying
+$\mathrm{TE}$ modulates the relative compartment weights
+$f\,e^{-\mathrm{TE}/T_{2,\text{blood}}}$ and
+$(1-f)\,e^{-\mathrm{TE}/T_{2,\text{tissue}}}$ across all $b$-values, anchoring $f$
+from the $\mathrm{TE}$ decay and decoupling $\partial S/\partial f$ from
+$\partial S/\partial\Dstar$ in the 2D Fisher information matrix. In an equal-budget
+$22$-measurement design (\texttt{joint-(b,TE) (22: 11bx2TE)}, pairing the $11$
+clinical $b$-values with $\mathrm{TE}\in\{45,90\}\unit{ms}$ to match the $22$
+measurements of 1D dense) and a $33$-measurement 3-echo design (\texttt{joint-(b,TE)
+(33: 11bx3TE)}, $\mathrm{TE}\in\{45,75,110\}\unit{ms}$), the high-$\Dstar$ resolution
+ratio $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ drops across 16 seeds from
+$1.11$\band{1.05}{1.21} (1D dense) and $1.24$\band{1.17}{1.37} (1D clinical) to
+$0.64$\band{0.60}{0.70} for equal-budget $22$-measurement \texttt{joint-(b,TE)} ($0.62$
+on seed \texttt{20260613}, a $-41.5\%$ reduction vs.\ equal-budget 1D dense and
+$-50.3\%$ vs.\ 1D clinical; median high-$\Dstar$ $\mathrm{CRLB}(\Dstar)$ reduced from
+$31.87\to 18.63\times10^{-3}\unit{mm^2/s}$) and to $0.55$\band{0.51}{0.59} for
+$33$-measurement \texttt{joint-(b,TE)} ($0.53$ on seed \texttt{20260613}, $-50.2\%$ vs.\
+1D dense; median $\mathrm{CRLB}(\Dstar)$ $15.89\times10^{-3}\unit{mm^2/s}$), crossing
+well below the $1.0$ resolution boundary. Correspondingly, CQR high-$\Dstar$
+conditional coverage rises across 16 seeds to $0.849$\band{0.814}{0.873} marginal and
+$0.735$\band{0.673}{0.777} worst-SNR for $22$-measurement \texttt{joint-(b,TE)}
+($0.874$ marginal and $0.760$ worst-SNR on seed \texttt{20260613}) and
+$0.849$\band{0.824}{0.880} marginal / $0.721$\band{0.646}{0.786} worst-SNR for
+$33$-measurement \texttt{joint-(b,TE)} ($0.882$ marginal and $0.781$ worst-SNR on
+seed \texttt{20260613}). Even under the harder $2{:}1$ $T_2$ sensitivity check
+($T_{2,\text{blood}}=100\unit{ms}$), $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$
+remains below unity at $0.75$\band{0.71}{0.81} ($22$ measurements; seed-\texttt{20260613}
+$0.72$) and $0.66$\band{0.62}{0.71} ($33$ measurements; seed-\texttt{20260613}
+$0.63$), with high-$\Dstar$ marginal coverage $0.843$\band{0.805}{0.876} and
+$0.843$\band{0.817}{0.871}.
+
+Sub-regime stratification within the high-$\Dstar$ tercile ($n=834$, seed
+\texttt{20260613}) clarifies both where 2D relaxometry resolves the 1D deficit and
+where a residual physical limit remains: at moderate-to-high $\mathrm{SNR}\ge 20$
+($n=688$) and moderate-to-high perfusion fraction $f\ge 0.15$ ($n=592$), equal-budget
+\texttt{joint-(b,TE) (22: 11bx2TE)} lowers $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$
+from $0.87\to 0.51$ and $0.85\to 0.50$ and restores CQR high-$\Dstar$ conditional
+coverage to nominal ($0.898$ and $0.904$, vs.\ $0.878$ and $0.890$ for 1D dense). The
+residual high-$\Dstar$ deficit is confined to the low-SNR ($\mathrm{SNR}=10$, $n=146$:
+$\mathrm{CRLB}/\text{width}=1.94$, CQR coverage $0.760$) and low-perfusion ($f<0.15$,
+$n=242$: $\mathrm{CRLB}/\text{width}=1.20$, coverage $0.802$; joint
+$\mathrm{SNR}=10\cap f<0.15$ corner, $n=43$: $\mathrm{CRLB}/\text{width}=3.73$,
+coverage $0.814$) sub-regimes, where rapid vascular signal decay between $b=0$ and
+$b=20$--$40\unit{s/mm^2}$ falls below the Rician noise floor even after $f$ is
+anchored by multi-echo $T_2$.
 
 
-\subsection{Real in-vivo data: the same pipeline, the monitor fires on transfer}
+\subsection{Real in-vivo data: qualitative pipeline behavior and scan--rescan repeatability}
 \label{sec:invivo-real}
 We additionally run the as-deployed pipeline on real multi-$b$ in-vivo DWI from the
 public ACRIN-6698 / I-SPY2 Breast DWI collection (The Cancer Imaging Archive;
-CC-BY-4.0)~\cite{acrin6698,clark2013tcia}, retrieved on demand. This is a 4-$b$ ADC
+CC-BY-4.0)~\cite{acrin6698,clark2013tcia}, retrieved on demand (an initial synthetic
+stand-in deployment check on $N=300$ unlabelled curves is consolidated in Supporting
+Information \S\ref{sec:invivo} and Fig.~\ref{fig:invivo}). ACRIN-6698 is a 4-$b$ ADC
 protocol ($b=\{0,100,600,800\}\unit{s/mm^2}$), \emph{not} IVIM-optimized, with no
 ground-truth IVIM parameters, so it supports only qualitative pipeline/monitor
 behavior and makes \textbf{no in-vivo coverage claim}. A predictor trained on the
-synthetic 22-value scheme cannot ingest a 4-$b$ signal and interpolation would
-fabricate unacquired $b$-values, so we keep the deployment \emph{monitor} as-deployed
-(its observable features are $b$-independent) and re-fit only the CQR band at the real
-4-$b$ scheme; the resulting bands are qualitative, not coverage intervals.
+synthetic scheme cannot ingest a 4-$b$ signal and interpolation would fabricate
+unacquired $b$-values, so we keep the deployment \emph{monitor} as-deployed (its
+observable features are $b$-independent) and re-fit only the CQR band at the real
+4-$b$ scheme; the resulting bands are qualitative uncertainty summaries rather than
+calibrated coverage intervals.
 
 The real $b{=}0$ breast DWI, the plug-in $\hat{\Dstar}$ map, and the per-voxel
 conformal $\Dstar$ band-width (uncertainty) map with the whole-tumor ROI are shown in
 Supporting Information Figure~\ref{fig:invivo-maps}; the uncertainty map is spatially
-heterogeneous and widens where the perfusion compartment is under-identified, the wall
-now visible on real tissue.
+heterogeneous and widens where the perfusion compartment is poorly conditioned in real
+tissue.
 
 On $4000$ foreground voxels the as-deployed monitor \textbf{fires} (AUC $0.97$) and
-the $\Dstar$ band stays wide ($10/50/90$th percentile
+the $\Dstar$ band remains wide ($10/50/90$th percentile
 $=64/79/86\times10^{-3}\unit{mm^2/s}$; Fig.~\ref{fig:invivo-real}). The firing is
-carried entirely by the $b$-independent Mahalanobis family; the residual family is
-silent because a 4-$b$ acquisition exactly-determines the four-parameter fit,
-collapsing the residual norm to zero -- so the monitor has \emph{not} half-failed but
-localized the break to the feature distribution. The sparse-protocol-plus-real-tissue
-gap is a large exchangeability break, which is exactly why the synthetic guarantee
-\emph{correctly refuses} to transfer.
+carried by the $b$-independent Mahalanobis family; the residual family is silent
+because a 4-$b$ acquisition exactly determines the four-parameter fit, collapsing the
+residual norm to zero -- so the monitor localizes the exchangeability break to the
+observable feature distribution. The sparse-protocol-plus-real-tissue gap constitutes
+a large exchangeability break, confirming that the synthetic coverage guarantee does
+not transfer without matched labeled calibration data.
 
 \paragraph{Test--retest repeatability.}
 ACRIN-6698 includes a same-day test--retest arm -- two coffee-break repeat DWI exams
-in a single visit (\texttt{TrT0}/\texttt{TrT1}; this genuine same-visit arm supersedes
-an earlier $n{=}11$ pairing that had inadvertently matched \emph{longitudinal}
-timepoints months apart). Across $n{=}76$ tumors we ask, label-free, whether the
-conformal interval width \emph{tracks} the scan--rescan variability of the plug-in
-estimate (region-level over the whole-tumor ROI; the repeats are unregistered, so not
-a per-voxel statement). The wall makes a directional prediction we fix before looking:
-width should track measured scan--rescan repeatability for the well-identified $D$ and
-weakly or not at all for $\Dstar$, whose regime the data cannot resolve -- a positive
-$\Dstar$ association would count against the wall. For $D$, the conformal $D$-width is
-associated with the measured scan--rescan $|\Delta\mathrm{ADC}|$ (Spearman $r=+0.60$,
-$p<0.001$, 95\% CI $[0.42,0.72]$ by BCa bootstrap): the interval \emph{widens where
-the real measurement is least repeatable}. At $n{=}76$ this is now \textbf{robust} (CI
-excludes zero, versus the wide interval at $n{=}11$) and stable across field strength
-(1.5\,T $r{=}{+}0.58$, $n{=}49$; 3.0\,T $r{=}{+}0.50$, $n{=}27$) and pretreatment-only
-($r{=}{+}0.61$, $n{=}65$). For $\Dstar$ the association is not significant
-($r=-0.17$, $p=0.13$, 95\% CI $[-0.39,0.05]$ spanning zero), matching the pre-stated
-prediction. This is a repeatability-tracking check, \emph{not} validation, accuracy,
-calibration, or coverage.
+in a single visit (\texttt{TrT0}/\texttt{TrT1}; this same-visit arm supersedes an
+earlier $n{=}11$ pairing that had matched longitudinal timepoints). Across $n{=}76$
+tumors we evaluate, label-free, whether the conformal interval width \emph{tracks} the
+scan--rescan variability of the plug-in estimate (region-level over the whole-tumor
+ROI; the repeats are unregistered, so this is not a per-voxel statement). Differential
+compartment identifiability predicts that interval width should track measured
+scan--rescan repeatability for the better-conditioned tissue diffusion $D$ and weakly
+or not at all for $\Dstar$, which the 4-$b$ protocol cannot resolve. For $D$, the
+conformal $D$-width is positively associated with measured scan--rescan
+$|\Delta\mathrm{ADC}|$ (Spearman $r=+0.60$, $p<0.001$, 95\% CI $[0.42,0.72]$ by BCa
+bootstrap): the interval widens where the real measurement is least repeatable. At
+$n{=}76$ this association is consistent across field strength (1.5\,T $r{=}{+}0.58$,
+$n{=}49$; 3.0\,T $r{=}{+}0.50$, $n{=}27$) and pretreatment-only exams ($r{=}{+}0.61$,
+$n{=}65$). For $\Dstar$ the association is not statistically significant ($r=-0.17$,
+$p=0.13$, 95\% CI $[-0.39,0.05]$ spanning zero), consistent with the lack of low-$b$
+perfusion sampling in the 4-$b$ protocol. This analysis is strictly a scan--rescan
+repeatability-tracking check, \emph{not} parameter validation, accuracy, calibration,
+or coverage.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\linewidth]{figures/invivo_real_demo.pdf}\\[2pt]
 \includegraphics[width=0.55\linewidth]{figures/invivo_real_retest.pdf}
 \caption{Real in-vivo data (ACRIN-6698 / I-SPY2 Breast DWI; qualitative, no coverage
-claim). (Top left) the re-fit conformal $\Dstar$ band vs the plug-in $\hat{\Dstar}$;
-(top right) the $\Dstar$ band-width distribution and the as-deployed monitor verdict
-(fires, AUC $0.97$, via the $b$-independent Mahalanobis family). (Bottom)
-test--retest: the conformal $D$-width vs the measured scan--rescan ADC variability
-across $n{=}76$ same-day-repeat tumors (Spearman $r=+0.60$, 95\% CI $[0.42,0.72]$;
-robust, repeatability-tracking only---not validation or coverage).}
+claim). (Top left) Re-fit conformal $\Dstar$ band vs.\ plug-in $\hat{\Dstar}$; (top
+right) $\Dstar$ band-width distribution and as-deployed monitor status (fires, AUC
+$0.97$, via the $b$-independent Mahalanobis family). (Bottom) Same-day test--retest:
+conformal $D$-width vs.\ measured scan--rescan ADC variability across $n{=}76$
+same-day-repeat tumors (Spearman $r=+0.60$, 95\% CI $[0.42,0.72]$ by BCa bootstrap;
+repeatability-tracking only---not validation or coverage).}
 \label{fig:invivo-real}
 \end{figure}
 
 \subsection{External-phantom replication on the OSIPI IVIM reference}
 \label{sec:osipi}
-Every coverage number above is computed on \emph{our} labeled synthetic cohort. To
-neutralise the ``validated only on the authors' own forward model'' concern, we
-replicate the coverage results and the high-$\Dstar$ wall against an \textbf{external,
-community-standard \emph{synthetic} reference}: the OSIPI (ISMRM Open Science
-Initiative for Perfusion Imaging) TF2.4 IVIM digital reference object (DRO), $5000$
-voxels with ground-truth $(D,\Dstar,f)$ \emph{we did not generate}~\citep{osipi_ivim}
-(Zenodo \texttt{doi:10.5281/zenodo.14605039}, CC-BY-4.0; fetched on demand). This is
-an \emph{independent synthetic} reference, \textbf{not} in vivo, so no in-vivo
-coverage claim is made. The bi-exponential signal model is the field's consensus and
-shared by construction; what is external is the ground-truth \emph{parameter
-distribution}, genuinely shifted from ours: the OSIPI true $\Dstar$ spans
-$\sim\!0.05$--$0.20\,\mathrm{mm^2/s}$, above our calibration prior ($0.01$--$0.10$),
-so transferring our calibration onto it is a real out-of-distribution test. All
-numbers are across-seed means with $[5,95]$ bands over $16$ seeds; nominal coverage
-is $0.90$.
+Every coverage result in Secs.~\ref{sec:marginal}--\ref{sec:acquisition} is computed on
+our labeled synthetic cohort. To verify that the findings do not depend on our
+internal generator implementation or parameter prior, we replicate the marginal and
+conditional coverage analyses against an \textbf{external, community-standard
+\emph{synthetic} reference}: the OSIPI (ISMRM Open Science Initiative for Perfusion
+Imaging) TF2.4 IVIM digital reference object (DRO), $5000$ voxels with ground-truth
+$(D,\Dstar,f)$ generated independently~\citep{osipi_ivim} (Zenodo
+\texttt{doi:10.5281/zenodo.14605039}, CC-BY-4.0; fetched on demand). This is an
+independent \emph{synthetic} reference, \textbf{not} in vivo, so no in-vivo coverage
+claim is made. The bi-exponential signal model is shared by construction, whereas the
+ground-truth \emph{parameter distribution} is shifted from ours: the OSIPI true
+$\Dstar$ spans $\sim\!0.05$--$0.20\,\mathrm{mm^2/s}$, above our calibration prior
+($0.01$--$0.10$), making naive transfer an out-of-distribution test. All numbers are
+across-seed means with 16-seed inter-seed percentile ranges [5th, 95th]; nominal
+coverage is $0.90$.
 
-We evaluate two regimes -- \emph{controlled} (OSIPI ground truth re-synthesised at
-\emph{our} 22-$b$ acquisition and SNR grid, so only the parameter distribution is
-swapped) and \emph{native} (the DRO's own pre-noised signals at its native sparse
-7-$b$ scheme) -- each under \emph{naive transfer} (calibrate on our cohort, test on
-OSIPI) and \emph{recalibrated} (split the OSIPI DRO and calibrate within its
-distribution). The full marginal and top-$\Dstar$-tercile coverage grid is in
-Supporting Information Table~\ref{tab:osipi}; Fig.~\ref{fig:osipi} plots it with the
-wall metric.
+We evaluate two regimes -- \emph{controlled} (OSIPI ground truth re-synthesised at our
+22-$b$ acquisition and SNR grid, so only the parameter distribution is swapped) and
+\emph{native} (the DRO's own pre-noised signals at its native sparse 7-$b$ scheme) --
+each under \emph{naive transfer} (calibrate on our cohort, test on OSIPI) and
+\emph{recalibrated} (split the OSIPI DRO and calibrate within its distribution). The
+full marginal and top-$\Dstar$-tercile coverage grid is in Supporting Information
+Table~\ref{tab:osipi}; Fig.~\ref{fig:osipi} plots it alongside the CRLB resolution
+ratio.
 
-\paragraph{Naive transfer breaks, and the monitor says so.} Transferring our
+\paragraph{Naive transfer breaks, and the monitor flags the shift.} Transferring our
 synthetic calibration onto the OSIPI ground truth breaks marginal coverage
 (controlled $\Dstar$ $0.304$\band{0.285}{0.315}, $D$ $0.597$\band{0.567}{0.621}),
-exactly as exchangeability theory predicts for a real distribution shift, and the
-label-free deployment monitor \emph{fires on every one of the $16$ seeds}
-(Mahalanobis AUC $0.737$\band{0.726}{0.750}, controlled): the shift is observable, so
-the monitor correctly refuses the transfer (cf.\ \S\ref{sec:invivo-real}).
+as expected under a parameter distribution shift, and the label-free deployment
+monitor \emph{fires on all $16$ seeds} (Mahalanobis AUC $0.737$\band{0.726}{0.750},
+controlled), flagging the transfer before intervals are interpreted (cf.\
+\S\ref{sec:invivo-real}).
 
-\paragraph{Recalibrated coverage holds, yet the high-$\Dstar$ wall replicates.}
+\paragraph{Recalibrated marginal coverage holds, while the 1D high-$\Dstar$ deficit replicates.}
 Splitting the OSIPI DRO and recalibrating within its own distribution restores
 marginal coverage to nominal for all three parameters ($D$ $0.899$\band{0.881}{0.913},
 $\Dstar$ $0.905$\band{0.889}{0.921}, $f$ $0.904$\band{0.892}{0.919}; native nearly
-identical) -- the finite-sample guarantee transfers cleanly to a forward model and
-prior we did not author. Yet coverage conditional on the true $\Dstar$ tercile still
-craters in the high-$\Dstar$ regime ($0.823$\band{0.786}{0.853} controlled,
-$0.831$\band{0.798}{0.869} native) while the low-$\Dstar$ tercile sits at nominal
-($0.899$\band{0.859}{0.931}). On the OSIPI ground truth at our acquisition the
-CRLB$(\Dstar)$/tercile-width ratio rises $0.46\!\to\!0.86\!\to\!1.53$
-(\band{1.407}{1.753} at high $\Dstar$) with the absolute CRLB growing
-$3.5\times$\band{3.1}{4.0} -- the same wall as Fig.~\ref{fig:crlb}, on a reference we
-did not build. The regime also dissociates the two mechanisms: in the native
-high-SNR setting the CRLB ratio stays below $1$ yet the conditional gap persists, so
-the coverage failure survives where the CRLB does \emph{not} exceed the bin width --
-driven by conditioning on a latent axis the data do not
-identify~\citep{barber2021limits}, not by CRLB magnitude -- strong evidence the wall
-is information-theoretic, intrinsic to the perfusion-estimation problem rather than
-our forward model or prior.
+identical), confirming that finite-sample marginal validity transfers to an
+independent reference prior. However, coverage conditional on the true $\Dstar$
+tercile still drops substantially below nominal in the high-$\Dstar$ regime
+($0.823$\band{0.786}{0.853} controlled, $0.831$\band{0.798}{0.869} native) while the
+low-$\Dstar$ tercile sits at nominal ($0.899$\band{0.859}{0.931}). On the OSIPI ground
+truth at our 1D acquisition, the $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ ratio
+rises $0.46\!\to\!0.86\!\to\!1.53$ (\band{1.407}{1.753} at high $\Dstar$) with the
+absolute CRLB growing $3.5\times$\band{3.1}{4.0} (Fig.~\ref{fig:osipi}). Moreover, in
+the native high-SNR setting the CRLB ratio remains below $1$ yet the conditional
+coverage deficit persists, illustrating that the conditional coverage failure is
+governed by conditioning on a latent parameter axis with imperfect observable
+separability~\citep{barber2021,barber2021limits} rather than by the local CRLB
+magnitude alone.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/osipi_coverage.pdf}
 \caption{OSIPI external \emph{synthetic} reference (DRO; not in vivo, no in-vivo
-coverage claim). (A) Marginal coverage vs nominal: naive transfer of our synthetic
-calibration breaks, recalibrating within the OSIPI distribution restores it. (B)
-Coverage conditional on the true $\Dstar$ tercile: the high-$\Dstar$ gap persists
-even after recalibration. (C) The identifiability wall on OSIPI ground truth --
-CRLB$(\Dstar)$ exceeds the high-$\Dstar$ tercile width. The naive-transfer monitor
-fires (AUC $0.74$), so the break is flagged.}
+coverage claim). (A) Marginal coverage vs.\ nominal: naive transfer of our synthetic
+calibration breaks, whereas recalibrating within the OSIPI distribution restores
+nominal marginal coverage. (B) Coverage conditional on the true $\Dstar$ tercile: the
+1D high-$\Dstar$ conditional coverage deficit persists after recalibration. (C)
+$\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ ratio on OSIPI ground truth across
+$\Dstar$ terciles. The naive-transfer monitor fires (AUC $0.74$), flagging the shift.}
 \label{fig:osipi}
 \end{figure}
 
 \subsection{Point accuracy does not buy conditional coverage: a deliberately
 biased estimator}
 \label{sec:dissociation-shrinkage}
-A natural objection to the identifiability reading is that the unbiased baselines
-merely leave precision on the table: a \emph{biased} prior-shrinkage Bayesian fit was
-historically the one IVIM estimator that kept $\Dstar$ variance under control, and a
-biased estimator can legitimately sit below the \emph{unbiased} Cram\'er--Rao
-bound~\citep{gurneychampion2018}. If the high-$\Dstar$ wall were a point-precision
-artifact, such an estimator should breach it. We pushed a deliberately biased,
-label-free shrinkage prior (a fixed log-normal $\Dstar$/$f$ prior with the
-NLLS-residual noise scale, using no labels) through the same conditional-coverage
-machinery (Table~\ref{tab:dissociation}).
+Because the Cram\'er--Rao bound applies strictly to \emph{unbiased} estimators, a
+\emph{biased} prior-shrinkage Bayesian estimator can achieve lower point estimation
+variance than the unbiased CRLB~\citep{gurneychampion2018}. To test whether reducing
+point variance via shrinkage resolves the 1D high-$\Dstar$ conditional coverage
+deficit, we evaluated a deliberately biased, label-free shrinkage prior (an
+informative Gaussian prior centered on the parameter space midpoints, applied via
+importance reweighting of the flat-prior MCMC draws without access to true test
+labels) through the same conditional-coverage benchmark (Table~\ref{tab:dissociation}).
 
-The prior behaves as a shrinkage prior should: it lowers $\Dstar$ point RMSE in the
-low tercile ($15.1$\band{14.7}{15.6} vs.\ the unbiased MCMC's
-$17.8$\band{17.2}{18.5}, in $10^{-3}$\,mm$^2$/s) by trading variance for a
-centre-pulling bias. But in the deciding high-$\Dstar$ tercile that bias dominates:
-point RMSE does \emph{not} improve ($24.6$\band{24.1}{25.3} vs.\
-$20.5$\band{19.9}{21.1}), carried by a large negative bias
-($-18.8$\band{-19.2}{-18.3} vs.\ $-14.2$\band{-14.5}{-13.7}). Crucially, high-$\Dstar$
-regime-conditional coverage does not rise: the conformalized marginal
-$0.827$\band{0.801}{0.845} and worst-SNR cell $0.721$\band{0.663}{0.765} sit at or
-below the unbiased arms ($0.889$\band{0.872}{0.903} / $0.857$\band{0.826}{0.875} for
-MCMC), nowhere near nominal $0.90$. Two pre-registered sanity gates exclude artifacts:
-the shrinkage interval does \emph{not} collapse (median high-$\Dstar$ width
-$55.0$\band{53.6}{56.6} vs.\ comparator $47.9$, in $10^{-3}$; $1.15\times$), and the
-estimator still misroutes $34$\band{32}{36}\% of true-high-$\Dstar$ voxels (the NLLS
-plug-in misroutes $\sim33\%$), so any coverage change would arise \emph{despite}
-routing, not by repairing it. Trading variance for bias buys point precision in the
-identified terciles but not conditional coverage where the conditioning axis is
-latent: the barrier is information, not point precision. The argument is
-mechanism-level -- any centre-pulling bias dominates in the high-$\Dstar$ tercile, so
-it brackets the historically $\Dstar$-stabilizing prior-shrinkage Bayesian
-fit~\citep{gurneychampion2018} rather than one prior choice, while remaining a
-statement about the label-free methods we tested.
+The shrinkage prior lowers $\Dstar$ point RMSE in the low tercile
+($15.1$\band{14.7}{15.6} vs.\ the flat-prior MCMC's $17.8$\band{17.2}{18.5}, in
+$10^{-3}$\,mm$^2$/s) by trading variance for a center-pulling bias. In the
+high-$\Dstar$ tercile, however, that inward bias dominates: point RMSE does not
+improve ($24.6$\band{24.1}{25.3} vs.\ $20.5$\band{19.9}{21.1}), driven by a strong
+negative bias ($-18.8$\band{-19.2}{-18.3} vs.\ $-14.2$\band{-14.5}{-13.7}). Crucially,
+high-$\Dstar$ regime-conditional coverage does not improve: the conformalized marginal
+coverage $0.827$\band{0.801}{0.845} and worst-SNR cell $0.721$\band{0.663}{0.765} sit
+at or below the flat-prior arms ($0.889$\band{0.872}{0.903} /
+$0.857$\band{0.826}{0.875} for MCMC). Two sanity gates exclude trivial failure modes:
+the shrinkage interval does not collapse (median high-$\Dstar$ width
+$55.0$\band{53.6}{56.6} vs.\ comparator $47.9\times10^{-3}\unit{mm^2/s}$;
+$1.15\times$), and the shrinkage estimator still misroutes $34$\band{32}{36}\% of
+true high-$\Dstar$ voxels (vs.\ $\sim33\%$ for NLLS). Thus, trading variance for
+prior shrinkage improves point precision in the interior terciles but does not
+provide latent-regime conditional coverage when the observable signal does not
+separate the high-$\Dstar$ tail~\citep{barber2021,barber2021limits}.
 
 \begin{table}[t]
 \centering
-\caption{Point-accuracy / conditional-coverage \emph{dissociation} for a
-deliberately biased shrinkage prior. RMSE and bias in $10^{-3}$\,mm$^2$/s; coverage
-of the conformalized $\Dstar$ band (nominal $0.90$). Across-seed means with 16-seed
-$[5,95]$ bands. From \texttt{results/multiseed\_report.txt} /
-\texttt{results/dissociation\_report.txt}.}
+\caption{Point-accuracy / conditional-coverage dissociation for a deliberately biased
+shrinkage prior under 1D multi-$b$ acquisition. RMSE and signed bias in
+$10^{-3}$\,mm$^2$/s; coverage of the conformalized $\Dstar$ band (nominal $0.90$).
+Across-seed means with 16-seed inter-seed percentile ranges [5th, 95th]. From
+\texttt{results/multiseed\_report.txt} / \texttt{results/dissociation\_report.txt}.}
 \label{tab:dissociation}
 \small
 \begin{tabular}{lcccc}
@@ -618,57 +840,51 @@ conformalized-MDN  & 20.3\band{19.6}{21.0} & $-13.4$\band{-14.2}{-12.8} & 0.867\
 \end{tabular}
 \end{table}
 
-\subsection{The wall replicates under a non-bi-exponential generator}
+\subsection{Replication under a non-bi-exponential velocity-dispersion generator}
 \label{sec:altmodel}
-The external-phantom replication still draws its ground truth from a bi-exponential
-model. To test whether the high-$\Dstar$ wall is an artifact of Eq.~\eqref{eq:ivim}
-itself, we regenerate the cohort from a genuinely \emph{non}-bi-exponential mechanism:
-a gamma velocity-dispersion perfusion process (coefficient of variation $0.5$, shape
-$k=4$) whose signal is \emph{not} a realization of Eq.~\eqref{eq:ivim}. Because such a
-signal has no single ``true''
-$\Dstar$, we report the effective pseudo-diffusion $\Dstar_{\mathrm{eff}}$ on two
-axes: a primary, non-circular axis (A), the analytic perfusion log-slope (gamma mean,
-defined without a bi-exponential fit), and a corroborating axis (B), the best-fit
-bi-exponential $\Dstar$, reported only to confirm the two definitions agree.
-Calibration and recalibration use the OSIPI within-distribution harness
-(Sec.~\ref{sec:osipi}).
+To test whether the 1D high-$\Dstar$ conditional coverage deficit is an artifact of
+the bi-exponential forward model (Eq.~\eqref{eq:ivim}), we regenerate the cohort from
+a \emph{non}-bi-exponential microvascular velocity-dispersion process: a gamma
+dispersion model (coefficient of variation $0.5$, shape $k=4$) whose signal is not a
+realization of Eq.~\eqref{eq:ivim}. Because such a signal has no single true
+bi-exponential $\Dstar$, we evaluate effective pseudo-diffusion
+$\Dstar_{\mathrm{eff}}$ on two axes: a primary, non-circular axis (A), the analytic
+perfusion log-slope (gamma mean, defined independently of any bi-exponential fit), and
+a corroborating axis (B), the noise-free best-fit bi-exponential $\Dstar$. Calibration
+and recalibration follow the within-distribution harness of Sec.~\ref{sec:osipi}.
 
 After recalibrating \emph{within} the dispersion distribution, marginal coverage is
 restored ($\Dstar_{\mathrm{eff}}$ marginal $0.898$\band{0.880}{0.917} on axis A),
-yet the high-$\Dstar_{\mathrm{eff}}$ tercile-conditional coverage stays well below
+whereas high-$\Dstar_{\mathrm{eff}}$ tercile-conditional coverage remains below
 nominal on both axes -- $0.796$\band{0.748}{0.854} (A) and $0.800$\band{0.756}{0.845}
-(B) (Fig.~\ref{fig:altmodel}A), a gap of $\sim0.10$ the bi-exponential CRLB cannot
-have caused because the generator is not bi-exponential. The wall is therefore a
-property of the perfusion-estimation problem more broadly: it survives a generator
-Eq.~\eqref{eq:ivim} does not even contain. A second dispersion kernel (log-normal,
-same CV) reproduces it (high-$\Dstar_{\mathrm{eff}}$ $0.797$\band{0.747}{0.847}), so
-it is not gamma-specific, and a continuity gate confirms soundness: at zero dispersion
-the generator reduces to the bi-exponential cohort exactly (max
+(B) (Fig.~\ref{fig:altmodel}A). A second dispersion kernel (log-normal, same CV)
+reproduces the same deficit (high-$\Dstar_{\mathrm{eff}}$
+$0.797$\band{0.747}{0.847}), and a continuity gate confirms that at zero dispersion
+the generator reduces exactly to the bi-exponential cohort (max
 $|S_{\mathrm{disp}}(\mathrm{CV}{=}0)-S_{\mathrm{biexp}}|=0.00\mathrm{e}{+}00$), with
-recalibrated high-$\Dstar$ coverage there ($0.798$\band{0.750}{0.842}) landing on the
-bi-exponential wall. Consistent with the observable-vs-latent reading, this
-forward-model misspecification is largely a \emph{hidden} channel: the naive-transfer
-monitor barely separates the dispersion cohort from the bi-exponential calibration
-(AUC $0.501$\band{0.481}{0.519}, at chance).
+recalibrated high-$\Dstar$ coverage ($0.798$\band{0.750}{0.842}) matching the
+bi-exponential result. Consistent with the observable-vs-latent distinction, pure
+velocity dispersion leaves 1D signal summaries nearly unchanged: the naive-transfer
+monitor does not separate the dispersion cohort from the bi-exponential calibration
+(single-voxel AUC $0.501$\band{0.481}{0.519}).
 
 \subsection{The off-model validity envelope}
 \label{sec:envelope}
-The tri-exponential stress in Sec.~\ref{sec:robustness} is a single off-model probe.
-We replace it with a \emph{validity envelope}: holding the deployed,
-bi-exponential-calibrated predictor fixed, we sweep three independent deviation
-families -- velocity dispersion (CV up to $0.8$), a tri-exponential third compartment
-(weight up to $0.4$), and a stretched-exponential signal ($|1-\beta|$ up to $0.6$) --
-tracing coverage degradation and monitor drift (Fig.~\ref{fig:altmodel}B,C). Marginal
-coverage degrades gracefully and monotonically: by the largest deviation, $\Dstar$
-coverage falls to $0.769$\band{0.736}{0.788} (tri-exponential) and
+Extending the single tri-exponential probe in Sec.~\ref{sec:robustness}, we map a
+continuous \emph{validity envelope}: holding the deployed, bi-exponential-calibrated
+predictor fixed, we sweep three deviation families -- velocity dispersion (CV up to
+$0.8$), a tri-exponential third compartment (weight up to $0.4$), and a
+stretched-exponential tissue decay ($|1-\beta|$ up to $0.6$) -- tracking marginal
+coverage degradation and monitor sensitivity (Fig.~\ref{fig:altmodel}B,C). Marginal
+coverage degrades monotonically with deviation magnitude: at the largest step,
+$\Dstar$ coverage falls to $0.769$\band{0.736}{0.788} (tri-exponential) and
 $0.770$\band{0.749}{0.793} (stretched), and perfusion-fraction coverage to
-$0.791$\band{0.767}{0.815} (dispersion), while at zero deviation it recovers to
-nominal ($\Dstar$ $0.903$\band{0.880}{0.918}). The monitor's discrimination is real
-but weak and family-dependent -- AUC rises with deviation for the tri-exponential
-family ($0.532$\band{0.515}{0.548} at the largest step) yet stays near chance for
-pure velocity dispersion -- so off-model misspecification is only partly observable,
-reinforcing that some forward-model breaks are hidden channels. The single
-tri-exponential probe thus generalizes to a characterized envelope.
+$0.791$\band{0.767}{0.815} (dispersion), while recovering to nominal at zero deviation
+($\Dstar$ $0.903$\band{0.880}{0.918}). Single-voxel Family-1 AUC increases modestly
+with deviation for the tri-exponential family ($0.532$\band{0.515}{0.548} at the
+largest step) and remains near $0.50$ for pure velocity dispersion, showing that
+functional-form misspecification along a single 1D decay curve is only partially
+observable without multi-contrast measurements.
 
 \begin{figure}[t]
 \centering
@@ -676,193 +892,221 @@ tri-exponential probe thus generalizes to a characterized envelope.
 \caption{Alternative forward model. (A) Arm~1 -- $\Dstar_{\mathrm{eff}}$-tercile
 conditional coverage when the ground truth is a non-bi-exponential velocity-dispersion
 process: after within-distribution recalibration the high-$\Dstar_{\mathrm{eff}}$
-gap persists on both surrogate axes (primary gamma mean A, corroborating bi-exp-fit B), while naive
-transfer breaks. (B) Arm~2 -- marginal $\Dstar$ coverage degrades monotonically as
-the forward model deviates from bi-exponential across three families, recovering to
-nominal at zero deviation. (C) Arm~2 -- the deployment monitor's AUC vs.\ deviation:
-discrimination of off-model drift is weak and family-dependent. Across-seed means
+conditional coverage deficit persists on both surrogate axes (primary gamma mean A,
+corroborating bi-exponential fit B), while naive transfer breaks. (B) Arm~2 --
+marginal $\Dstar$ coverage degrades monotonically as the forward model deviates from
+bi-exponential across three families, recovering to nominal at zero deviation. (C)
+Arm~2 -- single-voxel Family-1 monitor AUC vs.\ deviation magnitude. Across-seed means
 (16 seeds); from \texttt{results/altmodel\_report.txt}.}
 \label{fig:altmodel}
 \end{figure}
 
 \subsection{A clinically realistic cohort: correlated prior and measurement nuisance}
 \label{sec:realism}
-The cohort so far draws $(D,\Dstar,f)$ uniformly over published ranges with clean
-Rician noise. As a capstone we replace both idealizations at once: a clinically
-realistic \emph{joint} prior -- correlated, right-skewed marginals (log-normal
-$D,\Dstar$; logit-normal $f$) with a within-subject $\Dstar$ coefficient of variation
-in the published $50$--$110\%$ band, \emph{shaped to approximate} (not fitted to)
-abdominal IVIM cohorts~\citep{gurneychampion2018,kaandorp2021,barbieri2020} as
-documented design constants (Supporting Information Table~\ref{tab:realism-prior}) --
-and a measurement-level nuisance layer on the signal under a single magnitude scalar
-$\eta$: partial-volume mixing of a free-fluid compartment, bulk-motion phase, and
-non-Rician (multi-coil noncentral-$\chi$) noise. This is still synthetic and makes no
-in-vivo coverage claim; a continuity gate confirms it reduces to the existing cohort
-exactly at the uniform prior with $\eta=0$ (max $|\cdot|=0.00\mathrm{e}{+}00$). Because
-a skewed prior moves the tercile boundaries, we report the high-$\Dstar$ regime on two
-stratifications -- \emph{fixed} physical boundaries inherited from the uniform cohort
-(primary, so ``high $\Dstar$'' denotes the same physical regime across priors) and
-per-distribution quantiles (secondary) -- with the clinical prevalence of the fixed
-bin reported so a rare regime is never mistaken for a vanished wall.
+Whereas the primary cohort draws $(D,\Dstar,f)$ uniformly with clean Rician noise, our
+final synthetic stress test introduces both a clinically realistic \emph{joint} prior
+-- correlated, right-skewed marginals (log-normal $D,\Dstar$; logit-normal $f$) with a
+within-subject $\Dstar$ coefficient of variation in the published $50$--$110\%$ range,
+\emph{shaped to approximate} (not fitted to) abdominal IVIM
+cohorts~\citep{gurneychampion2018,kaandorp2021,barbieri2020} as documented design
+constants (Supporting Information Table~\ref{tab:realism-prior}) -- and a
+measurement-level nuisance layer controlled by a magnitude scalar $\eta$:
+partial-volume mixing of a free-fluid compartment, bulk-motion phase, and non-Rician
+(multi-coil noncentral-$\chi$) noise. A continuity gate confirms that the generator
+reduces exactly to the uniform cohort at $\eta=0$ (max $|\cdot|=0.00\mathrm{e}{+}00$).
+Because a right-skewed prior shifts tercile boundaries downward, we evaluate the
+high-$\Dstar$ regime under two stratifications: \emph{fixed} physical boundaries
+inherited from the uniform cohort ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$,
+primary) and per-distribution quantiles (secondary), reporting the prevalence of the
+fixed physical bin explicitly.
 
-Under the realistic prior with clean acquisition (Arm~A), recalibrating
+Under the realistic prior with clean 1D acquisition (Arm~A), recalibrating
 \emph{within} the distribution restores marginal coverage to nominal ($D/\Dstar/f =
 0.903$\band{0.896}{0.913}, $0.900$\band{0.884}{0.917}, $0.898$\band{0.885}{0.912}),
-while naive transfer of the uniform-calibrated predictor breaks ($\Dstar$ marginal
-$0.767$\band{0.735}{0.805}). The high-$\Dstar$ wall persists in \emph{both}
-stratifications -- fixed-edge tercile coverage $0.533$\band{0.480}{0.594} and
-per-distribution $0.786$\band{0.749}{0.823}, against nominal $0.90$ -- with the
-fixed-edge CRLB-to-bin-width ratio reaching $0.895$\band{0.849}{0.961}
-(Fig.~\ref{fig:realism}A,B); as in the shrinkage dissociation
-(Sec.~\ref{sec:dissociation-shrinkage}), a sub-unity ratio coexisting with a large gap
-is expected, since the ratio bounds \emph{point} precision whereas the gap is a
-\emph{conditional-coverage} failure on a latent axis. The severest under-coverage
-concentrates in a clinically \emph{rare} high-$\Dstar$ tail (fixed prevalence
-$0.049$\band{0.044}{0.056}), entangling bin rarity (few high-$\Dstar$ calibration
-examples for the single global offset) with the wall itself. A calibration-size
-control separates them: up-sampling the fixed high-$\Dstar$ \emph{calibration} count
-to the uniform-prior level ($\sim\!73\to504$ voxels from the realistic generator -- a
-fidelity gate confirms they match the realistic, not uniform, law), with train, test
-and prior fixed, lifts coverage from $0.533$ only to $0.661$\band{0.580}{0.721},
-closing $\approx\!47\%$ of
-the way to the uniform-prior anchor $0.807$\band{0.774}{0.831} and never reaching it
-($\le0.72$ in every seed; Fig.~\ref{fig:realism}D). Rare-bin sparsity thus accounts
-for roughly half the fixed-edge deficit; the remainder is a genuine wall that survives
-count-matching. The regime's rarity does not make it low-stakes -- a high-$\Dstar$
-voxel is often the salient finding (brisk lesion perfusion). The realistic prior is a
-within-support covariate shift, so the monitor does not flag it (naive-transfer AUC
-$0.480$\band{0.470}{0.494}, at chance); recalibration, not monitoring, restores
-coverage.
+whereas naive transfer of the uniform-calibrated predictor under-covers ($\Dstar$
+marginal $0.767$\band{0.735}{0.805}). The 1D high-$\Dstar$ conditional coverage
+deficit persists in both stratifications -- fixed-edge tercile coverage
+$0.533$\band{0.480}{0.594} and per-distribution tercile coverage
+$0.786$\band{0.749}{0.823}, against nominal $0.90$ -- with the fixed-edge
+CRLB-to-bin-width ratio reaching $0.895$\band{0.849}{0.961}
+(Fig.~\ref{fig:realism}A,B). Because the fixed physical high-$\Dstar$ tail is rare
+under a right-skewed prior (prevalence $0.049$\band{0.044}{0.056}), global conformal
+calibration sees few high-$\Dstar$ calibration examples. A calibration-size control
+separates sample sparsity from intrinsic regime inseparability: up-sampling the fixed
+high-$\Dstar$ \emph{calibration} count to the uniform-prior count ($\sim\!73\to504$
+voxels drawn from the realistic conditional law, holding train, test, and prior fixed)
+lifts fixed-edge coverage from $0.533$ to $0.661$\band{0.580}{0.721}, closing
+$\approx\!47\%$ of the gap toward the uniform-prior anchor $0.807$\band{0.774}{0.831}
+while remaining below $\le0.72$ in every seed (Fig.~\ref{fig:realism}D). Thus, tail
+rarity accounts for roughly half of the fixed-edge deficit, while the remaining gap
+reflects the underlying 1D high-$\Dstar$ identifiability limit. Because the realistic
+prior is a within-support shift, single-voxel feature distances remain unshifted
+(naive-transfer AUC $0.480$\band{0.470}{0.494}); matched recalibration is required to
+restore marginal validity.
 
-Holding the deployed predictor fixed and sweeping the nuisance magnitude (Arm~B),
-marginal coverage degrades monotonically: $D$ coverage falls from
+Holding the deployed predictor fixed and sweeping the measurement nuisance magnitude
+(Arm~B), marginal $D$ coverage degrades monotonically from
 $0.903$\band{0.889}{0.912} at $\eta=0$ to $0.570$\band{0.548}{0.589} at $\eta=1$,
-while the already-wide $\Dstar$ interval stays near nominal
-($0.899$\band{0.888}{0.911}) and recalibrating restores it ($\Dstar$
-$0.899$\band{0.886}{0.914} at $\eta=1$). This $\Dstar$ stability reflects interval
-\emph{width}, not robust identification: the band is already wide enough to absorb the
-nuisance, so flat $\Dstar$ coverage is the characterized-but-unresolved wall showing
-through. This nuisance is no more observable than signal-model drift -- the monitor's
-AUC stays at chance ($0.493$\band{0.482}{0.507} at $\eta=1$, cf.\ the off-model
-envelope's $\le0.53$) -- so a measurement nuisance that substantially breaks coverage
-is a largely \emph{silent} channel, again locating the safeguard in recalibration.
+while the wider $\Dstar$ interval remains near $0.899$\band{0.888}{0.911} and
+within-distribution recalibration restores marginal coverage ($\Dstar$
+$0.899$\band{0.886}{0.914} at $\eta=1$). Single-voxel monitor AUC remains near chance
+($0.493$\band{0.482}{0.507} at $\eta=1$), indicating that unmodeled partial-volume and
+motion nuisances require protocol-matched calibration rather than feature-space
+filtering alone.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/realism_cohort.pdf}
 \caption{Realism cohort (realistic synthetic; no in-vivo coverage claim).
 (A)~Arm~A -- marginal coverage under a realistic correlated/skewed prior: naive
-transfer of the uniform-calibrated predictor breaks, within-distribution
+transfer of the uniform-calibrated predictor under-covers, whereas within-distribution
 recalibration restores nominal coverage. (B)~Arm~A -- recalibrated high-$\Dstar$
 tercile coverage on fixed physical boundaries vs.\ per-distribution quantiles; the
-wall persists in both, concentrated in a clinically rare high-$\Dstar$ tail (fixed
-prevalence $\approx0.05$). (C)~Arm~B -- the measurement-nuisance envelope: marginal
-$D$ coverage degrades with the nuisance magnitude (the wider $\Dstar$ interval is
-held) while the deployment monitor's AUC stays at chance, a silent channel.
-(D)~NF1 calibration-size control: fixed-edge high-$\Dstar$ recalibrated coverage
-under native vs.\ count-matched calibration (hi-$\Dstar$ calibration count
-$73\to504$), against the uniform-prior anchor; only $\approx47\%$ of the
-native$\to$uniform gap is closed by count-matching, isolating a residual wall.
-Seed-\texttt{20260613} panel (across-seed [5,95] bands quoted in text); from
-\texttt{results/realism\_report.txt}.}
+high-$\Dstar$ conditional coverage deficit persists in both (fixed prevalence
+$\approx0.05$). (C)~Arm~B -- measurement-nuisance envelope: marginal $D$ coverage
+degrades with nuisance magnitude $\eta$ while single-voxel monitor AUC remains near
+chance. (D)~Calibration-size control: fixed-edge high-$\Dstar$ recalibrated
+coverage under native vs.\ count-matched calibration (16-seed mean high-$\Dstar$
+calibration count $73\to504$) against the uniform-prior anchor; count-matching closes
+$\approx47\%$ of the native$\to$uniform difference across 16 seeds ($0.533\to0.661$
+vs.\ $0.807$; seed~\texttt{20260613}: $31\%$, $0.451\to0.560$ vs.\ $0.799$), isolating
+the residual 1D conditional coverage deficit; from \texttt{results/realism\_report.txt}.}
 \label{fig:realism}
 \end{figure}
 
 \section{Discussion}
-The thread connecting these results is an \emph{observable-vs-latent} distinction.
-Conformal prediction guarantees \emph{marginal} coverage and, with weighting or
-stratification on \emph{observable} quantities (SNR, signal features, density ratios),
-can recover coverage conditional on those observables; what it cannot
-label-free-guarantee is coverage conditional on a \emph{latent} axis the data do not
-identify. In IVIM that axis is the true $\Dstar$ in its ill-posed regime: the Fisher
-information collapses, the CRLB exceeds the bin width, and no observable proxy --
-including the plug-in $\hat{\Dstar}$ -- recovers the regime. This is why an observable
-monitor catches every \emph{distribution} shift but is blind to the
-\emph{within-distribution} high-$\Dstar$ gap. Four independent stresses corroborate
-that this split is information, not an artifact of our estimator or generator: a
-biased shrinkage prior buys $\Dstar$ point precision but not high-$\Dstar$ conditional
-coverage (Sec.~\ref{sec:dissociation-shrinkage}); the gap replicates under a
-non-bi-exponential velocity-dispersion generator, itself a hidden channel
-(Sec.~\ref{sec:altmodel}); the off-model envelope degrades gracefully with a recovered
-bi-exponential origin (Sec.~\ref{sec:envelope}); and the wall persists under a
-clinically realistic correlated, skewed prior with measurement nuisance, concentrated
-in a rare high-$\Dstar$ tail with the nuisance a silent channel
-(Sec.~\ref{sec:realism}).
+\label{sec:discussion}
+The central thread connecting our synthetic, multi-echo, phantom, and in-vivo analyses
+is the distinction between \emph{marginal conformal calibration}, \emph{latent
+subgroup conditional coverage}, and \emph{acquisition-dependent local parameter
+identifiability}:
+\begin{enumerate}
+\item \textbf{Finite-sample marginal validity vs.\ latent conditional coverage.}
+Split conformal prediction and CQR guarantee finite-sample \emph{marginal} coverage
+$\mathbb{P}(\theta_k\in C_k(X))\ge 1-\alpha$ under exchangeability, and conformalizing
+a strong probabilistic base (\texttt{MDN-DeepEnsemble}) yields the sharpest marginally
+valid intervals ($0.73/0.77/0.65\times$ the width of pure CQR for $D/\Dstar/f$).
+However, distribution-free prediction cannot guarantee coverage conditional on a
+\emph{latent} parameter subgroup $A\subset\Theta$ when $A$ is not identifiable from
+the observable signal $X$~\citep{barber2021,barber2021limits}. In 1D multi-$b$ IVIM,
+continuous diagnostics across $\Dstar\in[10,100]\times10^{-3}\unit{mm^2/s}$ show that
+estimators regress toward the prior interior ($\mathbb{E}[\hat{\Dstar}-\Dstar]$
+shifting from $+32.04/+14.01\times10^{-3}$ at low $\Dstar$ to
+$-28.44/-20.08\times10^{-3}\unit{mm^2/s}$ at $[90,100]\times10^{-3}\unit{mm^2/s}$),
+so $98.6\%$--$100.0\%$ of high-$\Dstar$ misses are upper-tail misses ($\Dstar>U(X)$)
+compensated marginally by mid-$\Dstar$ over-coverage ($0.967$--$1.000$).
+\item \textbf{Observable regime inseparability vs.\ local CRLB precision.}
+Our explicit high-$\Dstar$ regime classifiers (\texttt{HGB-Classifier} and
+\texttt{MLP-Classifier}) and the CRLB analysis provide complementary perspectives on
+why 1D label-free conditioning schemes fail to close the high-$\Dstar$ deficit. The
+classifiers test observable regime separability directly without assuming unbiasedness
+or Gaussian noise, showing that noisy 1D decay curves leave a $33.7\%$--$36.2\%$
+high-$\Dstar$ misrouting rate (ROC-AUC $0.823$--$0.841$). Concurrently, the analytical
+CRLB characterizes local Fisher collinearity for unbiased estimation, showing that
+$\mathrm{CRLB}(\Dstar)/\text{tercile-width}\ge 1.03$ across all tested 1D $b$-value
+designs. Crucially, the biased shrinkage experiment (\S\ref{sec:dissociation-shrinkage})
+and the native OSIPI experiment (\S\ref{sec:osipi}) demonstrate that latent
+conditional under-coverage is governed by observable regime inseparability~\citep{barber2021}
+rather than by the unbiased CRLB alone.
+\item \textbf{Breaking the 1D degeneracy with 2D $(b,\mathrm{TE})$ relaxometry.}
+Comparing 1D $b$-only schemes against 2D multi-echo diffusion-relaxometry
+(\S\ref{sec:acquisition}) demonstrates that the high-$\Dstar$ deficit is not an
+immutable property of IVIM, but a consequence of 1D single-contrast sampling. Because
+blood and tissue have distinct transverse relaxation times ($T_{2,\text{blood}}$ vs.\
+$T_{2,\text{tissue}}$), acquiring signals across $(b,\mathrm{TE})$ anchors the
+perfusion fraction $f$ along the $\mathrm{TE}$ axis and decouples $f$ from $\Dstar$ in
+the 2D Fisher matrix. At an equal $22$-measurement budget, 2D \texttt{joint-(b,TE)}
+reduces $\mathrm{CRLB}(\Dstar)/\text{tercile-width}$ by $41.5\%$ ($1.06\to0.62$;
+16-seed mean $1.11\to0.64$) and restores CQR high-$\Dstar$ conditional coverage to
+nominal ($0.898$--$0.904$) at moderate-to-high SNR ($\ge20$) and perfusion fraction
+($f\ge0.15$), confining the residual under-coverage to the low-SNR ($\mathrm{SNR}=10$)
+and low-$f$ ($f<0.15$) noise-floor corner.
+\end{enumerate}
 
-The same wall appears in adjacent label-free problems: deployment-validity monitoring
-is provably blind to shifts that leave observable statistics unchanged (a ``hidden
-channel''), and the absence of in-vivo ground truth forecloses any direct coverage
-check on real data. We read these not as failures of conformal prediction -- whose
-guarantee is exactly as advertised -- but as the IVIM instance of a known
-boundary~\citep{barber2021limits}: distribution-free tools deliver everything the data
-identify and nothing they do not. The finite-sample guarantee is a property of the
-synthetic calibration and transfers in vivo only under an exchangeability assumption
-that cannot be verified where no ground truth exists; it is not an in-vivo coverage
-claim. What the method adds over the existing IVIM repeatability literature is
-mechanistic and operational: (i) conformalizing a strong model-based base gives the
-sharpest valid intervals on synthetic data; (ii) an observable monitor guards
-exchangeability at deployment while remaining blind to the latent high-$\Dstar$ gap by
-construction; and (iii) the high-$\Dstar$ compartment is reported as
-characterized-but-unresolved, with a per-voxel reason -- the identifiability wall --
-rather than a trusted point map.
+\paragraph{Operational implications for IVIM pipelines.}
+In deployment, conformal uncertainty maps and batch validity monitoring serve distinct
+operational roles. First, per-voxel interval widths quantify local parameter
+conditioning on the calibrated protocol: in 1D multi-$b$ acquisitions, wide
+high-$\Dstar$ intervals reflect poor local identifiability along the single diffusion
+axis, whereas in real 4-$b$ breast DWI ($n{=}76$ same-day repeat exams,
+\S\ref{sec:invivo-real}), $D$ interval width tracks measured scan--rescan ADC
+repeatability ($r=+0.60$, 95\% CI $[0.42,0.72]$) while $\Dstar$ width does not
+($r=-0.17$, $p=0.13$). This repeatability-tracking result does not establish in-vivo
+accuracy or clinical validity, and does not imply that clinicians should treat $D$
+intervals as ground-truth coverage bands without protocol-specific calibration. Second,
+the two-family batch deployment monitor ($\alpha_{\text{monitor}}=0.05$) guards the
+exchangeability assumption across a deployment cohort ($N_{\text{test}}=500$--$3000$):
+by aggregating Family-1 feature distances and Family-2 NLLS residuals across the
+batch, it achieves high detection power even on subtle forward-model and noise shifts
+where single-voxel ROC-AUC is near $0.51$--$0.52$, and issues a deployment alert when
+transferring synthetic calibrations to external priors (OSIPI, AUC $0.74$) or real
+in-vivo protocols (ACRIN-6698, AUC $0.97$).
 
-\paragraph{What this means in practice.}
-For a clinician or pipeline operator, the result is a triage rule, not a counsel of
-despair. The tissue-diffusion compartment $D$ is the well-identified one: it carries
-the finite-sample guarantee on the synthetic cohort and in real data its interval
-width tracks measured scan--rescan repeatability (Sec.~\ref{sec:invivo-real}), so it
-is the compartment to trust. The high-$\Dstar$ pseudo-diffusion map should instead be
-read as \emph{characterized-but-unresolved}: its wide, honest interval is not a defect
-but the correct signal that the data do not localize the parameter, with the per-voxel
-CRLB supplying the reason. The deployment monitor turns the absence of in-vivo ground
-truth into an observable stop sign, firing on exactly the transfers where the
-synthetic guarantee must not be assumed. The contribution is operational: it tells the
-user which compartment to trust and why to distrust the rest, rather than promising a
-new biomarker.
+\section{Limitations}
+\label{sec:limitations}
+Our quantitative coverage guarantees are \emph{synthetic-primary} by necessity:
+conformal calibration requires ground-truth parameters $(D,\Dstar,f)$ that in-vivo
+IVIM lacks, so finite-sample coverage is established on synthetic and external-phantom
+cohorts and the in-vivo analysis (\S\ref{sec:invivo-real}) is strictly a qualitative
+pipeline check and a label-free scan--rescan repeatability-tracking evaluation. While
+we stress-test the synthetic pipeline across an external community phantom (OSIPI DRO,
+\S\ref{sec:osipi}), non-bi-exponential velocity-dispersion and stretched/tri-exponential
+generators (\S\ref{sec:altmodel}--\ref{sec:envelope}), a correlated skewed prior with
+partial-volume, motion, and noncentral-$\chi$ nuisances (\S\ref{sec:realism}), and 2D
+multi-echo $(b,\mathrm{TE})$ relaxometry (\S\ref{sec:acquisition}), these remain
+simulation models rather than histologically validated tissue ground truth. In our 2D
+$(b,\mathrm{TE})$ simulation, compartment $T_2$ values ($T_{2,\text{tissue}}=50\unit{ms}$,
+$T_{2,\text{blood}}=150$ or $100\unit{ms}$) are treated as fixed physiological
+constants to isolate the effect of orthogonal relaxation contrast; jointly fitting
+unknown voxel-wise $T_{2,\text{tissue}}$ and $T_{2,\text{blood}}$ or accounting for
+arterial/venous $T_2$ oxygenation heterogeneity would require additional echo times
+and is an important direction for future multi-parametric DWI studies. Similarly, the
+CRLB diagnostic uses the high-SNR Gaussian approximation to Rician noise; while the
+vanishing of $\partial S/\partial\Dstar$ at high $\Dstar$ is noise-model-independent,
+exact Rician Fisher bounds would shift numerical CRLB ratios at $\mathrm{SNR}\lesssim10$.
+Finally, conformal coverage guarantees hold only under exchangeability between
+calibration and test cohorts; the batch monitor flags observable distribution shifts
+with high power at cohort scale, but restoring coverage under prior or nuisance shifts
+requires recalibration on matched labeled simulations.
 
-\subsection{Limitations}
-Our coverage results are \emph{synthetic-primary} by necessity: conformal calibration
-needs labels that in-vivo IVIM lacks, so the guarantee is established on a forward
-model we control and the in-vivo component is explicitly qualitative. This is a
-structural impossibility, not a removable study limitation: because in-vivo IVIM
-admits no ground-truth $(D,\Dstar,f)$, realized coverage is unmeasurable in vivo in
-principle, so a distribution-free guarantee can only be synthetic-established and then
-transported under an explicitly monitored exchangeability assumption -- precisely what
-Sec.~\ref{sec:invivo-real} exercises. The base cohort uses uniform priors and Rician
-noise; we address the heterogeneity of real tissue with a capstone realism cohort
-(Sec.~\ref{sec:realism}: correlated skewed prior plus measurement nuisance), where the
-marginal guarantee returns on recalibration and the high-$\Dstar$ wall persists. The
-off-model behavior is likewise characterized rather than probed at a single point
-(Secs.~\ref{sec:altmodel},~\ref{sec:envelope}), but these remain schematic deviations
-and a still-synthetic cohort, not a validated tissue model, and the in-vivo
-unverifiability above is unchanged by them. The CRLB diagnostic uses the high-SNR
-Gaussian approximation to Rician noise; the qualitative under-identification of
-$\Dstar$ is noise-model-independent (the $\Dstar$ Jacobian column vanishes as $\Dstar$
-grows), but absolute bound values at SNR $\lesssim10$ would shift under an exact Rician
-treatment. Finally, all coverage guarantees assume exchangeability of calibration and
-deployment data; the monitor quantifies, but cannot by itself repair, departures from
-it.
+\section{Reproducibility and consistency}
+\label{sec:consistency}
+Every numeric claim in this manuscript is drawn from a gated, seeded checkpoint report
+and verified by an automated consistency gate (\texttt{gauge/paper/consistency.py}):
+(i)~every finite-sample marginal benchmark value and every deterministic seed-\texttt{20260613}
+diagnostic (continuous $\Dstar$ curves, classifier metrics, batch monitor statistics,
+and 2D $(b,\mathrm{TE})$ sub-regime breakdowns) must match its report file in
+\texttt{results/*.txt} verbatim; and
+(ii)~every multi-seed empirical headline is reported as the across-seed mean accompanied
+by its 16-seed inter-seed percentile range [5th, 95th] (\texttt{\textbackslash band\{p05\}\{p95\}},
+$n_{\text{seeds}}=16$) verified against \texttt{results/multiseed.json} and the
+per-experiment sweep archives. Seed-0 outputs are byte-identical across independent
+re-runs.
 
 \section{Conclusions}
-The central contribution is an IVIM-specific identifiability wall: high-$\Dstar$
-regime-conditional coverage under-covers for every label-free method we tested --
-including a deliberately biased shrinkage estimator -- and the gap replicates under a
-non-bi-exponential generator. This is the IVIM instance of the known impossibility of
-distribution-free conditional coverage~\citep{barber2021limits}: the conditioning
-axis, the true $\Dstar$ regime, is latent and unidentifiable. The Cram\'er--Rao bound,
-which exceeds the regime resolution here, is a concomitant point-identifiability
-diagnostic, not the demonstrated cause. Distribution-free conformal prediction is the
-instrument that makes this wall measurable, and benchmarking it against model-based UQ
-also rejects the naive hypothesis -- that the conformal advantage concentrates
-marginally in $\Dstar/f$ -- since the credible baselines are only mildly and broadly
-overconfident, conformal restores coverage everywhere, and conformalizing the MDN is
-the sharpest valid recipe. We characterize the limit and provide the robustness
-tooling, acquisition analysis, and qualitative in-vivo demonstration framing how an
-honest, distribution-free IVIM uncertainty map should be deployed and monitored.
+\label{sec:conclusions}
+Distribution-free conformal calibration restores finite-sample marginal coverage across
+all IVIM compartments and model-based UQ baselines on exchangeable synthetic cohorts,
+with conformalized mixture-density ensembles (\texttt{conformalized-MDN}) providing
+the sharpest marginally valid intervals. However, marginal validity does not guarantee
+conditional coverage across latent parameter regimes~\citep{barber2021}: in 1D
+multi-$b$ IVIM, high-$\Dstar$ conditional coverage drops substantially below nominal
+($0.826$--$0.868$ marginal, $0.761$--$0.807$ worst-SNR) across all thirteen label-free
+conditioning schemes, driven by regression-to-the-mean bias, upper-tail misses
+($98.6\%$--$100.0\%$), limited observable regime separability (classifier misrouting
+$33.7\%$--$36.2\%$), and local $f$--$\Dstar$ Fisher collinearity
+($\mathrm{CRLB}(\Dstar)/\text{tercile-width}\ge1.03$). Extending the acquisition to 2D
+multi-echo $(b,\mathrm{TE})$ diffusion-relaxometry exploits compartment $T_2$
+separation to decouple $f$ from $\Dstar$, cutting the high-$\Dstar$ CRLB/tercile-width
+ratio by $41.5\%$--$50.2\%$ ($0.62$ and $0.53$) and restoring nominal high-$\Dstar$
+conditional coverage ($0.898$--$0.904$) at $\mathrm{SNR}\ge20$ and $f\ge0.15$. Paired
+with a two-family batch deployment monitor that flags observable protocol and tissue
+shifts before coverage degrades, this framework provides a rigorous, reproducible
+methodology for calibrating and auditing uncertainty maps in quantitative body DWI.
 
 \section*{Data and Code Availability Statement}
 All coverage results are produced from a deterministic, seeded synthetic cohort
-(seed \texttt{20260613}) generated by the study's own forward model; no external or
+(seed \texttt{20260613}) generated by the study's forward models; no external or
 in-vivo dataset is required to reproduce them. The complete source code, the gated
 checkpoint outputs from which every number in this paper is drawn, the figures, and
 a machine-checked consistency script (\texttt{gauge/paper/consistency.py}) are
@@ -875,14 +1119,15 @@ The full pipeline regenerates deterministically from seed \texttt{20260613}
 \texttt{gauge.conditional}; \texttt{gauge.conditional\_attack};
 \texttt{gauge.robustness}; \texttt{gauge.invivo}; \texttt{gauge.dissociation};
 \texttt{gauge.altmodel}; \texttt{gauge.osipi}; \texttt{gauge.realism}), with the
-core bands from the multi-seed driver (\texttt{python -m gauge.multiseed}) and the
-external-phantom, alternative-forward-model, and realism bands from their own seed
-sweeps (\texttt{python -m gauge.osipi sweep 16}; \texttt{gauge.altmodel sweep 16};
+core 16-seed inter-seed percentile ranges [5th, 95th] from the multi-seed driver
+(\texttt{python -m gauge.multiseed}) and the external-phantom,
+alternative-forward-model, and realism sweeps from their seed drivers
+(\texttt{python -m gauge.osipi sweep 16}; \texttt{gauge.altmodel sweep 16};
 \texttt{gauge.realism sweep 16}). The machine-checked consistency script
 (\texttt{gauge/paper/consistency.py}) verifies that every headline traces verbatim
 to its gated, seeded checkpoint output (\texttt{results/*.txt},
-\texttt{POSITIONING.md}) or lies within its 16-seed $[5,95]$ band
-(\texttt{results/multiseed.json}; old$\to$new point map in
+\texttt{POSITIONING.md}) or lies within its 16-seed inter-seed percentile range [5th,
+95th] (\texttt{results/multiseed.json}; old$\to$new point map in
 \texttt{results/ci\_rebaseline\_table.txt}).
 The qualitative in-vivo cross-check (Sec.~\ref{sec:invivo-real}) applies the
 as-deployed predictor and monitor to real multi-$b$ DWI from the publicly available
@@ -938,32 +1183,107 @@ Avery Karlin \quad \href{https://orcid.org/0000-0003-3848-6782}{https://orcid.or
 \setcounter{figure}{0}
 \setcounter{table}{0}
 \section*{Supporting Information}
-\noindent The following tables and figures support the main text and are provided as
-Supporting Information; each is cited at the relevant point in the main text.
+\noindent The following supplementary note, tables, and figures support the main text
+and are cited at the relevant points in the manuscript.
+
+\subsection*{Supplementary Note S1: Synthetic stand-in deployment demonstration}
+\label{sec:invivo}
+Before applying the pipeline to the real 4-$b$ ACRIN-6698 breast DWI dataset
+(\S\ref{sec:invivo-real}), we verify the deployment workflow on a synthetic stand-in
+cohort of $N=300$ unlabelled 11-$b$ curves drawn from a shifted tissue-like prior with
+spatially correlated parameters and no ground-truth labels exposed to the evaluation
+harness (Fig.~\ref{fig:invivo}; \texttt{results/invivo\_report.txt}). Because ground
+truth is withheld at deployment, realized coverage is unmeasurable and no coverage
+claim is made. On this unlabelled cohort, the conformalized $\Dstar$ interval widths
+are wide and heavy-tailed ($10/50/90$th percentiles
+$=47/64/79\times10^{-3}\unit{mm^2/s}$; widest-to-narrowest decile ratio $1.7\times$),
+widening where the perfusion compartment is poorly conditioned. Pointed at the
+stand-in deployment cohort using the uniform synthetic calibration, the batch
+deployment monitor \textbf{fires} (Family-1 Mahalanobis ROC-AUC $0.84$), flagging the
+calibration-to-deployment distribution shift without requiring ground-truth labels.
 
 \medskip
 \noindent\textbf{Supporting Information captions.}
 \begin{itemize}\itemsep2pt
+\item \textbf{Table~\ref{tab:hyperparams}.} Complete architecture, training, and
+calibration hyperparameter specification for all point estimators, probabilistic
+baselines, conformal calibration methods, observable regime classifiers, and the
+deployment monitor.
 \item \textbf{Table~\ref{tab:realism-prior}.} Realistic joint-prior specification
 (realism cohort, Arm~A and the NF1 calibration-size control).
-\item \textbf{Table~\ref{tab:shift}.} Per-parameter coverage under each
-exchangeability break, naive vs.\ weighted conformal, with the deployment monitor's
-verdict.
-\item \textbf{Table~\ref{tab:acq}.} High-$\Dstar$ coverage and the
-CRLB($\Dstar$)/tercile-width resolution ratio by b-value scheme.
 \item \textbf{Table~\ref{tab:osipi}.} Conformal/CQR coverage on the OSIPI external
 synthetic DRO (controlled/native regimes, naive transfer vs.\ recalibrated).
-\item \textbf{Figure~\ref{fig:sharpness}.} Median interval width vs SNR (sharpness of
+\item \textbf{Figure~\ref{fig:sharpness}.} Median interval width vs.\ SNR (sharpness of
 the conformalized methods).
+\item \textbf{Figure~\ref{fig:continuous-dstar}.} Continuous $\Dstar$ coverage,
+signed estimation bias $\E[\hat{\Dstar}-\Dstar]$, and asymmetric lower vs.\ upper
+miss-rate diagnostics across $\Dstar \in [10, 100]\times 10^{-3}$~mm$^2$/s.
 \item \textbf{Figure~\ref{fig:shift}.} Worst-parameter coverage under each break and
 the SNR-severity monitor sweep.
-\item \textbf{Figure~\ref{fig:invivo}.} Synthetic-stand-in in-vivo qualitative demo.
-\item \textbf{Figure~\ref{fig:coverage}.} Realized vs nominal coverage per parameter.
-\item \textbf{Figure~\ref{fig:acq}.} High-$\Dstar$ coverage and resolution ratio vs
-b-value scheme.
+\item \textbf{Figure~\ref{fig:invivo}.} Synthetic-stand-in deployment qualitative
+demonstration.
 \item \textbf{Figure~\ref{fig:invivo-maps}.} Real in-vivo ACRIN-6698 images: $b{=}0$
 DWI, plug-in $\hat{\Dstar}$ map, and conformal $\Dstar$ band-width map.
 \end{itemize}
+
+\begin{table}[p]
+\centering
+\caption{Complete architecture, training, and calibration hyperparameter specification
+for all point estimators, probabilistic baselines, conformal wrappers, direct
+observable high-$\Dstar$ classifiers, and the deployment monitor (\S\ref{sec:methods}).
+All neural networks take the $B{=}11$ normalized signal decay curve $S(b)/S_0$ as
+input ($z$-scored per feature across the training split) and standardize target
+parameters $(D, \Dstar, f)$ on the training split.}
+\label{tab:hyperparams}
+\fontsize{6.4}{7.4}\selectfont
+\renewcommand{\arraystretch}{0.80}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{p{2.7cm}p{4.3cm}p{9.2cm}}
+\toprule
+Method / Component & Architecture / Model Family & Training, Priors, and Calibration Hyperparameters \\
+\midrule
+NLLS + segmented init (\texttt{fit\_nlls}) &
+ Two-stage segmented log-linear initialization ($b \ge 200$~s/mm$^2$ for $(D, f)$; low-$b$ residual for $\Dstar$) followed by bounded trust-region reflective NLLS (\texttt{scipy.optimize.least\_squares(method='trf')}). &
+ Box bounds $D \in [0.1, 5.0]\times 10^{-3}$~mm$^2$/s, $\Dstar \in [3.0, 200.0]\times 10^{-3}$~mm$^2$/s, $f \in [0.005, 0.70]$, $S_0/\hat{S}_0 \in [0.5, 1.5]$; $\text{ftol}=\text{xtol}=\text{gtol}=10^{-6}$; $\text{max\_nfev}=200$; multi-start seeds $\Dstar_0 \in \{\Dstar_{\text{seg}}, 15\times 10^{-3}, 50\times 10^{-3}\}$~mm$^2$/s. \\
+CQR quantile regressor (\texttt{IVIMQuantileRegressor}) &
+ Per-parameter boosted quantile trees (\texttt{HistGradientBoostingRegressor(loss='quantile')}) at $\tau \in \{\alpha/2, 0.50, 1-\alpha/2\}$ ($0.05, 0.50, 0.95$ at $\alpha=0.10$). &
+ Input features ($16$D): $11$ normalized signals $S(b)/S_0$ plus $5$ summary features ($\hat{S}_0$, $\ln\max(S(b{=}200)/S_0, 10^{-3})$, $\ln\max(S(b{=}800)/S_0, 10^{-3})$, low-$b$ slope, high-$b$ slope); $\text{max\_iter}=200$, $\text{max\_depth}=5$, $\text{learning\_rate}=0.08$, $\text{min\_samples\_leaf}=25$. \\
+\texttt{PNN-Gaussian} (\texttt{SingleGaussianPNN}) &
+ 3-layer MLP: $11 \to 128 \to 128 \to 6$ with $\text{SiLU}$ hidden activations; outputs diagonal Gaussian mean $\mu_k(x)$ and log-scale $\log\sigma_k(x)$ clamped to $[-6, 2]$ ($\sigma_k = e^{\log\sigma_k} + 10^{-4}$). &
+ Trained by exact Gaussian negative log-likelihood loss with Adam ($\text{lr}=2\times 10^{-3}$, $\text{weight\_decay}=10^{-4}$), cosine annealing LR schedule (\texttt{CosineAnnealingLR}), batch size $256$, $90$ epochs. Symmetric intervals $\mu_k(x) \pm z_{1-\alpha/2}\sigma_k(x)$. \\
+\texttt{MDN-DeepEnsemble} (\texttt{MDNDeepEnsemble}) &
+ Deep ensemble of $M=5$ independently seeded $K=5$-component Gaussian Mixture Density Networks; each member has shared trunk $11 \to 128 \to 128$ ($\text{SiLU}$) and linear heads for $\pi_{m,k}$ (softmax), $\mu_{m,k,p}$, and $\log\sigma_{m,k,p} \in [-5, 1.5]$. &
+ Each member trained by exact log-sum-exp mixture NLL with Adam ($\text{lr}=2\times 10^{-3}$, $\text{weight\_decay}=10^{-4}$), cosine annealing LR schedule, batch size $256$, $100$ epochs. Predictive distribution is the equal-weight $M\times K = 25$-component Gaussian mixture ($w_{m,k}=\pi_{m,k}/M$), combining aleatoric (within-member $\sigma_{m,k}$) and epistemic (between-member $\mu_{m,k}$) variance; exact quantiles extracted on a $401$-point standardized grid $[-4.5, 4.5]$ via mixture CDF inversion. \\
+\texttt{DeepEnsemble-Point} (\texttt{DeepEnsemblePoint}) &
+ Deep ensemble of $M=8$ MSE-trained point MLPs: $11 \to 128 \to 128 \to 3$ with $\text{SiLU}$ activations. &
+ Trained by MSE loss with Adam ($\text{lr}=2\times 10^{-3}$, $\text{weight\_decay}=10^{-4}$), batch size $256$, $80$ epochs. Epistemic-only intervals $\bar{\mu}_p(x) \pm z_{1-\alpha/2}\sqrt{\text{Var}_m(\mu_{m,p}(x)) + 10^{-8}}$. \\
+\texttt{Bayesian-MCMC} (\texttt{BayesianIVIM\_MCMC}) &
+ Vectorized random-walk Metropolis--Hastings sampler under Gaussian signal likelihood $S(b) \sim \mathcal{N}(S_{\text{biexp}}(b;\theta), \hat{\sigma}^2)$ with $\hat{\sigma}$ estimated from high-$b$ ($b \ge 200$~s/mm$^2$) log-linear residuals (floored at $0.008\,\hat{S}_0$). &
+ Flat box prior matching physiological generation bounds $D \in [0.3, 3.0]\times 10^{-3}$~mm$^2$/s, $\Dstar \in [5.0, 100.0]\times 10^{-3}$~mm$^2$/s, $f \in [0.02, 0.45]$. Initialized at clipped NLLS point fit; initial random-walk step scales $(0.06, 2.5, 0.015)\times (10^{-3}, 10^{-3}, 1)$; burn-in $250$ iterations with proposal scale adapted every $50$ steps ($\times 1.25$ if acceptance $>0.35$, $\times 0.80$ if $<0.18$, targeting $0.25$ optimal $3$D RW-MH rate); $n_{\text{samples}}=350$ post-burn-in draws. Multi-chain verification ($4$ chains) confirms split-$\hat{R}$ median $[1.00, 1.02]$ and effective sample size $\text{ESS} > 80$ per parameter. \\
+\texttt{Bayesian-shrinkage} (\texttt{bayesian\_shrinkage}) &
+ Informative-prior posterior importance reweighting of the flat-prior MCMC draws (\S\ref{sec:dissociation-shrinkage}). &
+ Independent Gaussian informative prior centered at prior midpoints $(1.65\times 10^{-3}, 52.5\times 10^{-3}, 0.235)$ with $\sigma_{\text{prior}} = (\text{span})/4 = (0.675\times 10^{-3}, 23.75\times 10^{-3}, 0.1075)$; posterior mean and equal-tailed $[\alpha/2, 1-\alpha/2]$ quantiles computed via normalized log-prior importance weights. \\
+Split Conformal \& CQR (\texttt{split\_conformal}, \texttt{cqr}) &
+ Distribution-free split conformal ($s_i = |y_i - \hat{y}_i|$) and conformalized quantile regression ($s_i = \max(\hat{q}_{\text{lo}}(x_i)-y_i, y_i-\hat{q}_{\text{hi}}(x_i))$). &
+ Finite-sample quantile index $k = \lceil(n_{\text{cal}}+1)(1-\alpha)\rceil$ on $n_{\text{cal}}=1500$ calibration voxels; Mondrian variants partition calibration/test sets into $3$ equal-count strata by $\text{SNR}$, plug-in $\hat{\Dstar}$, or classifier $\hat{p}_{\text{hi}}$. \\
+Localized Conformal (\texttt{localized\_conformal}, LCP) &
+ Nadaraya--Watson kernel-weighted CQR score quantile on standardized feature space $z(x) \in \mathbb{R}^{10}$. &
+ Features ($10$D): $5$ raw signal features ($S(b_1)/S_0$, $S(b_3)/S_0$, $S(b_5)/S_0$, $S(b_7)/S_0$, $S(b_{10})/S_0$), $2$ log-decay slopes, and $3$ plug-in estimates $(\hat{D}, \hat{\Dstar}, \hat{f})$, $z$-scored on calibration. Gaussian kernel $K_h(x, x_i) = \exp(-\|z(x)-z(x_i)\|_2^2/(2h^2))$ with bandwidth $h = 0.5 \times \text{median}_{i,j}\|z_i - z_j\|_2$ ($n_{\text{sub}}=500$). \\
+Conditional Conformal (\texttt{conditional\_conformal}) &
+ Gibbs--Chernozhukov--Cand\`es (2023) linear-program pinball-loss quantile regression of CQR scores $s_i$ on basis $\Phi(x) \in \mathbb{R}^6$. &
+ Basis $\Phi(x) = [1, \hat{\Dstar}, (\hat{\Dstar})^2, \text{SNR}_{\text{known}}, c_{\text{low-}b}(x), w_{\text{CQR},\Dstar}(x)]$ ($z$-scored on calibration, where $c_{\text{low-}b} = \ln(S(b_1)/S_0) - 2\ln(S(b_3)/S_0) + \ln(S(b_5)/S_0)$); solved via \texttt{scipy.optimize.linprog(method='highs')} at quantile level $\tau = \min((1-\alpha)(1 + p_{\text{basis}}/n_{\text{cal}}), 0.995)$ with $\ell_2$-style box regularization $\lambda = 10^{-3}$. \\
+Weighted Split Conformal (\texttt{weighted\_split\_conformal}) &
+ Tibshirani et al.\ (2019) covariate-shift conformal calibration using odds-ratio weights $w(x) = \hat{p}(T{=}1|x)/(1-\hat{p}(T{=}1|x))$. &
+ Domain classifier: \texttt{StandardScaler} + \texttt{LogisticRegression(C=1.0, max\_iter=2000, class\_weight='balanced')} on $9$D observable features ($6$ signal ratios, $2$ log-slopes, $\hat{\sigma}_{\text{high-}b}$); odds ratios clipped to $[10^{-2}, 10^2]$ with point-mass $w(x_{\text{test}})$ at $+\infty$. \\
+Observable High-$\Dstar$ Classifiers (\texttt{observable\_regime\_classifier}) &
+ Direct binary classifiers predicting $Y_{\text{hi}} = \mathbb{I}(\Dstar \ge 70\times 10^{-3}\text{ mm}^2/\text{s})$ from $12$D observable inputs $[S(b)/S_0, \text{SNR}]$. &
+ (1) \texttt{HistGradientBoostingClassifier(max\_iter=200, max\_depth=5, learning\_rate=0.06, min\_samples\_leaf=25)}; (2) \texttt{StandardScaler} + \texttt{MLPClassifier(hidden\_layer\_sizes=(64, 64), activation='relu', alpha=1e-3, learning\_rate\_init=1e-3, max\_iter=250, early\_stopping=True)}. \\
+Deployment Monitor (\texttt{DeploymentMonitor}) &
+ Two-family observable shift detector calibrated on $N_{\text{cal}}=2000$ in-distribution curves at $\alpha_{\text{monitor}}=0.05$. &
+ Family~1: 9D feature-space Mahalanobis distance ($\Sigma_{\text{cal}} + 10^{-4}I_9$) and two-sample Hotelling $T^2$ ($\chi^2_9$ threshold $16.92$). Family~2: NLLS bi-exponential residual norm $\|S - \hat{S}_{\text{biexp}}\|_2$ and noise-standardized residual $\|S - \hat{S}_{\text{biexp}}\|_2/\hat{\sigma}$. Batch alarm fires if either family's batch mean exceeds its $(1-\alpha_{\text{monitor}})$ bootstrap threshold ($B=400$ resamples of size $N_{\text{test}}$). \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[h]
 \centering
@@ -990,49 +1310,6 @@ SNR$(b{=}0)$ & log-normal   & mean $35.0$, CV $0.40$, clipped to $[8.0, 120.0]$ 
 \end{table}
 
 \begin{table}[h]
-\centering
-\caption{Per-parameter coverage under each break, naive vs.\ weighted conformal
-($\alpha=0.10$, nominal $0.90$), with the deployment monitor's verdict. Across-seed
-means (16 seeds); per-entry $[5,95]$ bands are in the supplementary CI table
-(\texttt{results/ci\_for\_latex.json}). Monitor AUCs are the deterministic seed-0
-values. From \texttt{results/multiseed\_report.txt}.}
-\label{tab:shift}
-\small
-\begin{tabular}{llccc l}
-\toprule
-scenario & method & $D$ & $\Dstar$ & $f$ & monitor \\
-\midrule
-in-dist (control)   & naive    & 0.898 & 0.898 & 0.901 & silent (AUC 0.50) \\
-SNR shift (low)      & naive    & \textbf{0.592} & 0.739 & \textbf{0.614} & FIRES (AUC 0.91) \\
-                     & weighted & 0.882 & 0.901 & 0.909 & \\
-prior shift (harder) & naive    & 0.972 & \textbf{0.508} & 0.909 & FIRES (AUC 0.71) \\
-                     & weighted & 0.919 & 0.991 & 0.902 & \\
-tri-exp misspec      & naive    & 0.907 & 0.843 & 0.912 & FIRES (AUC 0.51) \\
-                     & weighted & 0.891 & 0.933 & 0.898 & \\
-noise-model swap     & naive    & 0.912 & 0.893 & 0.906 & FIRES (AUC 0.52) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[h]
-\centering
-\caption{High-$\Dstar$ coverage and resolution ratio by b-value scheme. Across-seed
-means with 16-seed $[5,95]$ bands; the CRLB-optimal ratio band crosses unity. From
-\texttt{results/multiseed\_report.txt}.}
-\label{tab:acq}
-\small
-\begin{tabular}{lcccc}
-\toprule
-scheme & $n_b$ & hi-$\Dstar$ marg & hi-$\Dstar$ worst-SNR & CRLB/tercile-width \\
-\midrule
-clinical      & 11 & 0.821\band{0.794}{0.845} & 0.596\band{0.542}{0.702} & 1.24\band{1.17}{1.37} \\
-CRLB-optimal  & 11 & 0.835\band{0.795}{0.862} & 0.603\band{0.541}{0.678} & \textbf{1.03}\band{0.97}{1.16} \\
-dense         & 22 & 0.808\band{0.788}{0.836} & 0.551\band{0.508}{0.597} & 1.11\band{1.05}{1.21} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[h]
 \centering\small
 \begin{tabular}{llcccc}
 \toprule
@@ -1045,67 +1322,74 @@ native     & recalibrated   & 0.898\band{0.888}{0.913} & 0.899\band{0.884}{0.909
 \bottomrule
 \end{tabular}
 \caption{Conformal/CQR coverage on the OSIPI external \emph{synthetic} DRO at
-nominal $0.90$ (CQR; across-seed mean over $16$ seeds, $[5,95]$ band). \emph{Naive
-transfer} of our synthetic calibration breaks under the real $\Dstar$ distribution
-shift; \emph{recalibrating} within the OSIPI distribution restores marginal coverage
-to nominal on independent ground truth, yet the high-$\Dstar$ conditional coverage
-stays below nominal -- the identifiability wall, on data we did not generate.}
+nominal $0.90$ (CQR; across-seed mean over $16$ seeds, inter-seed percentile range
+[5th, 95th]). \emph{Naive transfer} of our synthetic calibration breaks under the
+$\Dstar$ distribution shift; \emph{recalibrating} within the OSIPI distribution
+restores marginal coverage to nominal on independent ground truth, while 1D
+high-$\Dstar$ conditional coverage remains below nominal.}
 \label{tab:osipi}
 \end{table}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.78\linewidth]{figures/sharpness_vs_snr.pdf}
-\caption{Median interval width vs SNR. Conformalized-MDN is the sharpest method
-with a guaranteed coverage level.}
+\caption{Median interval width vs.\ SNR. Conformalized-MDN is the sharpest method
+with finite-sample guaranteed marginal coverage.}
 \label{fig:sharpness}
 \end{figure}
 
 \begin{figure}[h]
 \centering
+\includegraphics[width=\linewidth]{figures/continuous_dstar_diagnostics.pdf}
+\caption{Continuous $\Dstar$ coverage, signed bias, and miss-direction diagnostics
+across $\Dstar \in [10, 100]\times 10^{-3}$~mm$^2$/s ($N=2500$ test voxels, seed
+20260613; 9 equal-width bins plus 18-point sliding window). (a) Realized coverage vs.\
+true $\Dstar$: mid-range over-coverage ($0.992$--$1.000$ for CQR, $0.967$--$0.976$ for
+conformalized-MDN in $[50, 80]\times 10^{-3}$~mm$^2$/s) offsets upper-boundary
+under-coverage ($0.556$ for CQR and $0.720$ for conformalized-MDN in
+$[90, 100]\times 10^{-3}$~mm$^2$/s) to yield exact $0.90$ marginal coverage. (b) Signed
+point-estimation bias $\E[\hat{\Dstar}-\Dstar]$ vs.\ true $\Dstar$, showing strong
+regression-to-the-mean from $+32.04\times 10^{-3}$ (CQR) and $+14.01\times 10^{-3}$
+(conformalized-MDN) at $[10, 20]\times 10^{-3}$~mm$^2$/s to $-28.44\times 10^{-3}$
+(CQR) and $-20.08\times 10^{-3}$ (conformalized-MDN) at
+$[90, 100]\times 10^{-3}$~mm$^2$/s. (c) Asymmetric interval failure direction: in the
+high-$\Dstar$ tercile ($[70, 100]\times 10^{-3}$~mm$^2$/s), $100.0\%$ of CQR misses
+and $98.6\%$ of conformalized-MDN misses are upper-tail misses ($\Dstar > U(X)$).}
+\label{fig:continuous-dstar}
+\end{figure}
+
+\begin{figure}[h]
+\centering
 \includegraphics[width=0.92\linewidth]{figures/robustness_shift.pdf}
-\caption{(Left) worst-parameter coverage under each exchangeability break, naive
-vs.\ weighted, with monitor status. (Right) SNR-severity sweep: the monitor fires
-before coverage crosses the failure line.}
+\caption{(Left) Worst-parameter coverage under each exchangeability break, naive
+vs.\ weighted, with batch monitor status. (Right) SNR-severity sweep: the batch monitor
+fires at discrete $\text{SNR}=20.0$ (interpolated Family-2 threshold crossing at
+$\text{SNR}=23.94$) before worst-parameter coverage crosses $0.90$ ($\text{SNR}=26.42$),
+$0.88$ ($\text{SNR}=22.72$), or the $0.85$ coverage alert threshold ($\text{SNR}=19.05$
+interpolated, $\text{SNR}=13.0$ discrete; defined as a $0.05$ practical tolerance
+buffer below the $0.90$ nominal target).}
 \label{fig:shift}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.92\linewidth]{figures/invivo_demo.pdf}
-\caption{In-vivo qualitative demo (synthetic stand-in). (Left) the conformal
-$\Dstar$ band balloons with the plug-in $\hat{\Dstar}$. (Right) the heavy-tailed
-$\Dstar$ band-width distribution; the deployment monitor fires on the transfer.}
+\caption{Synthetic-stand-in deployment qualitative demonstration (\S\ref{sec:invivo}).
+(Left) Conformal $\Dstar$ interval width vs.\ plug-in $\hat{\Dstar}$. (Right)
+$\Dstar$ interval-width distribution; the batch deployment monitor fires on the
+calibration-to-deployment shift (AUC $0.84$).}
 \label{fig:invivo}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.78\linewidth]{figures/coverage_vs_nominal.pdf}
-\caption{Realized vs nominal coverage per parameter. Raw model-based methods sit
-below the diagonal (overconfident); conformal and conformalized methods sit on it.}
-\label{fig:coverage}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.92\linewidth]{figures/acquisition_wall.pdf}
-\caption{(Left) high-$\Dstar$ coverage vs.\ b-scheme. (Right) the resolution ratio
-CRLB($\Dstar$)/tercile-width stays at or above unity for every scheme (the
-CRLB-optimal band dips to $0.97$): acquisition moves the regime to the resolution
-threshold, not past it.}
-\label{fig:acq}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=\linewidth]{figures/invivo_real_maps.pdf}
 \caption{Actual in-vivo images (ACRIN-6698 / I-SPY2 Breast DWI; one slice;
-qualitative, no coverage claim). (Left) real $b{=}0$ DWI with the whole-tumor ROI in
-red; (middle) the plug-in $\hat{\Dstar}$ perfusion map; (right) the per-voxel
-conformal $\Dstar$ band-width map---wider where the perfusion compartment is
-under-identified. The synthetic 22-value-calibrated monitor (not shown here) fires
-on this data; see Fig.~\ref{fig:invivo-real}.}
+qualitative, no coverage claim). (Left) Real $b{=}0$ DWI with the whole-tumor ROI in
+red; (middle) plug-in $\hat{\Dstar}$ perfusion map; (right) per-voxel conformal
+$\Dstar$ band-width map---widening where the perfusion compartment is poorly
+conditioned. The synthetic-calibrated batch monitor fires on this dataset; see
+Fig.~\ref{fig:invivo-real}.}
 \label{fig:invivo-maps}
 \end{figure}
 

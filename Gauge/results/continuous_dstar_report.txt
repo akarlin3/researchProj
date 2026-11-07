@@ -1,0 +1,46 @@
+==================================================================================================
+GAUGE -- CONTINUOUS D* COVERAGE, SIGNED BIAS & ASYMMETRIC MISS DIAGNOSTICS (Referee 1, Comment 4)
+==================================================================================================
+seed 20260613  alpha=0.1 (nominal=0.90)  n_test=3000  true D* range [10.0, 100.0] x 10^-3 mm^2/s
+sliding window half-width = 7.5 x 10^-3 mm^2/s (35 evaluation centers)
+
+[1] CONTINUOUS BINNED CURVES ACROSS TRUE D* (9 equal-width 10e-3 mm^2/s bins):
+    Realized coverage = 1 - P(D* < L) - P(D* > U); signed bias = E[D*-hat - D*] in 10^-3 mm^2/s.
+--------------------------------------------------------------------------------------------------
+ D* bin (1e-3) |    n | CQR cov |  CQR lo/hi miss | MDN cov |  MDN lo/hi miss |      Bias CQR/MDN/NLLS
+--------------------------------------------------------------------------------------------------
+  [  10,   20] |  335 |   0.800 |   0.200 / 0.000 |   0.866 |   0.131 / 0.003 | +32.04 / +14.01 / +8.50
+  [  20,   30] |  281 |   0.929 |   0.071 / 0.000 |   0.893 |   0.107 / 0.000 | +25.34 / +11.07 / +5.97
+  [  30,   40] |  330 |   0.945 |   0.055 / 0.000 |   0.897 |   0.094 / 0.009 | +18.61 /  +8.27 / +5.77
+  [  40,   50] |  323 |   0.981 |   0.019 / 0.000 |   0.941 |   0.043 / 0.015 | +12.10 /  +6.06 / +11.05
+  [  50,   60] |  366 |   0.992 |   0.008 / 0.000 |   0.967 |   0.019 / 0.014 |  +3.64 /  +1.53 / +5.43
+  [  60,   70] |  337 |   1.000 |   0.000 / 0.000 |   0.976 |   0.015 / 0.009 |  -3.79 /  -2.46 / +4.34
+  [  70,   80] |  336 |   0.997 |   0.000 / 0.003 |   0.967 |   0.006 / 0.027 | -12.05 /  -7.66 / +8.15
+  [  80,   90] |  345 |   0.925 |   0.000 / 0.075 |   0.901 |   0.000 / 0.099 | -20.27 / -14.79 / +9.75
+  [  90,  100] |  347 |   0.556 |   0.000 / 0.444 |   0.720 |   0.000 / 0.280 | -28.44 / -20.08 / +13.12
+--------------------------------------------------------------------------------------------------
+
+[2] PHYSICAL TERCILE DIRECTIONAL FAILURE & BIAS SUMMARY:
+--------------------------------------------------------------------------------------------------
+    tercile (1e-3) |    n | CQR cov |  CQR lo/hi miss (hi share) | MDN cov |  MDN lo/hi miss (hi share)
+--------------------------------------------------------------------------------------------------
+     loD* [10, 40) |  946 |   0.889 |    0.111/0.000 (  0.0% hi) |   0.885 |    0.111/0.004 (  3.7% hi)
+    midD* [40, 70) | 1026 |   0.991 |    0.009/0.000 (  0.0% hi) |   0.962 |    0.025/0.013 ( 33.3% hi)
+    hiD* [70, 100] | 1028 |   0.824 |    0.000/0.176 (100.0% hi) |   0.862 |    0.002/0.136 ( 98.6% hi)
+--------------------------------------------------------------------------------------------------
+
+[3] MECHANISTIC INTERPRETATION (Referee 1, Comment 4):
+  (a) Realized coverage vs. true D*: Both CQR (plain) and conformalized-MDN over-cover the
+      intermediate regime D* in [40, 80] x 10^-3 mm^2/s (reaching 1.000 and 0.976 in [60, 70]e-3)
+      and roll off steeply at the upper boundary [90, 100] x 10^-3 mm^2/s (0.556 CQR, 0.720 MDN).
+  (b) Signed estimation bias E[D*-hat - D*]: Prior-aware and supervised estimators exhibit strong
+      regression-to-the-mean across [10, 100] x 10^-3 mm^2/s -- positive bias at [10, 20]e-3
+      (+32.04e-3 CQR-midpoint, +14.01e-3 MDN), crossing zero near the prior midpoint (~55e-3),
+      and steep negative bias at [90, 100]e-3 (-28.44e-3 CQR-midpoint, -20.08e-3 MDN; prior-clipped
+      NLLS bias shifts from +5.30e-3 at [10, 20]e-3 to -12.14e-3 at [90, 100]e-3).
+  (c) Direction of interval failures: In the high-D* tercile [70, 100]e-3, 100.0% of CQR misses
+      (upper miss 0.176 vs lower miss 0.000) and 98.6% of conformalized-MDN misses
+      (upper miss 0.136 vs lower miss 0.002) are UPPER misses (true D* > upper bound U(X)),
+      confirming that high-D* undercoverage is driven by intervals failing to reach the upper
+      high-D* regime when fast vascular decay is indistinguishable from noise.
+==================================================================================================

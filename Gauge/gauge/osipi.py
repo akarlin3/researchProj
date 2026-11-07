@@ -366,19 +366,19 @@ def _make_figure(payload):
     ax[1].set_title("(B) Conditional coverage by true-D* tercile")
     ax[1].legend(fontsize=8, loc="lower left")
 
-    # Panel C -- the wall: CRLB(D*)/tercile-width by tercile.
+    # Panel C -- CRLB(D*)/tercile-width ratio by tercile.
     ax[2].bar(t, wall["ratio"], 0.6, color="#756bb1")
     ax[2].axhline(1.0, ls="--", c="k", lw=1, label="CRLB = tercile width")
     ax[2].set_xticks(t); ax[2].set_xticklabels(["lo D*", "mid D*", "hi D*"])
     ax[2].set_ylabel("CRLB(D*) / tercile width")
-    ax[2].set_title("(C) Identifiability wall (OSIPI ground truth)")
+    ax[2].set_title("(C) CRLB(D*) / tercile width ratio (OSIPI)")
     ax[2].legend(fontsize=8, loc="upper left")
 
     fires = "FIRES" if naive["monitor_fires"] else "does not fire"
     fig.suptitle(
-        f"OSIPI external SYNTHETIC reference (DRO, n={c['n_test']} test) -- "
+        f"OSIPI external synthetic reference (DRO, n={c['n_test']} test) -- "
         f"naive-transfer monitor {fires} (AUC={naive['monitor_auc']:.2f}); "
-        f"wall replicates: {wall['replicates']}", fontsize=10)
+        f"high-D* CRLB/width = {wall['hi_ratio']:.2f}", fontsize=10)
     fig.tight_layout(rect=[0, 0, 1, 0.95])
     for d in (_FIG_DIR, _PAPER_FIG_DIR):
         os.makedirs(d, exist_ok=True)

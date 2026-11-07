@@ -19,7 +19,9 @@ import matplotlib.pyplot as plt
 from gauge.baselines import build_predictions, PARAM_NAMES
 from gauge.benchmark import evaluate, DISPLAY_SCALE
 from gauge.conformal import interval_width, empirical_coverage
-from gauge.conditional import _arms_for_param
+from gauge.conditional import (_arms_for_param, continuous_dstar_diagnostics,
+                               write_continuous_dstar_report,
+                               make_continuous_dstar_figure)
 
 FIG_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gauge", "figures")
@@ -49,8 +51,8 @@ def fig_coverage_vs_nominal(R, arms, M):
         ax.grid(alpha=0.3)
         if j == 0:
             ax.legend(fontsize=8, loc="lower right")
-    fig.suptitle("Model-based UQ under-covers (below diagonal); "
-                 "conformal sits on the diagonal", y=1.02)
+    fig.suptitle("Realized vs. nominal coverage across parameters and "
+                 "UQ methods", y=1.02)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "coverage_vs_nominal.pdf"),
                 bbox_inches="tight")
@@ -79,8 +81,8 @@ def fig_sharpness_vs_snr(R, arms):
         ax.grid(alpha=0.3)
         if j == 0:
             ax.legend(fontsize=8)
-    fig.suptitle("Conformalized MDN is the sharpest method with guaranteed "
-                 "coverage", y=1.02)
+    fig.suptitle("Median interval width vs. SNR across parameters and "
+                 "UQ methods", y=1.02)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "sharpness_vs_snr.pdf"),
                 bbox_inches="tight")
@@ -119,9 +121,9 @@ def fig_conditional_heatmap(R):
         ax.set_yticklabels(reg_names, fontsize=8)
         ax.set_title(f"{name}  (D*, nominal {1-a:.2f})", fontsize=10)
     cbar = fig.colorbar(im, ax=axes.ravel().tolist(), shrink=0.8)
-    cbar.set_label("conditional coverage (green=ok, red=under-covers)")
-    fig.suptitle("Conditional coverage of D*: the hi-D* row under-covers across "
-                 "all SNR (and resists SNR-Mondrian)", y=1.0)
+    cbar.set_label("conditional coverage (nominal = 0.90)")
+    fig.suptitle("Conditional coverage of D* across SNR and true-D* terciles",
+                 y=1.0)
     fig.savefig(os.path.join(FIG_DIR, "conditional_coverage_heatmap.pdf"),
                 bbox_inches="tight")
     plt.close(fig)
@@ -134,6 +136,9 @@ def main():
     fig_coverage_vs_nominal(R, arms, M)
     fig_sharpness_vs_snr(R, arms)
     fig_conditional_heatmap(R)
+    diag = continuous_dstar_diagnostics(R, a=REP_ALPHA)
+    write_continuous_dstar_report(diag)
+    make_continuous_dstar_figure(diag, fig_dir=FIG_DIR)
     print("figures written to", FIG_DIR)
     for f in sorted(os.listdir(FIG_DIR)):
         print("  ", f)

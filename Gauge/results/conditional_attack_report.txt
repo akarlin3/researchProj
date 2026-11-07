@@ -1,7 +1,7 @@
 ================================================================================================
 GAUGE 03 -- CP3 VERDICT: IRREDUCIBLE IDENTIFIABILITY LIMIT
-  the high-D* gap is bounded away from nominal under every label-free method (best 'MDN+LCP/features': hi-D* marg 0.868 gap +0.032, worst-SNR cell 0.813 gap +0.087). Feature conditioning lifts weak bases but plateaus, because in the high-D* regime the CRLB(D*) std reaches ~1.12x the tercile width (regime unresolvable) and the absolute CRLB grows ~6x. Conformal widths track CRLB (r=0.77), so intervals are honest; what cannot be label-free-guaranteed is coverage CONDITIONAL on a latent axis the data do not identify.
-  high-D* slice (nominal 0.90): Gauge-02 best (conformalized-MDN) marg 0.865 / worst-SNR 0.788; best label-free 'MDN+LCP/features' marg 0.868 / worst-SNR 0.813.
+  the high-D* gap is bounded away from nominal under every label-free method (best 'MDN+LCP/features': hi-D* marg 0.863 gap +0.037, worst-SNR cell 0.813 gap +0.087). Feature conditioning lifts weak bases but plateaus, because in the high-D* regime the CRLB(D*) std reaches ~1.12x the tercile width (regime unresolvable) and the absolute CRLB grows ~6x. Conformal widths track CRLB (r=0.77), so intervals are honest; what cannot be label-free-guaranteed is coverage CONDITIONAL on a latent axis the data do not identify.
+  high-D* slice (nominal 0.90): Gauge-02 best (conformalized-MDN) marg 0.859 / worst-SNR 0.777; best label-free 'MDN+LCP/features' marg 0.863 / worst-SNR 0.813.
   identifiability: CRLB(D*)/tercile-width reaches 1.12 at high D* (regime unresolvable); conformal width~CRLB r=0.77.
 ================================================================================================
 
@@ -18,11 +18,11 @@ BASELINE-TO-BEAT -- conditional coverage on the high-D* (top true-D* tercile) sl
                split (plain) |      0.800 |           0.513 |            0.12
                  CQR (plain) |      0.819 |           0.767 |            0.06
           CQR (Mondrian/SNR) |      0.814 |           0.766 |            0.06
-           conformalized-MDN |      0.865 |           0.788 |            0.05
+           conformalized-MDN |      0.859 |           0.777 |            0.05
 ------------------------------------------------------------------------------------------------
 GATE 0: reproduced. Even the strongest Gauge 02 method (conformalized-MDN) under-covers the high-D*
-  slice: hi-D* marginal 0.865 vs nominal 0.90  (gap +0.035); worst-SNR cell 0.788.
-  This 0.035 high-D* gap is the baseline-to-beat for CP1-CP2.
+  slice: hi-D* marginal 0.859 vs nominal 0.90  (gap +0.041); worst-SNR cell 0.777.
+  This 0.041 high-D* gap is the baseline-to-beat for CP1-CP2.
   (high-D* per-SNR cell sizes [193, 195, 212, 216, 184]; worst-cell binomial SE ~0.022, so worst-SNR differences <~0.04 are within sampling noise.)
 
 ################################################################################################
@@ -31,25 +31,27 @@ CP1 / GATE 1 (HALT-TO-REPORT) -- feature-conditional conformal (plug-in & observ
 [1.1] PLUG-IN MONDRIAN routing error: stratify by ESTIMATED D-hat* terciles, score vs TRUE.
   Confusion P(routed to D-hat* tercile | true D* tercile):
    true\routed |      lo |     mid |      hi
-          loD* |   0.697 |   0.243 |   0.060
-         midD* |   0.181 |   0.569 |   0.250
-          hiD* |   0.093 |   0.218 |   0.689
-  D-hat* bias E[D-hat*-D*] by true tercile (1e-3 mm^2/s): [ 6.44  6.42 11.37]
-  relative bias E[(D-hat*-D*)/D*] by true tercile: [0.32 0.13 0.13]
-  => hi-D* routing sensitivity P(routed hi | true hi) = 0.689.
+          loD* |   0.695 |   0.243 |   0.062
+         midD* |   0.181 |   0.568 |   0.251
+          hiD* |   0.095 |   0.218 |   0.687
+  D-hat* bias E[D-hat*-D*] by true tercile (1e-3 mm^2/s): [ 6.71  6.46 10.93]
+  relative bias E[(D-hat*-D*)/D*] by true tercile: [0.33 0.13 0.13]
+  => hi-D* routing sensitivity P(routed hi | true hi) = 0.687.
      31% of true-high-D* voxels are MISROUTED to a lower D-hat* stratum (smaller radius)
      -- the plug-in estimate is least reliable exactly where it must route correctly.
 
 [1.2] Does plug-in/feature conditioning recover the high-D* slice? (coverage by TRUE D* regime)
-  reference: split(plain) hi-D* marg 0.800, and the Gauge-02 best conformalized-MDN hi-D* marg 0.865.
+  reference: split(plain) hi-D* marg 0.800, and the Gauge-02 best conformalized-MDN hi-D* marg 0.859.
                       method | hi-D* marg | hi-D* worst-SNR | vs conformalized
 ------------------------------------------------------------------------------------------------
-     split (Mondrian/D-hat*) |      0.764 |           0.477 |       -0.101
-       CQR (Mondrian/D-hat*) |      0.821 |           0.772 |       -0.044
-        split (LCP/features) |      0.859 |           0.632 |       -0.006
-          CQR (LCP/features) |      0.819 |           0.793 |       -0.046
+     split (Mondrian/D-hat*) |      0.763 |           0.472 |       -0.096
+       CQR (Mondrian/D-hat*) |      0.822 |           0.772 |       -0.037
+   split (Mondrian/clf-prob) |      0.802 |           0.534 |       -0.057
+     CQR (Mondrian/clf-prob) |      0.827 |           0.782 |       -0.032
+        split (LCP/features) |      0.857 |           0.627 |       -0.002
+          CQR (LCP/features) |      0.819 |           0.793 |       -0.040
   (LCP feature bandwidth h=2.037 on standardized proxies; 'vs conformalized' = hi-D* marg minus the Gauge-02 best; + = beats it.)
-  Feature conditioning lifts the weak split base (0.800 -> 0.859 via LCP) but none exceed the conformalized-MDN baseline.
+  Feature conditioning lifts the weak split base (0.800 -> 0.857 via LCP) but none exceed the conformalized-MDN baseline.
 
   GATE 1 verdict: plug-in Mondrian gives valid coverage conditional on the OBSERVED D-hat*
   stratum, but coverage conditional on the TRUE D* regime stays low -- the routing error above
@@ -57,8 +59,35 @@ CP1 / GATE 1 (HALT-TO-REPORT) -- feature-conditional conformal (plug-in & observ
   does not close the high-D* gap. (Quantified; reported, not engineered around.)
 
   Evidence -- split (Mondrian/D-hat*): coverage by OBSERVED D-hat* stratum vs by TRUE D* tercile
-     by OBSERVED D-hat* stratum (what Mondrian controls): [0.903 0.891 0.897]
-     by TRUE D* tercile       (what we actually want): [0.97  0.957 0.764]
+     by OBSERVED D-hat* stratum (what Mondrian controls): [0.901 0.892 0.898]
+     by TRUE D* tercile       (what we actually want): [0.971 0.957 0.763]
+
+[1.3] DIRECT OBSERVABLE HIGH-D* REGIME CLASSIFIER (Referee 1, Comment 3)
+  Explicit probabilistic binary classifiers (HistGradientBoostingClassifier and 2-layer 64x64
+  MLPClassifier) trained on the synthetic training split taking the normalized observable signal
+  decay curve S(b)/S0 and SNR to predict whether a voxel belongs to the true high-D* tercile
+  (D* in [70, 100] x 10^-3 mm^2/s), evaluated on held-out test split vs plug-in D*-hat routing:
+   router / classifier |  ROC-AUC |   Brier | acc(terc) | sens(hi) |  misroute | acc(p>=0.5) | misroute(0.5)
+  ----------------------------------------------------------------------------------------------
+        HGB-Classifier |    0.822 |   0.161 |     0.754 |    0.657 |     34.3% |       0.771 |         44.8%
+        MLP-Classifier |    0.848 |   0.146 |     0.783 |    0.694 |     30.6% |       0.787 |         45.0%
+        plug-in D*-hat |    0.804 |   0.194 |     0.791 |    0.687 |     31.3% |       0.791 |         31.3%
+  Conformal conditional coverage in the true high-D* tercile when stratifying/routing by
+  classifier predicted regime probability (Mondrian-by-classifier-prob) vs plug-in D*-hat:
+                        method | hi-D* marg | hi-D* worst-SNR | hi-D* med width
+  ------------------------------------------------------------------------------
+       split (Mondrian/D-hat*) |      0.763 |           0.472 |            0.40
+         CQR (Mondrian/D-hat*) |      0.822 |           0.772 |            0.06
+     split (Mondrian/clf-prob) |      0.802 |           0.534 |            0.29
+       CQR (Mondrian/clf-prob) |      0.827 |           0.782 |            0.06
+      split (Mondrian/clf-MLP) |      0.818 |           0.528 |            0.32
+        CQR (Mondrian/clf-MLP) |      0.830 |           0.788 |            0.06
+  => Direct supervised classification on [S(b)/S0, SNR] achieves modest discrimination
+     (ROC-AUC 0.822 HGB, 0.848 MLP vs 0.804 plug-in D*-hat; Brier 0.161 / 0.146),
+     still misrouting 34.3% (HGB) and 30.6% (MLP) of true high-D* voxels at top-tercile
+     routing (44.8% and 45.0% at p>=0.50). Consequently, Mondrian-by-classifier-prob leaves
+     high-D* conditional coverage at 0.827 (HGB) / 0.830 (MLP) marginal and 0.782 / 0.788
+     worst-SNR -- confirming the bottleneck is forward-model information collapse, not NLLS.
 
 ################################################################################################
 CP2 / GATE 2 (HALT-TO-REPORT) -- conditional-coverage methods proper
@@ -68,15 +97,15 @@ Candes 2023) over an observable D-hat* basis, richer feature-conditional CQR, an
 conditioning applied to the STRONGEST base (the MDN band).
                       method | hi-D* marg | hi-D* worst-SNR | worst cell(all) | vs conformalized
 ------------------------------------------------------------------------------------------------
-      split (CondConf/Gibbs) |      0.843 |           0.653 |           0.653 |       -0.022
-        CQR (CondConf/Gibbs) |      0.817 |           0.766 |           0.766 |       -0.048
- richer-CQR (signal+proxies) |      0.830 |           0.705 |           0.705 |       -0.035
-            MDN+LCP/features |      0.868 |           0.813 |           0.813 |       +0.003
-          MDN+CondConf/Gibbs |      0.855 |           0.793 |           0.793 |       -0.010
+      split (CondConf/Gibbs) |      0.837 |           0.648 |           0.648 |       -0.022
+        CQR (CondConf/Gibbs) |      0.817 |           0.766 |           0.766 |       -0.042
+ richer-CQR (signal+proxies) |      0.840 |           0.725 |           0.725 |       -0.019
+            MDN+LCP/features |      0.863 |           0.813 |           0.813 |       +0.004
+          MDN+CondConf/Gibbs |      0.843 |           0.799 |           0.799 |       -0.016
 ------------------------------------------------------------------------------------------------
   GATE 2: best label-free method (by hi-D* worst-SNR cell) = 'MDN+LCP/features'
-    hi-D* marginal 0.868 (residual gap +0.032); hi-D* worst-SNR cell 0.813 (residual gap +0.087), nominal 0.90.
-    NO label-free method MATERIALLY beats the Gauge-02 conformalized-MDN baseline on the high-D* slice (best edge +0.026 is within the ~0.04 sampling noise); the worst-SNR cell stays ~0.81 (gap +0.087).
+    hi-D* marginal 0.863 (residual gap +0.037); hi-D* worst-SNR cell 0.813 (residual gap +0.087), nominal 0.90.
+    NO label-free method MATERIALLY beats the Gauge-02 conformalized-MDN baseline on the high-D* slice (best edge +0.036 is within the ~0.04 sampling noise); the worst-SNR cell stays ~0.81 (gap +0.087).
 
 ################################################################################################
 CP3 / GATE 3 -- identifiability diagnosis: is the residual gap irreducible?
@@ -115,7 +144,7 @@ CP3 / GATE 3 -- identifiability diagnosis: is the residual gap irreducible?
 
 ================================================================================================
 GATE 3 VERDICT: IRREDUCIBLE IDENTIFIABILITY LIMIT
-  the high-D* gap is bounded away from nominal under every label-free method (best 'MDN+LCP/features': hi-D* marg 0.868 gap +0.032, worst-SNR cell 0.813 gap +0.087). Feature conditioning lifts weak bases but plateaus, because in the high-D* regime the CRLB(D*) std reaches ~1.12x the tercile width (regime unresolvable) and the absolute CRLB grows ~6x. Conformal widths track CRLB (r=0.77), so intervals are honest; what cannot be label-free-guaranteed is coverage CONDITIONAL on a latent axis the data do not identify.
+  the high-D* gap is bounded away from nominal under every label-free method (best 'MDN+LCP/features': hi-D* marg 0.863 gap +0.037, worst-SNR cell 0.813 gap +0.087). Feature conditioning lifts weak bases but plateaus, because in the high-D* regime the CRLB(D*) std reaches ~1.12x the tercile width (regime unresolvable) and the absolute CRLB grows ~6x. Conformal widths track CRLB (r=0.77), so intervals are honest; what cannot be label-free-guaranteed is coverage CONDITIONAL on a latent axis the data do not identify.
 ================================================================================================
 
 ===== MULTI-SEED CI APPENDIX (auto; additive -- point columns above unchanged) =====

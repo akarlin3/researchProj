@@ -7,34 +7,34 @@ alpha=0.1 (nominal=0.90)  seed 20260613  SNR strata [10, 20, 30, 50, 100]
 [D] conditional coverage by SNR (nominal 0.90)
                    arm |   SNR 10 |   SNR 20 |   SNR 30 |   SNR 50 |   SNR100 |   MARG
 ------------------------------------------------------------------------------------------------
-               raw-MDN |     0.80 |     0.81 |     0.86 |     0.90 |     0.99 |  0.870
+               raw-MDN |     0.79 |     0.81 |     0.85 |     0.90 |     0.99 |  0.866
          split (plain) |     0.65 |     0.91 |     0.94 |     1.00 |     1.00 |  0.899
            CQR (plain) |     0.81 |     0.86 |     0.92 |     0.95 |     0.97 |  0.901
   split (Mondrian/SNR) |     0.90 |     0.93 |     0.92 |     0.88 |     0.93 |  0.910
     CQR (Mondrian/SNR) |     0.91 |     0.90 |     0.90 |     0.91 |     0.92 |  0.907
-     conformalized-MDN |     0.82 |     0.83 |     0.88 |     0.93 |     1.00 |  0.890
+     conformalized-MDN |     0.81 |     0.84 |     0.88 |     0.94 |     1.00 |  0.892
 
 ------------------------------------------------------------------------------------------------
 [D*] conditional coverage by SNR (nominal 0.90)
                    arm |   SNR 10 |   SNR 20 |   SNR 30 |   SNR 50 |   SNR100 |   MARG
 ------------------------------------------------------------------------------------------------
-               raw-MDN |     0.84 |     0.83 |     0.85 |     0.91 |     0.96 |  0.876
-         split (plain) |     0.76 |     0.87 |     0.90 |     0.97 |     0.99 |  0.897
+               raw-MDN |     0.84 |     0.84 |     0.85 |     0.91 |     0.96 |  0.876
+         split (plain) |     0.76 |     0.87 |     0.90 |     0.97 |     0.99 |  0.896
            CQR (plain) |     0.85 |     0.90 |     0.90 |     0.93 |     0.93 |  0.902
   split (Mondrian/SNR) |     0.90 |     0.91 |     0.88 |     0.90 |     0.89 |  0.896
     CQR (Mondrian/SNR) |     0.89 |     0.92 |     0.90 |     0.89 |     0.90 |  0.899
-     conformalized-MDN |     0.86 |     0.86 |     0.88 |     0.94 |     0.97 |  0.901
+     conformalized-MDN |     0.87 |     0.86 |     0.88 |     0.94 |     0.97 |  0.903
 
 ------------------------------------------------------------------------------------------------
 [f] conditional coverage by SNR (nominal 0.90)
                    arm |   SNR 10 |   SNR 20 |   SNR 30 |   SNR 50 |   SNR100 |   MARG
 ------------------------------------------------------------------------------------------------
-               raw-MDN |     0.81 |     0.79 |     0.85 |     0.87 |     0.99 |  0.859
+               raw-MDN |     0.81 |     0.79 |     0.85 |     0.87 |     0.99 |  0.860
          split (plain) |     0.68 |     0.91 |     0.95 |     0.99 |     1.00 |  0.907
            CQR (plain) |     0.83 |     0.87 |     0.91 |     0.90 |     0.95 |  0.893
   split (Mondrian/SNR) |     0.89 |     0.91 |     0.92 |     0.88 |     0.91 |  0.901
     CQR (Mondrian/SNR) |     0.89 |     0.88 |     0.90 |     0.86 |     0.90 |  0.887
-     conformalized-MDN |     0.83 |     0.81 |     0.88 |     0.90 |     1.00 |  0.882
+     conformalized-MDN |     0.82 |     0.82 |     0.87 |     0.90 |     1.00 |  0.880
 
 ================================================================================================
 [D*] conditional coverage on SNR x D*-regime grid (the ill-posed compartment)
@@ -42,9 +42,9 @@ D*-regime defined by true-D* terciles (diagnostic only -- true D* is unknown at 
 ================================================================================================
 [raw-MDN]  (nominal 0.90)
 regime\SNR |   SNR 10 |   SNR 20 |   SNR 30 |   SNR 50 |   SNR100
-      loD* |     0.81 |     0.79 |     0.79 |     0.89 |     0.96
-     midD* |     0.94 |     0.90 |     0.92 |     0.97 |     1.00
-      hiD* |     0.76 |     0.81 |     0.83 |     0.87 |     0.91
+      loD* |     0.80 |     0.80 |     0.78 |     0.90 |     0.96
+     midD* |     0.95 |     0.92 |     0.92 |     0.97 |     1.00
+      hiD* |     0.76 |     0.79 |     0.83 |     0.86 |     0.91
 
 [CQR (plain)]  (nominal 0.90)
 regime\SNR |   SNR 10 |   SNR 20 |   SNR 30 |   SNR 50 |   SNR100
@@ -60,21 +60,21 @@ regime\SNR |   SNR 10 |   SNR 20 |   SNR 30 |   SNR 50 |   SNR100
 
 [conformalized-MDN]  (nominal 0.90)
 regime\SNR |   SNR 10 |   SNR 20 |   SNR 30 |   SNR 50 |   SNR100
-      loD* |     0.84 |     0.84 |     0.84 |     0.93 |     0.97
-     midD* |     0.95 |     0.91 |     0.94 |     0.98 |     1.00
-      hiD* |     0.79 |     0.82 |     0.85 |     0.92 |     0.95
+      loD* |     0.86 |     0.86 |     0.84 |     0.92 |     0.97
+     midD* |     0.96 |     0.92 |     0.95 |     0.98 |     1.00
+      hiD* |     0.78 |     0.82 |     0.84 |     0.91 |     0.95
 
 ================================================================================================
 WORST conditional under-coverage across SNR strata (per param, alpha=0.1); nominal 0.90
 ================================================================================================
                    arm |              D |             D* |              f
                        |   min cov @SNR |   min cov @SNR |   min cov @SNR
-               raw-MDN |       0.80 @10 |       0.83 @20 |       0.79 @20
+               raw-MDN |       0.79 @10 |       0.84 @10 |       0.79 @20
          split (plain) |       0.65 @10 |       0.76 @10 |       0.68 @10
            CQR (plain) |       0.81 @10 |       0.85 @10 |       0.83 @10
   split (Mondrian/SNR) |       0.88 @50 |       0.88 @30 |       0.88 @50
     CQR (Mondrian/SNR) |       0.90 @20 |       0.89 @50 |       0.86 @50
-     conformalized-MDN |       0.82 @10 |       0.86 @20 |       0.81 @20
+     conformalized-MDN |       0.81 @10 |       0.86 @20 |       0.82 @20
 
 ================================================================================================
 HIGH-D* REGIME persistence (coverage on the hiD* tercile; the unstable compartment)
@@ -82,11 +82,11 @@ the key test: SNR-Mondrian groups by the KNOWN SNR -- can it fix a failure drive
 UNKNOWN true D*?  (marginal over SNR within hiD*, and worst SNR cell within hiD*; nominal 0.90)
 ------------------------------------------------------------------------------------------------
                    arm |  hiD* marg |   hiD* worst-SNR
-               raw-MDN |      0.833 |            0.756
+               raw-MDN |      0.829 |            0.756
            CQR (plain) |      0.819 |            0.767
-  split (Mondrian/SNR) |      0.808 |            0.764
+  split (Mondrian/SNR) |      0.809 |            0.764
     CQR (Mondrian/SNR) |      0.814 |            0.766
-     conformalized-MDN |      0.865 |            0.788
+     conformalized-MDN |      0.859 |            0.777
 
 ================================================================================================
 GATE 2 VERDICT (honest):

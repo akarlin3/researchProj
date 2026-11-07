@@ -159,3 +159,73 @@ def test_crlb_batch_matches_scalar():
     for i in range(3):
         scalar = crlb(b, D[i], Dstar[i], f[i], snr=snr[i])["Dstar"]
         assert batch[i] == pytest.approx(scalar, rel=1e-6)
+
+
+# --------------------------------------------------------------------------- #
+# Direct observable high-D* regime classifier & continuous D* diagnostics
+# --------------------------------------------------------------------------- #
+def test_observable_regime_classifier_and_continuous_diagnostics():
+    from gauge.cohort import generate_cohort
+    from gauge.conditional_attack import observable_regime_classifier
+    from gauge.conditional import continuous_dstar_diagnostics
+
+    cohort = generate_cohort(300, 150, 150, seed=101)
+    b = cohort.b
+    p_tr = cohort.params["train"]
+    p_ca = cohort.params["cal"]
+    p_te = cohort.params["test"]
+    rng = np.random.default_rng(101)
+    nlls_ca = np.clip(p_ca + rng.normal(0.0, [0.2e-3, 12e-3, 0.04], p_ca.shape), 1e-4, None)
+    nlls_te = np.clip(p_te + rng.normal(0.0, [0.2e-3, 12e-3, 0.04], p_te.shape), 1e-4, None)
+    hat_ca = 0.55 * p_ca[:, 1] + 0.45 * 55e-3
+    hat_te = 0.55 * p_te[:, 1] + 0.45 * 55e-3
+    mdn_ca = 0.65 * p_ca + 0.35 * np.array([1.5e-3, 55e-3, 0.22])
+    mdn_te = 0.65 * p_te + 0.35 * np.array([1.5e-3, 55e-3, 0.22])
+
+    R = {
+        "meta": {"seed": 101, "b": b, "sizes": cohort.sizes, "snr_grid": cohort.snr_grid},
+        "_cal_signals": cohort.signals["cal"],
+        "_test_signals": cohort.signals["test"],
+        "cal_true": p_ca,
+        "test_true": p_te,
+        "cal_snr": cohort.snr["cal"],
+        "test_snr": cohort.snr["test"],
+        "nlls_cal": nlls_ca,
+        "nlls_test": nlls_te,
+        "hgb_cal_1_0.0500": hat_ca - 20e-3,
+        "hgb_cal_1_0.9500": hat_ca + 20e-3,
+        "hgb_test_1_0.0500": hat_te - 20e-3,
+        "hgb_test_1_0.9500": hat_te + 20e-3,
+        "MDN-DeepEnsemble_cal_lo_0.1": mdn_ca - 18e-3,
+        "MDN-DeepEnsemble_cal_hi_0.1": mdn_ca + 18e-3,
+        "MDN-DeepEnsemble_test_lo_0.1": mdn_te - 18e-3,
+        "MDN-DeepEnsemble_test_hi_0.1": mdn_te + 18e-3,
+        "MDN-DeepEnsemble_test_mean": mdn_te,
+    }
+    train_extra = {
+        "signals": cohort.signals["train"],
+        "params": p_tr,
+        "snr": cohort.snr["train"],
+    }
+    res = observable_regime_classifier(R, train_extra, b, a=0.1)
+    assert 0.65 < res["metrics"]["HGB-Classifier"]["roc_auc"] < 0.99
+    assert 0.65 < res["metrics"]["MLP-Classifier"]["roc_auc"] < 0.99
+    assert 0.0 < res["metrics"]["HGB-Classifier"]["brier"] < 0.30
+    assert 0.10 < res["metrics"]["HGB-Classifier"]["misroute_tercile"] < 0.65
+    assert "split (Mondrian/clf-prob)" in res["intervals"]
+    assert "CQR (Mondrian/clf-prob)" in res["intervals"]
+
+    # Check continuous_dstar_diagnostics on R
+    diag = continuous_dstar_diagnostics(R, a=0.1)
+    assert len(diag["bins"]) == 9
+    for b_row in diag["bins"]:
+        assert b_row["cqr_cov"] + b_row["cqr_lo_miss"] + b_row["cqr_hi_miss"] == pytest.approx(1.0, abs=1e-6)
+    # Regression to the mean: positive bias at low D*, negative bias at high D*
+    assert diag["bins"][0]["bias_cqr_mid"] > 0.0
+    assert diag["bins"][-1]["bias_cqr_mid"] < 0.0
+    assert diag["terciles"]["hiD*"]["cqr_upper_share_of_misses"] > 0.8
+
+
+
+
+

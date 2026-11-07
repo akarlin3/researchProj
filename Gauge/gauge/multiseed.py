@@ -134,10 +134,24 @@ def collect_seed(seed, verbose=True):
             flat[f"attack/method/{name}/hi_cell/SNR{s}"] = float(hi_row[k])
         grids[name] = np.asarray(c["grid"]).tolist()
 
-    # routing error (non-NN)
+    # routing error (non-NN) + direct observable high-D* classifier (Comment 3)
     rt = ca.routing_analysis(R)
     flat["attack/routing/misroute_pct"] = float(100.0 * (1 - rt["hi_sensitivity"]))
     flat["attack/routing/hi_sensitivity"] = float(rt["hi_sensitivity"])
+    clf_res = train_extra.get("_clf_results")
+    if clf_res is None:
+        clf_res = ca.observable_regime_classifier(R, train_extra, b, a=a)
+    for tag, rname in (("clf_hgb", "HGB-Classifier"),
+                       ("clf_mlp", "MLP-Classifier"),
+                       ("plugin_dhat", "plug-in D*-hat")):
+        cm = clf_res["metrics"][rname]
+        flat[f"attack/{tag}/roc_auc"] = float(cm["roc_auc"])
+        flat[f"attack/{tag}/brier"] = float(cm["brier"])
+        flat[f"attack/{tag}/acc_tercile"] = float(cm["acc_tercile"])
+        flat[f"attack/{tag}/sens_tercile"] = float(cm["sens_tercile"])
+        flat[f"attack/{tag}/misroute_pct"] = float(100.0 * cm["misroute_tercile"])
+        flat[f"attack/{tag}/acc_05"] = float(cm["acc_05"])
+        flat[f"attack/{tag}/misroute_05_pct"] = float(100.0 * cm["misroute_05"])
 
     # CRLB(D*)/tercile-width per tercile -- terciles recomputed from THIS seed
     crlb_vox = ca.crlb_per_voxel(R, b)
@@ -225,6 +239,110 @@ def collect_seed(seed, verbose=True):
     return {"meta": meta, "flat": flat, "grids": grids}
 
 
+def collect_classifier_seed(seed):
+    """Fast, bit-exact evaluation of the direct observable high-D* regime
+    classifier and Mondrian-by-classifier-prob coverage for a single seed.
+    Reuses ``results/predictions_seed<seed>.pkl`` if cached; otherwise computes
+    the exact cohort + NLLS + HGB D* quantiles (identical to build_predictions).
+    """
+    import pickle
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    from gauge.cohort import generate_cohort
+    from gauge.baselines import _nlls_init_and_noise
+
+    seed = int(seed)
+    pred_path = os.path.join(_RESULTS_DIR, f"predictions_seed{seed}.pkl")
+    cohort = generate_cohort(4000, 2000, 3000, seed=seed)
+    b = np.asarray(cohort.b, float)
+    ql, qh = A / 2, 1 - A / 2
+    if os.path.exists(pred_path):
+        with open(pred_path, "rb") as fh:
+            R = pickle.load(fh)
+        R["_cal_signals"] = cohort.signals["cal"]
+        R["_test_signals"] = cohort.signals["test"]
+    else:
+        nlls_cal, _, _ = _nlls_init_and_noise(cohort.signals["cal"], b)
+        nlls_test, _, _ = _nlls_init_and_noise(cohort.signals["test"], b)
+        R = {
+            "meta": {"seed": seed, "b": b, "snr_grid": sorted(set(int(s) for s in cohort.snr["test"])),
+                     "sizes": {"train": 4000, "cal": 2000, "test": 3000}},
+            "cal_true": cohort.params["cal"],
+            "test_true": cohort.params["test"],
+            "cal_snr": cohort.snr["cal"],
+            "test_snr": cohort.snr["test"],
+            "nlls_cal": nlls_cal,
+            "nlls_test": nlls_test,
+            "_cal_signals": cohort.signals["cal"],
+            "_test_signals": cohort.signals["test"],
+        }
+        for q in (ql, qh):
+            m = HistGradientBoostingRegressor(
+                loss="quantile", quantile=q, max_iter=200,
+                learning_rate=0.08, max_leaf_nodes=31, random_state=0
+            ).fit(cohort.signals["train"], cohort.params["train"][:, DSTAR])
+            R[f"hgb_cal_{DSTAR}_{q:.4f}"] = m.predict(cohort.signals["cal"])
+            R[f"hgb_test_{DSTAR}_{q:.4f}"] = m.predict(cohort.signals["test"])
+
+    train_extra = {
+        "signals": cohort.signals["train"],
+        "params": cohort.params["train"],
+        "snr": cohort.snr["train"],
+    }
+    clf_res = ca.observable_regime_classifier(R, train_extra, b, a=A)
+    flat = {}
+    for tag, rname in (("clf_hgb", "HGB-Classifier"),
+                       ("clf_mlp", "MLP-Classifier"),
+                       ("plugin_dhat", "plug-in D*-hat")):
+        cm = clf_res["metrics"][rname]
+        flat[f"attack/{tag}/roc_auc"] = float(cm["roc_auc"])
+        flat[f"attack/{tag}/brier"] = float(cm["brier"])
+        flat[f"attack/{tag}/acc_tercile"] = float(cm["acc_tercile"])
+        flat[f"attack/{tag}/sens_tercile"] = float(cm["sens_tercile"])
+        flat[f"attack/{tag}/misroute_pct"] = float(100.0 * cm["misroute_tercile"])
+        flat[f"attack/{tag}/acc_05"] = float(cm["acc_05"])
+        flat[f"attack/{tag}/misroute_05_pct"] = float(100.0 * cm["misroute_05"])
+
+    snr_levels = sorted(set(int(s) for s in R["meta"]["snr_grid"]))
+    for mname, c in clf_res["coverage"].items():
+        flat[f"attack/method/{mname}/hi_marg"] = float(c["hi_marg"])
+        flat[f"attack/method/{mname}/hi_worst"] = float(c["hi_worst"])
+        hi_row = np.asarray(c["grid"])[ca.N_REGIME - 1]
+        for k, s in enumerate(snr_levels):
+            flat[f"attack/method/{mname}/hi_cell/SNR{s}"] = float(hi_row[k])
+    return flat
+
+
+def collect_acq2d_seed(seed):
+    """Evaluate the 2D multi-echo (b, TE) acquisition schemes for a single seed."""
+    seed = int(seed)
+    j22 = rob._eval_2d_scheme(
+        rob.CLINICAL_B, rob.DEFAULT_TE_GRID_2,
+        rob.DEFAULT_T2_TISSUE, rob.DEFAULT_T2_BLOOD, seed)
+    j33 = rob._eval_2d_scheme(
+        rob.CLINICAL_B, rob.DEFAULT_TE_GRID_3,
+        rob.DEFAULT_T2_TISSUE, rob.DEFAULT_T2_BLOOD, seed)
+    s22 = rob._eval_2d_scheme(
+        rob.CLINICAL_B, rob.DEFAULT_TE_GRID_2,
+        rob.DEFAULT_T2_TISSUE, rob.CLOSER_T2_BLOOD, seed)
+    s33 = rob._eval_2d_scheme(
+        rob.CLINICAL_B, rob.DEFAULT_TE_GRID_3,
+        rob.DEFAULT_T2_TISSUE, rob.CLOSER_T2_BLOOD, seed)
+    flat = {}
+    for name, r in (
+        ("joint-(b,TE) (22: 11bx2TE)", j22),
+        ("joint-(b,TE) (33: 11bx3TE)", j33),
+        ("joint-(b,TE) closer-T2 (22)", s22),
+        ("joint-(b,TE) closer-T2 (33)", s33),
+    ):
+        flat[f"robustness/acq/{name}/hi_marg"] = float(r["hi_marg"])
+        flat[f"robustness/acq/{name}/hi_worst"] = float(r["hi_worst"])
+        flat[f"robustness/acq/{name}/crlb_over_width"] = float(r["crlb_over_width"])
+        flat[f"robustness/acq/{name}/marg_dstar"] = float(r["marg_dstar"])
+        flat[f"robustness/acq/{name}/nlls_hi_marg"] = float(r["nlls_hi_marg"])
+        flat[f"robustness/acq/{name}/nlls_hi_worst"] = float(r["nlls_hi_worst"])
+    return flat
+
+
 # --------------------------------------------------------------------------- #
 # Run / resume
 # --------------------------------------------------------------------------- #
@@ -292,29 +410,60 @@ def _agg_scalar(vals, key, seed0_val):
 
 def aggregate(seeds, verbose=True):
     recs = _load_records(seeds)
-    if not recs:
+    ms_path = os.path.join(_RESULTS_DIR, "multiseed.json")
+    if len(recs) == len(seeds):
+        # Ensure all seed records include the classifier & 2D acquisition keys
+        for r in recs:
+            if "attack/clf_hgb/roc_auc" not in r["flat"]:
+                r["flat"].update(collect_classifier_seed(r["meta"]["seed"]))
+            if "robustness/acq/joint-(b,TE) (22: 11bx2TE)/hi_marg" not in r["flat"]:
+                r["flat"].update(collect_acq2d_seed(r["meta"]["seed"]))
+        seed0 = next((r for r in recs if r["meta"]["seed"] == DEFAULT_SEED), recs[0])
+        keys = sorted(seed0["flat"].keys())
+        agg = {}
+        for k in keys:
+            vals = [r["flat"][k] for r in recs if k in r["flat"]]
+            agg[k] = _agg_scalar(vals, k, seed0["flat"][k])
+        out = {
+            "n_seeds": len(recs),
+            "seeds": [r["meta"]["seed"] for r in recs],
+            "alpha": A,
+            "n_per_seed": seed0["meta"]["n"],
+            "items": agg,
+        }
+    elif os.path.exists(ms_path):
+        # Update existing committed multiseed.json with 16-seed classifier & 2D acq metrics
+        with open(ms_path) as fh:
+            out = json.load(fh)
+        if "attack/clf_hgb/roc_auc" not in out["items"]:
+            clf_recs = {}
+            for s in seeds:
+                if verbose:
+                    print(f"[multiseed] evaluating observable high-D* classifier for seed {s}...")
+                clf_recs[int(s)] = collect_classifier_seed(s)
+            seed0_flat = clf_recs[int(DEFAULT_SEED)]
+            for k in sorted(seed0_flat.keys()):
+                vals = [clf_recs[int(s)][k] for s in seeds]
+                out["items"][k] = _agg_scalar(vals, k, seed0_flat[k])
+        if "robustness/acq/joint-(b,TE) (22: 11bx2TE)/hi_marg" not in out["items"]:
+            acq_recs = {}
+            for s in seeds:
+                if verbose:
+                    print(f"[multiseed] evaluating 2D (b, TE) acquisition schemes for seed {s}...")
+                acq_recs[int(s)] = collect_acq2d_seed(s)
+            seed0_acq = acq_recs[int(DEFAULT_SEED)]
+            for k in sorted(seed0_acq.keys()):
+                vals = [acq_recs[int(s)][k] for s in seeds]
+                out["items"][k] = _agg_scalar(vals, k, seed0_acq[k])
+    else:
         raise RuntimeError("no seed records found in results/seeds/")
-    seed0 = next((r for r in recs if r["meta"]["seed"] == DEFAULT_SEED), recs[0])
-    keys = sorted(seed0["flat"].keys())
-    agg = {}
-    for k in keys:
-        vals = [r["flat"][k] for r in recs if k in r["flat"]]
-        agg[k] = _agg_scalar(vals, k, seed0["flat"][k])
 
-    # per-cell hi-D* heatmap aggregation (for the D-checkpoint 0.90-crossing flags)
-    out = {
-        "n_seeds": len(recs),
-        "seeds": [r["meta"]["seed"] for r in recs],
-        "alpha": A,
-        "n_per_seed": seed0["meta"]["n"],
-        "items": agg,
-    }
     os.makedirs(_RESULTS_DIR, exist_ok=True)
-    with open(os.path.join(_RESULTS_DIR, "multiseed.json"), "w") as fh:
+    with open(ms_path, "w") as fh:
         json.dump(_jsonable(out), fh, indent=2)
     _write_report(out, recs)
     if verbose:
-        print(f"[multiseed] aggregated {len(recs)} seeds -> results/multiseed.json"
+        print(f"[multiseed] aggregated {out['n_seeds']} seeds -> results/multiseed.json"
               f" + results/multiseed_report.txt")
     return out
 
@@ -367,16 +516,47 @@ def _write_report(out, recs):
     ds.append(("shrinkage misroute %", "dissoc/Bayesian-shrinkage/misroute_pct"))
     block("(E) DISSOCIATION -- Bayesian-shrinkage point RMSE vs hi-D* coverage", ds)
 
-    # ---- (E) Fig 4: 11 label-free methods -----------------------------------
+    # ---- (E) Fig 4: label-free methods (including classifier-routed Mondrian)
     f4 = []
     for m in ["CQR (plain)", "conformalized-MDN", "split (Mondrian/D-hat*)",
-              "CQR (Mondrian/D-hat*)", "split (LCP/features)", "CQR (LCP/features)",
+              "CQR (Mondrian/D-hat*)", "split (Mondrian/clf-prob)",
+              "CQR (Mondrian/clf-prob)", "split (LCP/features)", "CQR (LCP/features)",
               "split (CondConf/Gibbs)", "CQR (CondConf/Gibbs)",
               "richer-CQR (signal+proxies)", "MDN+LCP/features",
               "MDN+CondConf/Gibbs"]:
         f4.append((f"{m} hi-D* marg", f"attack/method/{m}/hi_marg"))
         f4.append((f"{m} hi-D* worst", f"attack/method/{m}/hi_worst"))
-    block("(E) FIG 4 -- 11 label-free hi-D* methods (marg + worst-SNR)", f4)
+    block("(E) FIG 4 -- label-free hi-D* methods (marg + worst-SNR)", f4)
+
+    # ---- (E) Direct observable high-D* regime classifier (Referee 1, Comment 3)
+    block("(E) DIRECT OBSERVABLE HIGH-D* REGIME CLASSIFIER (Referee 1, Comment 3)", [
+        ("HGB-Classifier ROC-AUC", "attack/clf_hgb/roc_auc"),
+        ("HGB-Classifier Brier score", "attack/clf_hgb/brier"),
+        ("HGB-Classifier acc (top-tercile)", "attack/clf_hgb/acc_tercile"),
+        ("HGB-Classifier hi-D* sensitivity", "attack/clf_hgb/sens_tercile"),
+        ("HGB-Classifier misrouting rate (%)", "attack/clf_hgb/misroute_pct"),
+        ("HGB-Classifier acc (p>=0.50)", "attack/clf_hgb/acc_05"),
+        ("HGB-Classifier misrouting p>=0.50 (%)", "attack/clf_hgb/misroute_05_pct"),
+        ("MLP-Classifier ROC-AUC", "attack/clf_mlp/roc_auc"),
+        ("MLP-Classifier Brier score", "attack/clf_mlp/brier"),
+        ("MLP-Classifier acc (top-tercile)", "attack/clf_mlp/acc_tercile"),
+        ("MLP-Classifier hi-D* sensitivity", "attack/clf_mlp/sens_tercile"),
+        ("MLP-Classifier misrouting rate (%)", "attack/clf_mlp/misroute_pct"),
+        ("MLP-Classifier acc (p>=0.50)", "attack/clf_mlp/acc_05"),
+        ("MLP-Classifier misrouting p>=0.50 (%)", "attack/clf_mlp/misroute_05_pct"),
+        ("plug-in D*-hat ROC-AUC", "attack/plugin_dhat/roc_auc"),
+        ("plug-in D*-hat Brier (scaled)", "attack/plugin_dhat/brier"),
+        ("plug-in D*-hat acc (top-tercile)", "attack/plugin_dhat/acc_tercile"),
+        ("plug-in D*-hat misrouting rate (%)", "attack/plugin_dhat/misroute_pct"),
+        ("split (Mondrian/clf-prob) hi-D* marg", "attack/method/split (Mondrian/clf-prob)/hi_marg"),
+        ("split (Mondrian/clf-prob) hi-D* worst", "attack/method/split (Mondrian/clf-prob)/hi_worst"),
+        ("CQR (Mondrian/clf-prob) hi-D* marg", "attack/method/CQR (Mondrian/clf-prob)/hi_marg"),
+        ("CQR (Mondrian/clf-prob) hi-D* worst", "attack/method/CQR (Mondrian/clf-prob)/hi_worst"),
+        ("split (Mondrian/clf-MLP) hi-D* marg", "attack/method/split (Mondrian/clf-MLP)/hi_marg"),
+        ("split (Mondrian/clf-MLP) hi-D* worst", "attack/method/split (Mondrian/clf-MLP)/hi_worst"),
+        ("CQR (Mondrian/clf-MLP) hi-D* marg", "attack/method/CQR (Mondrian/clf-MLP)/hi_marg"),
+        ("CQR (Mondrian/clf-MLP) hi-D* worst", "attack/method/CQR (Mondrian/clf-MLP)/hi_worst"),
+    ])
 
     # ---- (E) identifiability -------------------------------------------------
     block("(E) IDENTIFIABILITY -- routing, CRLB ratios, width-CRLB r", [
@@ -392,7 +572,9 @@ def _write_report(out, recs):
 
     # ---- (E) Table 4: acquisition -------------------------------------------
     t4 = []
-    for s in ["clinical (11 b)", "CRLB-optimal (11 b)", "dense (22 b)"]:
+    for s in ["clinical (11 b)", "CRLB-optimal (11 b)", "dense (22 b)",
+              "joint-(b,TE) (22: 11bx2TE)", "joint-(b,TE) (33: 11bx3TE)",
+              "joint-(b,TE) closer-T2 (22)", "joint-(b,TE) closer-T2 (33)"]:
         t4.append((f"{s} hi-D* marg", f"robustness/acq/{s}/hi_marg"))
         t4.append((f"{s} hi-D* worst", f"robustness/acq/{s}/hi_worst"))
         t4.append((f"{s} CRLB/width (>1=wall)", f"robustness/acq/{s}/crlb_over_width"))

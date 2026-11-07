@@ -59,7 +59,8 @@ def _map(snr_levels):
             ("richer-CQR (signal+proxies)", "richer-CQR (signal+proxies)"),
             ("MDN+LCP/features", "MDN+LCP/features"),
             ("MDN+CondConf/Gibbs", "MDN+CondConf/Gibbs")]
-    schemes = ["clinical (11 b)", "CRLB-optimal (11 b)", "dense (22 b)"]
+    schemes = ["clinical (11 b)", "CRLB-optimal (11 b)", "dense (22 b)",
+               "joint-(b,TE) (22: 11bx2TE)", "joint-(b,TE) (33: 11bx3TE)"]
     breaks = ["SNR shift (low)", "prior shift (harder tissue)", "tri-exp misspec"]
     M = {}
     M["tab:marginal (G; MC precision)"] = [
@@ -136,9 +137,10 @@ def build(ms):
 
 def _flags(items, snr_levels):
     flags = {"crlb_over_width_vs_1.0": [], "hi_D*_cells_crossing_0.90": []}
-    # CRLB/tercile-width >= 1 wall, for the main cohort hi tercile + all 3 schemes
+    # CRLB/tercile-width >= 1 wall, for the main cohort hi tercile + all schemes
     cand = [("main-cohort hi tercile", "attack/crlb_over_width/hi")]
-    for s in ["clinical (11 b)", "CRLB-optimal (11 b)", "dense (22 b)"]:
+    for s in ["clinical (11 b)", "CRLB-optimal (11 b)", "dense (22 b)",
+              "joint-(b,TE) (22: 11bx2TE)", "joint-(b,TE) (33: 11bx3TE)"]:
         cand.append((s, f"robustness/acq/{s}/crlb_over_width"))
     for name, key in cand:
         if key in items:

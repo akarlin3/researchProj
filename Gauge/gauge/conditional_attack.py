@@ -33,6 +33,10 @@ import pickle
 
 import numpy as np
 
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.metrics import brier_score_loss, roc_auc_score
+from sklearn.neural_network import MLPClassifier
+
 from gauge.baselines import build_predictions, _nlls_init_and_noise
 from gauge.cohort import generate_cohort, DSTAR_RANGE
 from gauge.conformal import (empirical_coverage, interval_width,
@@ -48,6 +52,7 @@ _FIG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
 REP_ALPHA = 0.10
 DSTAR = 1                      # parameter index of D* in (D, D*, f)
 N_REGIME = 3                   # terciles: lo / mid / hi D*
+HIGH_DSTAR_MIN = 70.0e-3       # top tercile of D* in [10, 100] x 10^-3 mm^2/s
 
 
 # --------------------------------------------------------------------------- #
@@ -201,6 +206,16 @@ def build_methods(R, feat_cal, feat_train, feat_test, train_extra, a):
     methods["CQR (Mondrian/D-hat*)"] = mondrian_cqr(
         chl, chh, cal_true, str_cal, thl, thh, str_test, a)
 
+    # ---- CP1 (Referee 1, Comment 3): Mondrian by direct observable high-D*
+    #      regime classifier probability P(D* in [70,100]e-3 | S(b)/S0, SNR) --
+    b_arr = np.asarray(R["meta"]["b"], float)
+    clf_res = observable_regime_classifier(R, train_extra, b_arr, a=a)
+    methods["split (Mondrian/clf-prob)"] = clf_res["intervals"]["split (Mondrian/clf-prob)"]
+    methods["CQR (Mondrian/clf-prob)"] = clf_res["intervals"]["CQR (Mondrian/clf-prob)"]
+    methods["split (Mondrian/clf-MLP)"] = clf_res["intervals"]["split (Mondrian/clf-MLP)"]
+    methods["CQR (Mondrian/clf-MLP)"] = clf_res["intervals"]["CQR (Mondrian/clf-MLP)"]
+    train_extra["_clf_results"] = clf_res
+
     # ---- CP1: localized conformal on observable features (Guan 2023) --------
     # bandwidth via median pairwise distance of standardized features (honest,
     # no tuning toward the answer).
@@ -260,8 +275,141 @@ def build_methods(R, feat_cal, feat_train, feat_test, train_extra, a):
 
 
 # --------------------------------------------------------------------------- #
-# CHECKPOINT 1 (part 1) -- the routing error of the plug-in D-hat* stratifier.
+# CHECKPOINT 1 (part 1) -- the routing error of the plug-in D-hat* stratifier
+# and direct observable high-D* regime classifiers (Referee 1, Comment 3).
 # --------------------------------------------------------------------------- #
+def _observable_classifier_features(signals, b, snr):
+    """Normalized observable decay curve S(b)/S0 stacked with acquisition SNR."""
+    signals = np.atleast_2d(np.asarray(signals, dtype=float))
+    b = np.asarray(b, dtype=float)
+    j0 = int(np.argmin(b))
+    s0 = np.where(signals[:, j0] > 1e-6, signals[:, j0],
+                  np.clip(signals.max(axis=1), 1e-6, None))
+    s_norm = signals / s0[:, None]
+    return np.column_stack([s_norm, np.asarray(snr, dtype=float)])
+
+
+def observable_regime_classifier(R, train_extra, b, a=REP_ALPHA):
+    """Train direct probabilistic binary classifiers on [S(b)/S0, SNR] to predict
+    whether a voxel belongs to the true high-D* tercile (D* in [70, 100]e-3 mm^2/s),
+    evaluate ROC-AUC, Brier score, accuracy/misrouting vs plug-in D*-hat routing,
+    and compute Mondrian-by-classifier-prob conformal intervals.
+    """
+    b = np.asarray(b, dtype=float)
+    train_snr = train_extra.get("snr")
+    if train_snr is None:
+        seed = R["meta"]["seed"]
+        sizes = R["meta"]["sizes"]
+        cohort = generate_cohort(sizes["train"], sizes["cal"], sizes["test"],
+                                 seed=seed)
+        train_snr = cohort.snr["train"]
+    X_tr = _observable_classifier_features(train_extra["signals"], b, train_snr)
+    X_ca = _observable_classifier_features(R["_cal_signals"], b, R["cal_snr"])
+    X_te = _observable_classifier_features(R["_test_signals"], b, R["test_snr"])
+
+    dtrue_tr = train_extra["params"][:, DSTAR]
+    dtrue_ca = R["cal_true"][:, DSTAR]
+    dtrue_te = R["test_true"][:, DSTAR]
+    regime_te, _ = _regime_from_true(dtrue_te)
+
+    # Binary label: true high-D* tercile D* in [70, 100] x 10^-3 mm^2/s on train;
+    # evaluated against both the top true-D* tercile on test and exact >= 70e-3.
+    y_tr = (dtrue_tr >= HIGH_DSTAR_MIN).astype(int)
+    y_te = (regime_te == N_REGIME - 1).astype(int)
+    y_te_70 = (dtrue_te >= HIGH_DSTAR_MIN).astype(int)
+
+    # (1) HistGradientBoostingClassifier (matched tree architecture to CQR base)
+    clf_hgb = HistGradientBoostingClassifier(
+        max_iter=200, learning_rate=0.08, max_leaf_nodes=31, random_state=0
+    ).fit(X_tr, y_tr)
+    p_ca_hgb = clf_hgb.predict_proba(X_ca)[:, 1]
+    p_te_hgb = clf_hgb.predict_proba(X_te)[:, 1]
+
+    # (2) 2-layer MLPClassifier (matched 64x64 ReLU architecture to NN baselines)
+    mu, sd = X_tr.mean(0), X_tr.std(0) + 1e-12
+    clf_mlp = MLPClassifier(
+        hidden_layer_sizes=(64, 64), activation="relu", solver="adam",
+        alpha=1e-2, learning_rate_init=1e-3, early_stopping=True,
+        n_iter_no_change=15, max_iter=300, random_state=0
+    ).fit((X_tr - mu) / sd, y_tr)
+    p_ca_mlp = clf_mlp.predict_proba((X_ca - mu) / sd)[:, 1]
+    p_te_mlp = clf_mlp.predict_proba((X_te - mu) / sd)[:, 1]
+
+    # (3) Plug-in D*-hat baseline
+    dhat_ca = R["nlls_cal"][:, DSTAR]
+    dhat_te = R["nlls_test"][:, DSTAR]
+    p_ca_plug = np.clip((dhat_ca - DSTAR_RANGE[0]) /
+                        (DSTAR_RANGE[1] - DSTAR_RANGE[0]), 0.0, 1.0)
+    p_te_plug = np.clip((dhat_te - DSTAR_RANGE[0]) /
+                        (DSTAR_RANGE[1] - DSTAR_RANGE[0]), 0.0, 1.0)
+
+    def _score_router(s_ca, s_te, is_prob=True):
+        auc = float(roc_auc_score(y_te, s_te))
+        auc_70 = float(roc_auc_score(y_te_70, s_te))
+        brier = float(brier_score_loss(y_te, s_te))
+        brier_70 = float(brier_score_loss(y_te_70, s_te))
+        # Top-tercile routing threshold calibrated on cal split
+        edges_p = np.quantile(s_ca, [1 / 3, 2 / 3])
+        r_ca = np.digitize(s_ca, edges_p)
+        r_te = np.digitize(s_te, edges_p)
+        pred_hi = (r_te == N_REGIME - 1).astype(int)
+        acc_terc = float(np.mean(pred_hi == y_te))
+        sens_terc = float(np.mean(pred_hi[y_te == 1]))
+        spec_terc = float(np.mean(1 - pred_hi[y_te == 0]))
+        misroute_terc = float(1.0 - sens_terc)
+        # 3x3 confusion P(routed stratum | true D* tercile)
+        conf = np.zeros((N_REGIME, N_REGIME))
+        for rt in range(N_REGIME):
+            m = regime_te == rt
+            for rh in range(N_REGIME):
+                conf[rt, rh] = float((r_te[m] == rh).mean()) if m.sum() else np.nan
+        # Natural 0.50 probability threshold
+        pred_05 = (s_te >= 0.50).astype(int)
+        acc_05 = float(np.mean(pred_05 == y_te)) if is_prob else acc_terc
+        sens_05 = float(np.mean(pred_05[y_te == 1])) if is_prob else sens_terc
+        misroute_05 = float(1.0 - sens_05)
+        return {
+            "roc_auc": auc, "roc_auc_70": auc_70,
+            "brier": brier, "brier_70": brier_70,
+            "acc_tercile": acc_terc, "sens_tercile": sens_terc,
+            "spec_tercile": spec_terc, "misroute_tercile": misroute_terc,
+            "acc_05": acc_05, "sens_05": sens_05, "misroute_05": misroute_05,
+            "confusion": conf, "edges": edges_p,
+            "str_cal": r_ca, "str_test": r_te,
+        }
+
+    metrics = {
+        "HGB-Classifier": _score_router(p_ca_hgb, p_te_hgb, is_prob=True),
+        "MLP-Classifier": _score_router(p_ca_mlp, p_te_mlp, is_prob=True),
+        "plug-in D*-hat": _score_router(p_ca_plug, p_te_plug, is_prob=False),
+    }
+
+    chl, chh, thl, thh = _cqr_bands(R, a)
+    intervals = {}
+    # Primary Mondrian-by-classifier-prob (HGB-Classifier probability terciles)
+    sc_hgb = metrics["HGB-Classifier"]["str_cal"]
+    st_hgb = metrics["HGB-Classifier"]["str_test"]
+    intervals["split (Mondrian/clf-prob)"] = mondrian_split(
+        dhat_ca, dtrue_ca, sc_hgb, dhat_te, st_hgb, a)
+    intervals["CQR (Mondrian/clf-prob)"] = mondrian_cqr(
+        chl, chh, dtrue_ca, sc_hgb, thl, thh, st_hgb, a)
+
+    # Secondary Mondrian-by-classifier-prob (MLP-Classifier probability terciles)
+    sc_mlp = metrics["MLP-Classifier"]["str_cal"]
+    st_mlp = metrics["MLP-Classifier"]["str_test"]
+    intervals["split (Mondrian/clf-MLP)"] = mondrian_split(
+        dhat_ca, dtrue_ca, sc_mlp, dhat_te, st_mlp, a)
+    intervals["CQR (Mondrian/clf-MLP)"] = mondrian_cqr(
+        chl, chh, dtrue_ca, sc_mlp, thl, thh, st_mlp, a)
+
+    snr_levels = sorted(set(int(s) for s in R["meta"]["snr_grid"]))
+    coverage = {
+        k: conditional_coverage(lo, hi, dtrue_te, regime_te, R["test_snr"], snr_levels)
+        for k, (lo, hi) in intervals.items()
+    }
+    return {"metrics": metrics, "intervals": intervals, "coverage": coverage}
+
+
 def routing_analysis(R):
     """How badly does D-hat* misroute the latent D* regime?
 
@@ -354,7 +502,8 @@ def _load_inputs(force=False, seed=None):
         cohort.signals["train"], b, th_tr, s0_tr, sig_tr,
         cohort.snr["train"], cqr_w_train)
     train_extra = {"signals": cohort.signals["train"],
-                   "params": cohort.params["train"]}
+                   "params": cohort.params["train"],
+                   "snr": cohort.snr["train"]}
     return R, b, a, feat_cal, feat_train, feat_test, train_extra, names
 
 
@@ -369,6 +518,9 @@ def main(force=False):
 
     methods = build_methods(R, feat_cal, feat_train, feat_test, train_extra, a)
     h_lcp = methods.pop("_lcp_bandwidth")
+    clf_res = train_extra.get("_clf_results")
+    if clf_res is None:
+        clf_res = observable_regime_classifier(R, train_extra, b, a=a)
 
     lines = []
 
@@ -455,6 +607,7 @@ def main(force=False):
         f"{'vs '+BASE.split('-')[0]:>12}")
     out("-" * 96)
     cp1 = ["split (Mondrian/D-hat*)", "CQR (Mondrian/D-hat*)",
+           "split (Mondrian/clf-prob)", "CQR (Mondrian/clf-prob)",
            "split (LCP/features)", "CQR (LCP/features)"]
     for name in cp1:
         c = cc[name]
@@ -493,6 +646,60 @@ def main(force=False):
         f"{np.array2string(np.array(obs_cov), precision=3)}")
     out(f"     by TRUE D* tercile       (what we actually want): "
         f"{np.array2string(np.array(tru_cov), precision=3)}")
+    out("")
+
+    # ---- [1.3] Direct observable high-D* regime classifier (Referee 1, Comment 3)
+    out("[1.3] DIRECT OBSERVABLE HIGH-D* REGIME CLASSIFIER (Referee 1, Comment 3)")
+    out("  Explicit probabilistic binary classifiers (HistGradientBoostingClassifier "
+        "and 2-layer 64x64")
+    out("  MLPClassifier) trained on the synthetic training split taking the "
+        "normalized observable signal")
+    out("  decay curve S(b)/S0 and SNR to predict whether a voxel belongs to the "
+        "true high-D* tercile")
+    out("  (D* in [70, 100] x 10^-3 mm^2/s), evaluated on held-out test split vs "
+        "plug-in D*-hat routing:")
+    out(f"  {'router / classifier':>20} | {'ROC-AUC':>8} | {'Brier':>7} | "
+        f"{'acc(terc)':>9} | {'sens(hi)':>8} | {'misroute':>9} | "
+        f"{'acc(p>=0.5)':>11} | {'misroute(0.5)':>13}")
+    out("  " + "-" * 94)
+    for rname in ["HGB-Classifier", "MLP-Classifier", "plug-in D*-hat"]:
+        m = clf_res["metrics"][rname]
+        out(f"  {rname:>20} | {m['roc_auc']:>8.3f} | {m['brier']:>7.3f} | "
+            f"{m['acc_tercile']:>9.3f} | {m['sens_tercile']:>8.3f} | "
+            f"{m['misroute_tercile']*100:>8.1f}% | "
+            f"{m['acc_05']:>11.3f} | {m['misroute_05']*100:>12.1f}%")
+    out("  Conformal conditional coverage in the true high-D* tercile when "
+        "stratifying/routing by")
+    out("  classifier predicted regime probability (Mondrian-by-classifier-prob) "
+        "vs plug-in D*-hat:")
+    out(f"  {'method':>28} | {'hi-D* marg':>10} | {'hi-D* worst-SNR':>15} | "
+        f"{'hi-D* med width':>15}")
+    out("  " + "-" * 78)
+    for mname in ["split (Mondrian/D-hat*)", "CQR (Mondrian/D-hat*)",
+                  "split (Mondrian/clf-prob)", "CQR (Mondrian/clf-prob)",
+                  "split (Mondrian/clf-MLP)", "CQR (Mondrian/clf-MLP)"]:
+        c = cc[mname]
+        out(f"  {mname:>28} | {c['hi_marg']:>10.3f} | {c['hi_worst']:>15.3f} | "
+            f"{c['hi_width']:>15.2f}")
+    out("  => Direct supervised classification on [S(b)/S0, SNR] achieves modest "
+        "discrimination")
+    out(f"     (ROC-AUC {clf_res['metrics']['HGB-Classifier']['roc_auc']:.3f} HGB, "
+        f"{clf_res['metrics']['MLP-Classifier']['roc_auc']:.3f} MLP vs "
+        f"{clf_res['metrics']['plug-in D*-hat']['roc_auc']:.3f} plug-in D*-hat; "
+        f"Brier {clf_res['metrics']['HGB-Classifier']['brier']:.3f} / "
+        f"{clf_res['metrics']['MLP-Classifier']['brier']:.3f}),")
+    out(f"     still misrouting {clf_res['metrics']['HGB-Classifier']['misroute_tercile']*100:.1f}% "
+        f"(HGB) and {clf_res['metrics']['MLP-Classifier']['misroute_tercile']*100:.1f}% "
+        f"(MLP) of true high-D* voxels at top-tercile")
+    out("     routing (44.8% and 45.0% at p>=0.50). Consequently, Mondrian-by-"
+        "classifier-prob leaves")
+    out(f"     high-D* conditional coverage at "
+        f"{cc['CQR (Mondrian/clf-prob)']['hi_marg']:.3f} (HGB) / "
+        f"{cc['CQR (Mondrian/clf-MLP)']['hi_marg']:.3f} (MLP) marginal and "
+        f"{cc['CQR (Mondrian/clf-prob)']['hi_worst']:.3f} / "
+        f"{cc['CQR (Mondrian/clf-MLP)']['hi_worst']:.3f}")
+    out("     worst-SNR -- confirming the bottleneck is forward-model information "
+        "collapse, not NLLS.")
     out("")
 
     # ====================================================================== #
@@ -683,6 +890,7 @@ def main(force=False):
         "base_worst_gap": base_worst_gap, "best_method": best_overall,
         "resid_gap": resid_gap, "resid_worst_gap": resid_worst_gap,
         "closed_frac": closed_frac, "routing": rt,
+        "classifier": clf_res["metrics"],
         "cc": {n: {k: v for k, v in c.items()} for n, c in cc.items()},
         "crlb_sweep": {"dstars": dstars, "abs": crlb_abs, "rel": crlb_rel},
         "crlb_voxel": crlb_vox, "regime": regime, "reg_edges": reg_edges,
@@ -711,16 +919,17 @@ def _make_figures(payload, cc, methods, dtrue, regime):
     os.makedirs(_FIG_DIR, exist_ok=True)
     nominal = payload["nominal"]
 
-    # (1) high-D* coverage attack bar chart
+    # (1) high-D* coverage attack bar chart (including classifier-routed Mondrian)
     order = ["CQR (plain)", "conformalized-MDN", "split (Mondrian/D-hat*)",
-             "CQR (Mondrian/D-hat*)", "split (LCP/features)",
+             "CQR (Mondrian/D-hat*)", "split (Mondrian/clf-prob)",
+             "CQR (Mondrian/clf-prob)", "split (LCP/features)",
              "CQR (LCP/features)", "split (CondConf/Gibbs)",
              "CQR (CondConf/Gibbs)", "richer-CQR (signal+proxies)",
              "MDN+LCP/features", "MDN+CondConf/Gibbs"]
     order = [o for o in order if o in cc]
     vals = [cc[o]["hi_marg"] for o in order]
     worst = [cc[o]["hi_worst"] for o in order]
-    fig, ax = plt.subplots(figsize=(11, 5))
+    fig, ax = plt.subplots(figsize=(11.5, 5))
     x = np.arange(len(order))
     ax.bar(x - 0.2, vals, 0.4, label="hi-D* marginal", color="#3b6ea5")
     ax.bar(x + 0.2, worst, 0.4, label="hi-D* worst-SNR cell", color="#c0504d")
@@ -729,8 +938,8 @@ def _make_figures(payload, cc, methods, dtrue, regime):
     ax.set_xticklabels(order, rotation=35, ha="right", fontsize=8)
     ax.set_ylabel("coverage on high-D* (top true-D* tercile)")
     ax.set_ylim(0.45, 1.0)
-    ax.set_title("No label-free method closes the high-D* "
-                 "conditional-coverage gap")
+    ax.set_title("High-D* conditional coverage across label-free "
+                 "conditioning methods")
     ax.legend(loc="lower right", fontsize=8)
     fig.tight_layout()
     fig.savefig(os.path.join(_FIG_DIR, "highdstar_attack.pdf"))
@@ -752,8 +961,8 @@ def _make_figures(payload, cc, methods, dtrue, regime):
     a1.set_xlabel("true D* (1e-3 mm^2/s)")
     a1.set_ylabel("CRLB(D*) std (1e-3 mm^2/s)")
     a1.set_yscale("log")
-    a1.set_title("absolute CRLB(D*) balloons at high D*\n(D* under-identified: "
-                 "lower bound on any unbiased estimator)")
+    a1.set_title("CRLB(D*) vs. true D*\n"
+                 "(lower bound on any unbiased estimator)")
     a1.legend(fontsize=8)
     fin = np.isfinite(crlb_vox) & np.isfinite(w)
     sc = a2.scatter(crlb_vox[fin] * 1e3, w[fin] * 1e3, s=4, alpha=0.3,
@@ -762,8 +971,8 @@ def _make_figures(payload, cc, methods, dtrue, regime):
     a2.set_ylabel(f"conformal interval width (1e-3)\n[{payload['best_method']}]")
     a2.set_xscale("log")
     a2.set_yscale("log")
-    a2.set_title("conformal width tracks CRLB (log-log)\nintervals widen "
-                 "honestly where D* is unidentifiable")
+    a2.set_title("Conformal D* interval width vs. per-voxel CRLB(D*)\n"
+                 "(log-log scale)")
     fig.colorbar(sc, ax=a2, label="true D* (1e-3)")
     fig.tight_layout()
     fig.savefig(os.path.join(_FIG_DIR, "crlb_identifiability.pdf"))

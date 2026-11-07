@@ -30,58 +30,40 @@ Maps: Characterizing High-$\Dstar$ Conditional Coverage Limits in Single- and Mu
 
 \begin{abstract}
 \noindent
-\textbf{Purpose:} To calibrate distribution-free per-voxel prediction intervals for
-intravoxel incoherent motion (IVIM) parameter maps $(D,\Dstar,f)$ using conformal
-prediction, and to characterize the acquisition-dependent conditional coverage and
-local identifiability limits governing the pseudo-diffusion compartment ($\Dstar$)
-across single-echo multi-$b$ and 2D multi-echo $(b,\mathrm{TE})$
-diffusion-relaxometry acquisitions.
+\textbf{Purpose:} To calibrate distribution-free prediction intervals for intravoxel
+incoherent motion (IVIM) parameter maps $(D,\Dstar,f)$ via conformal prediction and
+characterize acquisition-dependent conditional coverage and identifiability limits
+for pseudo-diffusion ($\Dstar$) across single-echo multi-$b$ and 2D multi-echo
+$(b,\mathrm{TE})$ diffusion-relaxometry acquisitions.
 
 \noindent
-\textbf{Methods:} On a controlled, seeded synthetic cohort (seed \texttt{20260613}),
-we compare split-conformal and conformalized quantile regression (CQR) against four
-model-based uncertainty quantification (UQ) baselines (probabilistic neural network,
-mixture-density deep ensemble, point deep ensemble, per-voxel Bayesian MCMC),
-evaluating marginal and $(\mathrm{SNR} \times \text{true-}\Dstar\text{-tercile})$
-conditional coverage with 16-seed inter-seed percentile ranges $[5\text{th},95\text{th}]$.
-We distinguish finite-sample marginal validity from latent subgroup conditional
-coverage~\citep{barber2021} using continuous estimation-bias and miss-asymmetry
-diagnostics, explicit observable high-$\Dstar$ regime classifiers, a complementary
-Cram\'er--Rao lower bound (CRLB) precision analysis, and a 2D compartment-specific
-$T_2$-weighted multi-echo IVIM forward model $S(b,\mathrm{TE})$.
+\textbf{Methods:} Across a 16-seed synthetic benchmark, we compare split-conformal
+and conformalized quantile regression (CQR) against four model-based baselines
+(probabilistic neural network, mixture-density network [MDN] ensemble, point
+ensemble, Bayesian MCMC) on marginal and $\mathrm{SNR}\times\Dstar$-tercile
+coverage. We diagnose latent high-$\Dstar$ under-coverage~\citep{barber2021} via
+continuous bias, miss-asymmetry, observable regime classifiers, Cram\'er--Rao lower
+bound (CRLB) analysis, and a 2D $T_2$-IVIM model $S(b,\mathrm{TE})$.
 
 \noindent
-\textbf{Results:} Model-based baselines under-cover broadly across $(D,\Dstar,f)$,
-whereas conformal and conformalized methods restore near-nominal marginal coverage
-($|\text{gap}|\le 0.024$), with conformalized-MDN providing the sharpest valid
-intervals ($0.65$--$0.77\times$ pure-CQR width). Conditionally, the high-$\Dstar$
-tercile ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$) under-covers across all
-thirteen label-free conditioning methods in 1D multi-$b$ acquisitions
-($0.868$\band{0.856}{0.889} marginal, $0.786$\band{0.751}{0.826} worst-SNR), driven
-by regression-to-the-mean bias ($-28.44\times10^{-3}\unit{mm^2/s}$ in
-$[90,100]\times10^{-3}$), upper-tail interval misses ($98.6\%$--$100.0\%$), limited
-observable regime separability (direct classifier ROC-AUC $0.823$--$0.841$,
-misrouting $33.7\%$--$36.2\%$), and local CRLB exceeding the tercile width
-($1.03$--$1.24\times$ across 1D $b$-schemes). Introducing an orthogonal echo-time
-axis in an equal-budget 22-measurement 2D $(b,\mathrm{TE})$ acquisition reduces the
-high-$\Dstar$ CRLB-to-width ratio by $41.5\%$ ($1.06\to0.62$; 16-seed mean
-$0.64$\band{0.60}{0.70}) and restores nominal high-$\Dstar$ coverage at
-$\mathrm{SNR}\ge 20$ ($0.898$) and $f\ge 0.15$ ($0.904$), leaving a localized
-residual deficit only at low SNR / low $f$. The 1D high-$\Dstar$ conditional coverage
-deficit replicates on the external OSIPI phantom, under a biased shrinkage prior,
-under a non-bi-exponential velocity-dispersion generator, and under a realistic
-correlated prior.
+\textbf{Results:} Model-based baselines under-cover, whereas conformal calibration
+restores nominal marginal coverage ($\le 0.024$ gap), with conformalized-MDN sharpest
+($0.65$--$0.77\times$ CQR width). Conditionally, high-$\Dstar$ voxels under-cover
+across all 13 label-free 1D methods ($0.868$ marginal, $0.786$ worst-SNR), driven by
+regression-to-the-mean bias, upper-tail misses ($98.6\%$--$100.0\%$), limited
+separability (classifier ROC-AUC $0.823$--$0.841$, misrouting $33.7\%$--$36.2\%$),
+and CRLB exceeding tercile width ($1.03$--$1.24\times$). Equal-budget 22-measurement
+2D $(b,\mathrm{TE})$ cuts high-$\Dstar$ CRLB/width by $41.5\%$ ($1.06\to0.62$) and
+restores nominal coverage at $\mathrm{SNR}\ge 20$ ($0.898$) and $f\ge 0.15$ ($0.904$).
+The 1D deficit replicates on the OSIPI phantom and under shrinkage,
+velocity-dispersion, and correlated priors.
 
 \noindent
-\textbf{Conclusion:} Conformal calibration guarantees finite-sample marginal IVIM
-coverage under exchangeability and, paired with a two-sample batch deployment
-monitor, flags exchangeability shifts on synthetic and real 4-$b$ breast DWI
-(ACRIN-6698, where $D$ interval width tracks $n=76$ scan--rescan ADC repeatability;
-no in-vivo coverage claim is made). Within 1D multi-$b$ IVIM, high-$\Dstar$
-conditional under-coverage reflects an acquisition-dependent observable-separability
-and local-identifiability limit that 1D $b$-value redistribution alone does not
-eliminate, whereas orthogonal 2D $(b,\mathrm{TE})$ diffusion-relaxometry
-substantially mitigates this degeneracy at moderate SNR and perfusion fraction.
+\textbf{Conclusion:} Conformal calibration guarantees marginal IVIM coverage under
+exchangeability, while a two-sample monitor flags shifts on synthetic and ACRIN-6698
+breast DWI ($n=76$ scan--rescan $r_s=+0.60$). High-$\Dstar$ 1D under-coverage
+reflects an acquisition-dependent separability limit that 2D $(b,\mathrm{TE})$
+diffusion-relaxometry mitigates at moderate SNR and perfusion.
 \end{abstract}
 
 \vspace{0.5em}

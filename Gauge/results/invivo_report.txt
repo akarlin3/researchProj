@@ -9,7 +9,7 @@ data source: synthetic stand-in (NOT in vivo)   |   voxels: 2500   |   ground tr
     asserted here. Everything below is QUALITATIVE interval behavior, not a coverage claim.
 --------------------------------------------------------------------------------------------
 [2.1] Conformalized interval map (deployed CQR band; synthetic-calibrated):
-      median plug-in (D, D*, f) = (1.41, 60.5, 0.304)   [D,D* in 1e-3 mm^2/s]
+      median plug-in (D, D*, f) = (1.41, 60.3, 0.304)   [D,D* in 1e-3 mm^2/s]
       median band width (D, D*, f) = (0.76, 64.0, 0.127)
 [2.2] D* compartment band widths (the Gauge 03 wall, on real signal): 10/50/90th pct (1e-3 mm^2/s)
       = [47.4, 64.0, 78.9]  -- the D* band is wide and HEAVY-TAILED: the conformal
@@ -17,8 +17,8 @@ data source: synthetic stand-in (NOT in vivo)   |   voxels: 2500   |   ground tr
       widest-decile / narrowest-decile D* width ratio = 1.7x (vs ~1x for a homogeneous map).
 --------------------------------------------------------------------------------------------
 [2.3] Minos-style deployment monitor on the in-vivo signals (synthetic calibration vs deployment):
-      monitor: FIRES   AUC(cal vs in-vivo) = 0.84   (Family-1 Mahalanobis 3.68/thr 2.60,
-      Family-2 residual 0.358/thr 0.177; domain-weight spread 7x).
+      monitor: FIRES   AUC(cal vs in-vivo) = 0.84   (Family-1 Mahalanobis 3.69/thr 2.60,
+      Family-2 residual 0.358/thr 0.177; domain-weight spread 8x).
       INTERPRETATION: synthetic-calibrated -> deployment is itself an exchangeability break, and the
       observable monitor detects it. That firing is the honest, label-free reason the synthetic
       coverage guarantee must NOT be transferred to this data without re-calibration on matched, LABELED

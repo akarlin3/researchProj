@@ -1266,7 +1266,7 @@ def _make_figures(P):
     ax1.set_xticks(x)
     ax1.set_xticklabels([n.replace(" ", "\n") for n in names], fontsize=7)
     ax1.set_ylabel("worst-parameter coverage")
-    ax1.set_title("CP0: coverage under exchangeability break\n"
+    ax1.set_title("Coverage under exchangeability break\n"
                   "(worst of D, D*, f)")
     ax1.set_ylim(0, 1.0)
     ax1.legend(fontsize=7, loc="upper right")
@@ -1285,7 +1285,7 @@ def _make_figures(P):
                     alpha=0.10, label="monitor firing region")
     ax2.set_xlabel("test SNR (severity increases leftward)")
     ax2.set_ylabel("worst-parameter coverage")
-    ax2.set_title("CP0: deployment monitor vs. SNR shift severity")
+    ax2.set_title("Deployment monitor vs. SNR shift severity")
     ax2.invert_xaxis()
     ax2.legend(fontsize=7)
     fig.tight_layout()
@@ -1310,7 +1310,7 @@ def _make_figures(P):
     a1.set_xticklabels([s.replace(" ", "\n") for s in schemes], fontsize=7)
     a1.set_ylabel("coverage")
     a1.set_ylim(0, 1.02)
-    a1.set_title("CP1: high-D* coverage vs. 1D b and 2D (b, TE) schemes")
+    a1.set_title("High-D* coverage vs. 1D b and 2D (b, TE) schemes")
     a1.legend(fontsize=7, loc="lower right")
     cw = [cp1[s]["crlb_over_width"] for s in schemes]
     bar_colors = ["#16a085" if not cp1[s].get("is_2d") else "#2980b9"
@@ -1324,7 +1324,7 @@ def _make_figures(P):
     a2.set_xticklabels([s.replace(" ", "\n") for s in schemes], fontsize=7)
     a2.set_ylabel("hi-D* CRLB(D*) / tercile width")
     a2.set_ylim(0, max(cw) * 1.18)
-    a2.set_title("CP1: CRLB(D*) / tercile width ratio (1D vs. 2D (b, TE))")
+    a2.set_title("CRLB(D*) / tercile width ratio (1D vs. 2D (b, TE))")
     a2.legend(fontsize=7, loc="upper right")
     fig2.tight_layout()
     acq_pdf = os.path.join(_FIG_DIR, "acquisition_wall.pdf")

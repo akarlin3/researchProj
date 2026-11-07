@@ -364,12 +364,15 @@ def _make_figure(r):
                     label=f"{p}th pct")
     ax2.set_xlabel("conformal D* band width  (1e-3 mm^2/s)")
     ax2.set_ylabel("voxel count")
-    ax2.set_title(f"CP2: D* band widths ({r['source']})\nmonitor: "
+    ax2.set_title(f"D* band widths ({r['source']})\nmonitor: "
                   f"{'FIRES' if r['monitor_fires'] else 'silent'} "
                   f"(AUC {r['monitor_auc']:.2f})")
     ax2.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(os.path.join(_FIG_DIR, "invivo_demo.pdf"))
+    paper_fig_dir = os.path.join(os.path.dirname(_FIG_DIR), "paper", "figures")
+    if os.path.isdir(paper_fig_dir):
+        fig.savefig(os.path.join(paper_fig_dir, "invivo_demo.pdf"))
     plt.close(fig)
     print(f"[figures] wrote invivo_demo.pdf -> {_FIG_DIR}")
 

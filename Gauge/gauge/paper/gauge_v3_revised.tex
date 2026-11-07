@@ -261,7 +261,7 @@ benchmark is reproducible without reading the code:
 
 \paragraph{Conditional coverage, observable regime classification, and the CRLB diagnostic.}
 We evaluate conditional coverage on a (true-$\Dstar$ tercile $\times$ SNR) grid and
-along continuous binned and sliding-window curves across $\Dstar\in[10,100]\times10^{-3}\unit{mm^2/s}$, alongside signed estimation bias $\mathbb{E}[\hat{\Dstar}-\Dstar]$ and lower ($\Dstar < L(X)$) vs.\ upper ($\Dstar > U(X)$) interval miss rates. Because true $\Dstar$ is latent at test time, distribution-free conditional coverage across true $\Dstar$ strata cannot be guaranteed without observable separability~\citep{barber2021,barber2021limits}. To test observable regime discriminability directly, we train two explicit binary regime classifiers on the training split taking the observable normalized decay curve and SNR $[S(b)/S_0,\mathrm{SNR}]\in\mathbb{R}^{12}$ to predict membership in the true high-$\Dstar$ tercile ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$): a gradient-boosted decision tree (\texttt{HGB-Classifier}) and a 2-layer $64\times64$ neural network (\texttt{MLP-Classifier}), evaluating their held-out ROC-AUC, Brier score, misrouting rate, and classifier-routed Mondrian coverage (\texttt{Mondrian/clf-prob}) alongside localized conformal prediction (LCP; Gaussian kernel bandwidth $h=0.5\times\text{median}_{i,j}\|z_i-z_j\|_2$ on $10$ standardized signal and plug-in features)~\citep{guan2023} and Gibbs--Chernozhukov--Cand\`es conditional conformal over a 6-feature observable basis~\citep{gibbs2023}. As a complementary local precision diagnostic for unbiased estimation, we compute the 1D and 2D Fisher information matrix $\mathcal{I}=J^\top J/\sigma^2$ for $\theta=(D,\Dstar,f,S_0)$ under the high-SNR Gaussian approximation and the Cram\'er--Rao lower bound~\citep{cramer1946} $\mathrm{CRLB}(\theta_k)=\sqrt{[\mathcal{I}^{-1}]_{kk}}$, comparing $\mathrm{CRLB}(\Dstar)$ against the $30\times10^{-3}\unit{mm^2/s}$ high-$\Dstar$ tercile width.
+along continuous binned and sliding-window curves across $\Dstar\in[10,100]\times10^{-3}\unit{mm^2/s}$, alongside signed estimation bias $\mathbb{E}[\hat{\Dstar}-\Dstar]$ and lower ($\Dstar < L(X)$) vs.\ upper ($\Dstar > U(X)$) interval miss rates. Because true $\Dstar$ is latent at test time, distribution-free conditional coverage across true $\Dstar$ strata cannot be guaranteed without observable separability~\citep{barber2021}. To test observable regime discriminability directly, we train two explicit binary regime classifiers on the training split taking the observable normalized decay curve and SNR $[S(b)/S_0,\mathrm{SNR}]\in\mathbb{R}^{12}$ to predict membership in the true high-$\Dstar$ tercile ($\Dstar\in[70,100]\times10^{-3}\unit{mm^2/s}$): a gradient-boosted decision tree (\texttt{HGB-Classifier}) and a 2-layer $64\times64$ neural network (\texttt{MLP-Classifier}), evaluating their held-out ROC-AUC, Brier score, misrouting rate, and classifier-routed Mondrian coverage (\texttt{Mondrian/clf-prob}) alongside localized conformal prediction (LCP; Gaussian kernel bandwidth $h=0.5\times\text{median}_{i,j}\|z_i-z_j\|_2$ on $10$ standardized signal and plug-in features)~\citep{guan2023} and Gibbs--Chernozhukov--Cand\`es conditional conformal over a 6-feature observable basis~\citep{gibbs2023}. As a complementary local precision diagnostic for unbiased estimation, we compute the 1D and 2D Fisher information matrix $\mathcal{I}=J^\top J/\sigma^2$ for $\theta=(D,\Dstar,f,S_0)$ under the high-SNR Gaussian approximation and the Cram\'er--Rao lower bound~\citep{cramer1946} $\mathrm{CRLB}(\theta_k)=\sqrt{[\mathcal{I}^{-1}]_{kk}}$, comparing $\mathrm{CRLB}(\Dstar)$ against the $30\times10^{-3}\unit{mm^2/s}$ high-$\Dstar$ tercile width.
 
 \paragraph{Robustness tooling and batch deployment monitor.}
 To stress exchangeability we use \emph{weighted / nonexchangeable conformal}~\citep{tibshirani2019,barber2023} with importance weights $w(x)=\hat{p}(T{=}1\mid x)/(1-\hat{p}(T{=}1\mid x))$ estimated by a logistic domain classifier on 9 observable signal-summary features. We pair this with a label-free \emph{deployment-validity monitor} comprising two complementary detector families calibrated on $N_{\text{cal}}=2000$ in-distribution curves at false-positive rate $\alpha_{\text{monitor}}=0.05$: Family~1 (9D observable feature-space Mahalanobis distance and two-sample Hotelling $T^2$) and Family~2 (NLLS bi-exponential residual norm $\|S-\hat{S}_{\text{biexp}}\|_2$ and noise-standardized residual $\|S-\hat{S}_{\text{biexp}}\|_2/\hat{\sigma}$). Crucially, whereas single-voxel ROC-AUC measures whether individual test voxels can be separated one-by-one from calibration voxels, the deployment alarm is a \emph{two-sample batch aggregate test} over a deployment cohort of $N_{\text{test}}$ voxels: because the standard error of the batch mean scales as $\sigma_{\text{cal}}\sqrt{1/N_{\text{test}}+1/N_{\text{cal}}}$, subtle forward-model or noise shifts with single-voxel Family-1 AUC near $0.51$--$0.52$ produce large batch $z$-scores and Hotelling $T^2$ statistics that fire with high power at $N_{\text{test}}=500$--$3000$ (Supporting Information Table~\ref{tab:hyperparams}).
@@ -408,7 +408,7 @@ baseline. Two complementary diagnostics explain why:
 \begin{itemize}
 \item \textbf{Observable regime inseparability and routing error.} Distribution-free
 conditional coverage on a latent subgroup requires that the subgroup be identifiable
-from the observable covariates $X$~\citep{barber2021,barber2021limits}. In 1D multi-$b$
+from the observable covariates $X$~\citep{barber2021}. In 1D multi-$b$
 IVIM, a plug-in $\hat{\Dstar}$ router misroutes $\sim33\%$ ($[30,35]\%$ inter-seed
 percentile range [5th, 95th]; ROC-AUC $0.796$\band{0.787}{0.805}) of true
 high-$\Dstar$ voxels into lower-$\Dstar$ (smaller-radius) calibration strata. Even
@@ -441,7 +441,7 @@ $\mathrm{CRLB}(\Dstar)$ (log--log $r=0.76$\band{0.72}{0.77}).
 Together, these results show that the 1D high-$\Dstar$ conditional coverage deficit
 reflects two distinct, reinforcing factors: first, distribution-free conditional
 coverage on a latent parameter regime cannot be achieved when the regime is not
-separable from the observable signal~\citep{barber2021,barber2021limits}; and second,
+separable from the observable signal~\citep{barber2021}; and second,
 1D multi-$b$ acquisitions suffer from severe local $f$--$\Dstar$ Fisher collinearity
 at high $\Dstar$ ($\mathrm{CRLB}(\Dstar)/\text{tercile-width}\ge1.03$). In
 Sec.~\ref{sec:acquisition}, we test whether adding an orthogonal multi-echo $T_2$
@@ -663,7 +663,7 @@ We additionally run the as-deployed pipeline on real multi-$b$ in-vivo DWI from 
 public ACRIN-6698 / I-SPY2 Breast DWI collection (The Cancer Imaging Archive;
 CC-BY-4.0)~\cite{acrin6698,clark2013tcia}, retrieved on demand (an initial synthetic
 stand-in deployment check on $N=300$ unlabelled curves is consolidated in Supporting
-Information \S\ref{sec:invivo} and Fig.~\ref{fig:invivo}). ACRIN-6698 is a 4-$b$ ADC
+Information Supplementary Note~S1 and Fig.~\ref{fig:invivo}). ACRIN-6698 is a 4-$b$ ADC
 protocol ($b=\{0,100,600,800\}\unit{s/mm^2}$), \emph{not} IVIM-optimized, with no
 ground-truth IVIM parameters, so it supports only qualitative pipeline/monitor
 behavior and makes \textbf{no in-vivo coverage claim}. A predictor trained on the
@@ -774,7 +774,7 @@ absolute CRLB growing $3.5\times$\band{3.1}{4.0} (Fig.~\ref{fig:osipi}). Moreove
 the native high-SNR setting the CRLB ratio remains below $1$ yet the conditional
 coverage deficit persists, illustrating that the conditional coverage failure is
 governed by conditioning on a latent parameter axis with imperfect observable
-separability~\citep{barber2021,barber2021limits} rather than by the local CRLB
+separability~\citep{barber2021} rather than by the local CRLB
 magnitude alone.
 
 \begin{figure}[t]
@@ -818,7 +818,7 @@ $1.15\times$), and the shrinkage estimator still misroutes $34$\band{32}{36}\% o
 true high-$\Dstar$ voxels (vs.\ $\sim33\%$ for NLLS). Thus, trading variance for
 prior shrinkage improves point precision in the interior terciles but does not
 provide latent-regime conditional coverage when the observable signal does not
-separate the high-$\Dstar$ tail~\citep{barber2021,barber2021limits}.
+separate the high-$\Dstar$ tail~\citep{barber2021}.
 
 \begin{table}[t]
 \centering
@@ -988,7 +988,7 @@ a strong probabilistic base (\texttt{MDN-DeepEnsemble}) yields the sharpest marg
 valid intervals ($0.73/0.77/0.65\times$ the width of pure CQR for $D/\Dstar/f$).
 However, distribution-free prediction cannot guarantee coverage conditional on a
 \emph{latent} parameter subgroup $A\subset\Theta$ when $A$ is not identifiable from
-the observable signal $X$~\citep{barber2021,barber2021limits}. In 1D multi-$b$ IVIM,
+the observable signal $X$~\citep{barber2021}. In 1D multi-$b$ IVIM,
 continuous diagnostics across $\Dstar\in[10,100]\times10^{-3}\unit{mm^2/s}$ show that
 estimators regress toward the prior interior ($\mathbb{E}[\hat{\Dstar}-\Dstar]$
 shifting from $+32.04/+14.01\times10^{-3}$ at low $\Dstar$ to
@@ -1374,7 +1374,7 @@ buffer below the $0.90$ nominal target).}
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.92\linewidth]{figures/invivo_demo.pdf}
-\caption{Synthetic-stand-in deployment qualitative demonstration (\S\ref{sec:invivo}).
+\caption{Synthetic-stand-in deployment qualitative demonstration (Supplementary Note~S1).
 (Left) Conformal $\Dstar$ interval width vs.\ plug-in $\hat{\Dstar}$. (Right)
 $\Dstar$ interval-width distribution; the batch deployment monitor fires on the
 calibration-to-deployment shift (AUC $0.84$).}

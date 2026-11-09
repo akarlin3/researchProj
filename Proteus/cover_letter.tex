@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\renewcommand{\familydefault}{\rmdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\emergencystretch=3em
+\sloppy
+
+\begin{document}
+
+\begin{flushleft}
+\textbf{Avery Karlin}\\
+AveryCorp Institute, New York, NY, USA\\
+Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA\\
+Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA\\
+Email: \texttt{ak5232@columbia.edu} $\cdot$ ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}
+\end{flushleft}
+
+\vspace{0.4em}
+\noindent\today
+
+\vspace{0.4em}
+\noindent\textbf{To the Senior Executive Editor}\\
+\emph{NAR Genomics and Bioinformatics} (Oxford University Press)\\
+\textbf{Re: Original Research Manuscript Submission}\\
+\textbf{Title:} \emph{Structure-first mining of the metagenomic dark proteome finds serine hydrolases but does not extend PET-hydrolase discovery beyond sequence homology}
+
+\vspace{0.4em}
+\noindent Dear Senior Executive Editor,
+
+Please find enclosed our original research manuscript, \emph{``Structure-first mining of the metagenomic dark proteome finds serine hydrolases but does not extend PET-hydrolase discovery beyond sequence homology,''} together with its Graphical Abstract (\path{graphical_abstract.pdf}) and Supplementary Data (\path{proteus_supporting_information.pdf}), for consideration as a Research Article in \emph{NAR Genomics and Bioinformatics}.
+
+High-throughput protein structure prediction (ESMFold) and fast structural alignment (Foldseek) have transformed metagenomic biocatalyst discovery, with poly(ethylene terephthalate) (PET) hydrolases serving as a flagship target. However, the foundational premise of structure-first functional mining --- that searching predicted structures extends specific substrate-level enzyme discovery beyond the reach of sequence homology into the $<20\%$ sequence-identity dark proteome --- has not previously been tested directly against a statistically powered random hydrolase background at full atlas scale.
+
+Here we present the first full-atlas ($36{,}986{,}627$ high-confidence ESM Metagenomic Atlas structures, $\text{pLDDT} > 0.70$), statistically powered benchmark testing whether structure-first triage (Foldseek 3Di+AA alignment, unsupervised catalytic triad geometry, size-invariant active-site cleft exposure, Subsite~I/II aromatic-clamp geometry, local pocket TM-score, and receptor-ligand molecular docking) extends functional PET-hydrolase discovery beyond sequence homology:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.45em]
+\item \textbf{Expanded 35-Structure Crystal Control Benchmark:} We calibrated and validated the pipeline across $\mathbf{35}$ experimental crystal structures from the PDB and PAZy benchmark: $\mathbf{N_{\text{pos}} = 10}$ experimentally verified PET-active hydrolases and cutinases (\texttt{6EQE}, \texttt{4EB0}, \texttt{4CG1}, \texttt{4WFI}, \texttt{4WFJ}, \texttt{7EOA}, \texttt{7NEI}, \texttt{3WYN}, \texttt{4OYY}, and the divergent archaeal feruloyl-esterase-like PET46 \texttt{8B4U}), $\mathbf{N_{\text{neg}} = 24}$ non-PET serine hydrolases balanced across four major enzyme families ($n = 6$ each of triacylglycerol lipases \texttt{1TCA}, \texttt{1CRL}, \texttt{1CVL}, \texttt{1EX9}, \texttt{1ETH}, \texttt{1THG}; carboxylesterases \texttt{1EVQ}, \texttt{1QE3}, \texttt{1AQL}, \texttt{1YA8}, \texttt{1USW}, \texttt{1G66}; cholinesterases \texttt{1EA5}, \texttt{4EY4}, \texttt{1J06}, \texttt{1P0I}, \texttt{2BCE}, \texttt{1C2B}; and serine proteases \texttt{1QFS}, \texttt{1ACB}, \texttt{2PKC}, \texttt{1CSE}, \texttt{1SGT}, \texttt{1PPF}), plus $\mathbf{N_{\text{trap}} = 1}$ catalytically inactivated mutant trap (\texttt{6THS}, LCC S165A, rejected at stage \texttt{S4} with zero false triads). Across all $34$ active crystal structures at the pinned decision boundary ($\mathbf{-1.1587}$), the pipeline achieves $\mathbf{100.0\%}$ sensitivity ($10/10$; Wilson 95\% CI $72.2\text{--}100.0\%$), $\mathbf{100.0\%}$ specificity ($24/24$; 95\% CI $86.2\text{--}100.0\%$), composite $\text{ROC-AUC} = \mathbf{1.000}$ (10,000-replicate bootstrap 95\% CI $1.000\text{--}1.000$; $\text{PR-AUC} = \mathbf{1.000}$), exposure-only $\text{ROC-AUC} = \mathbf{0.975}$ ($\text{PR-AUC} = \mathbf{0.957}$), and 34-fold leave-one-out cross-validated $\text{ROC-AUC} = \mathbf{0.971}$ ($\text{PR-AUC} = \mathbf{0.959}$).
+
+\item \textbf{Powered Random Triad-Bearing Hydrolase Floor ($n = 209$) \& TOST Non-Superiority Proof:} By screening $\mathbf{11,498}$ randomly sampled ESM Metagenomic Atlas structures (seed \texttt{20260614}), we show that while Foldseek + geometric triad gating enriches serine hydrolases \textbf{53-fold} ($99.3\%$ vs.\ $1.87\%$ background triad rate), $\mathbf{50.2\%}$ ($\mathbf{105/209}$; Wilson 95\% CI $43.5\text{--}57.0\%$) of random triad-bearing metagenomic hydrolases already exhibit exposed active-site clefts clearing the crystal-calibrated threshold. Tested against this powered floor, the PET-hydrolase branch ($\mathbf{32.7\%}$, $\mathbf{96/294}$) shows no enrichment and sits significantly below the random floor ($\Delta = -17.6\text{ pp}$; two-one-sided-tests [TOST] non-superiority $z = -6.26$, $\mathbf{p = 2.0 \times 10^{-10}}$, one-sided 95\% upper bound on enrichment $\mathbf{-10.3\text{ pp}}$). Stratification by Smith--Waterman sequence identity demonstrates that above-floor enrichment is restricted to $\ge 40\%$ sequence identity --- a regime already reachable by standard sequence alignment.
+
+\item \textbf{Maximum-Sensitivity Dark-Tail Screen ($9.81\text{M}$ Hits) \& ESMFold pLDDT Confidence Control:} An exhaustive maximum-sensitivity Foldseek re-search (\texttt{-s 9.5}) across the 37M-structure Atlas retrieves $\mathbf{9,810,546}$ total hits and $\mathbf{9,050,775}$ hits below $20\%$ sequence identity. Screening $\mathbf{2,100}$ dark-tail hits confirms that credible-coverage sub-$25\%$ triad-bearers are strongly depleted in the exposed-cleft phenotype ($\mathbf{11.3\%}$, $\mathbf{70/619}$ vs.\ $50.2\%$ floor; rate ratio $0.23$, $p = 1.5\times 10^{-6}$; $\mathbf{0/22}$ at $<20\%$ identity). Direct comparison of ESMFold confidence confirms that divergent-tail models have \emph{higher} global pLDDT than the random floor (median $\mathbf{92.9\%}$ vs.\ $\mathbf{90.1\%}$, Mann--Whitney $U$ $\mathbf{p = 1.5 \times 10^{-9}}$, Cliff's $\delta = +0.25$; active-site-local pLDDT median $\mathbf{95.3\%}$ vs.\ $\mathbf{93.7\%}$, $p = 8.6 \times 10^{-8}$), and histogram-matched pLDDT stratification ($n = 89$) retains the $>3$-fold depletion ($\mathbf{15.7\%}$ vs.\ $50.2\%$ floor).
+
+\item \textbf{Multi-Descriptor \& Live AutoDock Vina Docking Ablation in the $<20\%$ Identity Tail:} Evaluating three orthogonal active-site descriptor families across $\mathbf{N = 439}$ structures --- (\texttt{D1}) size-invariant active-site cleft exposure ($105/209$ floor, $82/209$ raw exposure), (\texttt{D2}) Subsite~I/II aromatic-clamp and oxyanion-hole geometry ($103/209$ floor and $11/22$ tail for $\le 6\text{ \AA}$ aromatics; $68/209$ floor and $9/22$ tail for the Subsite~I/II clamp), and (\texttt{D3}) local $12\text{ \AA}$ pocket Kabsch TM-score ($1/209$ floor, $4/173$ sub-$25\%$, $0/22$ sub-$20\%$) plus live AutoDock Vina v1.2.5 BHET molecular docking across $168$ active sites ($41/60$ floor) --- proves that neither single features nor 2-, 3-, or 4-way conjunction gates ($25/209$ and $1/209$ on the floor; $\mathbf{0/22 = 0.0\%}$ in the $<20\%$ tail, TOST $p \le 6.6 \times 10^{-23}$) rescue discovery beyond sequence homology.
+
+\item \textbf{Open Reproducible Benchmark \& Software Release:} All source code, crystal benchmark structures with SHA-256 manifests, powered random floor tables, and multi-descriptor/docking outputs are openly archived under \texttt{GPL-3.0-or-later} on GitHub (\url{https://github.com/akarlin3/researchProj/tree/main/Proteus}) and Zenodo (\url{https://doi.org/10.5281/zenodo.20758580}), accompanied by an automated verification suite (\path{analysis/verify_consistency.py} and \texttt{pytest}) that enforces 100\% numerical agreement between raw data artifacts and manuscript claims.
+\end{enumerate}
+
+This manuscript is original, has not been published previously, and is not under consideration at any other journal. The author declares no competing interests. Thank you for your time and consideration of our work for publication in \emph{NAR Genomics and Bioinformatics}.
+
+\vspace{0.8em}
+\noindent Sincerely,
+
+\vspace{0.8em}
+\noindent\textbf{Avery Karlin}\\
+AveryCorp Institute\\
+Department of Applied Physics and Applied Mathematics, Columbia University\\
+Department of Computer Science, University of Colorado Boulder\\
+\texttt{ak5232@columbia.edu} $\cdot$ ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}
+
+\end{document}

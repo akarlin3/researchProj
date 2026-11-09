@@ -56,13 +56,17 @@ plt.rcParams.update({
 })
 
 
-def _save_all(fig: plt.Figure, stem: str, extra_stems: list[str] | None = None) -> None:
+def _save_all(fig: plt.Figure, stem: str, extra_stems: list[str] | None = None, save_root_stems: list[str] | None = None) -> None:
     stems = [stem] + (extra_stems or [])
     for s in stems:
         for d in (FIGS_DIR, FIGURES_DIR):
             fig.savefig(d / f"{s}.pdf", bbox_inches="tight")
             fig.savefig(d / f"{s}.svg", bbox_inches="tight")
             fig.savefig(d / f"{s}.png", dpi=350, bbox_inches="tight")
+    for rs in (save_root_stems or []):
+        fig.savefig(REPO / f"{rs}.pdf", bbox_inches="tight")
+        fig.savefig(REPO / f"{rs}.svg", bbox_inches="tight")
+        fig.savefig(REPO / f"{rs}.png", dpi=350, bbox_inches="tight")
     plt.close(fig)
     print(f"[make_figures] Saved {stem}.{{pdf,png,svg}} (350 DPI)")
 
@@ -217,7 +221,12 @@ def make_figure1() -> None:
     axC.legend(loc="lower right", frameon=True, fontsize=7.0)
     axC.spines[["top", "right"]].set_visible(False)
 
-    _save_all(fig, "figure1", extra_stems=["fig1_pipeline_and_benchmark"])
+    _save_all(
+        fig,
+        "figure1",
+        extra_stems=["fig1_pipeline_and_benchmark", "graphical_abstract"],
+        save_root_stems=["graphical_abstract"],
+    )
 
 
 def make_figure2() -> None:

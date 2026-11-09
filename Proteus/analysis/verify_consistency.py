@@ -198,6 +198,26 @@ def verify_all() -> list[str]:
             if acc not in doc_txt:
                 errors.append(f"Missing PDB accession {acc} in {doc_p.name}")
 
+    # 8. Verify Abstract is strictly <= 200 words (both whitespace and alphanumeric token count)
+    import re
+    for tex_p in (MAIN_TEX, REPO / "proteus_manuscript_nargab.tex"):
+        if not tex_p.exists():
+            errors.append(f"Missing {tex_p.name}")
+            continue
+        t_txt = tex_p.read_text(encoding="utf-8")
+        m_abs = re.search(r"\\section\*\{Abstract\}\s*(.*?)\s*\\vspace", t_txt, re.S)
+        if not m_abs:
+            errors.append(f"Could not locate Abstract section in {tex_p.name}")
+            continue
+        abs_raw = m_abs.group(1).replace(r"\noindent", "").strip()
+        ws_words = len(abs_raw.split())
+        tok_words = len(re.findall(r"[A-Za-z0-9]+", abs_raw))
+        if ws_words > 200 or tok_words > 200:
+            errors.append(
+                f"Abstract in {tex_p.name} exceeds 200-word limit "
+                f"(whitespace={ws_words}, tokens={tok_words})"
+            )
+
     return errors
 
 

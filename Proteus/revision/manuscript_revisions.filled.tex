@@ -24,42 +24,26 @@
 
 
 % ---------------------------------------------------------------------
-% [BLOCK 1]  ABSTRACT  (full replacement). Reframes as a decision-relevant
-%            cautionary benchmark; replaces "statistically indistinguishable
-%            (p=0.30)" with the powered non-superiority result; folds in the
-%            pLDDT-confound result; softens the strongest generalization.
+% [BLOCK 1]  ABSTRACT  (full replacement, <= 200 words max).
 % ---------------------------------------------------------------------
-Protein structure prediction and structural search are increasingly proposed as a
-route to discover divergent enzymes hidden in the metagenomic ``dark proteome'' ---
-sequences beyond the reach of homology-based search --- with poly(ethylene
-terephthalate) (PET) hydrolases a flagship target. Whether structure-first search
-genuinely extends \emph{functional} discovery past the boundary of sequence homology
-has rarely been tested directly. We built a calibrated structure-first pipeline ---
-fold-class structural search, a catalytic Ser--His--Asp geometry gate, and a
-size-invariant active-site-exposure score --- validated to cleanly separate known
-PET hydrolases from non-PET serine hydrolases on crystal structures, and applied it
-to the ESM Metagenomic Atlas ($\sim$37M predicted structures) with a properly
-sampled random baseline and a per-anchor decomposition. Fold-class search enriches
-serine hydrolases $\sim$53-fold over random, but the active-site-exposure
-score is not selective: it admits $\sim$50.2\% of random triad-bearing
-hydrolases. Against an \emph{enlarged} random baseline (209 triad-bearers),
-the PET-hydrolase branch is \emph{not} enriched above this floor: a two one-sided
-test at a pre-registered $\pm$10-point margin places the largest plausible
-enrichment (one-sided 95\% bound) at -10.3 points
-(i.e.\ even the most optimistic bound is negative --- the branch in fact sits significantly below the floor). A maximum-sensitivity re-search retrieves more than nine
-million divergent ($<$20\% identity) structural neighbors, yet these are \emph{not}
-lower in predicted confidence than the baseline (median pLDDT 92.9 vs.\
-90.1; the depletion is therefore not an artifact of model quality), and
-they are \emph{depleted} in the exposed-cleft phenotype; molecular docking does not
-discriminate PET hydrolases from negatives either. The only above-baseline signal is
-confined to near-homolog sequence identities, where homology search already reaches.
-We conclude that, \emph{for this operationalization of PET-hydrolyzing function},
-structure-first triage is an excellent serine-hydrolase \emph{finder} but not a
-PET-function \emph{discriminator}, and does not extend PET-hydrolase discovery beyond
-sequence homology's reach; structure and sequence fail together in the divergent
-tail. We release the full pipeline, the enlarged baseline, and intermediate data as a
-reproducible, decision-relevant benchmark for claims of structural ``discovery''
-beyond homology.
+Structure-first search across predicted metagenomic structures is widely proposed to
+uncover divergent enzymes in the dark proteome, with poly(ethylene terephthalate)
+(PET) hydrolases a flagship target. Whether structural triage extends functional
+discovery past sequence homology remains untested against a powered random background.
+We calibrated a structure-first pipeline (Foldseek search, Ser--His--Asp/Glu triad
+geometry, and size-invariant cleft exposure) on 35 crystal structures (10 PET
+hydrolases, 24 non-PET serine hydrolases, 1 S165A trap), achieving 100\% sensitivity,
+100\% specificity, and ROC-AUC 1.000 (leave-one-out 0.971). Across 37 million ESM
+Metagenomic Atlas models against a powered random floor ($n = 209$
+triad-bearers), fold search enriches serine hydrolases 53-fold, but
+50.2\% of random triad-bearers pass the exposure threshold. The
+PET-hydrolase branch (32.7\%) sits below this floor ($\pm$10-point
+non-superiority bound -10.3 points; i.e.\ even the most optimistic bound is negative --- the branch in fact sits significantly below the floor), with enrichment
+restricted to $\ge 40\%$ sequence identity. Maximum-sensitivity search (9.05 million
+dark-tail hits), pLDDT-matched controls (median pLDDT 92.9 vs.\
+90.1), and multi-descriptor ablations (aromatic clamp, pocket TM-score,
+BHET docking) yield 0/22 (0\%) below 20\% identity. Structure and sequence fail
+together in the divergent tail.
 
 
 % ---------------------------------------------------------------------

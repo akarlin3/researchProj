@@ -1,2 +1,0 @@
-sextant
-sextant_core

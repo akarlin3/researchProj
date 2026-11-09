@@ -621,7 +621,7 @@ generalisation, and the independent liver-DWI replication.
 The normalized bi-exponential IVIM signal decay at sensitizing gradient factor $b \ge 0$ ($\text{s/mm}^2$) is:
 
 $$
-S(b) = S_0 \left[ f \exp(-b D^*) + (1 - f) \exp(-b D) \right], \qquad \min\left( |\hat{D}^* - D^*_{\min}|, \; |\hat{D}^* - D^*_{\max}| \right) \le \varepsilon_{\text{rel}} (D^*_{\max} - D^*_{\min})
+S(b) = S_0 \left[ f \exp(-b D^{*}) + (1 - f) \exp(-b D) \right], \qquad \min\left( |\hat{D}^{*} - D^{*}_{\min}|,\; |\hat{D}^{*} - D^{*}_{\max}| \right) \le \varepsilon_{\text{rel}} (D^{*}_{\max} - D^{*}_{\min})
 $$
 
 ```python

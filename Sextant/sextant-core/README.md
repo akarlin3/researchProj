@@ -20,48 +20,48 @@
 In intravoxel incoherent motion (IVIM) diffusion MRI, the normalized diffusion-weighted signal attenuation at diffusion sensitization factor $b \ge 0$ ($\text{s/mm}^2$) is governed by a two-compartment dynamical decay law separating slow parenchymal tissue diffusion ($D$) from fast microvascular pseudo-diffusion ($D^* > D$):
 
 $$
-S(b) = S_0 \left[ f \exp(-b D^*) + (1 - f) \exp(-b D) \right]
+S(b) = S_0 \left[ f \exp(-b D^{*}) + (1 - f) \exp(-b D) \right]
 $$
 
 where:
 - $S_0 > 0$ is the baseline unweighted ($b = 0$) signal intensity,
 - $D \in [D_{\min}, D_{\max}]$ is the slow parenchymal tissue diffusivity ($\text{mm}^2/\text{s}$),
-- $D^* \in [D^*_{\min}, D^*_{\max}]$ is the fast microvascular pseudo-diffusion coefficient ($\text{mm}^2/\text{s}$),
+- $D^{*} \in [D^{*}_{\min}, D^{*}_{\max}]$ is the fast microvascular pseudo-diffusion coefficient ($\text{mm}^2/\text{s}$),
 - $f \in [0, 1]$ is the microvascular perfusion signal fraction.
 
 The forward model satisfies exact physical conservation laws and continuum reduction invariants:
-- **Zero-Gradient Conservation**: $S(0) = S_0 [f + (1 - f)] = S_0$ for all $f \in [0, 1]$ and $(D, D^*)$.
-- **Pure Parenchymal Limit ($f \to 0$)**: $S(b; D, D^*, f=0) = S_0 \exp(-b D)$, independent of $D^*$.
-- **Pure Microvascular Limit ($f \to 1$)**: $S(b; D, D^*, f=1) = S_0 \exp(-b D^*)$, independent of $D$.
-- **Equal-Diffusivity Degeneracy ($D^* \to D$)**: $S(b; D, D, f) = S_0 \exp(-b D)$ for all $f \in [0, 1]$.
+- **Zero-Gradient Conservation**: $S(0) = S_0 [f + (1 - f)] = S_0$ for all $f \in [0, 1]$ and $(D, D^{*})$.
+- **Pure Parenchymal Limit ($f \to 0$)**: $S(b; D, D^{*}, f=0) = S_0 \exp(-b D)$, independent of $D^{*}$.
+- **Pure Microvascular Limit ($f \to 1$)**: $S(b; D, D^{*}, f=1) = S_0 \exp(-b D^{*})$, independent of $D$.
+- **Equal-Diffusivity Degeneracy ($D^{*} \to D$)**: $S(b; D, D, f) = S_0 \exp(-b D)$ for all $f \in [0, 1]$.
 
 ### 2. Two-Step Segmented and Simultaneous Bounded NLLS Estimation
 
 - **Consensus Two-Step Segmented Fit (`method="segmented"`)**:
-  For $b \ge b_{\text{thresh}}$ (typically $200\text{ s/mm}^2$), microvascular pseudo-diffusion has decayed ($e^{-bD^*} \approx 0$). Step 1 estimates $D$ and the intercept $S_{\text{int}}$ via log-linear least squares on high-$b$ signals:
+  For $b \ge b_{\text{thresh}}$ (typically $200\text{ s/mm}^2$), microvascular pseudo-diffusion has decayed ($e^{-bD^{*}} \approx 0$). Step 1 estimates $D$ and the intercept $S_{\text{int}}$ via log-linear least squares on high-$b$ signals:
   $$
   \ln S(b) = \ln S_{\text{int}} - b D \quad (b \ge b_{\text{thresh}}), \qquad \hat{f} = \operatorname{clip}\!\left(1 - \frac{S_{\text{int}}}{S(0)}, f_{\min}, f_{\max}\right)
   $$
-  Step 2 holds $(\hat{D}, \hat{f})$ fixed and optimizes $D^*$ over all $b$-values via bounded non-linear least squares subject to $\max(D^*_{\min}, \hat{D}) \le D^* \le D^*_{\max}$.
+  Step 2 holds $(\hat{D}, \hat{f})$ fixed and optimizes $D^{*}$ over all $b$-values via bounded non-linear least squares subject to $\max(D^{*}_{\min}, \hat{D}) \le D^{*} \le D^{*}_{\max}$.
 
 - **Simultaneous Bounded NLLS (`method="nlls"`)**:
-  Warm-starts from the two-step segmented estimate and jointly minimizes the non-linear least-squares objective over $\theta = (D, D^*, f)$ subject to physiological box constraints:
+  Warm-starts from the two-step segmented estimate and jointly minimizes the non-linear least-squares objective over $\theta = (D, D^{*}, f)$ subject to physiological box constraints:
   $$
   \hat{\theta} = \arg\min_{\theta \in [\theta_{\min}, \theta_{\max}]} \frac{1}{2} \sum_{i=1}^{N_b} \left( \frac{S(b_i; \theta)}{S_0} - y_i \right)^2
   $$
 
 ### 3. Boundary-Railing Identifiability Diagnostic & Fisher Information
 
-The analytical Jacobian sensitivity with respect to $D^*$ is:
+The analytical Jacobian sensitivity with respect to $D^{*}$ is:
 
 $$
-\frac{\partial S(b)}{\partial D^*} = -b \, S_0 \, f \exp(-b D^*)
+\frac{\partial S(b)}{\partial D^{*}} = -b \, S_0 \, f \exp(-b D^{*})
 $$
 
-When $f$ is small, $D^*$ is large, or low-$b$ sampling is sparse, $\partial S / \partial D^* \to 0$ and the Fisher Information Matrix $\mathcal{I}(\theta) = \sigma^{-2} J^\top J$ becomes nearly singular along the $D^*$ axis. A bounded trust-region solver slides along the flat objective valley until it collides with a box constraint. A voxel is classified as **boundary-railed** if its converged estimate $\hat{D}^*$ terminates within relative tolerance $\varepsilon_{\text{rel}}$ of either bound:
+When $f$ is small, $D^{*}$ is large, or low-$b$ sampling is sparse, $\partial S / \partial D^{*} \to 0$ and the Fisher Information Matrix $\mathcal{I}(\theta) = \sigma^{-2} J^\top J$ becomes nearly singular along the $D^{*}$ axis. A bounded trust-region solver slides along the flat objective valley until it collides with a box constraint. A voxel is classified as **boundary-railed** if its converged estimate $\hat{D}^{*}$ terminates within relative tolerance $\varepsilon_{\text{rel}}$ of either bound:
 
 $$
-\min\left( |\hat{D}^* - D^*_{\min}|, \; |\hat{D}^* - D^*_{\max}| \right) \le \varepsilon_{\text{rel}} \left( D^*_{\max} - D^*_{\min} \right)
+\min\left( |\hat{D}^{*} - D^{*}_{\min}|, \; |\hat{D}^{*} - D^{*}_{\max}| \right) \le \varepsilon_{\text{rel}} \left( D^{*}_{\max} - D^{*}_{\min} \right)
 $$
 
 ---

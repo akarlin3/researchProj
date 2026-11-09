@@ -27,16 +27,16 @@ jobs:
       - name: Install sextant-core and dev dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e "./Sextant/sextant-core[dev]"
+          pip install -e ".[dev]"
 
       - name: Run ruff linter
         run: |
-          ruff check Sextant/sextant-core/src Sextant/sextant-core/tests Sextant/sextant-core/benchmarks
+          ruff check src/sextant_core tests benchmarks
 
       - name: Run pytest suite
         run: |
-          pytest Sextant/sextant-core/tests -q
+          pytest tests/ -q
 
       - name: Run deterministic numerical benchmarks
         run: |
-          python Sextant/sextant-core/benchmarks/run_benchmarks.py
+          python benchmarks/run_benchmarks.py

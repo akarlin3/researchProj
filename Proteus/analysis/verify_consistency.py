@@ -19,18 +19,21 @@ PROC = REPO / "data" / "processed"
 SNAP = PROC / "inputs_snapshot"
 MAIN_TEX = REPO / "proteus_manuscript_gigascience.tex"
 SUPP_TEX = REPO / "proteus_supporting_information.tex"
+COVER_TEX = REPO / "cover_letter_resubmission.tex"
+RESP_TEX = REPO / "response_to_reviewers.tex"
 
 
 def verify_all() -> list[str]:
     errors: list[str] = []
 
-    if not MAIN_TEX.exists():
-        return [f"Missing {MAIN_TEX}"]
-    if not SUPP_TEX.exists():
-        return [f"Missing {SUPP_TEX}"]
+    for p in (MAIN_TEX, SUPP_TEX, COVER_TEX, RESP_TEX):
+        if not p.exists():
+            return [f"Missing {p}"]
 
     main_txt = MAIN_TEX.read_text(encoding="utf-8")
     supp_txt = SUPP_TEX.read_text(encoding="utf-8")
+    cover_txt = COVER_TEX.read_text(encoding="utf-8")
+    resp_txt = RESP_TEX.read_text(encoding="utf-8")
 
     # 1. Check zero placeholders / draft watermarks / unverified tags
     forbidden_tokens = [
@@ -42,12 +45,17 @@ def verify_all() -> list[str]:
         "DRAFT WATERMARK",
         "draftwatermark",
         "not yet registered",
+        "@@",
     ]
     for tok in forbidden_tokens:
-        if tok.lower() in main_txt.lower():
-            errors.append(f"Forbidden placeholder/watermark '{tok}' found in {MAIN_TEX.name}")
-        if tok.lower() in supp_txt.lower():
-            errors.append(f"Forbidden placeholder/watermark '{tok}' found in {SUPP_TEX.name}")
+        for doc_p, doc_txt in (
+            (MAIN_TEX, main_txt),
+            (SUPP_TEX, supp_txt),
+            (COVER_TEX, cover_txt),
+            (RESP_TEX, resp_txt),
+        ):
+            if tok.lower() in doc_txt.lower():
+                errors.append(f"Forbidden placeholder/watermark '{tok}' found in {doc_p.name}")
 
     # 2. Check author affiliation & compliance strings
     required_meta = [
@@ -95,8 +103,9 @@ def verify_all() -> list[str]:
         ("Crystal 10/10 positives", "10/10"),
         ("Crystal 24/24 negatives", "24/24"),
     ]:
-        if token_val not in main_txt:
-            errors.append(f"Missing {token_name} ({token_val}) in {MAIN_TEX.name}")
+        for doc_p, doc_txt in ((MAIN_TEX, main_txt), (COVER_TEX, cover_txt), (RESP_TEX, resp_txt)):
+            if token_val not in doc_txt:
+                errors.append(f"Missing {token_name} ({token_val}) in {doc_p.name}")
 
     # 4. Verify Powered Random Floor & Equivalence/TOST (equivalence.json)
     eq = json.loads((PROC / "equivalence.json").read_text())
@@ -113,23 +122,35 @@ def verify_all() -> list[str]:
         ("Floor count", f"{floor_k}/{floor_n}"),
         ("Floor rate", floor_pct),
         ("PET branch count", f"{pet_k}/{pet_n}"),
-        ("AChE branch count", f"{ache_k}/{ache_n}"),
         ("TOST upper bound", ub_pp),
     ]:
-        if token_val not in main_txt:
-            errors.append(f"Missing {token_name} ({token_val}) in {MAIN_TEX.name}")
+        for doc_p, doc_txt in ((MAIN_TEX, main_txt), (COVER_TEX, cover_txt), (RESP_TEX, resp_txt)):
+            if token_val not in doc_txt:
+                errors.append(f"Missing {token_name} ({token_val}) in {doc_p.name}")
+
+    if f"{ache_k}/{ache_n}" not in main_txt:
+        errors.append(f"Missing AChE branch count ({ache_k}/{ache_n}) in {MAIN_TEX.name}")
 
     # 5. Verify Maximum-Sensitivity Dark-Tail & pLDDT Confound
     sens = json.loads((SNAP / "sensitivity.json").read_text())
     cred_sub25 = sens["divergent_tail_biotite"]["<25%"]
     sub25_str = f"{cred_sub25['above']}/{cred_sub25['triad']}"
-    if sub25_str not in main_txt:
-        errors.append(f"Missing credible sub-25% count ({sub25_str}) in {MAIN_TEX.name}")
+    for doc_p, doc_txt in ((MAIN_TEX, main_txt), (COVER_TEX, cover_txt)):
+        if sub25_str not in doc_txt:
+            errors.append(f"Missing credible sub-25% count ({sub25_str}) in {doc_p.name}")
 
     pc = json.loads((PROC / "plddt_confound.json").read_text())
     matched_pct = f"{pc['matched_rescreen']['matched_above_line_rate'] * 100:.1f}\\%"
-    if matched_pct not in main_txt:
-        errors.append(f"Missing pLDDT-matched pass rate ({matched_pct}) in {MAIN_TEX.name}")
+    div_plddt = f"{pc['global_plddt']['divergent_median'] * 100:.1f}\\%"
+    flr_plddt = f"{pc['global_plddt']['baseline_median'] * 100:.1f}\\%"
+    for doc_p, doc_txt in ((MAIN_TEX, main_txt), (COVER_TEX, cover_txt), (RESP_TEX, resp_txt)):
+        for tok_label, tok_v in (
+            ("pLDDT-matched pass rate", matched_pct),
+            ("divergent median pLDDT", div_plddt),
+            ("floor median pLDDT", flr_plddt),
+        ):
+            if tok_v not in doc_txt:
+                errors.append(f"Missing {tok_label} ({tok_v}) in {doc_p.name}")
 
     # 6. Verify Multi-Descriptor Ablation (multi_descriptor_ablation.json)
     abl = json.loads((PROC / "multi_descriptor_ablation.json").read_text())
@@ -153,14 +174,21 @@ def verify_all() -> list[str]:
         ("joint_d1_d3_tm floor", f"{by_key['joint_d1_d3_tm']['random_floor_n209']['k']}/209"),
     ]
     for label, tok in expected_ablation_tokens:
-        if tok not in main_txt:
-            errors.append(f"Missing ablation count for {label} ({tok}) in {MAIN_TEX.name}")
+        for doc_p, doc_txt in ((MAIN_TEX, main_txt), (RESP_TEX, resp_txt)):
+            if tok not in doc_txt:
+                errors.append(f"Missing ablation count for {label} ({tok}) in {doc_p.name}")
 
-    # 7. Verify all 35 PDB accessions appear in Supporting Information Table S1
+    # 7. Verify all 35 PDB accessions appear in Supporting Information Table S1, Cover Letter, and Response
     for r in cb["per_structure"]:
         acc = r["accession"]
-        if acc not in supp_txt:
-            errors.append(f"Missing PDB accession {acc} in {SUPP_TEX.name}")
+        for doc_p, doc_txt in ((SUPP_TEX, supp_txt), (COVER_TEX, cover_txt), (RESP_TEX, resp_txt)):
+            if acc not in doc_txt:
+                errors.append(f"Missing PDB accession {acc} in {doc_p.name}")
+
+    # 8. Verify Manuscript ID in Cover Letter and Response
+    for doc_p, doc_txt in ((COVER_TEX, cover_txt), (RESP_TEX, resp_txt)):
+        if "GIGA-S-26-00282" not in doc_txt:
+            errors.append(f"Missing Manuscript ID GIGA-S-26-00282 in {doc_p.name}")
 
     return errors
 
@@ -173,10 +201,11 @@ def main() -> int:
         return 1
     print(
         "[PASS] 100% consistency verified across all JSON/CSV artifacts, "
-        "Main TeX, and Supporting Information TeX."
+        "Main TeX, Supporting Information TeX, Cover Letter TeX, and Response to Reviewers TeX."
     )
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

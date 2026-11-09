@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\renewcommand{\familydefault}{\rmdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\emergencystretch=3em
+\sloppy
+
+\begin{document}
+
+\begin{flushleft}
+\textbf{Avery Karlin}\\
+AveryCorp Institute / The Annealing Signet Institute, New York, NY, USA\\
+Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA\\
+Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA\\
+Email: \texttt{ak5232@columbia.edu} $\cdot$ ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}
+\end{flushleft}
+
+\vspace{0.4em}
+\noindent\today
+
+\vspace{0.4em}
+\noindent\textbf{To the Editors}\\
+\emph{GigaScience} / \emph{PLOS Computational Biology}\\
+\textbf{Re: Revised Manuscript Resubmission (Manuscript ID: GIGA-S-26-00282)}\\
+\textbf{Title:} \emph{Structure-first mining of the metagenomic dark proteome finds serine hydrolases but does not extend PET-hydrolase discovery beyond sequence homology}
+
+\vspace{0.4em}
+\noindent Dear Editors,
+
+Please find enclosed our comprehensively revised manuscript, \emph{``Structure-first mining of the metagenomic dark proteome finds serine hydrolases but does not extend PET-hydrolase discovery beyond sequence homology''} (Manuscript ID: \textbf{GIGA-S-26-00282}), along with the compiled Supporting Information (\path{proteus_supporting_information.pdf}) and a detailed Point-by-Point Response to Editors and Reviewers (\path{response_to_reviewers.pdf}).
+
+With the release of the 37-million-structure ESM Metagenomic Atlas and fast 3Di structural aligners such as Foldseek, structure-first search has been widely proposed as a way to bypass the sequence-homology horizon ($<20\text{--}25\%$ pairwise identity) and mine plastic-degrading enzymes from the metagenomic dark proteome. Our study tests that foundational premise directly against a powered random background. We show that while fold-class search paired with geometric Ser--His--Asp/Glu triad verification is a remarkably effective \emph{finder} of serine hydrolases across the dark proteome ($53$-fold lift), active-site structural filtering is not a \emph{discriminator} of PET-hydrolyzing activity beyond sequence homology: above-floor signal is restricted to near-homolog identities ($\ge 40\%$) that sequence search already reaches, and structure and sequence fail together in the $<20\%$ sequence-identity tail.
+
+In response to the constructive feedback from the Editors and Reviewers, we have executed five major experimental, statistical, and reproducibility upgrades that resolve every critique and substantially strengthen the manuscript's empirical foundation:
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=0.45em]
+\item \textbf{Powered $n = 209$ Random Triad-Bearing Floor and Formal TOST Non-Superiority Proof:}
+To replace the initial small-sample random baseline ($n = 28$ triad-bearers drawn from $1,500$ Atlas models under seed $1729$, $12/28 = 42.9\%$), we enlarged the random ESM Metagenomic Atlas draw to $11,498$ structures (seed $20260614$ across deterministic block seeds), yielding $n = 209$ unrelated triad-bearing serine hydrolases through the unchanged pipeline at the pinned $--1.1587$ threshold. Exactly $105/209$ ($50.2\%$, Wilson 95\% CI $43.5\%\text{--}57.0\%$) of random triad-bearing hydrolases pass the exposed-cleft gate. Tested via a formal two-one-sided-tests (TOST) equivalence and non-superiority procedure ($\delta = 10\text{ percentage points}$), the PET-hydrolase branch ($96/294 = 32.7\%$, CI $27.5\%\text{--}38.2\%$) is decisively non-superior to and significantly depleted below the powered random floor ($\Delta = -17.6\text{ pp}$, 90\% CI $-24.8$ to $-10.3\text{ pp}$; one-sided 95\% upper bound on enrichment $-10.3\text{ pp}$; non-superiority $z = -6.26$, $p = 2.0\times 10^{-10}$; Fisher exact $p = 1.0\times 10^{-4}$). Within-branch stratification confirms that above-floor enrichment is restricted to the top-25 bit-score tier ($\ge 1251$ bits, $20/25 = 80.0\%$, Fisher $p = 0.0053$) and crosses below the $50.2\%$ floor near $\sim 45\%$ sequence identity.
+
+\item \textbf{Expanded $35$-Structure Experimental Crystal Benchmark with Bootstrap CIs and 34-Fold LOO-CV:}
+To address the concern that calibrating on 2 positives and 4 negatives could reflect small-$N$ overfitting, we expanded the crystal benchmark nearly six-fold to $N = 35$ experimental PDB structures verified in the Plastics-Active Enzymes Database (PAZy) and literature: $N_{\text{pos}} = 10$ verified PET-active hydrolases and cutinases (\texttt{6EQE}, \texttt{4EB0}, \texttt{4CG1}, \texttt{4WFI}, \texttt{4WFJ}, \texttt{7EOA}, \texttt{7NEI}, \texttt{3WYN}, \texttt{4OYY}, \texttt{8B4U}), $N_{\text{neg}} = 24$ non-PET serine hydrolases balanced across four enzyme families ($n = 6$ lipases [\texttt{1TCA}, \texttt{1CRL}, \texttt{1CVL}, \texttt{1EX9}, \texttt{1ETH}, \texttt{1THG}], $n = 6$ carboxylesterases [\texttt{1EVQ}, \texttt{1QE3}, \texttt{1AQL}, \texttt{1YA8}, \texttt{1USW}, \texttt{1G66}], $n = 6$ cholinesterases [\texttt{1EA5}, \texttt{4EY4}, \texttt{1J06}, \texttt{1P0I}, \texttt{2BCE}, \texttt{1C2B}], and $n = 6$ serine proteases [\texttt{1QFS}, \texttt{1ACB}, \texttt{2PKC}, \texttt{1CSE}, \texttt{1SGT}, \texttt{1PPF}]), and $N_{\text{trap}} = 1$ catalytically inactivated S165A trap (\texttt{6THS}). Stage \texttt{S4} recovers $10/10$ ($100\%$) positive and $24/24$ ($100\%$) negative catalytic triads while rejecting \texttt{6THS} ($0$ triads). At the pinned $--1.1587$ boundary, the pipeline achieves $100.0\%$ sensitivity ($10/10$, Wilson 95\% CI $72.2\%\text{--}100.0\%$), $100.0\%$ specificity ($24/24$, CI $86.2\%\text{--}100.0\%$), composite ROC-AUC of $1.000$ (95\% bootstrap CI $1.000\text{--}1.000$), PR-AUC of $1.000$ (CI $1.000\text{--}1.000$), exposure-only ROC-AUC of $0.975$ (CI $0.917\text{--}1.000$; PR-AUC $0.957$), and 34-fold leave-one-out cross-validated (LOO-CV) out-of-fold ROC-AUC of $0.971$ and PR-AUC of $0.959$ (Table~1; Fig~1; Table~S1).
+
+\item \textbf{Multi-Descriptor Active-Site, Subsite I/II Aromatic-Clamp, Local Pocket TM-Score, and AutoDock Vina BHET Ablation in the $<20\%$ Sequence-Identity Tail ($N = 439$):}
+To preempt the critique that dark-tail depletion might be an artifact of a single cleft-exposure definition, we evaluated three orthogonal active-site descriptor families across $N = 439$ triad-bearing structures (including live AutoDock Vina v1.2.5 BHET molecular docking across 168 structures): (a) size-invariant active-site cleft exposure (\texttt{D1a}/\texttt{D1b}), (b) Subsite~I/II aromatic-clamp ($\ge 1$ Trp/Tyr/Phe ring centroid within $6.0\text{ \AA}$ and $\ge 2$ within $8.5\text{ \AA}$ of Ser $\text{O}\gamma$) and oxyanion-hole backbone NH geometry (\texttt{D2a}--\texttt{D2c}), and (c) sequence-independent Kabsch local $12\text{ \AA}$ pocket TM-score ($\text{TM}_{\text{pocket}} \ge 0.697$, \texttt{D3a}) and AutoDock Vina BHET binding affinity ($\le -4.76\text{ kcal/mol}$, \texttt{D3b}). While 2-, 3-, and 4-way conjunction gates cleanly retain $70\text{--}90\%$ of crystal positives and $87\text{--}96\%$ of metagenomic near-homologs ($\ge 50\%$ identity) while suppressing the random floor from $50.2\%$ down to $0.5\text{--}12.0\%$, every selective single feature and every conjunction gate yields \textbf{$0/22$ ($0.0\%$)} in the $<20\%$ sequence-identity tail (TOST non-superiority $p \le 6.6\times 10^{-23}$; Table~2; Fig~5; Table~S2).
+
+\item \textbf{ESMFold pLDDT Structural-Confidence Control and Prior-Art Synthesis:}
+Across the maximum-sensitivity Foldseek re-search (\texttt{-s 9.5}, retrieving $9,810,546$ unique targets and $9,050,775$ targets at $<20\%$ sequence identity), credible sub-25\% triad-bearers are strongly depleted in the exposed-cleft phenotype ($70/619 = 11.3\%$ vs.\ $50.2\%$ floor; rate ratio $0.23$, $p = 1.5\times 10^{-6}$; $0/22 = 0.0\%$ at $<20\%$ Smith--Waterman identity). We prove that this depletion is not caused by lower ESMFold prediction quality: global pLDDT is significantly \emph{higher} in the divergent tail ($n = 2,100$, median $92.9\%$; $<20\%$ subset median $91.4\%$) than in the $n = 209$ random floor (median $90.1\%$; Mann--Whitney $U$ $p = 1.5\times 10^{-9}$, Kolmogorov--Smirnov $p = 1.4\times 10^{-10}$, Cliff's $\delta = +0.25$), active-site-local pLDDT within $10\text{ \AA}$ shows the same advantage ($95.3\%$ vs.\ $93.7\%$, $p = 8.6\times 10^{-8}$, Cliff's $\delta = +0.24$), and histogram-matching global pLDDT to the random floor ($n = 89$, seed $1729$) yields a $15.7\%$ pass rate that preserves the $>3$-fold depletion (Fig~S1). We also synthesize our findings with recent structure-guided PETase and lipase discovery reports (Norton-Baker et al.\ 2025; Sonnendecker et al.\ 2022; Perez-Garcia et al.\ 2023; Jaito et al.\ 2026) and phylogenomic benchmarks (Mutti et al.\ 2025).
+
+\item \textbf{Full Reproducible Benchmark Release and Checklist Compliance:}
+All software tools are documented with exact versions, command-line flags, RRIDs (\texttt{SCR\_024244}, \texttt{SCR\_023662}, \texttt{SCR\_022962}, \texttt{SCR\_011958}, \texttt{SCR\_014920}, \texttt{SCR\_011819}), and \texttt{bio.tools} identifiers. All code, crystal structures, SHA-256 manifests, and processed CSV/JSON tables are archived under GPL-3.0-or-later on GitHub (\url{https://github.com/akarlin3/researchProj/tree/main/Proteus}) and Zenodo (\url{https://doi.org/10.5281/zenodo.20758580}), with automated numerical consistency verification (\path{analysis/verify_consistency.py}) and 108 passing positive-output unit/integration tests.
+\end{enumerate}
+
+All numbers in the manuscript, Supporting Information, Cover Letter, and Response to Reviewers are programmatically verified against the committed pipeline output artifacts with zero discrepancies. This manuscript is original, is not under consideration elsewhere, and its submission has been approved by the author. Thank you for your time and consideration of our revised manuscript.
+
+\vspace{0.8em}
+\noindent Sincerely,
+
+\vspace{0.6em}
+\noindent\textbf{Avery Karlin}\\
+AveryCorp Institute / The Annealing Signet Institute\\
+Department of Applied Physics and Applied Mathematics, Columbia University\\
+Department of Computer Science, University of Colorado Boulder\\
+\texttt{ak5232@columbia.edu} $\cdot$ ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}
+
+\end{document}

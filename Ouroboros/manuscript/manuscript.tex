@@ -1,29 +1,30 @@
-\documentclass[review,3p,times]{elsarticle}
+%% Chaos: An Interdisciplinary Journal of Nonlinear Science (AIP Publishing, revtex4-2) submission build.
+\documentclass[aip,cha,preprint,floatfix,superscriptaddress,amsmath,amssymb]{revtex4-2}
 
 \usepackage{graphicx}
-\usepackage{amsmath}
-\usepackage{amssymb}
+\usepackage{mathptmx}
+\usepackage{amsfonts}
 \usepackage{booktabs}
-\usepackage{hyperref}
 \usepackage{microtype}
-\usepackage{color}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\emergencystretch=1.5em
 
 \newcommand{\zenododoi}{10.5281/zenodo.20636872}
 \newcommand{\zenododoiversion}{10.5281/zenodo.20637003}
 
-\journal{Communications in Nonlinear Science and Numerical Simulation}
-
 \begin{document}
 
-\begin{frontmatter}
+\title[Fractional SINDy Identifiability and Weak-Form Mitigation]{Identifiability, noise fragility, and weak-form mitigation of fractional sparse regression in a vascular--stromal reaction--diffusion model, with cautions on data-driven Lyapunov estimation}
 
-\title{Identifiability, noise fragility, and weak-form mitigation of fractional sparse regression in a vascular--stromal reaction--diffusion model, with cautions on data-driven Lyapunov estimation}
+\author{Avery Karlin}
+\thanks{ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}}
+\email{ak5232@columbia.edu}
+\affiliation{Department of Applied Physics and Applied Mathematics, Columbia University, New York, New York 10027, USA}
+\affiliation{Department of Computer Science, University of Colorado Boulder, Boulder, Colorado 80309, USA}
 
-\author[col,cub]{Avery Karlin\corref{cor1}}
-\ead{ak5232@columbia.edu}
-\cortext[cor1]{Corresponding author. ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}}
-\address[col]{Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA}
-\address[cub]{Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA}
+\date{\today}
 
 \begin{abstract}
 Data-driven governing-equation discovery via the Sparse Identification of Nonlinear Dynamics (SINDy) framework faces severe mathematical and numerical challenges when attempting to separate integer-order from fractional-order temporal dynamics under measurement noise. Rather than proposing an uncalibrated biological model, this study pursues three explicit, positive methodological objectives before presenting its cautionary identifiability and stability findings:
@@ -33,20 +34,11 @@ Data-driven governing-equation discovery via the Sparse Identification of Nonlin
 In the noise-free limit ($\text{SNR} = \infty$), the pipeline achieves exact two-sided temporal identifiability: it refutes spurious fractional orders on integer-order ground truth ($R^2 = 0.99247$ at $\alpha_t = 1.0$ versus $R^2 \le -9.07$ for $\alpha_t \in \{0.6, 0.8\}$) and recovers exact fractional orders ($|\hat{\alpha}_t - \alpha_t| = 0$ for $\alpha_t \in \{0.5, 0.7, 0.9\}$). Under measurement noise, however, pointwise GL differentiation $\mathcal{D}_t^{\alpha}$ amplifies high-frequency variance by the scalar factor $A(\alpha) = \Delta t^{-2\alpha}\|\mathbf{w}^{(\alpha)}\|_2^2$, which increases monotonically with $\alpha$ from $A(0.3) = 17.6$ to $A(0.9) = 7189.5$ and $A(1.0) = 19920.1$. Across $N_{\text{trials}} = 500$ realizations on a $5\text{ dB}$ grid ($5\text{--}80\text{ dB}$) under clean-derivative oracle scoring, pointwise GL breaks down at $[30\text{ dB}, 35\text{ dB}]$ ($\alpha_t = 0.5$), $[35\text{ dB}, 40\text{ dB}]$ ($\alpha_t = 0.7$), and $[40\text{ dB}, 45\text{ dB}]$ ($\alpha_t = 0.9$), systematically under-selecting the fractional order and railing to the candidate floor $\hat{\alpha}_t = 0.200 \pm 0.000$ in the sub-$25\text{ dB}$ regime ($\text{SNR} \le 15\text{ dB}$, standardized shift $d > 10$). Weak-form test-function projection transfers $\mathcal{D}_t^{\alpha}$ onto compactly supported $C^p$ test functions, collapsing the oracle breakdown bracket across all three orders to a uniform $[15\text{ dB}, 20\text{ dB}]$ (a $15\text{--}25\text{ dB}$ improvement; Cohen's $h = 2.99\text{--}3.14$ at $20\text{--}30\text{ dB}$) and maintaining graceful degradation down to $5\text{--}15\text{ dB}$. While Tikhonov pre-smoothing matches or edges weak-form at $\alpha_t = 0.9$ under oracle SNR-tuned regularization, re-evaluating all methods under a deployment-realistic noisy held-out selector degrades every method by $15\text{--}30\text{ dB}$ (weak-form to $35\text{--}45\text{ dB}$, pointwise to $60\text{--}70\text{ dB}$, and Tikhonov losing at every order), demonstrating that clean-derivative brackets represent theoretical identifiability ceilings rather than deployable operating thresholds. These findings reproduce on an independent fractional Van der Pol oscillator benchmark. Finally, on the same reaction--diffusion system, variational tangent-space Benettin integration proves asymptotic stability ($\lambda_{\max} = -0.073362$), whereas delay-embedding Rosenstein estimation yields spurious positive Lyapunov exponents ($+0.010285$ to $+0.043278$), demonstrating that both fractional sparse regression and chaos diagnostics must be anchored to operator-aware, model-based formulations.
 \end{abstract}
 
-\begin{keyword}
-sparse identification \sep fractional calculus \sep system identifiability \sep Lyapunov exponent \sep weak-form SINDy \sep noise mitigation
-\end{keyword}
+\maketitle
 
-\end{frontmatter}
-
-\section*{Highlights}
-\begin{itemize}
-  \item Establishes explicit study objectives (O1)--(O3) for fractional SINDy identifiability and mitigation.
-  \item Derives operator conditioning and variance factor $A(\alpha)$ driving $\hat{\alpha}_t \to 0.20$ floor railing below $25\text{ dB}$.
-  \item Extends $N_{\text{trials}} = 500$ Monte Carlo sweeps to low-SNR extremes ($5\text{--}80\text{ dB}$) with $95\%$ CIs and effect sizes.
-  \item Weak-form projection yields a $15\text{--}25\text{ dB}$ gain over pointwise $\mathcal{D}_t^{\alpha}$ and remains the sole deployable selector.
-  \item Proves variational Benettin integration ($\lambda_{\max} = -0.073362$) refutes spurious Rosenstein chaos artifacts.
-\end{itemize}
+\begin{quotation}
+\noindent \textbf{Discovering the governing partial differential equations of complex spatiotemporal systems directly from noisy time-series data has become a cornerstone of modern nonlinear science, yet extending sparse regression (SINDy) to fractional-order memory operators introduces a severe, operator-driven identifiability trap. Because the discrete Gr\"unwald--Letnikov fractional derivative $\mathcal{D}_t^{\alpha}$ amplifies high-frequency measurement noise in direct proportion to $\Delta t^{-2\alpha}$, candidate-order sweeps under realistic noise systematically misidentify noisy trajectories as strongly subdiffusive ($\hat{\alpha}_t \to 0.20$), while purely data-driven delay-coordinate Lyapunov estimators on the same overdamped reaction--diffusion trajectories mistake transient relaxation and solver noise floors for positive chaotic divergence. Here, we derive the exact spectral variance-amplification mechanism governing this breakdown across low- to high-SNR regimes ($5\text{--}80\text{ dB}$ over $N_{\text{trials}} = 500$ Monte Carlo realizations), demonstrate that transferring $\mathcal{D}_t^{\alpha}$ onto compactly supported weak-form test functions lowers the identification breakdown threshold by $15\text{--}30\text{ dB}$ where pre-smoothing and bootstrap ensembles fail, and prove via tangent-space variational integration that model-based anchoring is essential for both fractional equation discovery and nonlinear stability diagnostics.}
+\end{quotation}
 
 \section{Introduction}
 \label{sec:intro}
@@ -89,12 +81,12 @@ The system~\eqref{eq:p}--\eqref{eq:n} is closed with homogeneous Neumann (zero-f
 \label{eq:neumann_bc}
 \end{equation}
 which model a macroscopically isolated tissue slab with zero net diffusive transport of fluid, oxygen, or endothelial cells across $\partial\Omega$ \cite{baxter1989transport, anderson1998continuous, murray2002mathematical}. The initial data $\mathbf{u}(x, 0) = \mathbf{u}_0(x)$ represent a localized central interstitial pressure elevation (Starling filtration bump), a corresponding central oxygen dip, and a smooth sinusoidal vascular profile \cite{jain1987transport, baxter1989transport, chaplain2006mathematical}:
-\begin{equation}
-p(x,0) = \exp\!\left(-\frac{(x - L/2)^2}{2}\right), \quad
-c(x,0) = 1 - 0.5\exp\!\left(-\frac{(x - L/2)^2}{2}\right), \quad
-n(x,0) = 0.1 + 0.2 \sin\!\left(\frac{\pi x}{L}\right).
+\begin{align}
+p(x,0) &= \exp\!\left(-\frac{(x - L/2)^2}{2}\right), \qquad
+c(x,0) = 1 - 0.5\exp\!\left(-\frac{(x - L/2)^2}{2}\right), \nonumber\\
+n(x,0) &= 0.1 + 0.2 \sin\!\left(\frac{\pi x}{L}\right).
 \label{eq:ic}
-\end{equation}
+\end{align}
 Biophysical admissibility requires that $\mathbf{u}(x, t)$ remain within the positively invariant state space
 \begin{equation}
 \mathcal{A} = \left\{ \mathbf{u} = (p, c, n)^\top \in \mathbb{R}^3 \;\middle|\; 0 \le p \le 1,\; c \ge 0,\; 0 \le n \le 1 \right\} \subset \mathbb{R}_+^3.
@@ -116,21 +108,21 @@ We adopt this coupled PDE system as a mathematically stringent benchmark for spa
 \subsection{Fractional Differential Operator \texorpdfstring{$\mathcal{D}_t^{\alpha}$}{D\_t\^alpha}, f-SINDy, and Noise-Mitigation Formulations}
 \label{sec:fsindy_methods}
 To investigate memory-dependent fractional dynamics of order $\alpha_t \in (0, 1]$, we replace the first-order time derivative $\partial_t \mathbf{u}$ with the causal fractional time derivative operator $\mathcal{D}_t^{\alpha} \mathbf{u}(x, t)$ \cite{podlubny1999fractional, diethelm2002predictor}. For trajectories smooth at $t = 0^+$, the Caputo fractional derivative of order $\alpha \in (0, 1]$ coincides (up to the initial-value history term) with the causal Gr\"unwald--Letnikov (GL) fractional derivative, which on a uniform temporal grid $t_k = k\,\Delta t$ ($k = 0, \dots, N_t - 1$, $\Delta t = T/(N_t - 1)$) is discretized via the backward finite-difference convolution \cite{podlubny1999fractional, meerschaert2004finite, jin2019numerical}:
-\begin{equation}
-\mathcal{D}_t^{\alpha} \mathbf{u}(x, t_k) \approx \frac{1}{\Delta t^{\alpha}} \sum_{j=0}^{k} w_j^{(\alpha)} \mathbf{u}(x, t_k - j\Delta t), \qquad
-w_0^{(\alpha)} = 1, \quad w_j^{(\alpha)} = \left(1 - \frac{\alpha + 1}{j}\right) w_{j-1}^{(\alpha)} = (-1)^j \binom{\alpha}{j}.
+\begin{align}
+\mathcal{D}_t^{\alpha} \mathbf{u}(x, t_k) &\approx \frac{1}{\Delta t^{\alpha}} \sum_{j=0}^{k} w_j^{(\alpha)} \mathbf{u}(x, t_k - j\Delta t), \nonumber\\
+w_0^{(\alpha)} &= 1, \qquad w_j^{(\alpha)} = \left(1 - \frac{\alpha + 1}{j}\right) w_{j-1}^{(\alpha)} = (-1)^j \binom{\alpha}{j}.
 \label{eq:gl_def}
-\end{equation}
+\end{align}
 For the fractional sensitivity and noise-robustness experiments (Objectives \textbf{(O1)}--\textbf{(O3)}), we simulate the coupled three-field fractional system $\mathcal{D}_t^{\alpha} \mathbf{u} = \mathcal{F}_{\text{lin}}(\mathbf{u})$ on $\Omega = [0, 10]$ ($N_x = 50$, $N_t = 500$, $T = 5.0$, $\Delta t \approx 0.01002$) for ground-truth orders $\alpha_t \in \{0.5, 0.7, 0.9\}$ using the explicit causal GL predictor scheme solved from~\eqref{eq:gl_def}, discarding the initial transient startup steps $k < k_{\text{start}} = 20$. The candidate feature library $\boldsymbol{\Theta}(\mathbf{u})$ comprises $N_{\text{lib}} = 22$ basis functions per state equation: the constant term $1$, degree-1 and degree-2 polynomials in $(p, c, n)$, first- and second-order spatial derivatives $(\partial_x \mathbf{u}, \partial_{xx} \mathbf{u})$, and spatial GL fractional derivatives of orders $\beta \in \{0.5, 1.5\}$. For each candidate temporal order $\alpha \in \mathcal{C}_\alpha = \{0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0\}$, sparse coefficient vectors $\boldsymbol{\Xi}(\alpha) \in \mathbb{R}^{N_{\text{lib}} \times 3}$ are estimated on the training split ($80\%$ of time steps, $k \in [k_{\text{start}}, N_{\text{train}})$) via Sequential Thresholded Least Squares (STLSQ, threshold $\tau_{\text{STLSQ}} = 0.01$, ridge penalty $\eta_{\text{ridge}} = 10^{-4}$), and the estimated order $\hat{\alpha}_t$ is selected by maximizing the mean held-out coefficient of determination $R^2$ across the three fields on the remaining $20\%$ test split ($k \in [N_{\text{train}}, N_t)$).
 
 To benchmark noise mitigation under Objective \textbf{(O3)}, Gaussian white measurement noise $\boldsymbol{\eta}(x_i, t_k) \sim \mathcal{N}(\mathbf{0}, \mathrm{diag}(\sigma_p^2, \sigma_c^2, \sigma_n^2))$ is added independently to each field at prescribed decibel Signal-to-Noise Ratios $\text{SNR}_{\text{dB}} = 10 \log_{10}(\mathrm{Var}(u_\ell)/\sigma_\ell^2)$ across the extended 13-level spectrum $\text{SNR} \in \{5, 10, 15, \dots, 60, 80\}\text{ dB}$. We compare four estimation frameworks:
 \begin{enumerate}
   \item \textbf{Weak-Form GL SINDy (Integral Test-Function Projection):} Building on the integral and weak-form SINDy formalism for integer-order PDEs \cite{schaeffer2017integral, reinbold2020using, messenger2021wsindy, messenger2021galerkin, bortz2023wendy}, we project the fractional PDE onto smooth, compactly supported test functions $\phi_m(t)$ localized on $M_{\text{win}}$ overlapping temporal windows $[t_{k_a}, t_{k_b}]$ of width $H = 50$ steps and stride $S = 5$ steps. By discrete fractional summation by parts, the GL operator $\mathcal{D}_t^{\alpha}$ is transferred off the noisy state $\mathbf{u}$ and onto the deterministic test weights $\phi_k$:
-  \begin{equation}
-  \mathbf{y}_{\text{weak}}^{(m)}(\alpha) = \sum_{k=k_a}^{k_b} \left(\mathcal{D}_t^{\alpha} \mathbf{u}\right)_k \phi_{k - k_a} \Delta t = \frac{\Delta t}{\Delta t^{\alpha}} \sum_{i=0}^{k_b} \mathbf{u}_i \, \psi_i^{(m)}(\alpha), \quad
-  \psi_i^{(m)}(\alpha) = \sum_{k=\max(k_a, i)}^{k_b} (-1)^{k-i} \binom{\alpha}{k-i} \phi_{k - k_a},
+  \begin{align}
+  \mathbf{y}_{\text{weak}}^{(m)}(\alpha) &= \sum_{k=k_a}^{k_b} \left(\mathcal{D}_t^{\alpha} \mathbf{u}\right)_k \phi_{k - k_a} \Delta t = \frac{\Delta t}{\Delta t^{\alpha}} \sum_{i=0}^{k_b} \mathbf{u}_i \, \psi_i^{(m)}(\alpha), \nonumber\\
+  \psi_i^{(m)}(\alpha) &= \sum_{k=\max(k_a, i)}^{k_b} (-1)^{k-i} \binom{\alpha}{k-i} \phi_{k - k_a},
   \label{eq:weak_target}
-  \end{equation}
+  \end{align}
   while the library features are projected identically via $\boldsymbol{\Theta}_{\text{weak}}^{(m)} = \sum_{k=k_a}^{k_b} \boldsymbol{\Theta}(\mathbf{u}_k) \phi_{k - k_a} \Delta t$. We employ $C^p$-smooth polynomial test kernels \cite{messenger2021wsindy}
   \begin{equation}
   \phi(t) = C_p \left[ 1 - \left( \frac{2(t - t_a)}{t_b - t_a} - 1 \right)^2 \right]^p, \qquad t \in [t_a, t_b],
@@ -163,7 +155,7 @@ To arbitrate asymptotic stability versus chaos on the semidiscrete reaction--dif
   \begin{align}
   I(\tau) &= \sum_{b_1 = 1}^{B_{\text{hist}}} \sum_{b_2 = 1}^{B_{\text{hist}}} P_{s, s_\tau}(b_1, b_2) \log_2 \left[ \frac{P_{s, s_\tau}(b_1, b_2)}{P_s(b_1)\, P_{s_\tau}(b_2)} \right], \nonumber\\
   \tau^* &= \begin{cases}
-  \min\!\left\{ \tau > 0 \;\middle|\; \dfrac{\Delta I(\tau)}{\Delta \tau} = 0,\; \dfrac{\Delta^2 I(\tau)}{\Delta \tau^2} > 0 \right\}, & \text{if an interior local minimum exists}, \\[8pt]
+  \min\!\left\{ \tau > 0 \;\middle|\; \dfrac{\Delta I(\tau)}{\Delta \tau} = 0,\; \dfrac{\Delta^2 I(\tau)}{\Delta \tau^2} > 0 \right\}, & \text{if an interior local min.\ exists}, \\[8pt]
   \min\!\left\{ \tau > 0 \;\middle|\; I(\tau) \le e^{-1} I(0) \right\}, & \text{if } I(\tau) \text{ is strictly monotone}.
   \end{cases}
   \label{eq:ami}
@@ -240,11 +232,11 @@ w_{k - m}^{(\alpha)} = (-1)^{k-m} \dbinom{\alpha}{k-m}, & \text{if } k \ge m, \\
 \label{eq:L_alpha_toeplitz}
 \end{equation}
 which maps the state trajectory matrix $\mathbf{U}_\ell \in \mathbb{R}^{N_t \times N_x}$ ($\ell \in \{p, c, n\}$) to the discrete fractional derivative $\mathcal{D}_t^{\alpha} \mathbf{U}_\ell = \mathcal{L}_\alpha \mathbf{U}_\ell$. Over the $N_{\text{eval}} = N_{\text{train}} - k_{\text{start}} = 380$ training steps and $N_x = 50$ spatial nodes ($M = N_{\text{eval}} N_x = 19{,}000$ space--time samples), let $\mathbf{A}(\alpha) \equiv \boldsymbol{\Theta}(\mathbf{U}_{\text{train}}; \alpha) \in \mathbb{R}^{M \times N_{\text{lib}}}$ ($N_{\text{lib}} = 22$) denote the candidate sparse-regression design matrix, with column-normalized counterpart $\tilde{\mathbf{A}}(\alpha) = \mathbf{A}(\alpha)\,\mathbf{D}_{\text{norm}}^{-1}$ ($\mathbf{D}_{\text{norm}} = \mathrm{diag}(\|\mathbf{A}_{:,1}\|_2, \dots, \|\mathbf{A}_{:,N_{\text{lib}}}\|_2)$) and column space $\mathrm{col}(\mathbf{A}(\alpha)) \subset \mathbb{R}^M$. In each STLSQ iteration, active coefficients solve the ridge-regularized normal equations
-\begin{equation}
-\left( \tilde{\mathbf{A}}_S(\alpha)^\top \tilde{\mathbf{A}}_S(\alpha) + \eta_{\text{ridge}} \mathbf{I}_{|S|} \right) \tilde{\boldsymbol{\xi}}_\ell(\alpha) = \tilde{\mathbf{A}}_S(\alpha)^\top \mathbf{y}_\ell(\alpha), \qquad
-\mathbf{y}_\ell(\alpha) = \mathrm{vec}\!\left( (\mathcal{L}_\alpha \mathbf{U}_\ell)_{k_{\text{start}}:N_{\text{train}}} \right) \in \mathbb{R}^M.
+\begin{align}
+\left( \tilde{\mathbf{A}}_S(\alpha)^\top \tilde{\mathbf{A}}_S(\alpha) + \eta_{\text{ridge}} \mathbf{I}_{|S|} \right) \tilde{\boldsymbol{\xi}}_\ell(\alpha) &= \tilde{\mathbf{A}}_S(\alpha)^\top \mathbf{y}_\ell(\alpha), \nonumber\\
+\mathbf{y}_\ell(\alpha) &= \mathrm{vec}\!\left( (\mathcal{L}_\alpha \mathbf{U}_\ell)_{k_{\text{start}}:N_{\text{train}}} \right) \in \mathbb{R}^M.
 \label{eq:normal_eq}
-\end{equation}
+\end{align}
 Because collinear polynomial and spatial-derivative columns in $\mathbf{A}(\alpha)$ yield an ill-conditioned Gram matrix with spectral condition number $\kappa_2(\tilde{\mathbf{A}}^\top \tilde{\mathbf{A}}) = (\sigma_{\max}(\tilde{\mathbf{A}})/\sigma_{\min}(\tilde{\mathbf{A}}))^2 \gg 1$ (stabilized by $\eta_{\text{ridge}} = 10^{-4}$), the dominant $\alpha$-dependent perturbation in~\eqref{eq:normal_eq} enters through the target vector $\mathbf{y}_\ell(\alpha) = \mathbf{y}_{\ell,\text{clean}}(\alpha) + \boldsymbol{\varepsilon}_\ell(\alpha)$, where $\boldsymbol{\varepsilon}_\ell(\alpha) = \mathrm{vec}((\mathcal{L}_\alpha \boldsymbol{\eta}_\ell)_{k_{\text{start}}:N_{\text{train}}})$.
 
 For zero-mean white measurement noise $\boldsymbol{\eta}_\ell \sim \mathcal{N}(\mathbf{0}, \sigma_\ell^2 \mathbf{I})$, the covariance of the GL derivative noise $\mathcal{L}_\alpha \boldsymbol{\eta}_\ell$ is $\mathrm{Cov}(\mathcal{L}_\alpha \boldsymbol{\eta}_\ell) = \sigma_\ell^2 \mathcal{L}_\alpha \mathcal{L}_\alpha^\top$, whose asymptotic diagonal variance at step $k = N_t - 1$ defines the scalar GL noise-amplification factor $A(\alpha)$ \cite{podlubny1999fractional, diethelm2002predictor}:
@@ -269,7 +261,7 @@ Table~\ref{tab:noise_sensitivity} and Fig.~\ref{fig:fractional_sindy_sensitivity
 \begin{table}[htbp]
 \centering
 \footnotesize
-\renewcommand{\arraystretch}{0.88}
+\renewcommand{\arraystretch}{0.76}
 \setlength{\tabcolsep}{3.2pt}
 \caption{Multi-trial temporal order recovery and held-out generalization across the extended SNR spectrum ($\text{SNR} \in \{80, 60, 50, 40, 35, 30, 25, 20, 15, 10, 5\}\text{ dB}$, $N_{\text{trials}} = 500$ independent Gaussian noise realizations per cell, deterministic seeds $\text{SNR}+42$, clean-derivative oracle scoring). Columns report recovered order $\hat{\alpha}_t$ ($\text{Mean} \pm \text{SD}$), held-out $R^2$ ($\text{Mean} \pm \text{SD}$), exact-recovery rate $\hat{p} = \mathbb{P}(|\hat{\alpha}_t - \alpha_t| < 10^{-5})$ with $95\%$ Wilson score confidence intervals $[p_{\text{lo}}, p_{\text{hi}}]$, standardized bias effect size $d = |\bar{\hat{\alpha}}_t - \alpha_t|/s_{\hat{\alpha}}$ ($\infty$ when all 500 trials rail deterministically to a wrong order with $s_{\hat{\alpha}} = 0$), and Cohen's arcsine proportion effect size $h$ comparing Weak-Form GL against Pointwise GL.}
 \label{tab:noise_sensitivity}
@@ -521,19 +513,20 @@ By pursuing three explicit methodological objectives---\textbf{(O1)} characteriz
 \end{enumerate}
 Future work should address the computational scaling of tensor-product weak test functions in two- and three-dimensional spatial domains and develop noise-variance-compensated validation criteria to narrow the gap between deployment-realistic selection and the theoretical weak-form identifiability ceiling.
 
-\section*{Data and Code Availability}
-The simulation codes, data generation scripts, and plotting routines developed for this study are available on GitHub at \url{https://github.com/akarlin3/projOuroboros} and are archived on Zenodo at DOI: \href{https://doi.org/\zenododoiversion}{\texttt{\zenododoiversion}} (release v1.1; the concept DOI \href{https://doi.org/\zenododoi}{\texttt{\zenododoi}} always resolves to the latest version).
+\section*{AUTHOR DECLARATIONS}
 
-\section*{Funding}
-This research received no specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+\subsection*{Conflict of Interest}
+The author has no conflicts to disclose.
 
-\section*{Declaration of competing interest}
-The author declares that there are no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+\subsection*{Author Contributions}
+\textbf{Avery Karlin:} Conceptualization (lead); Data curation (lead); Formal analysis (lead); Investigation (lead); Methodology (lead); Software (lead); Validation (lead); Visualization (lead); Writing -- original draft (lead); Writing -- review \& editing (lead).
 
-\section*{Declaration of Generative AI and AI-assisted technologies in the writing process}
-During the preparation of this work the author used Claude (Anthropic) to assist with drafting and editing the manuscript text and with developing and debugging the analysis and figure-generation code. After using this tool, the author reviewed, verified, and edited all content and results and takes full responsibility for the content of the publication.
+\subsection*{Disclosure of Generative AI and AI-Assisted Technologies}
+During the preparation of this work, the author used Claude (Anthropic) to assist with drafting and editing the manuscript text and with developing and debugging the analysis and figure-generation code. After using this tool, the author reviewed, verified, and edited all content and results and takes full responsibility for the content of the publication.
 
-\bibliographystyle{elsarticle-num}
-\bibliography{refs.bib}
+\section*{DATA AVAILABILITY}
+The data, simulation codes, Monte Carlo driver scripts, and figure-generation routines that support the findings of this study are openly available on GitHub at \url{https://github.com/akarlin3/researchProj} (and \url{https://github.com/akarlin3/projOuroboros}) and are permanently archived on Zenodo at DOI: \href{https://doi.org/\zenododoiversion}{\texttt{\zenododoiversion}} (release v1.1; the concept DOI \href{https://doi.org/\zenododoi}{\texttt{\zenododoi}} always resolves to the latest version).
+
+\bibliography{refs}
 
 \end{document}

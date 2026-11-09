@@ -18,7 +18,6 @@ from typing import Any, Dict, Sequence, Tuple
 import numpy as np
 
 from sextant_core.fitting import (
-    _bounded_lm_1d,
     _load_image_or_array,
     classify_railing as _core_classify_railing,
     fit_segmented_voxel as _core_fit_segmented_voxel,

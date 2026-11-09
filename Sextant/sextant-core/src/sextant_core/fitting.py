@@ -867,3 +867,105 @@ def fit_ivim(
         b_thresh=float(b_thresh),
         affine=affine,
     )
+
+
+def compute_jacobian(
+    bvals: np.ndarray | Sequence[float],
+    D: float,
+    D_star: float,
+    f: float,
+    S0: float = 1.0,
+) -> np.ndarray:
+    """Compute the analytical Jacobian matrix :math:`J \\in \\mathbb{R}^{N_b \\times 3}` of :math:`S(b)` with respect to :math:`(D, D^*, f)`.
+
+    The partial derivatives are:
+
+    .. math::
+
+        \\frac{\\partial S(b)}{\\partial D} &= -b S_0 (1 - f) \\exp(-b D), \\\\
+        \\frac{\\partial S(b)}{\\partial D^*} &= -b S_0 f \\exp(-b D^*), \\\\
+        \\frac{\\partial S(b)}{\\partial f} &= S_0 \\left[ \\exp(-b D^*) - \\exp(-b D) \\right].
+
+    Parameters
+    ----------
+    bvals : np.ndarray or Sequence[float]
+        1D array of diffusion :math:`b`-values (:math:`\\text{s}/\\text{mm}^2`).
+    D : float
+        Slow tissue diffusivity :math:`D` (:math:`\\text{mm}^2/\\text{s}`).
+    D_star : float
+        Fast pseudo-diffusion coefficient :math:`D^*` (:math:`\\text{mm}^2/\\text{s}`).
+    f : float
+        Perfusion fraction :math:`f \\in [0, 1]`.
+    S0 : float, default=1.0
+        Baseline :math:`b = 0` signal intensity :math:`S_0`.
+
+    Returns
+    -------
+    np.ndarray
+        Jacobian matrix of shape ``(N_b, 3)`` with columns ``[dS/dD, dS/dD_star, dS/df]``.
+    """
+    b = np.asarray(bvals, dtype=np.float64)
+    ed = np.exp(-b * float(D))
+    eds = np.exp(-b * float(D_star))
+    s0 = float(S0)
+    f_val = float(f)
+    j_d = -b * s0 * (1.0 - f_val) * ed
+    j_ds = -b * s0 * f_val * eds
+    j_f = s0 * (eds - ed)
+    return np.column_stack([j_d, j_ds, j_f])
+
+
+def compute_crlb(
+    bvals: np.ndarray | Sequence[float],
+    D: float,
+    D_star: float,
+    f: float,
+    snr: float = 50.0,
+    S0: float = 1.0,
+    reg: float = 1e-12,
+) -> dict[str, np.ndarray | float]:
+    """Compute the Gaussian Fisher Information Matrix and Cramér–Rao Lower Bound (CRLB).
+
+    At noise standard deviation :math:`\\sigma = S_0 / \\text{SNR}`, the Fisher
+    Information Matrix is :math:`\\mathcal{I}(\\theta) = \\sigma^{-2} J^\\top J` and
+    the Cramér–Rao lower bound covariance is :math:`\\Sigma_{\\text{CRLB}} = (\\mathcal{I} + \\lambda I)^{-1}`.
+
+    Parameters
+    ----------
+    bvals : np.ndarray or Sequence[float]
+        1D array of diffusion :math:`b`-values (:math:`\\text{s}/\\text{mm}^2`).
+    D : float
+        Slow tissue diffusivity :math:`D` (:math:`\\text{mm}^2/\\text{s}`).
+    D_star : float
+        Fast pseudo-diffusion coefficient :math:`D^*` (:math:`\\text{mm}^2/\\text{s}`).
+    f : float
+        Perfusion fraction :math:`f \\in [0, 1]`.
+    snr : float, default=50.0
+        Signal-to-noise ratio :math:`S_0 / \\sigma > 0`.
+    S0 : float, default=1.0
+        Baseline :math:`b = 0` signal intensity :math:`S_0`.
+    reg : float, default=1e-12
+        Tikhonov diagonal regularization for near-singular Fisher matrices.
+
+    Returns
+    -------
+    dict
+        Dictionary containing:
+        - ``"std"``: 1D array ``[sigma_D, sigma_D_star, sigma_f]`` of CRLB standard deviations,
+        - ``"cov"``: 3x3 CRLB covariance matrix,
+        - ``"fim"``: 3x3 Fisher Information Matrix,
+        - ``"cv_D_star"``: CRLB coefficient of variation :math:`\\sigma_{D^*} / D^*`.
+    """
+    if float(snr) <= 0 or not np.isfinite(snr):
+        raise ValueError(f"`snr` must be a positive finite number; got {snr!r}.")
+    sigma = float(S0) / float(snr)
+    jac = compute_jacobian(bvals, D=D, D_star=D_star, f=f, S0=S0)
+    fim = (jac.T @ jac) / (sigma**2)
+    cov = np.linalg.inv(fim + float(reg) * np.eye(3, dtype=np.float64))
+    std = np.sqrt(np.maximum(np.diag(cov), 0.0))
+    return {
+        "std": std,
+        "cov": cov,
+        "fim": fim,
+        "cv_D_star": float(std[1] / max(float(D_star), 1e-12)),
+    }

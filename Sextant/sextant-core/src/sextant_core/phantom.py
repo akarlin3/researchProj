@@ -181,6 +181,101 @@ def ivim_forward_model(
     return s0_arr * (f_arr * np.exp(-b * ds_arr) + (1.0 - f_arr) * np.exp(-b * d_arr))
 
 
+def triexp_forward_model(
+    bvals: np.ndarray | Sequence[float],
+    D: np.ndarray | float,
+    D_star: np.ndarray | float,
+    f: np.ndarray | float,
+    S0: np.ndarray | float = 1.0,
+    w: float = 0.25,
+    slow: float = 0.35,
+) -> np.ndarray:
+    """Evaluate a three-compartment (tri-exponential) diffusion signal decay model.
+
+    Models a tissue compartment carrying a slow restricted sub-compartment of
+    weight ``w`` and diffusivity ``slow * D``. Reduces identically to
+    :func:`ivim_forward_model` when ``w == 0.0`` or ``slow == 1.0``.
+
+    Parameters
+    ----------
+    bvals : np.ndarray or Sequence[float]
+        1D array of diffusion :math:`b`-values (:math:`\\text{s}/\\text{mm}^2`).
+    D : np.ndarray or float
+        Primary parenchymal tissue diffusivity :math:`D` (:math:`\\text{mm}^2/\\text{s}`).
+    D_star : np.ndarray or float
+        Fast pseudo-diffusion coefficient :math:`D^*` (:math:`\\text{mm}^2/\\text{s}`).
+    f : np.ndarray or float
+        Perfusion fraction :math:`f \\in [0, 1]`.
+    S0 : np.ndarray or float, default=1.0
+        Baseline :math:`b = 0` signal intensity :math:`S_0`.
+    w : float, default=0.25
+        Relative weight in :math:`[0, 1]` of the slow restricted tissue tail.
+    slow : float, default=0.35
+        Ratio of slow restricted diffusivity to primary tissue diffusivity :math:`D`.
+
+    Returns
+    -------
+    np.ndarray
+        Clean tri-exponential signal array of shape ``(*param_shape, N_b)``.
+    """
+    b = np.asarray(bvals, dtype=np.float64)
+    d_arr = np.asarray(D, dtype=np.float64)[..., None]
+    ds_arr = np.asarray(D_star, dtype=np.float64)[..., None]
+    f_arr = np.asarray(f, dtype=np.float64)[..., None]
+    s0_arr = np.asarray(S0, dtype=np.float64)[..., None]
+    tissue = (1.0 - float(w)) * np.exp(-b * d_arr) + float(w) * np.exp(-b * float(slow) * d_arr)
+    return s0_arr * (f_arr * np.exp(-b * ds_arr) + (1.0 - f_arr) * tissue)
+
+
+def kurtosis_forward_model(
+    bvals: np.ndarray | Sequence[float],
+    D: np.ndarray | float,
+    D_star: np.ndarray | float,
+    f: np.ndarray | float,
+    S0: np.ndarray | float = 1.0,
+    K: float = 0.8,
+) -> np.ndarray:
+    """Evaluate a non-Gaussian diffusional-kurtosis IVIM signal decay model.
+
+    Models non-Gaussian parenchymal hindrance via apparent diffusional kurtosis
+    :math:`K` in the tissue compartment:
+
+    .. math::
+
+        S(b) = S_0 \\left[ f \\exp(-b D^*) + (1 - f) \\exp\\left(-b D + \\frac{1}{6}(b D)^2 K\\right) \\right]
+
+    Reduces identically to :func:`ivim_forward_model` when ``K == 0.0``.
+
+    Parameters
+    ----------
+    bvals : np.ndarray or Sequence[float]
+        1D array of diffusion :math:`b`-values (:math:`\\text{s}/\\text{mm}^2`).
+    D : np.ndarray or float
+        Slow tissue diffusivity :math:`D` (:math:`\\text{mm}^2/\\text{s}`).
+    D_star : np.ndarray or float
+        Fast pseudo-diffusion coefficient :math:`D^*` (:math:`\\text{mm}^2/\\text{s}`).
+    f : np.ndarray or float
+        Perfusion fraction :math:`f \\in [0, 1]`.
+    S0 : np.ndarray or float, default=1.0
+        Baseline :math:`b = 0` signal intensity :math:`S_0`.
+    K : float, default=0.8
+        Dimensionless apparent diffusional kurtosis coefficient.
+
+    Returns
+    -------
+    np.ndarray
+        Clean kurtosis-IVIM signal array of shape ``(*param_shape, N_b)``.
+    """
+    b = np.asarray(bvals, dtype=np.float64)
+    d_arr = np.asarray(D, dtype=np.float64)[..., None]
+    ds_arr = np.asarray(D_star, dtype=np.float64)[..., None]
+    f_arr = np.asarray(f, dtype=np.float64)[..., None]
+    s0_arr = np.asarray(S0, dtype=np.float64)[..., None]
+    bd = b * d_arr
+    tissue = np.exp(-bd + (1.0 / 6.0) * (bd**2) * float(K))
+    return s0_arr * (f_arr * np.exp(-b * ds_arr) + (1.0 - f_arr) * tissue)
+
+
 def _build_spatial_2d_maps(
     shape: tuple[int, int],
     base_D: float,

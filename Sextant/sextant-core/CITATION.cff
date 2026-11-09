@@ -5,22 +5,29 @@ type: software
 authors:
   - family-names: "Karlin"
     given-names: "Avery"
-repository-code: "https://github.com/akarlin3/sextant-core"
+    email: "ak5232@columbia.edu"
+    affiliation: "Columbia University, Department of Applied Physics and Applied Mathematics; University of Colorado Boulder, Department of Computer Science; Annealing Signet Institute"
+repository-code: "https://github.com/akarlin3/researchProj"
+url: "https://github.com/akarlin3/researchProj/tree/main/Sextant/sextant-core"
 license: MIT
-version: 0.1.0
-date-released: 2026-11-08
+version: 1.0.0
+date-released: 2026-11-09
 keywords:
   - IVIM
   - diffusion MRI
   - quantitative imaging
   - medical physics
   - OSIPI
+  - boundary-railing
+  - uncertainty quantification
 preferred-citation:
   type: article
   authors:
     - family-names: "Karlin"
       given-names: "Avery"
-  title: "[Insert Full Title of Your NMR in Biomedicine IVIM Manuscript]"
+      email: "ak5232@columbia.edu"
+      affiliation: "Columbia University, Department of Applied Physics and Applied Mathematics; University of Colorado Boulder, Department of Computer Science; Annealing Signet Institute"
+  title: "Boundary-railing of conventional NLLS fits as an assumption-free pseudo-diffusion identifiability diagnostic in IVIM MRI"
   journal: "NMR in Biomedicine"
   year: 2026
 references:
@@ -28,6 +35,6 @@ references:
     authors:
       - family-names: "Karlin"
         given-names: "Avery"
-    title: "[Insert Full Title of Your Magnetic Resonance in Medicine (MRM) Manuscript]"
+    title: "Distribution-Free Conformal Coverage for IVIM Parameter Maps, and the Identifiability Wall in the Pseudo-Diffusion Compartment"
     journal: "Magnetic Resonance in Medicine"
     year: 2026

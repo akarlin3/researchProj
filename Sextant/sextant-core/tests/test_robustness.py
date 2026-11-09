@@ -8,7 +8,11 @@ import pytest
 from sextant.truthsim import (FORWARD_MODELS, TARGET_BVALS, draw_truths,
                               fit_and_rail, render)
 
-_RESULTS = os.path.join(os.path.dirname(__file__), "..", "..", "results")
+_CAND_RESULTS = [
+    os.path.join(os.path.dirname(__file__), "..", "..", "results"),
+    os.path.join(os.path.dirname(__file__), "..", "Sextant", "results"),
+]
+_RESULTS = next((p for p in _CAND_RESULTS if os.path.isdir(p)), _CAND_RESULTS[0])
 
 
 def _res(name):

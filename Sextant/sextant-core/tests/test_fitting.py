@@ -10,7 +10,6 @@ from sextant_core import (
     classify_railing,
     fit_ivim,
     generate_synthetic_phantom,
-    ivim_forward_model,
 )
 
 

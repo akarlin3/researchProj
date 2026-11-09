@@ -2,13 +2,13 @@ name: Sextant Core CI
 
 on:
   push:
-    paths: ["Sextant/**", "Fashion/**", ".github/workflows/ci.yml"]
+    paths: ["Sextant/**", "Fashion/**", "src/**", "tests/**", "benchmarks/**", "pyproject.toml", ".github/workflows/ci.yml"]
   pull_request:
-    paths: ["Sextant/**", "Fashion/**", ".github/workflows/ci.yml"]
+    paths: ["Sextant/**", "Fashion/**", "src/**", "tests/**", "benchmarks/**", "pyproject.toml", ".github/workflows/ci.yml"]
 
 jobs:
   test:
-    name: pytest (py${{ matrix.python-version }})
+    name: ruff & pytest (py${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -29,6 +29,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e "./Sextant/sextant-core[dev]"
 
+      - name: Run ruff linter
+        run: |
+          ruff check Sextant/sextant-core/src Sextant/sextant-core/tests Sextant/sextant-core/benchmarks
+
       - name: Run pytest suite
         run: |
           pytest Sextant/sextant-core/tests -q
+
+      - name: Run deterministic numerical benchmarks
+        run: |
+          python Sextant/sextant-core/benchmarks/run_benchmarks.py

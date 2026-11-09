@@ -1,0 +1,73 @@
+%% Cover letter for fresh original research submission to Physical Review E
+%% (American Physical Society) -- Statistical, Nonlinear, and Soft Matter Physics
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.65em}
+\pagestyle{empty}
+
+\begin{document}
+
+\textbf{Avery Karlin}\\
+Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY 10027, USA\\
+Department of Computer Science, University of Colorado Boulder, Boulder, CO 80309, USA\\
+\href{mailto:ak5232@columbia.edu}{ak5232@columbia.edu} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}
+
+\vspace{0.5em}
+\today
+
+\vspace{0.5em}
+The Editors\\
+\emph{Physical Review E}\\
+Section: Statistical, Nonlinear, and Soft Matter Physics\\
+American Physical Society
+
+\vspace{0.5em}
+\textbf{Re:} Original research submission --- \emph{``Chimera Collapse Ages: Topology-Dependent Finite-Size Scaling in Mean-Field and Ring Oscillator Systems''}
+
+\vspace{0.5em}
+Dear Editors,
+
+Please consider the enclosed manuscript, \emph{``Chimera Collapse Ages: Topology-Dependent Finite-Size Scaling in Mean-Field and Ring Oscillator Systems,''} for publication as a Regular Article in \emph{Physical Review E} (Statistical, Nonlinear, and Soft Matter Physics).
+
+Since Wolfrum and Omel'chenko [\emph{Phys.\ Rev.\ E} \textbf{84}, 015201(R) (2011)] established that chimera states on finite nonlocally coupled rings are chaotic transients with exponentially growing mean lifetimes in the deep-stable regime, the textbook expectation has been that chimera collapse is a memoryless Poisson escape process (constant hazard, Weibull shape $k = 1$) governed by a single universal finite-size scaling law. Yet the two canonical chimera substrates --- the two-population Sakaguchi--Kuramoto mean field of Abrams \emph{et al.}\ [\emph{Phys.\ Rev.\ Lett.}\ \textbf{101}, 084103 (2008)] with strictly identical natural frequencies and the nonlocally coupled Kuramoto--Battogtokh ring near its existence boundary --- had never been subjected to a matched, long-duration survival and hazard-shape campaign with formal phase-and-frequency verification of the dying state.
+
+This manuscript resolves which aspects of chimera collapse are universal and which belong to the coupling topology through four principal contributions:
+
+\begin{enumerate}
+\item \textbf{Direct phase-and-frequency proof of metastable chimera coexistence and absorption-grade labeling (Sec.~II and Fig.~1).} Rather than relying solely on a macroscopic order-parameter threshold $\min(R_1, R_2) \le 0.85$, we validate the finite-$N$ metastable chimera across $1{,}400$ operating-corner trajectories ($N = 4$--$64$ per population) and $7{,}500$ ring trajectories using three independent diagnostics: (a)~instantaneous space--time phase rasters $\theta_i^{(\sigma)}(t)$, polar phase snapshots on $S^1$, and the Kemeth--Haugland--Krischer correlation metric $g_0(t) \in [0.550, 0.626]$ proving the coexistence of a phase-locked cluster ($\langle R_{\mathrm{sync}}\rangle > 0.993$) and a dispersed incoherent halo ($\langle R_{\mathrm{incoh}}\rangle \approx 0.71$--$0.76$); (b)~empirical plateau frequency profiles $\langle \dot{\theta}_i \rangle$ and instantaneous phase-velocity distributions confirming that the coherent population locks to a single frequency ($\sigma_\omega^{(1)} < 10^{-4}$\,rad/s) while the incoherent population follows the exact analytical Sakaguchi--Kuramoto bell-shaped drift profile ($\Delta\Omega = 0.26$--$0.32$\,rad/s); and (c)~quantitative verification that initial off-manifold transients decay within $t_{\mathrm{burn}} = 10$\,s (leaving the aging exponent invariant under conditioning on $t > t_{\mathrm{burn}}$) and that final collapse corresponds to crossing the stable manifold of the chimeric saddle in the post-homoclinic boundary-crisis regime ($A = 0.5 > A_{hc}(\beta)$) onto the globally synchronized absorber. Extending traces past their first threshold crossing further reveals that up to $98\%$ of first-passage crossings in the breathing mean field are self-healing near-synchrony \emph{grazes}; introducing an absorption-grade label ($t_{\mathrm{abs}}$) doubles true lifetimes and inverts the apparent parameter-space stability map.
+
+\item \textbf{Universal Weibull aging via a breath-synchronized ratchet and post-homoclinic ghost dynamics (Sec.~III).} Under absorption-grade labeling, mean-field chimera collapse exhibits a strongly aging hazard across every system size: right-censored Weibull shapes $k_{\mathrm{abs}} = 2.3$--$3.0$ ($95\%$ profile-likelihood CIs strictly above $1$) survive stratification on the collective initial condition, including conditioning on the parameter-free reduced Ott--Antonsen capture time $t_{\mathrm{cap}}$. Mechanistically, collapse attempts lock to $0.13$--$0.20$ of the breathing cycle ($T_b \approx 21$--$25$\,s) and per-cycle envelope maxima ratchet monotonically to capture ($\langle \Delta M \rangle > 0$ at every $N$), whereas escape transverse to the Ott--Antonsen/Poisson submanifold is ruled out by direct moment-closure defect measurements and interventional tests. Continuation of the parameter-free reduced flow across $\beta \in [0.02, 0.22]$ shows that the operating corner lies beyond the homoclinic bifurcation $A_{hc}(\beta)$, so finite-$N$ runs are structured transients spiraling outward on the ghost of a destroyed breathing cycle, with the aging signature ($k > 1$) onsetting at a small depth $\Delta A_{\mathrm{age}}(\beta) \approx 0.03$--$0.05$ past $A_{hc}(\beta)$.
+
+\item \textbf{Pre-registered $7{,}500$-run survival campaign on the nonlocally coupled ring near its independently measured existence boundary (Sec.~IV).} To test whether aging hazard is specific to the two-population mean field, we conduct a pre-registered $7{,}500$-run survival campaign ($500$ runs per cell across $\beta \in \{0.110, 0.115, 0.120, 0.125, 0.130\}$ and $N \in \{32, 64, 96, 128, 256\}$) on the Kuramoto--Battogtokh cosine-kernel ring just below its existence boundary, which we measure independently at $\beta_c^\infty = 0.137$ [$0.130, 0.144$] ($5{,}600$ runs). In all $15$ pre-registered $(\beta, N)$ cells, the censored-Weibull shape exceeds unity ($k \in [1.13, 1.68]$, every $95\%$ CI excluding $1$) and model selection decisively favors saturation in the thermodynamic limit to a finite aging asymptote $k_\infty(\beta) \approx 1.35$--$1.65 > 1$ that sharpens monotonically toward $\beta_c^\infty$. Full-field re-integrations confirm that $100\%$ of collapsing ring states are canonical single-core chimeras prior to a rapid (${\sim}10\%$ of lifetime) boundary crisis, that first-passage and absorption-grade labels coincide on the ring ($1{,}500$-run cross-check), and that $k > 1$ holds across four independent death criteria.
+
+\item \textbf{Decoupling of universal aging from topology-dependent finite-size scaling $\tau(N)$ (Secs.~III--IV).} Whereas the rising hazard ($k > 1$) transfers across coupling topologies, the finite-size lifetime scaling $\tau(N)$ is governed by how $N$ enters the collective flow: in the two-population mean field, $\tau_{\mathrm{abs}}(N) \approx 139$\,s is flat to within $14\%$ over a $16\times$ range of $N$ (while exceeding the $N \to \infty$ reduced-flow capture time by a constant $3.2\times$ prolongation factor that survives direct tests against additive collective noise, multiplicative breath-locked noise, and off-manifold Watanabe--Strogatz constants), whereas on the nonlocal ring near $\beta_c$, median lifetimes \emph{decrease} by $2.5\times$ from $N = 32$ to $N = 256$. The aging belongs to the chimera's approach to the absorbing state; the finite-size scaling belongs to the network topology.
+\end{enumerate}
+
+All simulation code, deterministic initialization protocols, pre-registration manifests, raw ensemble datasets, and figure-generation scripts are openly archived at \href{https://github.com/akarlin3/annealMusic}{github.com/akarlin3/annealMusic} and Zenodo (\href{https://doi.org/10.5281/zenodo.20564867}{doi:10.5281/zenodo.20564867}). This manuscript is original work, has not been published previously, and is not under consideration for publication elsewhere. The author declares no competing interests.
+
+We suggest the following potential referees with expertise in chimera state dynamics, Ott--Antonsen/Watanabe--Strogatz reductions, and transient survival statistics:
+\begin{itemize}
+\item \textbf{Prof.\ Daniel M.\ Abrams} (Northwestern University) --- solvable two-population chimera models and bifurcation structure;
+\item \textbf{Prof.\ Carlo R.\ Laing} (Massey University) --- stability and bifurcation analysis of two-population and ring chimeras;
+\item \textbf{Dr.\ Oleh E.\ Omel'chenko} (University of Potsdam) --- mathematics of chimera states and finite-size transient lifetimes;
+\item \textbf{Prof.\ Matthias Wolfrum} (Weierstrass Institute, Berlin) --- chaotic transient chimeras on nonlocally coupled rings;
+\item \textbf{Prof.\ Katharina Krischer} (Technical University of Munich) --- chimera classification metrics and breathing chimera dynamics.
+\end{itemize}
+
+Thank you for your time and consideration of this manuscript.
+
+\vspace{0.8em}
+Sincerely,
+
+\textbf{Avery Karlin}\\
+Department of Applied Physics and Applied Mathematics, Columbia University\\
+Department of Computer Science, University of Colorado Boulder
+
+\end{document}

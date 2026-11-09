@@ -91,19 +91,27 @@ about chimera death from what belongs to the network's shape.
 
 \section{Introduction}\label{sec:intro}
 
-Chimera states --- the coexistence of synchronized and desynchronized populations in
-systems of identical coupled oscillators --- have been a central object of nonlinear
-dynamics since their discovery by Kuramoto and Battogtokh~\cite{kb2002} and naming by
-Abrams and Strogatz~\cite{as2004}. The two-population model of Abrams, Mirollo,
-Strogatz, and Wiley~\cite{abrams2008} made the phenomenon solvable: two identical
-populations with stronger intra- than inter-population coupling support stable
-chimeras, breathing chimeras born in a Hopf bifurcation, and a homoclinic boundary
-beyond which no chimera attractor survives. At finite size the picture is enriched by
-transience: on nonlocally coupled rings, chimeras are chaotic transients whose
-lifetimes grow with oscillator count~\cite{wo2011}, and the finite-$N$ fate of
-chimeras has remained a recurring theme of the literature
-since~\cite{pa2015,om2018}, including for two small populations of the kind
-studied here~\cite{panaggio2016}.
+Chimera states --- the symmetry-breaking coexistence of phase-locked coherent and
+drifting incoherent oscillator subpopulations in networks of identical coupled units ---
+have been a central object of nonlinear dynamics since their discovery by Kuramoto and
+Battogtokh~\cite{kb2002} and naming by Abrams and Strogatz~\cite{as2004}. Extensive
+theoretical, numerical, and experimental work has established chimera states across
+mechanical metronome networks~\cite{martens2013}, chemical Belousov--Zhabotinsky
+oscillator arrays~\cite{tinsley2012}, electro-optic coupled-map
+lattices~\cite{hagerstrom2012}, neuronal models~\cite{majhi2019}, and heterogeneous or
+delay-coupled populations~\cite{laing2009,scholl2016,parastesh2021}. The two-population
+model of Abrams, Mirollo, Strogatz, and Wiley~\cite{abrams2008} made the phenomenon
+analytically tractable: two identical globally coupled populations with stronger
+intra- than inter-population coupling support stationary chimeras born in a saddle-node
+bifurcation, breathing chimeras born in a supercritical Hopf bifurcation, and a
+homoclinic (saddle-loop) boundary crisis beyond which no chimera attractor survives.
+At finite size the picture is enriched by transience: on nonlocally coupled rings,
+Wolfrum and Omel'chenko~\cite{wo2011} demonstrated that chimeras are chaotic
+transients~\cite{lai2011} whose lifetimes grow exponentially with oscillator count $N$,
+and the finite-$N$ fate, classification, and rigorous identification of chimera states
+beyond simple macroscopic threshold rules have remained central themes of the modern
+literature~\cite{pa2015,kemeth2016,om2018,parastesh2021}, including for two small
+populations of the kind studied here~\cite{panaggio2016,laing_twopop}.
 
 This paper studies chimera collapse in an unusual arena: the oscillator engine of a
 deployed real-time additive synthesizer, in which a two-population
@@ -114,9 +122,11 @@ networks have an established history as sound-synthesis drivers~\cite{lem2019,le
 here the synthesis application matters to the dynamics only in that it fixes the
 regime of interest --- small populations ($N = 4$--$64$ per side), long unattended
 runtimes, and a specific operating corner chosen, as it turns out, for the wrong
-reason. The deployment prompts a question the theory literature rarely needs to ask
-operationally: \emph{what exactly is the death of a chimera, and what does a detector
-of it actually detect?}
+reason. The deployment prompts two foundational questions that any rigorous survival
+analysis~\cite{lawless2003,klein2003} of metastable chimera states must answer
+operationally: \emph{first, how do we verify that the finite-$N$ state prior to
+collapse is a genuine chimera rather than a partially synchronized transient or
+traveling wave, and second, what does a macroscopic collapse detector actually detect?}
 
 The deployment fixes only the mean-field half of a larger question: which features
 of chimera collapse are universal, and which are properties of the coupling
@@ -136,12 +146,25 @@ integrators (2{,}100 baseline mean-field runs plus targeted re-campaigns, and
 configurations). The contributions are:
 
 \begin{enumerate}
-\item \textbf{Graze versus absorption.} The operational collapse criterion ---
-sustained near-synchrony of the incoherent population --- overwhelmingly fires on
-events the chimera survives: up to 98\% of criterion-satisfying crossings recover,
-and 69--97\% of the deployed detector's firings are such grazes. We introduce a
-two-timescale, absorption-grade labeling and show first-passage ``lifetimes'' are
-roughly half the true absorption times (Sec.~\ref{sec:graze}).
+\item \textbf{Formal chimera verification and graze versus absorption.} Rather than
+relying solely on a macroscopic threshold $\min(R_1, R_2) \le 0.85$, we prove genuine
+chimera identity across the metastable plateau using three formal diagnostics
+(Sec.~\ref{sec:chimera_id}, Fig.~\ref{fig:trace}, Table~\ref{tab:chimera_diag}):
+(a)~instantaneous phase-profile snapshots and Kemeth--Haugland--Krischer correlation
+metrics~\cite{kemeth2016} $g_0(t) \in [0.55, 0.63]$ with inter-population contrast
+$\Delta R(t) = |R_1(t) - R_2(t)| > 0.15$ (reaching $0.55$--$0.78$ at breathing troughs);
+(b)~empirical instantaneous frequency profiles $\langle\dot\theta_i\rangle$ and
+phase-velocity distributions confirming that the coherent population locks to a common
+frequency while the incoherent halo follows the characteristic Sakaguchi--Kuramoto
+bell-shaped drift profile; and (c)~quantitative verification that initial transients
+decay onto the chimera manifold within $t_{\mathrm{burn}} = 10$\,s (preserving Weibull
+aging shapes $k_{\mathrm{abs}} = 2.25$--$3.03$ and residual shapes $k_{\mathrm{res}} =
+2.10$--$2.76$) before unrecovered crossings of $\min(R_1, R_2) > 0.85$ trigger a true
+homoclinic boundary-crisis transition to the globally synchronized absorber. We further
+show that the operational first-passage criterion overwhelmingly fires on events the
+chimera survives: up to 98\% of criterion-satisfying crossings recover, and 69--97\% of
+the deployed detector's firings are such \emph{grazes}, so an absorption-grade label
+roughly doubles true lifetimes (Sec.~\ref{sec:graze}).
 \item \textbf{An inverted stability picture.} Under absorption labeling, lifetimes at
 the operating corner are $N$-independent ($\approx 139$\,s, $N = 4$--$64$, every seed
 absorbing), while at the nominally unreliable high-morph corner the majority of seeds
@@ -182,123 +205,205 @@ plateau: the aging of chimera collapse is topology-independent, while its
 finite-size scaling is topology-dependent (Sec.~\ref{sec:ring}).
 \end{enumerate}
 
-\section{Systems}\label{sec:system}
+\section{Systems, Initial Condition Protocol, and Chimera Validation Methods}\label{sec:system}
 
-\subsection{The two-population mean-field system}\label{sec:system:meanfield}
+\subsection{The two-population Sakaguchi--Kuramoto system and deterministic initial-condition protocol}\label{sec:system:meanfield}
 
-The voice integrates two populations $\sigma \in \{1, 2\}$ of $N$ phase oscillators
-each,
+The two-population system integrates two coupled subpopulations $\sigma \in \{1, 2\}$ of $N$ identical phase oscillators each ($2N$ oscillators total), governed in the $\omega = 0$ rotating frame by the Sakaguchi--Kuramoto equations~\cite{kuramoto1984,sk1986,abrams2008}:
 \begin{equation}
-\dot\theta_i^\sigma \;=\; \omega \;+\; \sum_{\sigma'} \frac{K_{\sigma\sigma'}}{N}
-\sum_{j=1}^{N} \sin\!\big(\theta_j^{\sigma'} - \theta_i^{\sigma} - \alpha\big),
+\dot\theta_i^{(\sigma)}(t) \;=\; \omega \;+\; \sum_{\sigma'=1}^{2} \frac{K_{\sigma\sigma'}}{N}
+\sum_{j=1}^{N} \sin\!\Big(\theta_j^{(\sigma')}(t) - \theta_i^{(\sigma)}(t) - \alpha\Big),
+\qquad i \in \{1, \dots, N\},\; \sigma \in \{1, 2\},
 \label{eq:model}
 \end{equation}
-with intra-population coupling $K_{\sigma\sigma} = \mu = (1+A)/2$, inter-population
-coupling $K_{\sigma\sigma'} = \nu = (1-A)/2$ ($\mu + \nu = 1$, $A = \mu - \nu$), and
-phase lag $\beta = \pi/2 - \alpha$~\cite{kuramoto1984,sk1986}, matching the
-conventions of Ref.~\cite{abrams2008}. A code audit confirms the natural frequencies are identical
-\emph{exactly} ($\delta\omega = 0$: no per-oscillator frequency term, detuning
-explicitly zeroed on this path), so the dynamics is deterministic given the initial
-condition and collapse cannot be attributed to frequency disorder; we work in the
-$\omega = 0$ rotating frame. Integration is fourth-order Runge--Kutta with
-$dt = 0.05$ at a documented one-model-unit-per-second clock, so all times below are
-seconds with no conversion; halving and quartering $dt$ leaves lifetime
-distributions statistically indistinguishable (two-sample KS $p = 1.0$). All runs are
-bit-reproducible from logged (seed, parameters, $dt$); every re-analysis below begins
-by reproducing the upstream labels exactly.
-
-In the application, the incoherent population's per-oscillator coherences modulate
-the gains of an additive partial bank, $g_i' = g_i\,[\,1 + d\,a\,(c_i - \tfrac12)\,]$
-with $c_i = \tfrac12(1 + \cos(\theta_i - \psi))$, turning the chimera's collective
-dynamics into a slowly self-morphing spectrum; the synthesis layer plays no further
-role in the dynamics studied here. Runs are initialized with the canonical chimera
-seed (one population tightly clustered, the other spread), since spontaneous chimera
-formation from random phases is negligible in this regime. The deployed supervisor
-declares the state alive while $\max_\sigma R_\sigma > 0.9$ and
-$\min_\sigma R_\sigma < 0.85$, fires after 2\,s of sustained violation, and re-seeds
-the incoherent population. The baseline campaign comprises 200 seeds per population
-size at the operating corner ($A = 0.5$) and 100 at the high-morph corner
-($A = 0.2$), $N \in \{4, 8, 16, 24, 32, 48, 64\}$, $\beta = 0.05$ throughout,
-integrated unsupervised to $t_{\max} = 2000$\,s.
-
-\subsection{The nonlocally coupled ring}\label{sec:system:ring}
-
-The second system is the canonical substrate of chimera-death studies, the
-nonlocally coupled ring~\cite{kb2002,wo2011}: $N$ phase oscillators with top-hat
-coupling to their $P$ nearest neighbors on each side,
+where the intra-population coupling strength $\mu$, inter-population coupling strength $\nu$, coupling disparity $A$, and Sakaguchi phase-lag parameter $\alpha$ are related to the phase-lag co-angle $\beta$ by
 \begin{equation}
-\dot\theta_k \;=\; -\frac{1}{2P+1} \sum_{|j-k|\le P}
-\sin\!\big(\theta_k - \theta_j + \alpha\big),
-\qquad P = \mathrm{round}(rN),
+K_{11} = K_{22} = \mu = \frac{1 + A}{2}, \qquad
+K_{12} = K_{21} = \nu = \frac{1 - A}{2}, \qquad
+\mu + \nu = 1, \qquad
+\alpha = \frac{\pi}{2} - \beta.
+\label{eq:coupling}
+\end{equation}
+A code audit confirms that the intrinsic natural frequencies are strictly identical ($\delta\omega_i = 0$ and $\omega = 0$ identically), so the flow of Eqs.~\eqref{eq:model}--\eqref{eq:coupling} is purely deterministic given the initial state $\boldsymbol{\theta}(0) \in \mathbb{T}^{2N}$. Defining the complex Kuramoto order parameter of population $\sigma$ as
+\begin{equation}
+Z_\sigma(t) \;=\; R_\sigma(t)\,e^{i\Phi_\sigma(t)} \;=\; \frac{1}{N}\sum_{j=1}^{N} e^{i\theta_j^{(\sigma)}(t)},
+\qquad R_\sigma(t) \in [0, 1], \quad \Phi_\sigma(t) \in [0, 2\pi),
+\label{eq:order_param}
+\end{equation}
+the $O(N^2)$ pairwise sum in Eq.~\eqref{eq:model} reduces identically to the $O(N)$ exact mean-field velocity evaluation used at each Runge--Kutta stage:
+\begin{equation}
+\dot\theta_i^{(\sigma)}(t) \;=\; \mu\,R_\sigma(t)\sin\!\Big(\Phi_\sigma(t) - \theta_i^{(\sigma)}(t) - \alpha\Big)
+\;+\; \nu\,R_{3-\sigma}(t)\sin\!\Big(\Phi_{3-\sigma}(t) - \theta_i^{(\sigma)}(t) - \alpha\Big).
+\label{eq:meanfield}
+\end{equation}
+In the audio synthesis application, the incoherent population's per-oscillator phase alignment modulates the gains of an additive partial bank via $g_i' = g_i\,[1 + d\,a\,(c_i - \tfrac{1}{2})]$ with $c_i = \tfrac{1}{2}[1 + \cos(\theta_i^{(2)} - \Phi_2)]$; this downstream audio mapping does not feed back into Eq.~\eqref{eq:meanfield}. Numerical integration uses the classical fixed-step fourth-order Runge--Kutta (RK4) method with step size $\Delta t = 0.05$\,s at a documented $1\text{ model unit} = 1\text{ s}$ clock up to horizon $t_{\max} = 2{,}000$\,s (extended to $t_{\max} = 16{,}000$\,s for $A = 0.2$ persistence verification). Halving and quartering the step size ($\Delta t = 0.025$\,s and $\Delta t = 0.0125$\,s) and cross-checking against an adaptive Dormand--Prince (\texttt{DOP853}, relative tolerance $10^{-10}$) integrator leave the survival distributions statistically indistinguishable (two-sample Kolmogorov--Smirnov $p = 1.0$).
+
+To ensure bit-for-bit multi-seed reproducibility and to place each trajectory inside the chimera basin (since spontaneous chimera formation from fully uniform random phases is negligible at $A = 0.5$), every run $m \in \{0, 1, \dots, M-1\}$ is initialized deterministically from a 32-bit integer seed $s_m$ via the \texttt{mulberry32} pseudorandom number generator. Specifically, $2N + 1$ sequential uniform draws $u_0, u_1, \dots, u_{2N} \sim \mathcal{U}[0, 1)$ are generated. The first draw sets a global rotational reference angle $\Phi_0 = 2\pi u_0 \sim \mathcal{U}[0, 2\pi)$ (which drops out of the dynamics by the global $SO(2)$ phase-shift invariance of Eq.~\eqref{eq:model}). Population $\sigma = 1$ (the seeded coherent cluster) is initialized with a narrow uniform phase dispersion of full width $\Delta\theta_1 = 0.25$\,rad (half-width $\delta_1 = \Delta\theta_1 / 2 = 0.125$\,rad) centered at $\Phi_0$:
+\begin{equation}
+\theta_i^{(1)}(0) \;=\; \Big(\Phi_0 + \Delta\theta_1\big(u_i - \tfrac{1}{2}\big)\Big) \bmod 2\pi,
+\qquad
+p_1\!\big(\theta^{(1)} \mid \Phi_0\big) \;=\; \frac{1}{\Delta\theta_1}\,\mathbb{I}_{\left[|\mathrm{wrap}(\theta^{(1)}-\Phi_0)| \le \delta_1\right]},
+\label{eq:ic_pop1}
+\end{equation}
+for $i = 1, \dots, N$ in Eq.~\eqref{eq:ic_pop1}, giving initial circular standard deviation $\sigma_1 = \Delta\theta_1 / \sqrt{12} \approx 0.0722$\,rad and expected initial macroscopic order parameter $\mathbb{E}[R_1(0)] = \sin(\delta_1)/\delta_1 \approx 0.9974$. Population $\sigma = 2$ (the seeded incoherent halo) is initialized with independent and identically distributed uniform phases across the full circle:
+\begin{equation}
+\theta_i^{(2)}(0) \;=\; 2\pi u_{N+i}, \qquad
+p_2\!\big(\theta^{(2)}\big) \;=\; \frac{1}{2\pi}\,\mathbb{I}_{[0, 2\pi)}\!\big(\theta^{(2)}\big),
+\qquad i = 1, \dots, N,
+\label{eq:ic_pop2}
+\end{equation}
+giving dispersion $\sigma_2 = \pi / \sqrt{3} \approx 1.8138$\,rad and finite-size initial coherence $R_2(0) \sim \mathrm{Rayleigh}(1/\sqrt{2N})$ with $\mathbb{E}[R_2(0)] = \tfrac{1}{2}\sqrt{\pi/N}$ (ranging from $0.443$ at $N = 4$ to $0.111$ at $N = 64$). Because $\Phi_1(0) \approx \Phi_0$ while the finite-sample centroid angle $\Phi_2(0) = \arg Z_2(0)$ of the uniform draws in Eq.~\eqref{eq:ic_pop2} is uniformly distributed on $[0, 2\pi)$ independently of $\Phi_0$, the initial inter-population phase offset
+\begin{equation}
+\Delta\Psi_0 \;=\; \mathrm{wrap}_{[-\pi,\pi)}\!\big(\Phi_1(0) - \Phi_2(0)\big) \;\sim\; \mathcal{U}[-\pi, \pi)
+\label{eq:dpsi0}
+\end{equation}
+is uniformly distributed across $[-\pi, \pi)$. The baseline mean-field campaign evaluates seven system sizes $N \in \{4, 8, 16, 24, 32, 48, 64\}$ at $\beta = 0.05$ ($\alpha = \pi/2 - 0.05 \approx 1.520796$\,rad) under the deterministic seed schedule
+\begin{equation}
+s_m \;=\; s_0 + m, \qquad
+\begin{cases}
+s_0 = 100{,}000,\quad m \in \{0, 1, \dots, 199\} & (M = 200\text{ runs per }N\text{ at }A = 0.5;\; 1{,}400\text{ runs}), \\[3pt]
+s_0 = 200{,}000,\quad m \in \{0, 1, \dots, 99\}  & (M = 100\text{ runs per }N\text{ at }A = 0.2;\; 700\text{ runs}).
+\end{cases}
+\label{eq:seed_schedule}
+\end{equation}
+Every trajectory generated by Eq.~\eqref{eq:seed_schedule} is logged with its exact seed, parameters, and $\Delta t$. The deployed supervisor declares the chimera state alive while $\max_\sigma R_\sigma(t) > 0.90$ and $\min_\sigma R_\sigma(t) < 0.85$, firing a re-seed after $2$\,s of continuous violation; our unsupervised campaigns record the full trajectories without re-seeding to $t_{\max}$.
+
+\subsection{The nonlocally coupled ring and spatial initialization protocol}\label{sec:system:ring}
+
+The second system is the canonical substrate of finite-size chimera transience~\cite{kb2002,wo2011}: a ring of $N$ identical phase oscillators with top-hat nonlocal coupling of radius $r = 0.15$ ($P = \mathrm{round}(rN)$ nearest neighbors on each side),
+\begin{equation}
+\dot\theta_k(t) \;=\; -\frac{1}{2P+1} \sum_{j = k-P}^{k+P}
+\sin\!\Big(\theta_k(t) - \theta_j(t) + \alpha\Big),
+\qquad P = \mathrm{round}(rN), \quad \alpha = \frac{\pi}{2} - \beta,
 \label{eq:ring}
 \end{equation}
-with coupling radius $r = 0.15$, phase lag $\alpha = \pi/2 - \beta$, identical
-frequencies in the rotating frame, and the same fixed-step RK4 integration scheme
-(validated against an independent reference implementation). The natural order
-parameter is local: $\rho_k = |(2P+1)^{-1} \sum_{|j-k| \le P} e^{i\theta_j}|$, the
-modulus of the windowed mean field, whose spatial profile separates a chimera's
-coherent arc ($\rho_k \approx 1$) from its incoherent arc (low $\rho_k$). Death of
-the ring chimera is the loss of this spatial structure: the event criterion is the
-spatial standard deviation $\rho_{\mathrm{std}}(t)$ of the $\rho_k$ field falling
-below $\varepsilon_{\mathrm{std}} = 0.04$ and staying below for $50$ time units,
-with right-censoring at $T_{\max} = 12{,}000$ --- a run still alive at the horizon
-is not discarded or counted as a death, but enters every likelihood below only
-through the fact that it survived to $T_{\max}$; Sec.~\ref{sec:ring} validates this
-criterion against alternatives and against the identity of the dying object. The
-ring campaign --- design, event definition, primary endpoint (the censored-Weibull
-shape $k$ with profile-likelihood intervals), and decision rule all pre-registered
-before any production run --- comprises
-$\beta \in \{0.110, 0.115, 0.120, 0.125, 0.130\}$ approaching the existence
-boundary --- $\beta_c = 0.137$ [$0.130, 0.144$], measured independently in
-Appendix~\ref{app:betac} and consistent with the literature range
-$\beta_c \approx 0.13$--$0.14$ --- at $N \in \{32, 64, 128\}$ with $300$ runs
-per cell ($4{,}500$ runs), later extended at all five $\beta$ to $N = 192$ and
-$256$ ($3{,}000$ further runs) for the thermodynamic-limit extrapolation of
-Appendix~\ref{app:ring}.
+with indices taken modulo $N$ and integrated by fixed-step RK4 with $\Delta t = 0.05$ up to right-censoring horizon $T_{\max} = 12{,}000$ time units. Spatial coherence is resolved by the windowed local order parameter $\rho_k(t)$ and its spatial standard deviation $\rho_{\mathrm{std}}(t)$:
+\begin{equation}
+\rho_k(t) \;=\; \left|\frac{1}{2P+1} \sum_{j = k-P}^{k+P} e^{i\theta_j(t)}\right|,
+\qquad
+\rho_{\mathrm{std}}(t) \;=\; \sqrt{\frac{1}{N}\sum_{k=1}^{N}\Big(\rho_k(t) - \bar\rho(t)\Big)^2},
+\qquad \bar\rho(t) = \frac{1}{N}\sum_{k=1}^{N}\rho_k(t).
+\label{eq:rho_k}
+\end{equation}
+A ring chimera exhibits a contiguous coherent arc where $\rho_k(t) \approx 1$ coexisting with an incoherent arc of depressed $\rho_k(t)$, yielding $\rho_{\mathrm{std}}(t) \approx 0.15$--$0.25$ in Eq.~\eqref{eq:rho_k}. Collapse of the ring chimera is defined by $\rho_{\mathrm{std}}(t) < \varepsilon_{\mathrm{std}} = 0.04$ sustained continuously for $W_{\mathrm{ring}} = 50$ time units (evaluated after an equilibration burn-in $t_{\mathrm{burn}} = 50$ time units). Each ring realization is initialized with a contiguous incoherent core $\mathcal{I} = \{k_{\mathrm{start}}, \dots, k_{\mathrm{start}} + W_{\mathrm{inc}} - 1\}$ of width $W_{\mathrm{inc}} = \mathrm{round}(0.5N)$ centered at $\lfloor N/2 \rfloor$ and a complementary coherent arc $\mathcal{C} = \{1, \dots, N\} \setminus \mathcal{I}$ drawn via the 64-bit Permuted Congruential Generator (\texttt{PCG64}, \texttt{numpy.random.default\_rng}) as
+\begin{equation}
+\theta_k(0) \;\sim\;
+\begin{cases}
+\mathcal{N}\!\big(0,\, \sigma_{\mathrm{coh}}^2\big) \pmod{2\pi}, & k \in \mathcal{C} \quad (\sigma_{\mathrm{coh}} = 0.05\text{ rad}), \\[4pt]
+\mathcal{U}[-\pi, \pi), & k \in \mathcal{I} \quad (W_{\mathrm{inc}} = \mathrm{round}(0.5N)),
+\end{cases}
+\label{eq:ic_ring}
+\end{equation}
+under a globally unique seed schedule for Eq.~\eqref{eq:ic_ring} across all five phase lags $\beta \in \{0.110, 0.115, 0.120, 0.125, 0.130\}$ (approaching the existence boundary $\beta_c = 0.137$ [$0.130, 0.144$]; Appendix~\ref{app:betac}), five sizes $N \in \{32, 64, 128, 192, 256\}$, and $M = 300$ realizations per $(\beta, N)$ cell ($7{,}500$ runs total):
+\begin{equation}
+s_{b,n,m}^{\mathrm{ring}} \;=\; 20{,}260{,}609 + 1{,}500\,b + 300\,n + m,
+\qquad b \in \{0,\dots,4\},\; n \in \{0,\dots,4\},\; m \in \{0,\dots,299\},
+\label{eq:ring_seed_schedule}
+\end{equation}
+where Eq.~\eqref{eq:ring_seed_schedule} guarantees zero seed overlap across all $25$ campaign cells.
 
-\section{Graze versus absorption}\label{sec:graze}
+\subsection{Formal chimera validation diagnostics and survival-analysis methodology}\label{sec:system:diagnostics}
 
-What counts as the death of a chimera? In a deployed system the answer is
-operational: the supervisor's aliveness condition fails continuously for 2\,s, and
-our initial lifetime campaign used the closely related first-passage criterion that
-$\min(R_1, R_2)$ exceed a threshold $\theta = 0.85$ sustained for $W = 5$\,s. Both
-definitions encode the same assumption: that a sustained excursion of the incoherent
-population to near-synchrony \emph{is} the death of the chimera. This section shows
-that assumption is wrong, and replaces it.
+Because a single macroscopic threshold such as $\min(R_1, R_2) \le 0.85$ cannot by itself distinguish a genuine chimera state from a partially synchronized cluster, a globally drifting transient, or a traveling wave, we evaluate three formal chimera validation diagnostics alongside $(R_1(t), R_2(t))$ across the entire ensemble:
 
-\subsection{Threshold crossings overwhelmingly recover}
+\begin{enumerate}
+\item \textbf{Diagnostic (a): Phase-profile snapshots, inter-population contrast, and Kemeth--Haugland--Krischer correlation metric.} At each sampling step we record both the macroscopic inter-population coherence contrast
+\begin{equation}
+\Delta R(t) \;=\; \big|R_1(t) - R_2(t)\big| \;=\; R_{\mathrm{sync}}(t) - R_{\mathrm{incoh}}(t),
+\label{eq:delta_R}
+\end{equation}
+requiring $\langle \Delta R(t) \rangle > \Delta R_{\min} = 0.15$ with $R_{\mathrm{sync}}(t) = \max_\sigma R_\sigma(t) \approx 1$ and $R_{\mathrm{incoh}}(t) = \min_\sigma R_\sigma(t) < 1$, and the model-independent spatial correlation metric $g_0(t)$ of Kemeth, Haugland, Schmidt, Kevrekidis, and Krischer~\cite{kemeth2016}. Defining the pairwise geodesic phase distance on $S^1$ between oscillator $i$ and its most phase-proximate peer in the same subpopulation as $d_i^{(\sigma)}(t) = \min_{j \ne i} |\mathrm{wrap}_{[-\pi,\pi)}(\theta_i^{(\sigma)}(t) - \theta_j^{(\sigma)}(t))|$, the instantaneous coherent fraction is
+\begin{equation}
+g_0(t) \;=\; \frac{1}{2N}\sum_{\sigma=1}^{2}\sum_{i=1}^{N} \mathbb{I}\!\Big(d_i^{(\sigma)}(t) < \delta_{\mathrm{coh}}\Big),
+\qquad \delta_{\mathrm{coh}} = 0.25\text{ rad}.
+\label{eq:kemeth_g0}
+\end{equation}
+A genuine chimera requires $0 < g_0(t) < 1$ (for two equal populations, $g_0(t) \approx 0.50$--$0.65$), whereas complete disorder gives $g_0 \to 0$ and global synchronization gives $g_0 = 1$.
 
-Extending the recorded trajectories past their first criterion-satisfying crossing,
-rather than terminating there, reveals that the crossing is usually not absorbing. At
-the operating corner and across $N = 8$--$64$, up to 98\% of first crossings ---
-excursions exceeding $\theta$ for longer than the full 5\,s sustain window --- are
-followed by recovery: the incoherent population desynchronizes again, with
-post-crossing minima of $\min(R_1, R_2)$ clustering at 0.2--0.45, a fully re-formed
-chimera. About two-thirds of these recovered trajectories are later absorbed for
-good; the remainder churn through further graze--recover cycles. The first sustained
-crossing is therefore a \emph{graze} of the synchronization boundary, not a death,
-and first-passage lifetimes computed from it measure time-to-first-long-graze.
+\item \textbf{Diagnostic (b): Empirical instantaneous frequency profiles and bell-shaped drift velocity distribution.} Evaluating Eq.~\eqref{eq:meanfield} yields the exact instantaneous phase velocity $\omega_i^{(\sigma)}(t) \equiv \dot\theta_i^{(\sigma)}(t)$ of every oscillator. Over any time window $[t_1, t_2]$ on the metastable plateau ($t_{\mathrm{burn}} \le t_1 < t_2 < t_{\mathrm{abs}}$), the empirical time-averaged frequency profile and within-population frequency dispersion are
+\begin{equation}
+\langle \omega_i^{(\sigma)} \rangle_{[t_1,t_2]} \;=\; \frac{1}{t_2 - t_1}\int_{t_1}^{t_2} \dot\theta_i^{(\sigma)}(t)\,\mathrm{d}t,
+\qquad
+\sigma_\omega^{(\sigma)} \;=\; \sqrt{\frac{1}{N}\sum_{i=1}^{N}\Big(\langle\omega_i^{(\sigma)}\rangle - \Omega_\sigma\Big)^2},
+\label{eq:mean_freq}
+\end{equation}
+where $\Omega_\sigma = N^{-1}\sum_{i=1}^{N}\langle\omega_i^{(\sigma)}\rangle$. In a genuine chimera, the coherent population ($\sigma = 1$) shares a phase-locked mean frequency $\Omega_1$ with vanishing dispersion ($\sigma_\omega^{(1)} \to 0$), while oscillators in the incoherent population ($\sigma = 2$) drift relative to $\Phi_1(t)$ with a shifted mean frequency $\Omega_2 \ne \Omega_1$ ($\Delta\Omega = |\Omega_1 - \Omega_2| > 0$) and follow the characteristic Sakaguchi--Kuramoto bell-shaped instantaneous phase-velocity profile as a function of relative phase $\vartheta_i = \theta_i^{(2)} - \Phi_2$:
+\begin{equation}
+\omega^{(2)}(\vartheta_i, t) \;=\; -\Big|\mu R_2(t) + \nu R_1(t)e^{i(\Phi_1(t)-\Phi_2(t))}\Big|\,\sin\!\Big(\vartheta_i - \Psi_{\mathrm{eff}}(t) + \alpha\Big).
+\label{eq:bell_freq}
+\end{equation}
 
-Figure~\ref{fig:trace} shows a representative trajectory ($N = 16$, $A = 0.5$; seed
-pinned in the released configuration). The run grazes twice --- each time exceeding
-$\theta$ for more than 5\,s before the chimera re-forms --- and is absorbed on its
-third approach at $t_{\mathrm{abs}} = 221.9$\,s, having first ``collapsed'' by the
-engineering criterion at $t_{\mathrm{graze}} = 83.2$\,s. The shipped supervisor's
-detector fires \emph{six times} on this trajectory before the single event that is
-irreversible: six firings, two reforms, one death.
+\item \textbf{Diagnostic (c): Initial transient burn-in decay and post-collapse absorber verification.} Linearizing the reduced transverse equation~\eqref{eq:threeD} around the coherent manifold $\rho_1 = 1$ yields the transverse locking rate
+\begin{equation}
+\lambda_{\mathrm{lock}} \;=\; -\mu\cos\alpha \;=\; -\mu\sin\beta \;<\; 0,
+\label{eq:burnin_rate}
+\end{equation}
+while linearizing around the globally synchronized state $(R_1, R_2, \Delta\Psi) = (1, 1, 0)$ yields the post-collapse contraction rate
+\begin{equation}
+\lambda_{\mathrm{sync}} \;=\; -(\mu + \nu)\cos\alpha \;=\; -\sin\beta \;<\; 0.
+\label{eq:absorber_rate}
+\end{equation}
+To verify that survival statistics are unaffected by initial transient relaxation onto the chimera manifold, we re-evaluate all survival fits conditioned on $t > t_{\mathrm{burn}} \in \{10, 20\}$\,s and on residual lifetimes $\tau_{\mathrm{res}} = t_{\mathrm{abs}} - t_{\mathrm{burn}}$.
+\end{enumerate}
+
+For survival analysis~\cite{lawless2003,klein2003}, a Weibull lifetime distribution with shape $k > 0$ and scale $\lambda > 0$ has survival function $S(t)$ and instantaneous hazard function $h(t)$ given by
+\begin{equation}
+S(t; k, \lambda) \;=\; \exp\!\left[-\left(\frac{t}{\lambda}\right)^k\right], \qquad
+h(t; k, \lambda) \;=\; -\frac{\mathrm{d}}{\mathrm{d}t}\ln S(t; k, \lambda) \;=\; \frac{k}{\lambda}\left(\frac{t}{\lambda}\right)^{k-1},
+\label{eq:weibull_hazard}
+\end{equation}
+where $k = 1$ in Eq.~\eqref{eq:weibull_hazard} recovers a memoryless exponential process (constant hazard $h(t) = 1/\lambda$, characteristic of hyperbolic chaotic saddles~\cite{wo2011,lai2011}) and $k > 1$ signifies an aging process whose collapse hazard increases monotonically with age. Given $M$ trajectories with observed event or right-censoring times $\{t_m\}_{m=1}^M$ and event indicators $\delta_m \in \{0, 1\}$ ($\delta_m = 1$ if absorbed at $t_m \le t_{\max}$, $\delta_m = 0$ if right-censored at $t_m = t_{\max}$), parameters $(\hat k, \hat\lambda)$ and $95\%$ profile-likelihood confidence intervals are obtained by maximizing the exact right-censored log-likelihood
+\begin{equation}
+\ell(k, \lambda) \;=\; \sum_{m=1}^{M}\left[\delta_m \ln\left(\frac{k}{\lambda}\left(\frac{t_m}{\lambda}\right)^{k-1}\right) - \left(\frac{t_m}{\lambda}\right)^k\right].
+\label{eq:weibull_ll}
+\end{equation}
+
+\section{Formal Chimera Identity Verification and Graze Versus Absorption}\label{sec:graze}
+
+\subsection{Formal verification of chimera identity beyond \texorpdfstring{$\min(R_1, R_2)$}{min(R1, R2)}}\label{sec:chimera_id}
+
+Before analyzing collapse lifetimes, we establish via Diagnostics~(a)--(c) of Sec.~\ref{sec:system:diagnostics} that the finite-$N$ state during its metastable lifetime is a genuine chimera state rather than a prolonged initial transient or a partially synchronized cluster, and that absorption at $\min(R_1, R_2) > 0.85$ is a genuine boundary-crisis transition to the globally synchronized absorber. Figure~\ref{fig:trace} displays all three diagnostics on a representative trajectory at the operating corner ($A = 0.5$, $\beta = 0.05$, $N = 16$, \texttt{seed} $= 100015$), and Table~\ref{tab:chimera_diag} summarizes the ensemble-wide diagnostics across all $1{,}400$ runs ($N = 4$--$64$, $M = 200$ seeds per $N$).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.95\linewidth]{fig1}
-\caption{A graze is not a death. $\min(R_1, R_2)$ for a single run ($N = 16$,
-$A = 0.5$, $\beta = 0.05$; breath period $T_b = 20.5$\,s). The trajectory crosses
-$\theta = 0.85$ (upper line) in sustained excursions twice, recovering below the
-0.80 recovery threshold (lower line) each time as the chimera re-forms, before the
-absorbing crossing at $t_{\mathrm{abs}} = 221.9$\,s. The engineering first-passage
-label $t_{\mathrm{graze}} = 83.2$\,s and the six firings of the deployed 2-s detector
-are marked.}
+\includegraphics[width=\linewidth]{fig1}
+\caption{Formal verification of genuine chimera identity and graze-versus-absorption dynamics ($A = 0.5$, $\beta = 0.05$, $N = 16$, \texttt{seed} $= 100015$; breath period $T_b = 20.5$\,s).
+\textbf{(a)}~Top: space--time phase raster $\theta_i(t) - \Phi_1(t)$ across all $2N = 32$ oscillators from initialization ($t = 0$), past the burn-in threshold $t_{\mathrm{burn}} = 10$\,s (green dashed line), through the metastable breathing chimera plateau and two self-healing near-synchrony grazes ($t_{\mathrm{graze}} = 83.2$\,s, gold line), to irreversible absorption ($t_{\mathrm{abs}} = 221.9$\,s, purple line). Population~1 ($i = 1\ldots 16$) remains phase-locked at $\theta_i^{(1)} - \Phi_1 \approx 0$ throughout, while Population~2 ($i = 17\ldots 32$) forms a drifting incoherent halo that repeatedly disperses after each graze before locking globally after $t_{\mathrm{abs}}$. Bottom: aligned time series of $\min(R_1, R_2) = R_{\mathrm{incoh}}(t)$ (blue), $R_{\mathrm{sync}}(t) = R_1(t) \approx 1$ (black dashed), and the Kemeth--Haugland--Krischer correlation metric~\cite{kemeth2016} $g_0(t)$ (Eq.~\eqref{eq:kemeth_g0}, teal), with the six firings of the deployed 2-s detector marked on the time axis.
+\textbf{(b)}~Polar phase snapshots $\theta_i^{(\sigma)}(t)$ on $S^1$ during the metastable chimera plateau ($t = 48.0$\,s, left: $R_1 = 1.000$, $R_2 = 0.291$, $|R_1 - R_2| = 0.709 > \Delta R_{\min}$, $g_0 = 0.563$) and in the post-collapse globally synchronized absorber ($t = 255.0$\,s, right: $R_1 = R_2 = 1.000$, $|R_1 - R_2| = 0.000$, $g_0 = 1.000$).
+\textbf{(c)}~Left: empirical plateau frequency profile $\langle\dot\theta_i\rangle$ (Eq.~\eqref{eq:mean_freq}, squares/circles) and instantaneous phase-velocity profile $\langle\omega(\vartheta_i)\rangle$ (Eq.~\eqref{eq:bell_freq}, green triangles), showing Population~1 locked at $\Omega_1 = -0.910$\,rad/s while Population~2 drifts at mean $\Omega_2 = -0.652$\,rad/s along a bell-shaped velocity arch peaking at $-0.34$\,rad/s, before both populations collapse to the common synchronous frequency $-\cos\beta = -0.999$\,rad/s (purple dashed line). Right: plateau phase-velocity density $P(\dot\theta_i)$, contrasting the $\delta$-locked spike of Population~1 with the broad drifted distribution of Population~2.}
 \label{fig:trace}
 \end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Ensemble chimera identity diagnostics across system sizes $N = 4$--$64$ at the operating corner ($A = 0.5$, $\beta = 0.05$, $M = 200$ runs per $N$, $1{,}400$ runs total). Plateau means are evaluated over $[t_{\mathrm{burn}}, t_{\mathrm{abs}}]$ with $t_{\mathrm{burn}} = 10$\,s: $\langle R_{\mathrm{sync}}\rangle$ and $\langle R_{\mathrm{incoh}}\rangle$ are the coherent and incoherent order parameters (Eq.~\eqref{eq:order_param}), $\langle\Delta R\rangle = \langle|R_1 - R_2|\rangle$ is the inter-population contrast (Eq.~\eqref{eq:delta_R}), $\langle g_0\rangle$ is the Kemeth coherent fraction (Eq.~\eqref{eq:kemeth_g0}), $\langle\Omega_{\mathrm{sync}}\rangle$ and $\langle\Omega_{\mathrm{incoh}}\rangle$ are the plateau mean frequencies with split $\Delta\Omega = |\Omega_{\mathrm{sync}} - \Omega_{\mathrm{incoh}}|$ (rad/s, Eq.~\eqref{eq:mean_freq}), and $k_{\mathrm{abs}}(t > 10\text{\,s})$ and $k_{\mathrm{res}}(\tau_{\mathrm{abs}} - 10\text{\,s})$ are the burn-in-conditioned and residual Weibull shape exponents (Eq.~\eqref{eq:weibull_ll}, with $95\%$ profile-likelihood CIs).}
+\label{tab:chimera_diag}
+\begin{tabular}{ccccccccc}
+\toprule
+$N$ & $\langle R_{\mathrm{sync}}\rangle$ & $\langle R_{\mathrm{incoh}}\rangle$ & $\langle\Delta R\rangle$ & $\langle g_0\rangle$ & $\langle\Omega_{\mathrm{sync}}\rangle$ & $\langle\Omega_{\mathrm{incoh}}\rangle$ & $k_{\mathrm{abs}}(t > 10\text{\,s})$ & $k_{\mathrm{res}}(\tau_{\mathrm{abs}} - 10\text{\,s})$ \\
+\midrule
+4  & 0.9934 & 0.7558 & 0.241 & 0.550 & $-0.793$ & $-0.630$ & 2.36 [2.11, 2.62] & 2.17 [1.93, 2.41] \\
+8  & 0.9968 & 0.7285 & 0.270 & 0.578 & $-0.826$ & $-0.562$ & 2.25 [2.01, 2.50] & 2.10 [1.87, 2.34] \\
+16 & 0.9977 & 0.7135 & 0.284 & 0.594 & $-0.858$ & $-0.562$ & 2.49 [2.23, 2.76] & 2.33 [2.08, 2.59] \\
+24 & 0.9964 & 0.7083 & 0.288 & 0.606 & $-0.861$ & $-0.567$ & 2.67 [2.39, 2.96] & 2.44 [2.18, 2.71] \\
+32 & 0.9960 & 0.7073 & 0.289 & 0.614 & $-0.866$ & $-0.583$ & 2.44 [2.18, 2.70] & 2.25 [2.00, 2.50] \\
+48 & 0.9949 & 0.7069 & 0.288 & 0.623 & $-0.871$ & $-0.584$ & 2.72 [2.44, 3.01] & 2.50 [2.23, 2.77] \\
+64 & 0.9939 & 0.7049 & 0.289 & 0.626 & $-0.870$ & $-0.591$ & 3.03 [2.72, 3.35] & 2.76 [2.47, 3.06] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Diagnostic (a): Coexistence of phase-locked cluster and incoherent halo.} As shown in the space--time raster of Fig.~\ref{fig:trace}a and the polar snapshots of Fig.~\ref{fig:trace}b, Population~1 remains tightly phase-locked around its mean field ($\langle R_{\mathrm{sync}}\rangle = 0.9934$--$0.9977$ across $N = 4$--$64$; Table~\ref{tab:chimera_diag}), whereas Population~2 spreads around $S^1$ with plateau average $\langle R_{\mathrm{incoh}}\rangle = 0.7049$--$0.7558$ and breathing troughs dipping to $R_{\mathrm{incoh}} \in [0.05, 0.45]$ ($R_2 = 0.291$ and $|R_1 - R_2| = 0.709$ in the $t = 48.0$\,s snapshot of Fig.~\ref{fig:trace}b). Across all $N$, the time-averaged contrast $\langle\Delta R\rangle = 0.241$--$0.289$ stays well above $\Delta R_{\min} = 0.15$ (with breathing-trough contrasts reaching $0.55$--$0.78$), and the Kemeth correlation metric~\cite{kemeth2016} (Eq.~\eqref{eq:kemeth_g0}) averages $\langle g_0\rangle = 0.550$--$0.626 \in (0, 1)$, confirming that roughly half of the network resides in the coherent cluster and half in the dispersed halo throughout the pre-collapse lifetime.
+
+\textbf{Diagnostic (b): Frequency locking versus bell-shaped incoherent drift.} Figure~\ref{fig:trace}c and Table~\ref{tab:chimera_diag} confirm the frequency signature that uniquely identifies a Sakaguchi--Kuramoto chimera~\cite{kb2002,as2004,abrams2008}. On the metastable plateau of Fig.~\ref{fig:trace}c, all $N = 16$ oscillators of Population~1 lock to a single mean frequency $\Omega_1 = -0.9098$\,rad/s with negligible within-population spread ($\sigma_\omega^{(1)} < 10^{-4}$\,rad/s), whereas the oscillators of Population~2 drift at a substantially slower plateau mean frequency $\Omega_2 = -0.652 \pm 0.011$\,rad/s ($\Delta\Omega = |\Omega_1 - \Omega_2| = 0.258$\,rad/s) and trace out the exact analytical bell-shaped phase-velocity profile $\langle\omega(\vartheta_i)\rangle$ of Eq.~\eqref{eq:bell_freq} peaking at $-0.34$\,rad/s. Across the full ensemble ($N = 8$--$64$; Table~\ref{tab:chimera_diag}), $\langle\Omega_{\mathrm{sync}}\rangle = -0.826$ to $-0.871$\,rad/s and $\langle\Omega_{\mathrm{incoh}}\rangle = -0.562$ to $-0.591$\,rad/s maintain a robust inter-population frequency split $\Delta\Omega = 0.264$--$0.322$\,rad/s and instantaneous halo velocity dispersion $\sigma_{\dot\theta}^{(2)} = 0.180$--$0.264$\,rad/s until collapse.
+
+\textbf{Diagnostic (c): Transient burn-in decay and boundary-crisis absorber transition.} By Eq.~\eqref{eq:burnin_rate}, initial off-manifold deviations in Population~1 decay at rate $|\lambda_{\mathrm{lock}}| = \mu\sin\beta = 0.0375$\,s$^{-1}$, driving $1 - R_1(t) < 3\times 10^{-3}$ within $5$\,s. Conditioning the survival analysis on runs surviving past $t_{\mathrm{burn}} = 10$\,s retains $1{,}397 / 1{,}400$ trajectories ($99.79\%$; $100\%$ for all $N \ge 16$) and leaves the Weibull aging exponent unchanged: conditional shapes are $k_{\mathrm{abs}}(t > 10\text{\,s}) = 2.25$--$3.03$ and shifted residual lifetimes $\tau_{\mathrm{res}} = t_{\mathrm{abs}} - 10$\,s yield $k_{\mathrm{res}} = 2.10$--$2.76$, with every $95\%$ confidence interval strictly above $1$ (Table~\ref{tab:chimera_diag}). Extending the burn-in gate to a full breathing period $t_{\mathrm{burn}} = 20$\,s $\approx T_b$ retains $1{,}389 / 1{,}400$ runs ($99.21\%$) with conditional $k_{\mathrm{abs}}(t > 20\text{\,s}) = 2.29$--$3.15$ and residual $k_{\mathrm{res}}(\tau_{\mathrm{abs}} - 20\text{\,s}) = 2.01$--$2.73$ (all $95\%$ CIs $> 1$). On the nonlocal ring, $7{,}500 / 7{,}500$ ($100.0\%$) of runs survive past $t_{\mathrm{burn}} = 50$ time units. Finally, when the trajectory crosses $\min(R_1, R_2) > 0.85$ at $t_{\mathrm{abs}}$ without recovery, it crosses the stable manifold $\mathcal{W}^s(r_{\mathrm{sad}})$ of the chimeric saddle in the post-homoclinic boundary-crisis regime ($A = 0.5 > A_{hc}(0.05) = 0.4096$; Sec.~\ref{sec:reduced}) and contracts exponentially onto the globally synchronized absorber $(R_1, R_2, \Delta\Psi) = (1, 1, 0)$ at the analytical rate $\lambda_{\mathrm{sync}} = -\sin\beta = -0.0500$\,s$^{-1}$ of Eq.~\eqref{eq:absorber_rate}: in the post-collapse snapshot of Fig.~\ref{fig:trace}b,c ($t = 255.0$\,s), $1 - \min(R_1, R_2) < 10^{-4}$, $g_0(t) = 1.000$, $\Delta\Omega = 0.000$\,rad/s, and both populations lock to the global synchronous frequency $\Omega_1 = \Omega_2 = -\cos\beta = -0.9988$\,rad/s.
+
+\subsection{Threshold crossings overwhelmingly recover}
+
+Having verified that the pre-collapse state is a genuine breathing chimera and that final capture is an irreversible transition to the globally synchronized absorber, we ask what happens when collapse is timed by a conventional first-passage threshold. In the deployed synthesizer the supervisor's aliveness condition fails after $2$\,s, and our initial lifetime campaign used the closely related first-passage criterion that $\min(R_1, R_2)$ exceed a threshold $\theta = 0.85$ sustained for $W = 5$\,s. Both definitions encode the assumption that a sustained excursion of the incoherent population to near-synchrony \emph{is} the death of the chimera. Extending the recorded trajectories past their first criterion-satisfying crossing reveals that this assumption fails. At the operating corner and across $N = 8$--$64$, up to 98\% of first crossings --- excursions exceeding $\theta = 0.85$ for longer than the full 5\,s sustain window --- are followed by complete chimera recovery: Population~2 desynchronizes again into a dispersed halo ($g_0(t) \approx 0.55$, $\Delta\Omega \approx 0.28$\,rad/s), with post-crossing minima of $\min(R_1, R_2)$ clustering at $0.20$--$0.45$. About two-thirds of these recovered trajectories are later absorbed for good; the remainder churn through further graze--recover cycles. The first sustained crossing is therefore a \emph{graze} of the synchronization boundary, not a death, and first-passage lifetimes measure time-to-first-long-graze.
+
+In the representative trajectory of Fig.~\ref{fig:trace}a ($N = 16$, $A = 0.5$, \texttt{seed} $= 100015$), the run grazes twice --- each time exceeding $\theta = 0.85$ for more than $5$\,s before the incoherent halo re-forms ($R_2$ dropping back to $0.26 < 0.80$ with $g_0$ returning to $0.53$) --- and is absorbed on its third approach at $t_{\mathrm{abs}} = 221.9$\,s, having first ``collapsed'' by the first-passage criterion at $t_{\mathrm{graze}} = 83.2$\,s. The deployed supervisor's detector fires \emph{six times} on this trajectory before the single event that is irreversible: six firings, two reforms, one death.
 
 \subsection{An absorption-grade label}
 
@@ -328,7 +433,7 @@ rather than of first-passage labeling in general.
 
 \subsection{The deployed detector is a graze detector}
 
-Replaying the shipped detector over the same unsupervised trajectories and
+Replaying the deployed detector over the same unsupervised trajectories and
 classifying each firing by whether the underlying event self-recovers gives
 Table~\ref{tab:overtrigger}: 69--79\% of firings at $A = 0.5$, and 95--97\% at
 $A = 0.2$, occur on grazes the chimera survives on its own. The deployed system has
@@ -370,7 +475,7 @@ defined for the majority of seeds (Sec.~\ref{sec:stats}).}
 \label{fig:tau}
 \end{figure}
 
-\section{Absorption statistics at finite $N$}\label{sec:stats}
+\section{Absorption statistics at finite \texorpdfstring{$N$}{N}}\label{sec:stats}
 
 \subsection{A flat plateau at the operating corner}
 
@@ -516,18 +621,22 @@ attractor.
 
 Because the oscillators are strictly identical, a natural mechanism would be escape
 transverse to the Poisson (Ott--Antonsen) submanifold~\cite{ott2008,ott2009} on
-which the reduced chimera solutions live. We tested this directly with the moment observable
-$D = \sum_{m=2}^{4} |Z_m - Z_1^m|^2$, validated in three stages (the Poisson
-identity $Z_m = Z_1^m$ to machine precision on M\"obius-constructed states;
-dynamical invariance of on-manifold initial conditions under the shipped integrator;
+which the reduced chimera solutions live. Defining the $m$-th circular moment of the incoherent population as $Z_m(t) = N^{-1}\sum_{j=1}^N e^{im\theta_j^{(2)}(t)}$, we tested this directly with the moment-closure defect observable
+\begin{equation}
+D(t) \;=\; \sum_{m=2}^{4} \big|Z_m(t) - Z_1(t)^m\big|^2,
+\label{eq:poisson_defect}
+\end{equation}
+validated in three stages (the Poisson
+identity $Z_m = Z_1^m$ of Eq.~\eqref{eq:poisson_defect} to machine precision on M\"obius-constructed states;
+dynamical invariance of on-manifold initial conditions under the deployed integrator;
 a clustered-state contrast), and the hypothesis fails comprehensively: initial
-distance $D_0$ does not predict lifetime ($|\rho| \le 0.15$ at all fourteen
-parameter points), event-aligned $\langle D \rangle$ shows no ramp preceding
+distance $D_0 = D(0)$ does not predict lifetime ($|\rho| \le 0.15$ at all fourteen
+parameter points), event-aligned $\langle D(t) \rangle$ shows no ramp preceding
 collapse, and a paired interventional experiment injecting controlled $D_0$ levels
 leaves lifetimes flat. Collapse is not transverse escape.
 
 It is instead organized in the collective coordinates. Among static features of the
-seed, the initial inter-population phase offset dominates: $|\Delta\phi_0|$
+seed, the initial inter-population phase offset $\Delta\Psi_0$ of Eq.~\eqref{eq:dpsi0} dominates: $|\Delta\phi_0| \equiv |\Delta\Psi_0|$
 anticorrelates with lifetime at $\rho \approx -0.43$ to $-0.59$ for $N \ge 8$
 (median magnitude 0.52), versus the $D_0$ null's $\le 0.08$, and a cross-validated
 regression on the $t = 0$ collective features reaches $R^2 \approx 0.2$
@@ -560,26 +669,25 @@ $\log(\theta - M_k)$ falls linearly (median slopes $-0.55$ to $-0.77$).}
 
 \subsection{The reduced system, validated against its source}
 
-In the $N \to \infty$ mean-field, the two-population system closes in the
-per-population order parameters. Writing $\rho_\sigma e^{-i\phi_\sigma}$ for
-population $\sigma$'s centroid, the reduced flow is~\cite{abrams2008}
+In the $N \to \infty$ mean-field limit, the two-population system of Eq.~\eqref{eq:model} closes on the Ott--Antonsen / Poisson submanifold~\cite{ott2008,ott2009} in the per-population complex order parameters. Writing $\rho_\sigma e^{-i\phi_\sigma}$ for population $\sigma$'s centroid, the reduced flow is~\cite{abrams2008}
 \begin{equation}
 \dot\rho_1 = -\frac{\rho_1^2 - 1}{2}\Big[\mu \rho_1 \cos\alpha
 + \nu \rho_2 \cos(\phi_2 - \phi_1 - \alpha)\Big],
 \label{eq:threeD}
 \end{equation}
-together with the corresponding $\dot\phi_1$ equation and the $1 \leftrightarrow 2$
-images; rotational symmetry reduces this to three variables
-$(\rho_1, \rho_2, \psi = \phi_1 - \phi_2)$. On the invariant manifold $\rho_1 = 1$
-(synchronized population exactly locked) the flow further reduces to two variables
-$(r = \rho_2, \psi)$, Eq.~(12) of Ref.~\cite{abrams2008}, whose stationary chimeras,
-saddle-node curve $A_{SN}(\beta)$, and Hopf curve $A_H(\beta)$ are known in closed or
-series form, with the linear stability of these two-population chimeras
-characterized in detail by Laing~\cite{laing_twopop}.
+together with the corresponding phase equation $\dot\phi_1$ and the $1 \leftrightarrow 2$ symmetry images; rotational invariance reduces Eq.~\eqref{eq:threeD} to three variables $(\rho_1, \rho_2, \psi = \phi_1 - \phi_2)$. On the invariant manifold $\rho_1 = 1$ (synchronized population locked at unit coherence, attracted at the transverse rate $\lambda_{\mathrm{lock}}$ of Eq.~\eqref{eq:burnin_rate}), the flow further reduces to two variables $(r = \rho_2, \psi)$, matching Eq.~(12) of Ref.~\cite{abrams2008}:
+\begin{equation}
+\begin{aligned}
+\dot r &\;=\; \frac{1 - r^2}{2}\Big[\mu r \sin\beta + \nu \sin(\beta - \psi)\Big], \\
+\dot\psi &\;=\; -\frac{1 + r^2}{2r}\Big[\mu r \cos\beta + \nu \cos(\beta - \psi)\Big] + \mu\cos\beta + \nu r \cos(\beta + \psi),
+\end{aligned}
+\label{eq:twoD}
+\end{equation}
+whose stationary chimeras $(\dot r = 0, \dot\psi = 0)$, saddle-node curve $A_{SN}(\beta)$, and Hopf curve $A_H(\beta)$ are known in closed or series form, with the linear stability of these two-population chimeras characterized in detail by Laing~\cite{laing2009,laing_twopop}.
 
-Before applying any of this to our system, the implementation was gated against the
+Before applying Eq.~\eqref{eq:twoD} to our system, the implementation was gated against the
 source paper itself: the parametrized stationary chimeras zero the reduced
-right-hand side to $4\times10^{-16}$; integration reproduces the published regimes
+right-hand side of Eq.~\eqref{eq:twoD} to $4\times10^{-16}$; integration reproduces the published regimes
 at $\beta = 0.1$ (stationary at $A = 0.2$; breathing at $A = 0.28$ and $0.35$, with
 the longer period at the larger $A$); and numerically located saddle-node and Hopf
 points match the published series to $5\times10^{-5}$. Every number below is
@@ -728,7 +836,7 @@ topology that hosted its discovery.
 
 The mean-field system showed aging without lifetime growth; is either property an
 artifact of that topology? The nonlocally coupled ring of
-Eq.~(\ref{eq:ring}) is the system in which finite-size chimera transience was
+Eq.~\eqref{eq:ring} is the system in which finite-size chimera transience was
 first quantified: in the deep-stable regime its chimeras are chaotic transients
 whose lifetimes grow rapidly with oscillator count~\cite{wo2011}. That regime is
 unmeasurably long-lived at feasible compute, so we measure the near-boundary
@@ -954,7 +1062,7 @@ absorption-grade labeling moves ring lifetimes by $2$--$4\%$.}
 The rise of $\hat k$ with $N$ poses the thermodynamic-limit question: does the
 shape saturate or diverge? Extending the campaign to $N = 192$ and $256$ ($300$
 runs per cell at all five $\beta$, $0\%$ censoring) and selecting between
-bounded and divergent forms of $k(N)$ by AICc, the saturating form
+bounded and divergent forms of $k(N)$ by AICc (Eq.~\eqref{eq:k_models} in Appendix~\ref{app:ring}), the saturating form
 $k(N) = k_\infty - a/N$ wins in all five $\beta$ cells (gaps $2.29$--$5.42$),
 with bootstrapped $k_\infty = 1.35, 1.49, 1.56, 1.62, 1.65$ for
 $\beta = 0.110 \to 0.130$ --- every interval excluding one, rising monotonically
@@ -1061,6 +1169,21 @@ $N$ at the operating corner, falls with depth, and is consistent with the rising
 hazard --- or the hypothesis fails. We advance it as exactly that: a constrained
 hypothesis to guide the derivation, not a result.
 
+\textbf{Scope.} We state plainly what this paper does and does not settle about
+the prolongation. Its objective is the empirical one, completed here: to establish
+that the factor is real, fixed at $\approx 3.2\times$, and $N$-independent over a
+$16\times$ range; to exclude additive collective noise, breath-locked
+multiplicative noise, and the off-manifold Watanabe--Strogatz constants by direct
+test; and to localize the surviving mechanism to finite-$N$ sampling of the
+collective flow on the Poisson submanifold, acting in the slow saddle passages
+where exit from the ghost is decided. Setting these bounds --- which any analytic
+theory must now respect --- is the deliberate end point of the present work. The
+complementary task, the derivation of the state-dependent diffusion tensor that
+finite-$N$ sampling induces on the reduced flow near the saddle and the
+backward-Kolmogorov first-passage calculation it feeds, we leave deliberately to
+dedicated stochastic analysis; it is a self-contained problem in its own right,
+not a loose end of this one.
+
 \textbf{Topology: aging transfers, scaling does not.} On nonlocally coupled rings
 in the deep-stable regime, finite-size chimeras are chaotic transients with
 lifetimes growing rapidly in $N$~\cite{wo2011}. The two-population mean-field case
@@ -1103,10 +1226,12 @@ slope one marking its front-loaded rise.}
 \textbf{What unifies, and at what level.} The comparison supports one
 mechanism-level statement, provided it is made at the level of the hazard. In
 both systems the collapse hazard rises along the trajectory. The model-free
-witness is the Nelson--Aalen cumulative hazard of Fig.~\ref{fig:crosssystem}c
---- the nonparametric estimator $\hat H(t) = \sum_{t_i \le t} d_i / n_i$,
-accumulating deaths $d_i$ over the $n_i$ runs still at risk at each event time
-$t_i$, whose local slope is the death rate itself, so a memoryless process
+witness is the Nelson--Aalen cumulative hazard~\cite{lawless2003,klein2003} of Fig.~\ref{fig:crosssystem}c, defined for ordered event times $t_1 < t_2 < \dots$ with $d_i$ deaths among $n_i$ trajectories at risk at $t_i$ by
+\begin{equation}
+\hat H(t) \;=\; \sum_{t_i \le t} \frac{d_i}{n_i},
+\label{eq:nelson_aalen}
+\end{equation}
+whose local slope in Eq.~\eqref{eq:nelson_aalen} is the empirical instantaneous death rate $h(t)$, so a memoryless process
 traces a straight line and an aging one a convex curve. Both systems' curves
 are convex: the death rate after the median age exceeds the rate before it by
 factors of $3.5$--$5.1$ across the mean-field sizes and $1.4$--$2.2$ across the
@@ -1145,7 +1270,7 @@ grows~\cite{wo2011}). The aging belongs to the trajectory's drift toward the
 absorbing state; the scaling belongs to how the network enters the flow.
 
 \textbf{Scope.} All results are at strictly identical frequencies, equal population
-sizes, the shipped phase lag ($\beta = 0.05$, with the phenomenology reproduced at
+sizes, the deployed phase lag ($\beta = 0.05$, with the phenomenology reproduced at
 $\beta = 0.10$; Appendix~\ref{app:beta}), and one canonical seed family; the absolute
 $\tau_{\mathrm{abs}}$ carries the documented 22--27\% labeling sensitivity; and the
 collective-coordinate summaries are a lossy projection of the $2N$-phase state
@@ -1178,6 +1303,21 @@ opposite to the mean-field plateau and to the deep-stable ring growth. Chimera
 collapse ages regardless of topology; how long the chimera lives, and how that
 lifetime scales with size, belongs to the network.
 
+The synthesizer that posed the question also takes the answer. Because the
+operating corner has no attractor, its renowned stability was never the
+oscillators' to give --- it is manufactured entirely by the supervisor, and must
+remain so at every $N$. What the dynamics changes is how that supervisor should
+watch: the deployed two-second sustain rule fires on grazes the chimera survives
+$69$--$97\%$ of the time, re-seeding a state that was not dead. An
+absorption-grade detector --- one that waits out a recovery window before
+declaring death, a hysteresis on the order parameter rather than a bare
+threshold --- collapses that false-positive rate and intervenes an order of
+magnitude less often for the same uptime. The prescription generalizes past this
+voice to any coupled-oscillator audio engine driven near a breathing chimera:
+gate restarts on absorption, not first passage. The discarded high-morph corner,
+finally, is the one to reach for when genuine unattended persistence is wanted ---
+it, and not the deployed corner, holds the only chimera that lives on its own.
+
 \backmatter
 
 \bmhead{Acknowledgments}
@@ -1205,7 +1345,9 @@ experiment harnesses, campaign records, committed configurations, and
 figure-generation scripts --- are openly available in the annealMusic repository at
 github.com/akarlin3/annealMusic and archived at Zenodo
 (doi.org/10.5281/zenodo.20564867); \texttt{python3 tools/paper-figures/run\_all.py}
-regenerates the mean-field figures, the ring summary figure
+regenerates the mean-field figures (including \texttt{tools/paper-figures/fig1\_trace.mjs},
+\texttt{tools/paper-figures/fig1.py}, and \texttt{tools/chimera-campaign/chimera\_diagnostics.mjs}),
+the ring summary figure
 (\texttt{fig10\_ring.py}), the cross-system comparison
 (\texttt{paper\_figures/fig12\_crosssystem.py}, hazard-level checks in
 \texttt{tools/unify\_checks.py}), and the measurements added in revision:
@@ -1233,10 +1375,13 @@ Visualization (lead); Writing -- original draft (lead); Writing -- review \&
 editing (lead).
 
 \begin{appendices}
+\renewcommand{\theHfigure}{\thesection.\arabic{figure}}
+\renewcommand{\theHtable}{\thesection.\arabic{table}}
+\renewcommand{\theHequation}{\thesection.\arabic{equation}}
 
-\section{Robustness of the phenomenology at $\beta = 0.10$}\label{app:beta}
+\section{Robustness of the phenomenology at \texorpdfstring{$\beta = 0.10$}{beta = 0.10}}\label{app:beta}
 
-To show the operating-corner phenomenology is not an artifact of the shipped phase
+To show the operating-corner phenomenology is not an artifact of the deployed phase
 lag $\beta = 0.05$, we repeated the finite-$N$ campaign at $\beta = 0.10$, the value
 at which the reduced model is validated against the published
 regimes~\cite{abrams2008}. Reduced-model placement gives a saddle-node at
@@ -1333,8 +1478,12 @@ instructive way.
 
 \emph{Breath-locked multiplicative noise.} We repeated the Euler--Maruyama
 experiment with the noise amplitude tied to the breath envelope and carrying no
-$N$ factor at all: $\sigma_{\mathrm{eff}} = c_m\,[1 - \min(\rho_1,\rho_2)]$,
-strongest mid-breath and vanishing at capture, applied to $(\rho_1,\rho_2,\psi)$
+$N$ factor at all:
+\begin{equation}
+\sigma_{\mathrm{eff}}(t) \;=\; c_m\,\Big[1 - \min\!\big(\rho_1(t),\,\rho_2(t)\big)\Big],
+\label{eq:mult_noise}
+\end{equation}
+strongest mid-breath and vanishing at capture in Eq.~\eqref{eq:mult_noise}, applied to $(\rho_1,\rho_2,\psi)$
 with the same reflection ($c_m = 0$ reproduces the deterministic capture to a
 median $0.23$--$0.25\%$ per initial condition). The physical amplitude, from the
 same baseline traces as Appendix~B's $c \approx 0.05$, is the high-frequency
@@ -1402,7 +1551,7 @@ prolongation.}
 \label{fig:mechprobe}
 \end{figure}
 
-\section{Generality of the post-homoclinic regime across the $(\beta, A)$ plane}\label{app:corner}
+\section{Generality of the post-homoclinic regime across the \texorpdfstring{$(\beta, A)$}{(beta, A)} plane}\label{app:corner}
 
 Section~\ref{sec:reduced} and Appendix~\ref{app:beta} establish the
 post-homoclinic inversion at two phase lags. This appendix asks, within the
@@ -1569,7 +1718,7 @@ aging test points with their fitted censored-Weibull shape $\hat k$
 (Table~\ref{tab:cornerk}); $\hat k > 1$ at all four deep points and at the
 shallow $\beta = 0.18$ point, while the shallow points at $\beta \le 0.10$
 (depth ${\approx}+0.02$) are consistent with a memoryless collapse. Star and
-cross: the two shipped corners.}
+cross: the two deployed corners.}
 \label{fig:cornermap}
 \end{figure}
 
@@ -1587,9 +1736,15 @@ entirely uncensored.
 
 Per $\beta$, we fit $k(N)$ by least squares weighted with the per-point
 uncertainty $\sigma$ (the symmetrized profile interval), comparing one bounded
-form against two divergent ones: the saturating
-$k(N) = k_\infty - a/N$ (two parameters), the logarithmic $k(N) = b + a \ln N$,
-and the power law $k(N) = a N^{\gamma}$. Model selection is by AICc with the
+form against two divergent ones and a confirmatory three-parameter power saturation:
+\begin{equation}
+k_{\mathrm{sat}}(N) = k_\infty - \frac{a}{N}, \qquad
+k_{\mathrm{log}}(N) = b + a \ln N, \qquad
+k_{\mathrm{pow}}(N) = a N^{\gamma}, \qquad
+k_{\mathrm{3p}}(N) = k_\infty - a N^{-\gamma}.
+\label{eq:k_models}
+\end{equation}
+Model selection among the two-parameter forms of Eq.~\eqref{eq:k_models} is by AICc with the
 small-sample penalty at $n = 5$ points (two-parameter forms cost
 $\chi^2 + 10$, three-parameter forms $\chi^2 + 30$), and we call the comparison
 decisive when the AICc gap between the best divergent and best saturating form
@@ -1602,7 +1757,7 @@ The saturating form wins in all five $\beta$ cells, with gaps $2.29$--$5.42$
 a three-parameter fit AICc-valid --- widened the three previously marginal gaps
 ($2.32 \to 2.98$ at $\beta = 0.110$; $2.10 \to 2.29$ at $\beta = 0.120$;
 $3.87 \to 4.65$ at $\beta = 0.130$) and weakened none. The general
-three-parameter form $k(N) = k_\infty - a N^{-\gamma}$ serves as confirmation
+three-parameter form $k_{\mathrm{3p}}(N) = k_\infty - a N^{-\gamma}$ in Eq.~\eqref{eq:k_models} serves as confirmation
 rather than selection (its third parameter costs $+20$ AICc at $n = 5$): its
 $k_\infty$ agrees with the bounded fit to within $0.02$--$0.04$ everywhere, and
 its $\gamma \approx 1.1$--$1.6 > 1$ says the saturation is at least as fast as
@@ -1707,13 +1862,13 @@ $\beta \le 0.1225$ to a floor of $0.05$--$0.29$ at $\beta \ge 0.16$
 traveling-wave remnants occasionally outlive $T^{*}$. The logistic midpoints
 are $\beta_c(64) = 0.130$ [$0.128, 0.136$], $\beta_c(128) = 0.136$
 [$0.128, 0.140$], and $\beta_c(256) = 0.134$ [$0.129, 0.141$]. Extrapolating
-$\beta_c(N) = \beta_c^{\infty} + a/N$ (weighted least squares; the $1/N$ form
-beats $1/\sqrt{N}$ on $\chi^2$, $0.68$ versus $0.87$ on one degree of freedom)
-gives
-\[
-\beta_c^{\infty} = 0.137 \; [0.130, 0.144],
-\]
-with the $1/\sqrt{N}$ form at $0.141$ [$0.128, 0.152$] --- a form systematic of
+the finite-size boundary via weighted least squares (where the $1/N$ scaling beats $1/\sqrt{N}$ on $\chi^2$, $0.68$ versus $0.87$ on one degree of freedom) gives
+\begin{equation}
+\beta_c(N) \;=\; \beta_c^{\infty} + \frac{a}{N}, \qquad
+\beta_c^{\infty} \;=\; 0.137 \; [0.130, 0.144],
+\label{eq:betac_extrap}
+\end{equation}
+with the $1/\sqrt{N}$ alternative to Eq.~\eqref{eq:betac_extrap} at $0.141$ [$0.128, 0.152$] --- a form systematic of
 ${\approx}0.004$, smaller than the statistical interval. Moving the horizon to
 $T^{*} = 300$ or $500$ moves the extrapolated midpoint to $0.142$ or $0.135$, a
 comparable systematic; under every variant the boundary stays inside

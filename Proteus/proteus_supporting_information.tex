@@ -1,0 +1,125 @@
+\documentclass[10pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{authblk}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\familydefault}{\rmdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\emergencystretch=1.5em
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\title{\vspace{-1.5em}\bfseries Supporting Information:\\Structure-first mining of the metagenomic dark proteome finds serine hydrolases but does not extend PET-hydrolase discovery beyond sequence homology}
+\author[1,2,3]{Avery Karlin\thanks{Corresponding author: \texttt{ak5232@columbia.edu}; ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}}}
+\affil[1]{AveryCorp Institute / The Annealing Signet Institute, New York, NY, USA}
+\affil[2]{Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA}
+\affil[3]{Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section*{Supplementary Figure S1: ESMFold Prediction Confidence (pLDDT) Across Cohorts}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{figs/figS1_plddt_bands.pdf}
+\caption{\textbf{ESMFold prediction confidence (pLDDT) does not explain exposed-cleft depletion in the divergent dark tail.} (\textbf{A}) Empirical cumulative distribution functions (ECDFs) of global ESMFold pLDDT across the credible-coverage sub-25\% divergent tail ($n = 2{,}100$, median 92.9\%, mean 91.5\%), the $<20\%$ Smith--Waterman sequence-identity subset ($n = 29$, median 91.4\%, mean 90.4\%), the powered random triad-bearing floor ($n = 209$, median 90.1\%, mean 88.9\%), and near-homolog above-line hits ($n = 96$, median 94.6\%, mean 93.8\%). (\textbf{B}) Violin plots and medians of global pLDDT across cohorts. Divergent-tail models are significantly higher in pLDDT than the random floor (two-sided Mann--Whitney $U$ $p = 1.45\times 10^{-9}$, Kolmogorov--Smirnov $p = 1.37\times 10^{-10}$, Cliff's $\delta = +0.25$). Histogram-matching the global pLDDT distribution of the divergent tail to the random floor ($n = 89$, seed 1729) yields a matched exposed-cleft pass rate of 15.7\%, confirming that depletion below the 50.2\% random floor persists after controlling for prediction confidence.}
+\label{fig:S1}
+\end{figure}
+
+\clearpage
+\section*{Supplementary Table S1: Per-Structure Metrics Across All 35 Crystal Benchmark Controls}
+
+\begin{table}[h!]
+\centering
+\caption{\textbf{Complete per-structure catalytic triad geometry, active-site cleft metrics, size-invariant exposure percentiles, and composite scores across all 35 crystal benchmark controls.} Structures are ranked by composite cleft score ($z$-units). All 10 experimentally verified PET-active hydrolases/cutinases clear the pinned $-1.1587$ boundary (100.0\% sensitivity), all 24 non-PET serine hydrolases across four enzyme families score below $-1.1587$ (100.0\% specificity), and the catalytically inactivated S165A variant (\texttt{6THS}) is rejected at stage \texttt{S4} with zero catalytic triads.}
+\label{tab:S1}
+\renewcommand{\arraystretch}{1.06}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}clllccccccccc@{}}
+\toprule
+\textbf{Rank} & \textbf{ID} & \textbf{PDB} & \textbf{Benchmark Family} & \textbf{Chain} & \textbf{Catalytic Triad} & \textbf{$\text{O}\gamma\text{--N}\varepsilon 2$} & \textbf{Oxy.\ NH} & \textbf{Exposure} & \textbf{Pocket Vol.} & \textbf{Drug.} & \textbf{Composite} & \textbf{Pass} \\
+ &  &  &  &  & \textbf{(Ser / His / Acid)} & \textbf{($\text{\AA}$)} & \textbf{Donors} & \textbf{Pct.} & \textbf{($\text{\AA}^3$)} & \textbf{Score} & \textbf{($z$-units)} & \textbf{($\ge -1.16$)} \\
+\midrule
+1 & \texttt{Cut190} & \texttt{4WFI} & Positive (PETase/Cutinase) & A & S176 / H254 / D222 & 2.70 & 3 & 0.244 & 261.3 & 0.324 & $+0.8685$ & True \\
+2 & \texttt{PHL7} & \texttt{7NEI} & Positive (PETase/Cutinase) & A & S131 / H209 / D177 & 2.86 & 3 & 0.240 & 284.3 & 0.002 & $+0.3863$ & True \\
+3 & \texttt{IsPETase} & \texttt{6EQE} & Positive (PETase/Cutinase) & A & S160 / H237 / D206 & 2.94 & 3 & 0.257 & 231.4 & 0.001 & $+0.0662$ & True \\
+4 & \texttt{TfCut2} & \texttt{4CG1} & Positive (PETase/Cutinase) & A & S130 / H208 / D176 & 2.77 & 3 & 0.221 & 221.7 & 0.006 & $-0.1144$ & True \\
+5 & \texttt{BhrPETase} & \texttt{7EOA} & Positive (PETase/Cutinase) & A & S130 / H207 / D175 & 2.68 & 3 & 0.236 & 278.9 & 0.081 & $-0.2020$ & True \\
+6 & \texttt{LCC\_WT} & \texttt{4EB0} & Positive (PETase/Cutinase) & A & S165 / H242 / D210 & 2.45 & 3 & 0.221 & 254.5 & 0.003 & $-0.3002$ & True \\
+7 & \texttt{Cut190\_Ca} & \texttt{4WFJ} & Positive (PETase/Cutinase) & A & S176 / H254 / D222 & 2.63 & 3 & 0.233 & 421.3 & 0.711 & $-0.4997$ & True \\
+8 & \texttt{Est119} & \texttt{3WYN} & Positive (PETase/Cutinase) & B & S169 / H247 / D215 & 2.62 & 3 & 0.215 & 594.5 & 0.725 & $-0.6437$ & True \\
+9 & \texttt{HiC} & \texttt{4OYY} & Positive (PETase/Cutinase) & L & S105 / H173 / D160 & 3.28 & 3 & 0.146 & 415.4 & 0.434 & $-1.0830$ & True \\
+10 & \texttt{PET46} & \texttt{8B4U} & Positive (PETase/Cutinase) & A & S115 / H238 / D206 & 3.17 & 3 & 0.048 & 503.7 & 0.180 & $-1.1557$ & True \\
+\midrule
+11 & \texttt{POP} & \texttt{1QFS} & Negative: Serine Protease & A & S554 / H680 / D641 & 3.29 & 3 & 0.004 & 276.7 & 0.025 & $-1.2475$ & False \\
+12 & \texttt{hCE1} & \texttt{1YA8} & Negative: Esterase & C & S221 / H468 / E354 & 3.14 & 3 & 0.009 & 261.3 & 0.028 & $-1.2800$ & False \\
+13 & \texttt{AxEst} & \texttt{1G66} & Negative: Esterase & A & S90 / H187 / D175 & 2.68 & 3 & 0.082 & 404.6 & 0.416 & $-1.4509$ & False \\
+14 & \texttt{SgTrypsin} & \texttt{1SGT} & Negative: Serine Protease & A & S195 / H57 / D102 & 3.05 & 3 & 0.027 & 428.5 & 0.284 & $-1.4550$ & False \\
+15 & \texttt{Chymotrypsin} & \texttt{1ACB} & Negative: Serine Protease & E & S195 / H57 / D102 & 2.95 & 3 & 0.041 & 827.6 & 0.108 & $-1.5840$ & False \\
+16 & \texttt{ProteinaseK} & \texttt{2PKC} & Negative: Serine Protease & A & S224 / H69 / D39 & 3.11 & 3 & 0.054 & 391.4 & 0.063 & $-1.6471$ & False \\
+17 & \texttt{hHLE} & \texttt{1PPF} & Negative: Serine Protease & E & S195 / H57 / D102 & 2.48 & 3 & 0.032 & 416.7 & 0.585 & $-1.6548$ & False \\
+18 & \texttt{Ppl} & \texttt{1ETH} & Negative: Lipase & C & S153 / H264 / D177 & 2.53 & 3 & 0.147 & 721.9 & 0.925 & $-1.6925$ & False \\
+19 & \texttt{Est2} & \texttt{1EVQ} & Negative: Esterase & A & S155 / H282 / D252 & 2.70 & 3 & 0.013 & 147.8 & 0.003 & $-1.7040$ & False \\
+20 & \texttt{SubtilisinC} & \texttt{1CSE} & Negative: Serine Protease & E & S221 / H64 / D32 & 2.68 & 3 & 0.051 & 501.0 & 0.236 & $-1.7235$ & False \\
+21 & \texttt{hAChE} & \texttt{4EY4} & Negative: Cholinesterase & A & S203 / H447 / E334 & 2.65 & 3 & 0.004 & 361.5 & 0.472 & $-1.7259$ & False \\
+22 & \texttt{PnbEst} & \texttt{1QE3} & Negative: Esterase & A & S189 / H399 / E310 & 2.81 & 3 & 0.021 & 170.4 & 0.013 & $-1.9635$ & False \\
+23 & \texttt{AnFaeA} & \texttt{1USW} & Negative: Esterase & A & S133 / H247 / D194 & 2.96 & 3 & 0.062 & 550.7 & 0.793 & $-2.1997$ & False \\
+24 & \texttt{mAChE} & \texttt{1J06} & Negative: Cholinesterase & B & S203 / H447 / E334 & 2.40 & 3 & 0.004 & 486.0 & 0.292 & $-2.2711$ & False \\
+25 & \texttt{EeAChE} & \texttt{1C2B} & Negative: Cholinesterase & A & S203 / H447 / E334 & 2.80 & 3 & 0.004 & 456.1 & 0.396 & $-2.3136$ & False \\
+26 & \texttt{bBChE} & \texttt{2BCE} & Negative: Cholinesterase & A & S194 / H435 / D320 & 2.76 & 3 & 0.006 & 126.0 & 0.235 & $-2.4192$ & False \\
+27 & \texttt{CalB} & \texttt{1TCA} & Negative: Lipase & A & S105 / H224 / D187 & 3.12 & 3 & 0.016 & 684.2 & 0.798 & $-2.4442$ & False \\
+28 & \texttt{hBChE} & \texttt{1P0I} & Negative: Cholinesterase & A & S198 / H438 / E325 & 2.79 & 3 & 0.006 & 946.9 & 0.879 & $-2.6500$ & False \\
+29 & \texttt{Bgl} & \texttt{1CVL} & Negative: Lipase & A & S87 / H285 / D263 & 2.70 & 3 & 0.000 & 208.9 & 0.758 & $-2.7236$ & False \\
+30 & \texttt{CRL} & \texttt{1CRL} & Negative: Lipase & A & S209 / H449 / E341 & 2.81 & 3 & 0.006 & 530.5 & 0.946 & $-2.7428$ & False \\
+31 & \texttt{AChE\_Tc} & \texttt{1EA5} & Negative: Cholinesterase & A & S200 / H440 / E327 & 2.96 & 3 & 0.002 & 1028.7 & 0.877 & $-2.7873$ & False \\
+32 & \texttt{Bsal} & \texttt{1AQL} & Negative: Esterase & A & S194 / H435 / D320 & 2.46 & 3 & 0.006 & 950.1 & 0.928 & $-2.8309$ & False \\
+33 & \texttt{Gcl} & \texttt{1THG} & Negative: Lipase & A & S217 / H463 / E354 & 2.71 & 3 & 0.006 & 764.8 & 0.941 & $-3.0980$ & False \\
+34 & \texttt{Pal} & \texttt{1EX9} & Negative: Lipase & A & S82 / H251 / D229 & 3.02 & 3 & 0.004 & 918.3 & 0.993 & $-3.2243$ & False \\
+\midrule
+--- & \texttt{LCC\_ICCG} & \texttt{6THS} & Inactivated Trap (S165A) & A & None (0 triads at \texttt{S4}) & --- & 0 & --- & --- & --- & Rejected & False \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\clearpage
+\section*{Supplementary Table S2: Continuous Distributions and Statistical Tests in the Multi-Descriptor Ablation}
+
+\begin{table}[h!]
+\centering
+\caption{\textbf{Continuous distributions (medians and interquartile ranges) and statistical comparisons across all $N = 439$ structures in the multi-descriptor and receptor-ligand docking ablation.} Cohorts: crystal positives ($n = 10$), crystal negatives ($n = 24$), metagenomic near-homologs ($\ge 50\%$ sequence identity, $n = 23$), powered random triad-bearing floor ($n = 209$; $n = 60$ docked with AutoDock Vina), divergent $20\text{--}25\%$ sequence-identity tail ($n = 151$), and divergent $<20\%$ Smith--Waterman sequence-identity tail ($n = 22$). Rightmost columns report the two-sided Mann--Whitney $U$ $p$-value and Cliff's $\delta$ comparing the $<20\%$ sequence-identity tail against the $n = 209$ powered random floor.}
+\label{tab:S2}
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Continuous Structural Descriptor} & \textbf{Crystal Pos.} & \textbf{Crystal Neg.} & \textbf{Homologs $\ge 50\%$} & \textbf{Random Floor} & \textbf{Divergent $20\text{--}25\%$} & \textbf{Divergent $<20\%$} & \textbf{MWU $p$ ($<20\%$ vs.} \\
+ & \textbf{Median (IQR)} & \textbf{Median (IQR)} & \textbf{Median (IQR)} & \textbf{Median (IQR)} & \textbf{Median (IQR)} & \textbf{Median (IQR)} & \textbf{Floor) / Cliff's $\delta$} \\
+\midrule
+\texttt{D1a}: Composite Cleft Score ($z$-units) & $-0.25$ ($-0.61$ to $+0.02$) & $-2.08$ ($-2.67$ to $-1.65$) & $+0.02$ ($-0.46$ to $+0.70$) & $-1.04$ ($-1.97$ to $+0.29$) & $-1.30$ ($-1.46$ to $-1.05$) & $-2.05$ ($-2.61$ to $-1.60$) & $2.5\times 10^{-5}$ / $-0.55$ \\
+\texttt{D1b}: Size-Invariant Exposure Pct. & $0.227$ ($0.216\text{--}0.239$) & $0.008$ ($0.004\text{--}0.034$) & $0.215$ ($0.181\text{--}0.235$) & $0.092$ ($0.030\text{--}0.277$) & $0.047$ ($0.029\text{--}0.073$) & $0.026$ ($0.017\text{--}0.050$) & $3.1\times 10^{-4}$ / $-0.47$ \\
+\texttt{D2a}: Aromatics within $6.0\text{ \AA}$ of Ser $\text{O}\gamma$ & $1.0$ ($1.0\text{--}1.8$) & $2.0$ ($0.8\text{--}3.0$) & $1.0$ ($1.0\text{--}2.0$) & $0.0$ ($0.0\text{--}1.0$) & $1.0$ ($0.0\text{--}2.0$) & $0.5$ ($0.0\text{--}1.0$) & $0.62$ / $+0.06$ \\
+\texttt{D2b}: Aromatics within $8.5\text{ \AA}$ of Ser $\text{O}\gamma$ & $3.0$ ($2.0\text{--}3.0$) & $3.0$ ($1.0\text{--}4.0$) & $3.0$ ($2.0\text{--}3.0$) & $2.0$ ($1.0\text{--}2.0$) & $3.0$ ($2.0\text{--}4.0$) & $2.0$ ($2.0\text{--}3.0$) & $0.0016$ / $+0.40$ \\
+\texttt{D2c}: Nearest Oxyanion NH Distance ($\text{\AA}$) & $3.10$ ($3.05\text{--}3.23$) & $3.17$ ($3.05\text{--}3.58$) & $3.04$ ($2.98\text{--}3.12$) & $3.39$ ($2.95\text{--}4.42$) & $2.95$ ($2.91\text{--}2.98$) & $2.96$ ($2.90\text{--}2.98$) & $2.7\times 10^{-5}$ / $-0.54$ \\
+\texttt{D3a}: Local $12\text{ \AA}$ Pocket TM-Score & $0.958$ ($0.837\text{--}0.983$) & $0.552$ ($0.442\text{--}0.581$) & $0.916$ ($0.887\text{--}0.938$) & $0.308$ ($0.259\text{--}0.443$) & $0.595$ ($0.552\text{--}0.629$) & $0.596$ ($0.550\text{--}0.607$) & $1.5\times 10^{-8}$ / $+0.73$ \\
+\texttt{D3b}: AutoDock Vina BHET ($\text{kcal/mol}$) & $-5.33$ ($-5.52$ to $-4.87$) & $-4.95$ ($-5.98$ to $-3.64$) & $-5.35$ ($-5.65$ to $-5.23$) & $-5.15$ ($-5.76$ to $-4.62$) & $-5.67$ ($-6.00$ to $-5.26$) & $-5.76$ ($-6.13$ to $-5.43$) & $0.0039$ / $-0.42$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\end{document}

@@ -94,34 +94,36 @@ PYTHONPATH=src python -m proteus.docking \
 
 (S2 needs pre-built reference DBs — set `s2_foldclass_triage.references[].db`.)
 
-## Controls
+## Controls & Expanded 35-Structure Crystal Benchmark
 
-`controls/references.csv` is the locked control set:
+`controls/references.csv` defines the locked **35-crystal-structure benchmark panel** (`controls/MANIFEST.json` stores SHA-256 checksums for all 35 experimental PDB structures):
 
-- **Positives** (anchor the cleft scoring): IsPETase (6EQE), LCC_WT (4EB0); LCC_ICCG
-  (6THS) is the S165A inactivation trap.
-- **Negatives** (share the fold/triad but not PET activity): CalB (1TCA), AChE (1EA5),
-  CRL (1CRL), Est2 (1EVQ).
-- **Recovery** — held-out **divergent positives** that test generalization without
-  re-anchoring: PET46 (8B4U, archaeal), Cut190 (4WFI), TfCut2 (4CG1). GuaPA and MG8
-  remain **unresolved** (no reachable sequence/structure) and need a GCE fold to
-  enter calibration — the three structures above stand in for them.
+- **Core Positive Anchor (`n = 2`) & Expanded PET-Active Positives (`n = 10` total):**
+  - Core anchors: *Ideonella sakaiensis* IsPETase (`6EQE`), leaf-branch compost cutinase LCC_WT (`4EB0`).
+  - Held-out recovery & expanded benchmark positives: *Thermobifida fusca* TfCut2 (`4CG1`), *Saccharomonospora viridis* Cut190 apo (`4WFI`) and $\text{Ca}^{2+}$-bound (`4WFJ`), *Bhr*PETase (`7EOA`), compost metagenome PHL7 / PES-H1 (`7NEI`), *Thermobifida alba* Est119 (`3WYN`), *Humicola insolens* cutinase HiC (`4OYY`), and *Candidatus* Bathyarchaeota archaeal PET46 (`8B4U`).
+- **Catalytic-Triad Inactivation Trap (`n = 1`):** LCC_ICCG S165A (`6THS`; 0 triads at `S4`).
+- **Expanded Non-PET Serine Hydrolase Negatives (`n = 24` across 4 enzyme families, `n = 6` per family):**
+  - *Triacylglycerol Lipases (`n = 6`):* `1TCA`, `1CRL`, `1CVL`, `1EX9`, `1ETH`, `1THG`.
+  - *Carboxylesterases (`n = 6`):* `1EVQ`, `1QE3`, `1AQL`, `1YA8`, `1USW`, `1G66`.
+  - *Cholinesterases (`n = 6`):* `1EA5`, `4EY4`, `1J06`, `1P0I`, `2BCE`, `1C2B`.
+  - *Serine Proteases (`n = 6`):* `1QFS`, `1ACB`, `2PKC`, `1CSE`, `1SGT`, `1PPF`.
 
 ```bash
-python controls/fetch_controls.py     # downloads PDBs -> structures/, writes MANIFEST.json (+sha256)
+python3 controls/fetch_controls.py            # downloads all 35 PDBs -> structures/, writes MANIFEST.json (+sha256)
+PYTHONPATH=src python3 analysis/crystal_benchmark.py   # runs S4+S5, ROC/PR-AUC, 10k bootstrap, 34-fold LOO-CV
+PYTHONPATH=src python3 analysis/multi_descriptor_ablation.py  # runs D1-D3 + AutoDock Vina BHET ablation (N=439)
+python3 analysis/make_figures.py              # generates publication vector PDF/SVG/PNG figures (figs/ & figures/)
+python3 analysis/verify_consistency.py        # verifies 100% agreement between JSON/CSV artifacts and manuscript TeX
 ```
 
 Structure rows are pulled from RCSB with a sha256 manifest. The PET-mimic docking
 ligand is committed at `controls/ligands/bhet.pdbqt` (BHET, prepared with Open Babel).
 
-## Validation
+## Validation & Manuscript Reproducibility
 
-`envlog/validation-run.md` records the first end-to-end run on a known-answer corpus:
-the screen separates PET-hydrolases from non-PET serine hydrolases (8/15 hits, margin
-1.4), a single widened operating point recovers all three held-out divergent positives
-(bacterial + actinomycete + archaeal) at precision 1.0, and BHET docking is shown to be
-confirmatory, not discriminating. It is the face-validity evidence for
-"dereplicate ≠ homology-gate" before pointing the pipeline at a real dark corpus.
+- **Expanded Crystal Benchmark (`data/processed/crystal_benchmark.json`):** At the pinned decision boundary (`-1.1587`), the pipeline recovers `10/10` (`100.0%` sensitivity, Wilson 95% CI `72.2–100.0%`) verified PETases/cutinases and rejects `24/24` (`100.0%` specificity, Wilson 95% CI `86.2–100.0%`) non-PET serine hydrolases, with composite ROC-AUC = `1.000`, PR-AUC = `1.000`, exposure-only ROC-AUC = `0.975`, and 34-fold LOO-CV ROC-AUC = `0.971` (PR-AUC = `0.959`).
+- **Multi-Descriptor & Docking Ablation (`data/processed/multi_descriptor_ablation.json`):** Evaluates cleft exposure (`D1`), Subsite I/II aromatic-clamp & oxyanion-hole geometry (`D2`), and local 12 Å pocket Kabsch TM-score + live AutoDock Vina BHET docking (`D3`) across `N = 439` structures (`168` docked), confirming `0/22` (`0.0%`) pass rates in the `<20%` sequence-identity dark tail across all selective single-feature and conjunction gates.
+- **Manuscript Compilation:** `proteus_manuscript_gigascience.tex` (main manuscript) and `proteus_supporting_information.tex` (Supporting Information: Fig S1, Tables S1–S2).
 
 ## Reproduce the environment (on the M4)
 

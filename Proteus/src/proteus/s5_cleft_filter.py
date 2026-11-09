@@ -86,16 +86,35 @@ def _pocket_center(vert_pqr: str):
     return np.mean(coords, axis=0) if coords else None
 
 
-def run_fpocket(pdb_path: str) -> dict:
+def run_fpocket(pdb_path: str, chain_id: str | None = None) -> dict:
     """Run fpocket on a copy of `pdb_path` in a temp dir; return
-    {pocket_id: {**info_fields, 'center': np.ndarray}}. Empty dict if it produced none."""
+    {pocket_id: {**info_fields, 'center': np.ndarray}}. Empty dict if it produced none.
+    When `chain_id` is given (multi-chain crystal asymmetric unit), extract only the
+    ATOM records belonging to `chain_id` (model 1) so fpocket evaluates the biological
+    catalytic monomer without inter-chain oligomer interface artifacts."""
     if shutil.which("fpocket") is None:
         raise RuntimeError("fpocket not on PATH")
     work = tempfile.mkdtemp(prefix="proteus_fpocket_")
     try:
         base = os.path.basename(pdb_path)
         stem = os.path.splitext(base)[0]
-        shutil.copy(pdb_path, os.path.join(work, base))
+        dst = os.path.join(work, base)
+        if chain_id is None:
+            shutil.copy(pdb_path, dst)
+        else:
+            with open(pdb_path) as fin, open(dst, "w") as fout:
+                in_model = False
+                for line in fin:
+                    if line.startswith("MODEL"):
+                        if in_model:
+                            break
+                        in_model = True
+                        continue
+                    if line.startswith("ENDMDL"):
+                        break
+                    if line.startswith("ATOM") and len(line) > 21 and line[21] == chain_id:
+                        fout.write(line)
+                fout.write("END\n")
         subprocess.run(["fpocket", "-f", base], cwd=work,
                        capture_output=True, text=True)
         out_dir = os.path.join(work, f"{stem}_out")
@@ -118,8 +137,10 @@ def run_fpocket(pdb_path: str) -> dict:
 # --------------------------------------------------------------------------- #
 # Geometry helpers for the discriminators
 # --------------------------------------------------------------------------- #
-def _catalytic_og(protein, ser_res_id: int):
+def _catalytic_og(protein, ser_res_id: int, ser_chain: str | None = None):
     mask = (protein.res_id == ser_res_id) & (protein.atom_name == "OG")
+    if ser_chain is not None:
+        mask = mask & (protein.chain_id == ser_chain)
     if not mask.any():
         return None
     return np.asarray(protein.coord[mask][0], dtype=float)
@@ -195,7 +216,8 @@ def _aromatic_count(protein, og, resnames, shell_min, shell_max) -> int:
 # --------------------------------------------------------------------------- #
 # Per-model cleft analysis
 # --------------------------------------------------------------------------- #
-def analyze_cleft(pdb_path: str, ser_res_id: int, cfg: dict) -> dict:
+def analyze_cleft(pdb_path: str, ser_res_id: int, cfg: dict,
+                  ser_chain: str | None = None) -> dict:
     """Select the catalytic pocket nearest the Ser OG and compute the cleft metrics.
 
     Returns {pocket_id, dist_og_pocket, n_pockets, metrics:{...}, raw_og_sasa, ...}.
@@ -203,7 +225,17 @@ def analyze_cleft(pdb_path: str, ser_res_id: int, cfg: dict) -> dict:
     s5 = cfg["s5_cleft_filter"]
     max_dist = float(s5["catalytic_pocket_max_dist"])
     protein = protein_atoms(load_structure(pdb_path))
-    og = _catalytic_og(protein, ser_res_id)
+    chains = np.unique(protein.chain_id)
+    fpocket_chain = None
+    if len(chains) > 1:
+        if ser_chain is None:
+            mask = (protein.res_id == ser_res_id) & (protein.atom_name == "OG")
+            if mask.any():
+                ser_chain = str(protein.chain_id[mask][0])
+        if ser_chain is not None:
+            protein = protein[protein.chain_id == ser_chain]
+            fpocket_chain = ser_chain
+    og = _catalytic_og(protein, ser_res_id, ser_chain=ser_chain)
     mode = s5.get("peripherality_mode", "percentile")
     result = {"model": os.path.basename(pdb_path), "ser_res_id": ser_res_id,
               "pocket_id": None, "dist_og_pocket": None, "n_pockets": 0,
@@ -213,7 +245,7 @@ def analyze_cleft(pdb_path: str, ser_res_id: int, cfg: dict) -> dict:
         result["error"] = f"no Ser OG at residue {ser_res_id}"
         return result
 
-    pockets = run_fpocket(pdb_path)
+    pockets = run_fpocket(pdb_path, chain_id=fpocket_chain)
     result["n_pockets"] = len(pockets)
 
     best_pid, best_d = None, None

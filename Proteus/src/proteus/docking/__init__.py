@@ -192,9 +192,23 @@ def prepare_receptor_pdbqt(pdb_path: str, out_pdbqt: str, obabel_bin: str = "oba
             f"'{obabel_bin}' not on PATH — install Open Babel (or prep the receptor "
             "PDBQT with Meeko/ADFR) to dock a folded .pdb model")
     os.makedirs(os.path.dirname(os.path.abspath(out_pdbqt)), exist_ok=True)
-    proc = subprocess.run(
-        [obabel_bin, pdb_path, "-O", out_pdbqt, "-xr", "-p", str(ph)],
-        capture_output=True, text=True)
+    norm_pdb = out_pdbqt + ".norm.pdb"
+    try:
+        with open(pdb_path) as fin, open(norm_pdb, "w") as fout:
+            for line in fin:
+                if line.startswith("ATOM") and len(line) >= 54:
+                    aname = line[12:16].strip()
+                    fmt_aname = f" {aname:<3s}" if len(aname) < 4 else f"{aname:4s}"
+                    elem = aname[0] if aname[0].isalpha() else "C"
+                    body = line[16:76].rstrip("\r\n").ljust(60)
+                    line = f"{line[:12]}{fmt_aname}{body}{elem:>2s}\n"
+                fout.write(line)
+        proc = subprocess.run(
+            [obabel_bin, norm_pdb, "-O", out_pdbqt, "-xr", "-p", str(ph)],
+            capture_output=True, text=True)
+    finally:
+        if os.path.exists(norm_pdb):
+            os.remove(norm_pdb)
     if proc.returncode != 0 or not os.path.exists(out_pdbqt):
         raise RuntimeError(f"obabel receptor prep failed (rc={proc.returncode}): "
                            f"{proc.stderr[-400:]}")

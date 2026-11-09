@@ -1,0 +1,36 @@
+rank,id,accession,panel_class,family,description,triad_found,catalytic_chain,catalytic_ser,catalytic_his,catalytic_acid,ser_og_his_ne2_A,his_nd1_acid_A,oxyanion_donors,exposure,exposure_rg_norm,exposure_absolute_A,raw_og_sasa_A2,druggability,depth,volume_A3,aromatics,hydrophobicity,polarity,composite,pass_pinned_threshold,pass_production_threshold
+1,Cut190,4WFI,positive,Positive (PETase/Cutinase),Actinomycete cutinase (apo),True,A,176,254,ASP222,2.703,2.773,3,0.244,0.8991,14.661,2.878,0.324,0.345,261.256,2,44.286,3.0,0.8685,True,True
+2,PHL7,7NEI,positive,Positive (PETase/Cutinase),Compost metagenome PET hydrolase,True,A,131,209,ASP177,2.86,2.769,3,0.24,0.8992,14.602,6.27,0.002,0.477,284.334,1,24.222,5.0,0.3863,True,True
+3,IsPETase,6EQE,positive,Positive (PETase/Cutinase),Mesophilic bacterial PETase,True,A,160,237,ASP206,2.944,2.658,3,0.257,0.9043,14.929,7.298,0.001,0.554,231.377,0,43.667,4.0,0.0662,True,True
+4,TfCut2,4CG1,positive,Positive (PETase/Cutinase),Actinomycete cutinase,True,A,130,208,ASP176,2.774,2.718,3,0.221,0.8693,14.203,4.112,0.006,0.568,221.742,2,35.75,5.0,-0.1144,True,True
+5,BhrPETase,7EOA,positive,Positive (PETase/Cutinase),Thermophilic bacterial PETase,True,A,130,207,ASP175,2.681,2.78,3,0.236,0.8818,14.405,9.354,0.081,0.563,278.888,1,27.6,6.0,-0.202,True,True
+6,LCC_WT,4EB0,positive,Positive (PETase/Cutinase),Thermophilic metagenomic cutinase,True,A,165,242,ASP210,2.446,2.5,3,0.221,0.8649,14.094,3.186,0.003,0.582,254.453,2,27.6,6.0,-0.3002,True,False
+7,Cut190_Ca,4WFJ,positive,Positive (PETase/Cutinase),Actinomycete cutinase (Ca2+-bound),True,A,176,254,ASP222,2.628,2.683,3,0.233,0.8903,14.488,4.728,0.711,0.512,421.291,2,35.833,6.0,-0.4997,True,False
+8,Est119,3WYN,positive,Positive (PETase/Cutinase),Actinomycete cutinase,True,B,169,247,ASP215,2.619,2.803,3,0.215,0.8586,14.036,5.859,0.725,0.48,594.545,3,32.615,8.0,-0.6437,True,False
+9,HiC,4OYY,positive,Positive (PETase/Cutinase),Thermostable fungal cutinase,True,L,105,173,ASP160,3.281,2.883,3,0.146,0.7973,11.79,8.943,0.434,0.538,415.377,5,48.077,7.0,-1.083,True,False
+10,PET46,8B4U,positive,Positive (PETase/Cutinase),Archaeal feruloyl-esterase-like PETase,True,A,115,238,ASP206,3.167,2.717,3,0.048,0.5176,9.319,8.12,0.18,0.484,503.689,7,44.588,5.0,-1.1557,True,False
+11,POP,1QFS,negative,Negative: Serine Protease,Prolyl oligopeptidase (alpha/beta-hydrolase),True,A,554,680,ASP641,3.294,3.072,3,0.004,0.3033,7.746,10.896,0.025,0.462,276.719,4,46.182,7.0,-1.2475,False,False
+12,hCE1,1YA8,negative,Negative: Esterase,Human liver carboxylesterase 1,True,C,221,468,GLU354,3.137,2.757,3,0.009,0.2464,5.504,17.885,0.028,0.493,261.266,5,42.917,4.0,-1.28,False,False
+13,AxEst,1G66,negative,Negative: Esterase,Fungal acetylxylan esterase II,True,A,90,187,ASP175,2.68,2.709,3,0.082,0.6435,9.804,10.69,0.416,0.491,404.613,4,14.364,9.0,-1.4509,False,False
+14,SgTrypsin,1SGT,negative,Negative: Serine Protease,Bacterial PA-clan trypsin,True,A,195,57,ASP102,3.049,2.834,3,0.027,0.509,8.037,16.96,0.284,0.443,428.511,3,12.714,7.0,-1.455,False,False
+15,Chymotrypsin,1ACB,negative,Negative: Serine Protease,Mammalian PA-clan alpha-chymotrypsin,True,E,195,57,ASP102,2.95,2.873,3,0.041,0.5407,8.677,13.876,0.108,0.471,827.622,4,31.417,12.0,-1.584,False,False
+16,ProteinaseK,2PKC,negative,Negative: Serine Protease,Fungal subtilisin-clan proteinase K,True,A,224,69,ASP39,3.114,2.657,3,0.054,0.5519,9.02,10.382,0.063,0.559,391.393,2,16.429,6.0,-1.6471,False,False
+17,hHLE,1PPF,negative,Negative: Serine Protease,Human leukocyte elastase,True,E,195,57,ASP102,2.48,2.56,3,0.032,0.5037,7.892,13.876,0.585,0.473,416.691,5,44.0,3.0,-1.6548,False,False
+18,Ppl,1ETH,negative,Negative: Lipase,Mammalian pancreatic lipase,True,C,153,264,ASP177,2.532,3.311,3,0.147,0.5603,13.995,7.709,0.925,0.537,721.937,4,41.706,7.0,-1.6925,False,False
+19,Est2,1EVQ,negative,Negative: Esterase,Thermophilic bacterial carboxylesterase,True,A,155,282,ASP252,2.696,2.989,3,0.013,0.3677,6.612,12.026,0.003,0.555,147.77,4,48.2,4.0,-1.704,False,False
+20,SubtilisinC,1CSE,negative,Negative: Serine Protease,Bacterial subtilisin Carlsberg,True,E,221,64,ASP32,2.684,2.685,3,0.051,0.5375,8.746,13.054,0.236,0.531,501.021,1,29.438,8.0,-1.7235,False,False
+21,hAChE,4EY4,negative,Negative: Cholinesterase,Human acetylcholinesterase,True,A,203,447,GLU334,2.646,2.728,3,0.004,0.2197,4.931,5.962,0.472,0.502,361.53,9,34.375,8.0,-1.7259,False,False
+22,PnbEst,1QE3,negative,Negative: Esterase,Bacterial p-nitrobenzyl esterase,True,A,189,399,GLU310,2.808,2.686,3,0.021,0.3268,7.048,12.129,0.013,0.56,170.41,5,71.8,1.0,-1.9635,False,False
+23,AnFaeA,1USW,negative,Negative: Esterase,Fungal feruloyl esterase A,True,A,133,247,ASP194,2.955,3.419,3,0.062,0.6089,10.094,10.69,0.793,0.508,550.67,2,25.778,12.0,-2.1997,False,False
+24,mAChE,1J06,negative,Negative: Cholinesterase,Mouse acetylcholinesterase,True,B,203,447,GLU334,2.399,2.71,3,0.004,0.2236,5.005,6.578,0.292,0.563,486.02,9,27.091,14.0,-2.2711,False,False
+25,EeAChE,1C2B,negative,Negative: Cholinesterase,Electric eel acetylcholinesterase,True,A,203,447,GLU334,2.796,2.856,3,0.004,0.2154,4.854,6.681,0.396,0.555,456.096,8,25.381,13.0,-2.3136,False,False
+26,bBChE,2BCE,negative,Negative: Cholinesterase,Bovine butyrylcholinesterase,True,A,194,435,ASP320,2.755,3.081,3,0.006,0.2233,5.026,4.317,0.235,0.589,126.01,5,70.25,2.0,-2.4192,False,False
+27,CalB,1TCA,negative,Negative: Lipase,Fungal lid-bearing lipase,True,A,105,224,ASP187,3.119,2.877,3,0.016,0.3851,6.938,7.092,0.798,0.5,684.163,2,45.789,8.0,-2.4442,False,False
+28,hBChE,1P0I,negative,Negative: Cholinesterase,Human butyrylcholinesterase,True,A,198,438,GLU325,2.791,2.682,3,0.006,0.2287,5.096,7.812,0.879,0.474,946.901,6,35.103,15.0,-2.65,False,False
+29,Bgl,1CVL,negative,Negative: Lipase,Bacterial triacylglycerol lipase,True,A,87,285,ASP263,2.704,2.782,3,0.0,0.2067,3.783,0.822,0.758,0.584,208.924,4,56.2,3.0,-2.7236,False,False
+30,CRL,1CRL,negative,Negative: Lipase,Fungal lid-bearing lipase,True,A,209,449,GLU341,2.81,2.712,3,0.006,0.2255,5.012,8.737,0.946,0.58,530.479,7,46.565,5.0,-2.7428,False,False
+31,AChE_Tc,1EA5,negative,Negative: Cholinesterase,Torpedo acetylcholinesterase,True,A,200,440,GLU327,2.957,2.569,3,0.002,0.2099,4.706,4.625,0.877,0.493,1028.707,9,34.103,16.0,-2.7873,False,False
+32,Bsal,1AQL,negative,Negative: Esterase,Mammalian bile-salt activated esterase,True,A,194,435,ASP320,2.463,2.697,3,0.006,0.2329,5.33,4.317,0.928,0.518,950.109,6,50.8,8.0,-2.8309,False,False
+33,Gcl,1THG,negative,Negative: Lipase,Fungal triacylglycerol lipase,True,A,217,463,GLU354,2.71,2.869,3,0.006,0.2235,4.95,7.915,0.941,0.575,764.775,6,29.968,12.0,-3.098,False,False
+34,Pal,1EX9,negative,Negative: Lipase,Bacterial triacylglycerol lipase,True,A,82,251,ASP229,3.016,3.089,3,0.004,0.2943,5.146,9.456,0.993,0.542,918.268,1,59.333,7.0,-3.2243,False,False
+,LCC_ICCG,6THS,trap,Inactivated Trap (S165A),Catalytic Ser->Ala mutant trap,False,,,,,,,0,,,,,,,,,,,,,

@@ -140,19 +140,24 @@ def detect_triads(arr, cfg: dict) -> list:
 
     triads = []
     for ser in sers:
+        chain_donors = [d for d in donors if d[0] == ser["chain"]]
         for his in hiss:
+            if his["chain"] != ser["chain"]:
+                continue
             d1 = euclidean(ser["OG"], his["NE2"])
             if d1 > d_sh:
                 continue
-            # best (closest) acid carboxylate O to this His ND1
+            # best (closest) acid carboxylate O to this His ND1 on the same chain
             best_acid, best_d2 = None, None
             for acid in acids:
+                if acid["chain"] != ser["chain"]:
+                    continue
                 d2 = min(euclidean(his["ND1"], o) for o in acid["O"])
                 if d2 <= d_ha and (best_d2 is None or d2 < best_d2):
                     best_acid, best_d2 = acid, d2
             if best_acid is None:
                 continue
-            ox = _oxyanion_hole(ser["OG"], his["NE2"], donors, probe_min, probe_max,
+            ox = _oxyanion_hole(ser["OG"], his["NE2"], chain_donors, probe_min, probe_max,
                                 d_ox, min_donors, ser["res_id"])
             triads.append({
                 "ser": {"chain": ser["chain"], "res_id": ser["res_id"]},

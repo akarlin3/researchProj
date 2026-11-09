@@ -128,7 +128,7 @@ def read_structure_controls(path: str = CONTROLS_CSV) -> list:
             row = {k: (v or "").strip() for k, v in row.items() if k is not None}
             if row.get("type") == "structure":
                 rows.append({"id": row["id"], "accession": row["accession"].upper(),
-                             "role": row["role"]})
+                             "role": row["role"], "note": row.get("note", "")})
     return rows
 
 
@@ -141,6 +141,10 @@ def classify(control: dict, positive_ids) -> str:
         return "negative"
     if control["role"] == "recovery":
         return "recovery"  # held-out divergent positive — never enters the anchor
+    if control["role"] == "benchmark_positive":
+        return "benchmark_positive"
+    if control["role"] == "benchmark_negative":
+        return "benchmark_negative"
     return "other"
 
 
@@ -167,11 +171,12 @@ def analyze_controls(cfg: dict, struct_dir: str) -> dict:
     This keeps the normalization comparison clean: only the exposure metric changes
     between modes, never the (mildly non-deterministic) fpocket pocket metrics."""
     positive_ids = list(cfg["s5_cleft_filter"]["positive_controls"])
-    # Recovery controls are HELD OUT of the anchor: they are divergent positives we
-    # test the calibration's generalization against, never fit it to. Excluding them
-    # here keeps the production anchor/operating point byte-identical. They are scored
-    # separately against the finished anchor by recovery_screen().
-    controls = [c for c in read_structure_controls() if c["role"] != "recovery"]
+    # Recovery and expanded benchmark controls are HELD OUT of the core anchor: they are
+    # divergent positives and extended non-PET controls we test the calibration's
+    # generalization against, never fit the core anchor to. Excluding them here keeps
+    # the production anchor/operating point byte-identical.
+    controls = [c for c in read_structure_controls()
+                if c["role"] in ("positive", "reference", "negative")]
 
     per_control, s4_detail = {}, {}
     for c in controls:
@@ -186,8 +191,10 @@ def analyze_controls(cfg: dict, struct_dir: str) -> dict:
         s4_detail[c["accession"]] = s4
         rec["triad_found"] = s4["triad_found"]
         rec["catalytic_ser"] = s4["best"]["ser"]["res_id"] if s4["best"] else None
+        rec["catalytic_chain"] = s4["best"]["ser"]["chain"] if s4["best"] else None
         if s4["triad_found"] and rec["catalytic_ser"] is not None:
-            s5 = analyze_cleft(pdb, rec["catalytic_ser"], cfg)
+            s5 = analyze_cleft(pdb, rec["catalytic_ser"], cfg,
+                               ser_chain=rec["catalytic_chain"])
             rec["s5"] = s5
             rec["pocket_ok"] = s5["pocket_id"] is not None
         else:

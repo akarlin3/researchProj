@@ -23,7 +23,9 @@ have() { command -v "$1" >/dev/null 2>&1; }
 # --- Python dependencies (pure-Python pipeline + test deps) ------------------ #
 log "installing Python dependencies …"
 python3 -m pip install --quiet \
-    numpy pyyaml biotite biopython pytest ruff vina \
+    numpy pyyaml biotite biopython pytest ruff vina scipy matplotlib 2>/dev/null \
+    || python3 -m pip install --quiet --break-system-packages \
+       numpy pyyaml biotite biopython pytest ruff vina scipy matplotlib \
     || log "WARN: some Python deps failed to install"
 
 # --- MMseqs2 + Foldseek (static linux-avx2 binaries) ------------------------- #

@@ -14,6 +14,10 @@ models/
 # keep dir markers even though parents are ignored
 !**/.gitkeep
 !controls/MANIFEST.json
+!data/processed/crystal_benchmark.json
+!data/processed/crystal_benchmark.csv
+!data/processed/multi_descriptor_ablation.json
+!data/processed/multi_descriptor_ablation.csv
 
 # --- envlog: ignore machine-specific JSON snapshots, keep curated reports ---
 envlog/*.json
@@ -35,9 +39,13 @@ env/
 # --- conda/mamba ---
 .conda/
 
-# --- tooling / OS ---
+# --- tooling / OS / LaTeX temp ---
 .pytest_cache/
 .mypy_cache/
 .ipynb_checkpoints/
 .DS_Store
 *.log
+*.aux
+*.bbl
+*.blg
+*.out

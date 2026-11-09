@@ -1,0 +1,2953 @@
+{
+  "panel_counts": {
+    "total_structures": 35,
+    "triad_bearing_structures": 34,
+    "positives": 10,
+    "negatives": 24,
+    "inactivated_traps": 1,
+    "negative_families": {
+      "Lipase": 6,
+      "Esterase": 6,
+      "Cholinesterase": 6,
+      "Serine Protease": 6
+    }
+  },
+  "s4_triad_gate": {
+    "positives_passing": "10/10",
+    "negatives_passing": "24/24",
+    "trap_6THS_passing": false,
+    "wildtype_triad_recovery_rate": 1.0
+  },
+  "separation": {
+    "strictly_separated": true,
+    "min_positive_composite": -1.1557,
+    "lowest_positive_id": "PET46",
+    "max_negative_composite": -1.2475,
+    "highest_negative_id": "POP",
+    "separation_margin": 0.0918,
+    "mwu_composite_u": 240.0,
+    "mwu_composite_p": 3.1409035423130644e-06,
+    "cliffs_delta_composite": 1.0,
+    "mwu_exposure_u": 234.0,
+    "mwu_exposure_p": 8.409957635277255e-06,
+    "cliffs_delta_exposure": 0.95
+  },
+  "pinned_operating_point": {
+    "threshold": -1.1587,
+    "n_positives": 10,
+    "n_negatives": 24,
+    "tp": 10,
+    "fn": 0,
+    "fp": 0,
+    "tn": 24,
+    "sensitivity": 1.0,
+    "sensitivity_ci95": [
+      0.7225,
+      1.0
+    ],
+    "specificity": 1.0,
+    "specificity_ci95": [
+      0.862,
+      1.0
+    ],
+    "fpr": 0.0,
+    "precision": 1.0,
+    "precision_ci95": [
+      0.7225,
+      1.0
+    ],
+    "npv": 1.0,
+    "f1": 1.0,
+    "mcc": 1.0,
+    "positives_above": [
+      "IsPETase",
+      "LCC_WT",
+      "PET46",
+      "Cut190",
+      "TfCut2",
+      "Cut190_Ca",
+      "BhrPETase",
+      "PHL7",
+      "Est119",
+      "HiC"
+    ],
+    "positives_below": [],
+    "negatives_above": []
+  },
+  "production_operating_point": {
+    "threshold": -0.2967,
+    "n_positives": 10,
+    "n_negatives": 24,
+    "tp": 5,
+    "fn": 5,
+    "fp": 0,
+    "tn": 24,
+    "sensitivity": 0.5,
+    "sensitivity_ci95": [
+      0.2366,
+      0.7634
+    ],
+    "specificity": 1.0,
+    "specificity_ci95": [
+      0.862,
+      1.0
+    ],
+    "fpr": 0.0,
+    "precision": 1.0,
+    "precision_ci95": [
+      0.5655,
+      1.0
+    ],
+    "npv": 0.8276,
+    "f1": 0.6667,
+    "mcc": 0.6433,
+    "positives_above": [
+      "IsPETase",
+      "Cut190",
+      "TfCut2",
+      "BhrPETase",
+      "PHL7"
+    ],
+    "positives_below": [
+      "LCC_WT",
+      "PET46",
+      "Cut190_Ca",
+      "Est119",
+      "HiC"
+    ],
+    "negatives_above": []
+  },
+  "auc_metrics": {
+    "composite": {
+      "roc_auc": 1.0,
+      "roc_auc_ci95": [
+        1.0,
+        1.0
+      ],
+      "pr_auc": 1.0,
+      "pr_auc_ci95": [
+        1.0,
+        1.0
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "threshold": 1.8685
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.1,
+          "threshold": 0.8685
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.2,
+          "threshold": 0.3863
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3,
+          "threshold": 0.0662
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.4,
+          "threshold": -0.1144
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5,
+          "threshold": -0.202
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.6,
+          "threshold": -0.3002
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.7,
+          "threshold": -0.4997
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8,
+          "threshold": -0.6437
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9,
+          "threshold": -1.083
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 1.0,
+          "threshold": -1.1557
+        },
+        {
+          "fpr": 0.04167,
+          "tpr": 1.0,
+          "threshold": -1.2475
+        },
+        {
+          "fpr": 0.08333,
+          "tpr": 1.0,
+          "threshold": -1.28
+        },
+        {
+          "fpr": 0.125,
+          "tpr": 1.0,
+          "threshold": -1.4509
+        },
+        {
+          "fpr": 0.16667,
+          "tpr": 1.0,
+          "threshold": -1.455
+        },
+        {
+          "fpr": 0.20833,
+          "tpr": 1.0,
+          "threshold": -1.584
+        },
+        {
+          "fpr": 0.25,
+          "tpr": 1.0,
+          "threshold": -1.6471
+        },
+        {
+          "fpr": 0.29167,
+          "tpr": 1.0,
+          "threshold": -1.6548
+        },
+        {
+          "fpr": 0.33333,
+          "tpr": 1.0,
+          "threshold": -1.6925
+        },
+        {
+          "fpr": 0.375,
+          "tpr": 1.0,
+          "threshold": -1.704
+        },
+        {
+          "fpr": 0.41667,
+          "tpr": 1.0,
+          "threshold": -1.7235
+        },
+        {
+          "fpr": 0.45833,
+          "tpr": 1.0,
+          "threshold": -1.7259
+        },
+        {
+          "fpr": 0.5,
+          "tpr": 1.0,
+          "threshold": -1.9635
+        },
+        {
+          "fpr": 0.54167,
+          "tpr": 1.0,
+          "threshold": -2.1997
+        },
+        {
+          "fpr": 0.58333,
+          "tpr": 1.0,
+          "threshold": -2.2711
+        },
+        {
+          "fpr": 0.625,
+          "tpr": 1.0,
+          "threshold": -2.3136
+        },
+        {
+          "fpr": 0.66667,
+          "tpr": 1.0,
+          "threshold": -2.4192
+        },
+        {
+          "fpr": 0.70833,
+          "tpr": 1.0,
+          "threshold": -2.4442
+        },
+        {
+          "fpr": 0.75,
+          "tpr": 1.0,
+          "threshold": -2.65
+        },
+        {
+          "fpr": 0.79167,
+          "tpr": 1.0,
+          "threshold": -2.7236
+        },
+        {
+          "fpr": 0.83333,
+          "tpr": 1.0,
+          "threshold": -2.7428
+        },
+        {
+          "fpr": 0.875,
+          "tpr": 1.0,
+          "threshold": -2.7873
+        },
+        {
+          "fpr": 0.91667,
+          "tpr": 1.0,
+          "threshold": -2.8309
+        },
+        {
+          "fpr": 0.95833,
+          "tpr": 1.0,
+          "threshold": -3.098
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "threshold": -3.2243
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0,
+          "threshold": 1.8685
+        },
+        {
+          "recall": 0.1,
+          "precision": 1.0,
+          "threshold": 0.8685
+        },
+        {
+          "recall": 0.2,
+          "precision": 1.0,
+          "threshold": 0.3863
+        },
+        {
+          "recall": 0.3,
+          "precision": 1.0,
+          "threshold": 0.0662
+        },
+        {
+          "recall": 0.4,
+          "precision": 1.0,
+          "threshold": -0.1144
+        },
+        {
+          "recall": 0.5,
+          "precision": 1.0,
+          "threshold": -0.202
+        },
+        {
+          "recall": 0.6,
+          "precision": 1.0,
+          "threshold": -0.3002
+        },
+        {
+          "recall": 0.7,
+          "precision": 1.0,
+          "threshold": -0.4997
+        },
+        {
+          "recall": 0.8,
+          "precision": 1.0,
+          "threshold": -0.6437
+        },
+        {
+          "recall": 0.9,
+          "precision": 1.0,
+          "threshold": -1.083
+        },
+        {
+          "recall": 1.0,
+          "precision": 1.0,
+          "threshold": -1.1557
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.90909,
+          "threshold": -1.2475
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.83333,
+          "threshold": -1.28
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.76923,
+          "threshold": -1.4509
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.71429,
+          "threshold": -1.455
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.66667,
+          "threshold": -1.584
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.625,
+          "threshold": -1.6471
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.58824,
+          "threshold": -1.6548
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.55556,
+          "threshold": -1.6925
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.52632,
+          "threshold": -1.704
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5,
+          "threshold": -1.7235
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.47619,
+          "threshold": -1.7259
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.45455,
+          "threshold": -1.9635
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.43478,
+          "threshold": -2.1997
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.41667,
+          "threshold": -2.2711
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4,
+          "threshold": -2.3136
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.38462,
+          "threshold": -2.4192
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.37037,
+          "threshold": -2.4442
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.35714,
+          "threshold": -2.65
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.34483,
+          "threshold": -2.7236
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.33333,
+          "threshold": -2.7428
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.32258,
+          "threshold": -2.7873
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3125,
+          "threshold": -2.8309
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.30303,
+          "threshold": -3.098
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.29412,
+          "threshold": -3.2243
+        }
+      ]
+    },
+    "exposure_percentile": {
+      "roc_auc": 0.975,
+      "roc_auc_ci95": [
+        0.9167,
+        1.0
+      ],
+      "pr_auc": 0.9567,
+      "pr_auc_ci95": [
+        0.8604,
+        1.0
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "threshold": 1.2570000000000001
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.1,
+          "threshold": 0.257
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.2,
+          "threshold": 0.244
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3,
+          "threshold": 0.24
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.4,
+          "threshold": 0.236
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5,
+          "threshold": 0.233
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.6,
+          "threshold": 0.221
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.7,
+          "threshold": 0.221
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8,
+          "threshold": 0.215
+        },
+        {
+          "fpr": 0.04167,
+          "tpr": 0.8,
+          "threshold": 0.147
+        },
+        {
+          "fpr": 0.04167,
+          "tpr": 0.9,
+          "threshold": 0.146
+        },
+        {
+          "fpr": 0.08333,
+          "tpr": 0.9,
+          "threshold": 0.082
+        },
+        {
+          "fpr": 0.125,
+          "tpr": 0.9,
+          "threshold": 0.062
+        },
+        {
+          "fpr": 0.16667,
+          "tpr": 0.9,
+          "threshold": 0.054
+        },
+        {
+          "fpr": 0.20833,
+          "tpr": 0.9,
+          "threshold": 0.051
+        },
+        {
+          "fpr": 0.20833,
+          "tpr": 1.0,
+          "threshold": 0.048
+        },
+        {
+          "fpr": 0.25,
+          "tpr": 1.0,
+          "threshold": 0.041
+        },
+        {
+          "fpr": 0.29167,
+          "tpr": 1.0,
+          "threshold": 0.032
+        },
+        {
+          "fpr": 0.33333,
+          "tpr": 1.0,
+          "threshold": 0.027
+        },
+        {
+          "fpr": 0.375,
+          "tpr": 1.0,
+          "threshold": 0.021
+        },
+        {
+          "fpr": 0.41667,
+          "tpr": 1.0,
+          "threshold": 0.016
+        },
+        {
+          "fpr": 0.45833,
+          "tpr": 1.0,
+          "threshold": 0.013
+        },
+        {
+          "fpr": 0.5,
+          "tpr": 1.0,
+          "threshold": 0.009
+        },
+        {
+          "fpr": 0.54167,
+          "tpr": 1.0,
+          "threshold": 0.006
+        },
+        {
+          "fpr": 0.58333,
+          "tpr": 1.0,
+          "threshold": 0.006
+        },
+        {
+          "fpr": 0.625,
+          "tpr": 1.0,
+          "threshold": 0.006
+        },
+        {
+          "fpr": 0.66667,
+          "tpr": 1.0,
+          "threshold": 0.006
+        },
+        {
+          "fpr": 0.70833,
+          "tpr": 1.0,
+          "threshold": 0.006
+        },
+        {
+          "fpr": 0.75,
+          "tpr": 1.0,
+          "threshold": 0.004
+        },
+        {
+          "fpr": 0.79167,
+          "tpr": 1.0,
+          "threshold": 0.004
+        },
+        {
+          "fpr": 0.83333,
+          "tpr": 1.0,
+          "threshold": 0.004
+        },
+        {
+          "fpr": 0.875,
+          "tpr": 1.0,
+          "threshold": 0.004
+        },
+        {
+          "fpr": 0.91667,
+          "tpr": 1.0,
+          "threshold": 0.004
+        },
+        {
+          "fpr": 0.95833,
+          "tpr": 1.0,
+          "threshold": 0.002
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "threshold": 0.0
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0,
+          "threshold": 1.2570000000000001
+        },
+        {
+          "recall": 0.1,
+          "precision": 1.0,
+          "threshold": 0.257
+        },
+        {
+          "recall": 0.2,
+          "precision": 1.0,
+          "threshold": 0.244
+        },
+        {
+          "recall": 0.3,
+          "precision": 1.0,
+          "threshold": 0.24
+        },
+        {
+          "recall": 0.4,
+          "precision": 1.0,
+          "threshold": 0.236
+        },
+        {
+          "recall": 0.5,
+          "precision": 1.0,
+          "threshold": 0.233
+        },
+        {
+          "recall": 0.6,
+          "precision": 1.0,
+          "threshold": 0.221
+        },
+        {
+          "recall": 0.7,
+          "precision": 1.0,
+          "threshold": 0.221
+        },
+        {
+          "recall": 0.8,
+          "precision": 1.0,
+          "threshold": 0.215
+        },
+        {
+          "recall": 0.8,
+          "precision": 0.88889,
+          "threshold": 0.147
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.9,
+          "threshold": 0.146
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.81818,
+          "threshold": 0.082
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.75,
+          "threshold": 0.062
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.69231,
+          "threshold": 0.054
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.64286,
+          "threshold": 0.051
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.66667,
+          "threshold": 0.048
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.625,
+          "threshold": 0.041
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.58824,
+          "threshold": 0.032
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.55556,
+          "threshold": 0.027
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.52632,
+          "threshold": 0.021
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5,
+          "threshold": 0.016
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.47619,
+          "threshold": 0.013
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.45455,
+          "threshold": 0.009
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.43478,
+          "threshold": 0.006
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.41667,
+          "threshold": 0.006
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4,
+          "threshold": 0.006
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.38462,
+          "threshold": 0.006
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.37037,
+          "threshold": 0.006
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.35714,
+          "threshold": 0.004
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.34483,
+          "threshold": 0.004
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.33333,
+          "threshold": 0.004
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.32258,
+          "threshold": 0.004
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3125,
+          "threshold": 0.004
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.30303,
+          "threshold": 0.002
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.29412,
+          "threshold": 0.0
+        }
+      ]
+    },
+    "exposure_rg_norm": {
+      "roc_auc": 0.975,
+      "roc_auc_ci95": [
+        0.9125,
+        1.0
+      ],
+      "pr_auc": 0.9625,
+      "pr_auc_ci95": [
+        0.8684,
+        1.0
+      ],
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0,
+          "threshold": 1.9043
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.1,
+          "threshold": 0.9043
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.2,
+          "threshold": 0.8992
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3,
+          "threshold": 0.8991
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.4,
+          "threshold": 0.8903
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.5,
+          "threshold": 0.8818
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.6,
+          "threshold": 0.8693
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.7,
+          "threshold": 0.8649
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.8,
+          "threshold": 0.8586
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.9,
+          "threshold": 0.7973
+        },
+        {
+          "fpr": 0.04167,
+          "tpr": 0.9,
+          "threshold": 0.6435
+        },
+        {
+          "fpr": 0.08333,
+          "tpr": 0.9,
+          "threshold": 0.6089
+        },
+        {
+          "fpr": 0.125,
+          "tpr": 0.9,
+          "threshold": 0.5603
+        },
+        {
+          "fpr": 0.16667,
+          "tpr": 0.9,
+          "threshold": 0.5519
+        },
+        {
+          "fpr": 0.20833,
+          "tpr": 0.9,
+          "threshold": 0.5407
+        },
+        {
+          "fpr": 0.25,
+          "tpr": 0.9,
+          "threshold": 0.5375
+        },
+        {
+          "fpr": 0.25,
+          "tpr": 1.0,
+          "threshold": 0.5176
+        },
+        {
+          "fpr": 0.29167,
+          "tpr": 1.0,
+          "threshold": 0.509
+        },
+        {
+          "fpr": 0.33333,
+          "tpr": 1.0,
+          "threshold": 0.5037
+        },
+        {
+          "fpr": 0.375,
+          "tpr": 1.0,
+          "threshold": 0.3851
+        },
+        {
+          "fpr": 0.41667,
+          "tpr": 1.0,
+          "threshold": 0.3677
+        },
+        {
+          "fpr": 0.45833,
+          "tpr": 1.0,
+          "threshold": 0.3268
+        },
+        {
+          "fpr": 0.5,
+          "tpr": 1.0,
+          "threshold": 0.3033
+        },
+        {
+          "fpr": 0.54167,
+          "tpr": 1.0,
+          "threshold": 0.2943
+        },
+        {
+          "fpr": 0.58333,
+          "tpr": 1.0,
+          "threshold": 0.2464
+        },
+        {
+          "fpr": 0.625,
+          "tpr": 1.0,
+          "threshold": 0.2329
+        },
+        {
+          "fpr": 0.66667,
+          "tpr": 1.0,
+          "threshold": 0.2287
+        },
+        {
+          "fpr": 0.70833,
+          "tpr": 1.0,
+          "threshold": 0.2255
+        },
+        {
+          "fpr": 0.75,
+          "tpr": 1.0,
+          "threshold": 0.2236
+        },
+        {
+          "fpr": 0.79167,
+          "tpr": 1.0,
+          "threshold": 0.2235
+        },
+        {
+          "fpr": 0.83333,
+          "tpr": 1.0,
+          "threshold": 0.2233
+        },
+        {
+          "fpr": 0.875,
+          "tpr": 1.0,
+          "threshold": 0.2197
+        },
+        {
+          "fpr": 0.91667,
+          "tpr": 1.0,
+          "threshold": 0.2154
+        },
+        {
+          "fpr": 0.95833,
+          "tpr": 1.0,
+          "threshold": 0.2099
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0,
+          "threshold": 0.2067
+        }
+      ],
+      "pr_curve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0,
+          "threshold": 1.9043
+        },
+        {
+          "recall": 0.1,
+          "precision": 1.0,
+          "threshold": 0.9043
+        },
+        {
+          "recall": 0.2,
+          "precision": 1.0,
+          "threshold": 0.8992
+        },
+        {
+          "recall": 0.3,
+          "precision": 1.0,
+          "threshold": 0.8991
+        },
+        {
+          "recall": 0.4,
+          "precision": 1.0,
+          "threshold": 0.8903
+        },
+        {
+          "recall": 0.5,
+          "precision": 1.0,
+          "threshold": 0.8818
+        },
+        {
+          "recall": 0.6,
+          "precision": 1.0,
+          "threshold": 0.8693
+        },
+        {
+          "recall": 0.7,
+          "precision": 1.0,
+          "threshold": 0.8649
+        },
+        {
+          "recall": 0.8,
+          "precision": 1.0,
+          "threshold": 0.8586
+        },
+        {
+          "recall": 0.9,
+          "precision": 1.0,
+          "threshold": 0.7973
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.9,
+          "threshold": 0.6435
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.81818,
+          "threshold": 0.6089
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.75,
+          "threshold": 0.5603
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.69231,
+          "threshold": 0.5519
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.64286,
+          "threshold": 0.5407
+        },
+        {
+          "recall": 0.9,
+          "precision": 0.6,
+          "threshold": 0.5375
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.625,
+          "threshold": 0.5176
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.58824,
+          "threshold": 0.509
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.55556,
+          "threshold": 0.5037
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.52632,
+          "threshold": 0.3851
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5,
+          "threshold": 0.3677
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.47619,
+          "threshold": 0.3268
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.45455,
+          "threshold": 0.3033
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.43478,
+          "threshold": 0.2943
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.41667,
+          "threshold": 0.2464
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4,
+          "threshold": 0.2329
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.38462,
+          "threshold": 0.2287
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.37037,
+          "threshold": 0.2255
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.35714,
+          "threshold": 0.2236
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.34483,
+          "threshold": 0.2235
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.33333,
+          "threshold": 0.2233
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.32258,
+          "threshold": 0.2197
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.3125,
+          "threshold": 0.2154
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.30303,
+          "threshold": 0.2099
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.29412,
+          "threshold": 0.2067
+        }
+      ]
+    }
+  },
+  "leave_one_out_cv": {
+    "n_folds": 34,
+    "positives_above_all_negatives_full_anchor": "10/10",
+    "positives_above_all_negatives_rate": 1.0,
+    "positives_above_all_negatives_core_anchor": "10/10",
+    "oof_roc_auc": 0.9708,
+    "oof_pr_auc": 0.9588,
+    "folds": [
+      {
+        "held_out_id": "Cut190",
+        "accession": "4WFI",
+        "binary_label": 1,
+        "oof_composite_full_anchor": 0.4006,
+        "train_min_positive": -0.9677,
+        "train_max_negative": -1.1371,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": 0.6269,
+        "core_train_max_negative": -1.6822,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "PHL7",
+        "accession": "7NEI",
+        "binary_label": 1,
+        "oof_composite_full_anchor": 0.2345,
+        "train_min_positive": -0.9867,
+        "train_max_negative": -1.1551,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": 0.2261,
+        "core_train_max_negative": -1.7391,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "IsPETase",
+        "accession": "6EQE",
+        "binary_label": 1,
+        "oof_composite_full_anchor": 0.1801,
+        "train_min_positive": -1.0207,
+        "train_max_negative": -1.1317,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": 0.0803,
+        "core_train_max_negative": -1.6643,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "TfCut2",
+        "accession": "4CG1",
+        "binary_label": 1,
+        "oof_composite_full_anchor": 0.0483,
+        "train_min_positive": -0.9978,
+        "train_max_negative": -1.1205,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -0.1406,
+        "core_train_max_negative": -1.7178,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "BhrPETase",
+        "accession": "7EOA",
+        "binary_label": 1,
+        "oof_composite_full_anchor": 0.0387,
+        "train_min_positive": -0.9999,
+        "train_max_negative": -1.1633,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -0.2399,
+        "core_train_max_negative": -1.7342,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "LCC_WT",
+        "accession": "4EB0",
+        "binary_label": 1,
+        "oof_composite_full_anchor": -0.0329,
+        "train_min_positive": -0.9936,
+        "train_max_negative": -1.154,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -0.6212,
+        "core_train_max_negative": -1.7993,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "Cut190_Ca",
+        "accession": "4WFJ",
+        "binary_label": 1,
+        "oof_composite_full_anchor": -0.3497,
+        "train_min_positive": -1.0558,
+        "train_max_negative": -1.1704,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -0.7759,
+        "core_train_max_negative": -1.7396,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "Est119",
+        "accession": "3WYN",
+        "binary_label": 1,
+        "oof_composite_full_anchor": -0.6938,
+        "train_min_positive": -1.0566,
+        "train_max_negative": -1.1604,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -1.0279,
+        "core_train_max_negative": -1.7163,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "HiC",
+        "accession": "4OYY",
+        "binary_label": 1,
+        "oof_composite_full_anchor": -0.8258,
+        "train_min_positive": -1.1541,
+        "train_max_negative": -1.2916,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -1.3321,
+        "core_train_max_negative": -1.6666,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "PET46",
+        "accession": "8B4U",
+        "binary_label": 1,
+        "oof_composite_full_anchor": -1.4579,
+        "train_min_positive": -0.9531,
+        "train_max_negative": -1.5038,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -1.5396,
+        "core_train_max_negative": -1.6492,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "POP",
+        "accession": "1QFS",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.2847,
+        "train_min_positive": -1.0753,
+        "train_max_negative": -1.2119,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -1.7055,
+        "core_train_max_negative": -1.6661,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "hCE1",
+        "accession": "1YA8",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.2572,
+        "train_min_positive": -1.0757,
+        "train_max_negative": -1.2121,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -1.6667,
+        "core_train_max_negative": -1.7085,
+        "above_all_core_negatives": true
+      },
+      {
+        "held_out_id": "AxEst",
+        "accession": "1G66",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.2778,
+        "train_min_positive": -1.0743,
+        "train_max_negative": -1.2116,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -1.8587,
+        "core_train_max_negative": -1.6493,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "SgTrypsin",
+        "accession": "1SGT",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.4565,
+        "train_min_positive": -1.0742,
+        "train_max_negative": -1.2115,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -1.9815,
+        "core_train_max_negative": -1.6518,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "Chymotrypsin",
+        "accession": "1ACB",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.61,
+        "train_min_positive": -1.0784,
+        "train_max_negative": -1.2131,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.104,
+        "core_train_max_negative": -1.6517,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "ProteinaseK",
+        "accession": "2PKC",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.2116,
+        "train_min_positive": -1.0743,
+        "train_max_negative": -1.256,
+        "above_all_train_negatives": true,
+        "oof_composite_core_anchor": -1.9018,
+        "core_train_max_negative": -1.6509,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "hHLE",
+        "accession": "1PPF",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.5172,
+        "train_min_positive": -1.0746,
+        "train_max_negative": -1.212,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.1774,
+        "core_train_max_negative": -1.6557,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "Ppl",
+        "accession": "1ETH",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.3022,
+        "train_min_positive": -1.0761,
+        "train_max_negative": -1.2121,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.1281,
+        "core_train_max_negative": -1.6681,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "Est2",
+        "accession": "1EVQ",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.4745,
+        "train_min_positive": -1.0777,
+        "train_max_negative": -1.2127,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -1.9975,
+        "core_train_max_negative": -1.6661,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "SubtilisinC",
+        "accession": "1CSE",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.3852,
+        "train_min_positive": -1.0742,
+        "train_max_negative": -1.2115,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.0969,
+        "core_train_max_negative": -1.6506,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "hAChE",
+        "accession": "4EY4",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.4661,
+        "train_min_positive": -1.0745,
+        "train_max_negative": -1.2116,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.1661,
+        "core_train_max_negative": -1.6608,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "PnbEst",
+        "accession": "1QE3",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.7403,
+        "train_min_positive": -1.0779,
+        "train_max_negative": -1.2132,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.2438,
+        "core_train_max_negative": -1.6629,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "AnFaeA",
+        "accession": "1USW",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.8969,
+        "train_min_positive": -1.0748,
+        "train_max_negative": -1.2121,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.7477,
+        "core_train_max_negative": -1.6541,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "mAChE",
+        "accession": "1J06",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.8517,
+        "train_min_positive": -1.0752,
+        "train_max_negative": -1.2126,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.6274,
+        "core_train_max_negative": -1.6596,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "EeAChE",
+        "accession": "1C2B",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -1.8864,
+        "train_min_positive": -1.0749,
+        "train_max_negative": -1.2123,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.706,
+        "core_train_max_negative": -1.6641,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "bBChE",
+        "accession": "2BCE",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.0249,
+        "train_min_positive": -1.0785,
+        "train_max_negative": -1.2132,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -2.7219,
+        "core_train_max_negative": -1.6645,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "CalB",
+        "accession": "1TCA",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.1264,
+        "train_min_positive": -1.0755,
+        "train_max_negative": -1.2119,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.07,
+        "core_train_max_negative": -1.6647,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "hBChE",
+        "accession": "1P0I",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.5619,
+        "train_min_positive": -1.0794,
+        "train_max_negative": -1.2141,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.4517,
+        "core_train_max_negative": -1.6708,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "Bgl",
+        "accession": "1CVL",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.2201,
+        "train_min_positive": -1.0767,
+        "train_max_negative": -1.2125,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.144,
+        "core_train_max_negative": -1.6657,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "CRL",
+        "accession": "1CRL",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.097,
+        "train_min_positive": -1.0743,
+        "train_max_negative": -1.2117,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.2157,
+        "core_train_max_negative": -1.662,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "AChE_Tc",
+        "accession": "1EA5",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.6682,
+        "train_min_positive": -1.0798,
+        "train_max_negative": -1.2145,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.569,
+        "core_train_max_negative": -1.6655,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "Bsal",
+        "accession": "1AQL",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.4827,
+        "train_min_positive": -1.0779,
+        "train_max_negative": -1.2126,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.5208,
+        "core_train_max_negative": -1.6716,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "Gcl",
+        "accession": "1THG",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.5152,
+        "train_min_positive": -1.0774,
+        "train_max_negative": -1.2128,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.6643,
+        "core_train_max_negative": -1.6663,
+        "above_all_core_negatives": false
+      },
+      {
+        "held_out_id": "Pal",
+        "accession": "1EX9",
+        "binary_label": 0,
+        "oof_composite_full_anchor": -2.7212,
+        "train_min_positive": -1.0779,
+        "train_max_negative": -1.2126,
+        "above_all_train_negatives": false,
+        "oof_composite_core_anchor": -3.9246,
+        "core_train_max_negative": -1.668,
+        "above_all_core_negatives": false
+      }
+    ]
+  },
+  "family_summary": [
+    {
+      "family": "Positive (PETase/Cutinase)",
+      "n": 10,
+      "n_triad_pass": 10,
+      "n_above_pinned": 10,
+      "rate_above_pinned": 1.0,
+      "exposure_median": 0.227,
+      "exposure_iqr": [
+        0.2165,
+        0.239
+      ],
+      "exposure_mean_sd": [
+        0.2061,
+        0.0632
+      ],
+      " exposure_min_max": [
+        0.048,
+        0.257
+      ],
+      "druggability_median": 0.1305,
+      "composite_median": -0.2511,
+      "composite_iqr": [
+        -0.6077,
+        0.021
+      ],
+      "composite_mean_sd": [
+        -0.2678,
+        0.6243
+      ],
+      "composite_min_max": [
+        -1.1557,
+        0.8685
+      ],
+      "ser_his_mean_A": 2.81
+    },
+    {
+      "family": "Negative: Lipase",
+      "n": 6,
+      "n_triad_pass": 6,
+      "n_above_pinned": 0,
+      "rate_above_pinned": 0.0,
+      "exposure_median": 0.006,
+      "exposure_iqr": [
+        0.0045,
+        0.0135
+      ],
+      "exposure_mean_sd": [
+        0.0298,
+        0.0576
+      ],
+      " exposure_min_max": [
+        0.0,
+        0.147
+      ],
+      "druggability_median": 0.933,
+      "composite_median": -2.7332,
+      "composite_iqr": [
+        -3.0092,
+        -2.5141
+      ],
+      "composite_mean_sd": [
+        -2.6542,
+        0.5484
+      ],
+      "composite_min_max": [
+        -3.2243,
+        -1.6925
+      ],
+      "ser_his_mean_A": 2.815,
+      "mwu_p_composite_vs_positives": 0.00012487512487512488,
+      "mwu_p_exposure_vs_positives": 0.0014077735960534728,
+      "cliffs_delta_composite": 1.0,
+      "cliffs_delta_exposure": 0.9333
+    },
+    {
+      "family": "Negative: Esterase",
+      "n": 6,
+      "n_triad_pass": 6,
+      "n_above_pinned": 0,
+      "rate_above_pinned": 0.0,
+      "exposure_median": 0.017,
+      "exposure_iqr": [
+        0.01,
+        0.0518
+      ],
+      "exposure_mean_sd": [
+        0.0322,
+        0.0319
+      ],
+      " exposure_min_max": [
+        0.006,
+        0.082
+      ],
+      "druggability_median": 0.222,
+      "composite_median": -1.8337,
+      "composite_iqr": [
+        -2.1406,
+        -1.5142
+      ],
+      "composite_mean_sd": [
+        -1.9048,
+        0.563
+      ],
+      "composite_min_max": [
+        -2.8309,
+        -1.28
+      ],
+      "ser_his_mean_A": 2.79,
+      "mwu_p_composite_vs_positives": 0.00012487512487512488,
+      "mwu_p_exposure_vs_positives": 0.0014179405330389367,
+      "cliffs_delta_composite": 1.0,
+      "cliffs_delta_exposure": 0.9333
+    },
+    {
+      "family": "Negative: Cholinesterase",
+      "n": 6,
+      "n_triad_pass": 6,
+      "n_above_pinned": 0,
+      "rate_above_pinned": 0.0,
+      "exposure_median": 0.004,
+      "exposure_iqr": [
+        0.004,
+        0.0055
+      ],
+      "exposure_mean_sd": [
+        0.0043,
+        0.0015
+      ],
+      " exposure_min_max": [
+        0.002,
+        0.006
+      ],
+      "druggability_median": 0.434,
+      "composite_median": -2.3664,
+      "composite_iqr": [
+        -2.5923,
+        -2.2817
+      ],
+      "composite_mean_sd": [
+        -2.3612,
+        0.3694
+      ],
+      "composite_min_max": [
+        -2.7873,
+        -1.7259
+      ],
+      "ser_his_mean_A": 2.724,
+      "mwu_p_composite_vs_positives": 0.00012487512487512488,
+      "mwu_p_exposure_vs_positives": 0.0006546470155308496,
+      "cliffs_delta_composite": 1.0,
+      "cliffs_delta_exposure": 1.0
+    },
+    {
+      "family": "Negative: Serine Protease",
+      "n": 6,
+      "n_triad_pass": 6,
+      "n_above_pinned": 0,
+      "rate_above_pinned": 0.0,
+      "exposure_median": 0.0365,
+      "exposure_iqr": [
+        0.0283,
+        0.0485
+      ],
+      "exposure_mean_sd": [
+        0.0348,
+        0.0184
+      ],
+      " exposure_min_max": [
+        0.004,
+        0.054
+      ],
+      "druggability_median": 0.172,
+      "composite_median": -1.6156,
+      "composite_iqr": [
+        -1.6529,
+        -1.4872
+      ],
+      "composite_mean_sd": [
+        -1.552,
+        0.1745
+      ],
+      "composite_min_max": [
+        -1.7235,
+        -1.2475
+      ],
+      "ser_his_mean_A": 2.929,
+      "mwu_p_composite_vs_positives": 0.00012487512487512488,
+      "mwu_p_exposure_vs_positives": 0.0014179405330389367,
+      "cliffs_delta_composite": 1.0,
+      "cliffs_delta_exposure": 0.9333
+    }
+  ],
+  "per_structure": [
+    {
+      "id": "IsPETase",
+      "accession": "6EQE",
+      "role": "positive",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Mesophilic bacterial PETase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 160,
+      "catalytic_his": 237,
+      "catalytic_acid": "ASP206",
+      "ser_og_his_ne2_A": 2.944,
+      "his_nd1_acid_A": 2.658,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.257,
+      "exposure_rg_norm": 0.9043,
+      "exposure_absolute_A": 14.929,
+      "raw_og_sasa_A2": 7.298,
+      "druggability": 0.001,
+      "depth": 0.554,
+      "volume_A3": 231.377,
+      "aromatics": 0,
+      "hydrophobicity": 43.667,
+      "polarity": 4.0,
+      "composite": 0.0662,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": true,
+      "rank": 3
+    },
+    {
+      "id": "LCC_WT",
+      "accession": "4EB0",
+      "role": "reference",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Thermophilic metagenomic cutinase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 165,
+      "catalytic_his": 242,
+      "catalytic_acid": "ASP210",
+      "ser_og_his_ne2_A": 2.446,
+      "his_nd1_acid_A": 2.5,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.221,
+      "exposure_rg_norm": 0.8649,
+      "exposure_absolute_A": 14.094,
+      "raw_og_sasa_A2": 3.186,
+      "druggability": 0.003,
+      "depth": 0.582,
+      "volume_A3": 254.453,
+      "aromatics": 2,
+      "hydrophobicity": 27.6,
+      "polarity": 6.0,
+      "composite": -0.3002,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": false,
+      "rank": 6
+    },
+    {
+      "id": "LCC_ICCG",
+      "accession": "6THS",
+      "role": "positive",
+      "panel_class": "trap",
+      "binary_label": -1,
+      "family": "Inactivated Trap (S165A)",
+      "description": "Catalytic Ser->Ala mutant trap",
+      "triad_found": false,
+      "catalytic_chain": null,
+      "catalytic_ser": null,
+      "catalytic_his": null,
+      "catalytic_acid": null,
+      "ser_og_his_ne2_A": null,
+      "his_nd1_acid_A": null,
+      "oxyanion_donors": 0,
+      "pocket_ok": false,
+      "exposure": null,
+      "exposure_rg_norm": null,
+      "exposure_absolute_A": null,
+      "raw_og_sasa_A2": null,
+      "druggability": null,
+      "depth": null,
+      "volume_A3": null,
+      "aromatics": null,
+      "hydrophobicity": null,
+      "polarity": null,
+      "composite": null,
+      "pass_pinned_threshold": null,
+      "pass_production_threshold": null,
+      "rank": null
+    },
+    {
+      "id": "PET46",
+      "accession": "8B4U",
+      "role": "recovery",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Archaeal feruloyl-esterase-like PETase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 115,
+      "catalytic_his": 238,
+      "catalytic_acid": "ASP206",
+      "ser_og_his_ne2_A": 3.167,
+      "his_nd1_acid_A": 2.717,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.048,
+      "exposure_rg_norm": 0.5176,
+      "exposure_absolute_A": 9.319,
+      "raw_og_sasa_A2": 8.12,
+      "druggability": 0.18,
+      "depth": 0.484,
+      "volume_A3": 503.689,
+      "aromatics": 7,
+      "hydrophobicity": 44.588,
+      "polarity": 5.0,
+      "composite": -1.1557,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": false,
+      "rank": 10
+    },
+    {
+      "id": "Cut190",
+      "accession": "4WFI",
+      "role": "recovery",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Actinomycete cutinase (apo)",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 176,
+      "catalytic_his": 254,
+      "catalytic_acid": "ASP222",
+      "ser_og_his_ne2_A": 2.703,
+      "his_nd1_acid_A": 2.773,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.244,
+      "exposure_rg_norm": 0.8991,
+      "exposure_absolute_A": 14.661,
+      "raw_og_sasa_A2": 2.878,
+      "druggability": 0.324,
+      "depth": 0.345,
+      "volume_A3": 261.256,
+      "aromatics": 2,
+      "hydrophobicity": 44.286,
+      "polarity": 3.0,
+      "composite": 0.8685,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": true,
+      "rank": 1
+    },
+    {
+      "id": "TfCut2",
+      "accession": "4CG1",
+      "role": "recovery",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Actinomycete cutinase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 130,
+      "catalytic_his": 208,
+      "catalytic_acid": "ASP176",
+      "ser_og_his_ne2_A": 2.774,
+      "his_nd1_acid_A": 2.718,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.221,
+      "exposure_rg_norm": 0.8693,
+      "exposure_absolute_A": 14.203,
+      "raw_og_sasa_A2": 4.112,
+      "druggability": 0.006,
+      "depth": 0.568,
+      "volume_A3": 221.742,
+      "aromatics": 2,
+      "hydrophobicity": 35.75,
+      "polarity": 5.0,
+      "composite": -0.1144,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": true,
+      "rank": 4
+    },
+    {
+      "id": "Cut190_Ca",
+      "accession": "4WFJ",
+      "role": "benchmark_positive",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Actinomycete cutinase (Ca2+-bound)",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 176,
+      "catalytic_his": 254,
+      "catalytic_acid": "ASP222",
+      "ser_og_his_ne2_A": 2.628,
+      "his_nd1_acid_A": 2.683,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.233,
+      "exposure_rg_norm": 0.8903,
+      "exposure_absolute_A": 14.488,
+      "raw_og_sasa_A2": 4.728,
+      "druggability": 0.711,
+      "depth": 0.512,
+      "volume_A3": 421.291,
+      "aromatics": 2,
+      "hydrophobicity": 35.833,
+      "polarity": 6.0,
+      "composite": -0.4997,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": false,
+      "rank": 7
+    },
+    {
+      "id": "BhrPETase",
+      "accession": "7EOA",
+      "role": "benchmark_positive",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Thermophilic bacterial PETase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 130,
+      "catalytic_his": 207,
+      "catalytic_acid": "ASP175",
+      "ser_og_his_ne2_A": 2.681,
+      "his_nd1_acid_A": 2.78,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.236,
+      "exposure_rg_norm": 0.8818,
+      "exposure_absolute_A": 14.405,
+      "raw_og_sasa_A2": 9.354,
+      "druggability": 0.081,
+      "depth": 0.563,
+      "volume_A3": 278.888,
+      "aromatics": 1,
+      "hydrophobicity": 27.6,
+      "polarity": 6.0,
+      "composite": -0.202,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": true,
+      "rank": 5
+    },
+    {
+      "id": "PHL7",
+      "accession": "7NEI",
+      "role": "benchmark_positive",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Compost metagenome PET hydrolase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 131,
+      "catalytic_his": 209,
+      "catalytic_acid": "ASP177",
+      "ser_og_his_ne2_A": 2.86,
+      "his_nd1_acid_A": 2.769,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.24,
+      "exposure_rg_norm": 0.8992,
+      "exposure_absolute_A": 14.602,
+      "raw_og_sasa_A2": 6.27,
+      "druggability": 0.002,
+      "depth": 0.477,
+      "volume_A3": 284.334,
+      "aromatics": 1,
+      "hydrophobicity": 24.222,
+      "polarity": 5.0,
+      "composite": 0.3863,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": true,
+      "rank": 2
+    },
+    {
+      "id": "Est119",
+      "accession": "3WYN",
+      "role": "benchmark_positive",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Actinomycete cutinase",
+      "triad_found": true,
+      "catalytic_chain": "B",
+      "catalytic_ser": 169,
+      "catalytic_his": 247,
+      "catalytic_acid": "ASP215",
+      "ser_og_his_ne2_A": 2.619,
+      "his_nd1_acid_A": 2.803,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.215,
+      "exposure_rg_norm": 0.8586,
+      "exposure_absolute_A": 14.036,
+      "raw_og_sasa_A2": 5.859,
+      "druggability": 0.725,
+      "depth": 0.48,
+      "volume_A3": 594.545,
+      "aromatics": 3,
+      "hydrophobicity": 32.615,
+      "polarity": 8.0,
+      "composite": -0.6437,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": false,
+      "rank": 8
+    },
+    {
+      "id": "HiC",
+      "accession": "4OYY",
+      "role": "benchmark_positive",
+      "panel_class": "positive",
+      "binary_label": 1,
+      "family": "Positive (PETase/Cutinase)",
+      "description": "Thermostable fungal cutinase",
+      "triad_found": true,
+      "catalytic_chain": "L",
+      "catalytic_ser": 105,
+      "catalytic_his": 173,
+      "catalytic_acid": "ASP160",
+      "ser_og_his_ne2_A": 3.281,
+      "his_nd1_acid_A": 2.883,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.146,
+      "exposure_rg_norm": 0.7973,
+      "exposure_absolute_A": 11.79,
+      "raw_og_sasa_A2": 8.943,
+      "druggability": 0.434,
+      "depth": 0.538,
+      "volume_A3": 415.377,
+      "aromatics": 5,
+      "hydrophobicity": 48.077,
+      "polarity": 7.0,
+      "composite": -1.083,
+      "pass_pinned_threshold": true,
+      "pass_production_threshold": false,
+      "rank": 9
+    },
+    {
+      "id": "CalB",
+      "accession": "1TCA",
+      "role": "negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Lipase",
+      "description": "Fungal lid-bearing lipase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 105,
+      "catalytic_his": 224,
+      "catalytic_acid": "ASP187",
+      "ser_og_his_ne2_A": 3.119,
+      "his_nd1_acid_A": 2.877,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.016,
+      "exposure_rg_norm": 0.3851,
+      "exposure_absolute_A": 6.938,
+      "raw_og_sasa_A2": 7.092,
+      "druggability": 0.798,
+      "depth": 0.5,
+      "volume_A3": 684.163,
+      "aromatics": 2,
+      "hydrophobicity": 45.789,
+      "polarity": 8.0,
+      "composite": -2.4442,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 27
+    },
+    {
+      "id": "AChE_Tc",
+      "accession": "1EA5",
+      "role": "negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Cholinesterase",
+      "description": "Torpedo acetylcholinesterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 200,
+      "catalytic_his": 440,
+      "catalytic_acid": "GLU327",
+      "ser_og_his_ne2_A": 2.957,
+      "his_nd1_acid_A": 2.569,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.002,
+      "exposure_rg_norm": 0.2099,
+      "exposure_absolute_A": 4.706,
+      "raw_og_sasa_A2": 4.625,
+      "druggability": 0.877,
+      "depth": 0.493,
+      "volume_A3": 1028.707,
+      "aromatics": 9,
+      "hydrophobicity": 34.103,
+      "polarity": 16.0,
+      "composite": -2.7873,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 31
+    },
+    {
+      "id": "CRL",
+      "accession": "1CRL",
+      "role": "negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Lipase",
+      "description": "Fungal lid-bearing lipase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 209,
+      "catalytic_his": 449,
+      "catalytic_acid": "GLU341",
+      "ser_og_his_ne2_A": 2.81,
+      "his_nd1_acid_A": 2.712,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.006,
+      "exposure_rg_norm": 0.2255,
+      "exposure_absolute_A": 5.012,
+      "raw_og_sasa_A2": 8.737,
+      "druggability": 0.946,
+      "depth": 0.58,
+      "volume_A3": 530.479,
+      "aromatics": 7,
+      "hydrophobicity": 46.565,
+      "polarity": 5.0,
+      "composite": -2.7428,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 30
+    },
+    {
+      "id": "Est2",
+      "accession": "1EVQ",
+      "role": "negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Esterase",
+      "description": "Thermophilic bacterial carboxylesterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 155,
+      "catalytic_his": 282,
+      "catalytic_acid": "ASP252",
+      "ser_og_his_ne2_A": 2.696,
+      "his_nd1_acid_A": 2.989,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.013,
+      "exposure_rg_norm": 0.3677,
+      "exposure_absolute_A": 6.612,
+      "raw_og_sasa_A2": 12.026,
+      "druggability": 0.003,
+      "depth": 0.555,
+      "volume_A3": 147.77,
+      "aromatics": 4,
+      "hydrophobicity": 48.2,
+      "polarity": 4.0,
+      "composite": -1.704,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 19
+    },
+    {
+      "id": "Bgl",
+      "accession": "1CVL",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Lipase",
+      "description": "Bacterial triacylglycerol lipase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 87,
+      "catalytic_his": 285,
+      "catalytic_acid": "ASP263",
+      "ser_og_his_ne2_A": 2.704,
+      "his_nd1_acid_A": 2.782,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.0,
+      "exposure_rg_norm": 0.2067,
+      "exposure_absolute_A": 3.783,
+      "raw_og_sasa_A2": 0.822,
+      "druggability": 0.758,
+      "depth": 0.584,
+      "volume_A3": 208.924,
+      "aromatics": 4,
+      "hydrophobicity": 56.2,
+      "polarity": 3.0,
+      "composite": -2.7236,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 29
+    },
+    {
+      "id": "Pal",
+      "accession": "1EX9",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Lipase",
+      "description": "Bacterial triacylglycerol lipase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 82,
+      "catalytic_his": 251,
+      "catalytic_acid": "ASP229",
+      "ser_og_his_ne2_A": 3.016,
+      "his_nd1_acid_A": 3.089,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.004,
+      "exposure_rg_norm": 0.2943,
+      "exposure_absolute_A": 5.146,
+      "raw_og_sasa_A2": 9.456,
+      "druggability": 0.993,
+      "depth": 0.542,
+      "volume_A3": 918.268,
+      "aromatics": 1,
+      "hydrophobicity": 59.333,
+      "polarity": 7.0,
+      "composite": -3.2243,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 34
+    },
+    {
+      "id": "Ppl",
+      "accession": "1ETH",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Lipase",
+      "description": "Mammalian pancreatic lipase",
+      "triad_found": true,
+      "catalytic_chain": "C",
+      "catalytic_ser": 153,
+      "catalytic_his": 264,
+      "catalytic_acid": "ASP177",
+      "ser_og_his_ne2_A": 2.532,
+      "his_nd1_acid_A": 3.311,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.147,
+      "exposure_rg_norm": 0.5603,
+      "exposure_absolute_A": 13.995,
+      "raw_og_sasa_A2": 7.709,
+      "druggability": 0.925,
+      "depth": 0.537,
+      "volume_A3": 721.937,
+      "aromatics": 4,
+      "hydrophobicity": 41.706,
+      "polarity": 7.0,
+      "composite": -1.6925,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 18
+    },
+    {
+      "id": "Gcl",
+      "accession": "1THG",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Lipase",
+      "description": "Fungal triacylglycerol lipase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 217,
+      "catalytic_his": 463,
+      "catalytic_acid": "GLU354",
+      "ser_og_his_ne2_A": 2.71,
+      "his_nd1_acid_A": 2.869,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.006,
+      "exposure_rg_norm": 0.2235,
+      "exposure_absolute_A": 4.95,
+      "raw_og_sasa_A2": 7.915,
+      "druggability": 0.941,
+      "depth": 0.575,
+      "volume_A3": 764.775,
+      "aromatics": 6,
+      "hydrophobicity": 29.968,
+      "polarity": 12.0,
+      "composite": -3.098,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 33
+    },
+    {
+      "id": "PnbEst",
+      "accession": "1QE3",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Esterase",
+      "description": "Bacterial p-nitrobenzyl esterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 189,
+      "catalytic_his": 399,
+      "catalytic_acid": "GLU310",
+      "ser_og_his_ne2_A": 2.808,
+      "his_nd1_acid_A": 2.686,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.021,
+      "exposure_rg_norm": 0.3268,
+      "exposure_absolute_A": 7.048,
+      "raw_og_sasa_A2": 12.129,
+      "druggability": 0.013,
+      "depth": 0.56,
+      "volume_A3": 170.41,
+      "aromatics": 5,
+      "hydrophobicity": 71.8,
+      "polarity": 1.0,
+      "composite": -1.9635,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 22
+    },
+    {
+      "id": "Bsal",
+      "accession": "1AQL",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Esterase",
+      "description": "Mammalian bile-salt activated esterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 194,
+      "catalytic_his": 435,
+      "catalytic_acid": "ASP320",
+      "ser_og_his_ne2_A": 2.463,
+      "his_nd1_acid_A": 2.697,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.006,
+      "exposure_rg_norm": 0.2329,
+      "exposure_absolute_A": 5.33,
+      "raw_og_sasa_A2": 4.317,
+      "druggability": 0.928,
+      "depth": 0.518,
+      "volume_A3": 950.109,
+      "aromatics": 6,
+      "hydrophobicity": 50.8,
+      "polarity": 8.0,
+      "composite": -2.8309,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 32
+    },
+    {
+      "id": "hCE1",
+      "accession": "1YA8",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Esterase",
+      "description": "Human liver carboxylesterase 1",
+      "triad_found": true,
+      "catalytic_chain": "C",
+      "catalytic_ser": 221,
+      "catalytic_his": 468,
+      "catalytic_acid": "GLU354",
+      "ser_og_his_ne2_A": 3.137,
+      "his_nd1_acid_A": 2.757,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.009,
+      "exposure_rg_norm": 0.2464,
+      "exposure_absolute_A": 5.504,
+      "raw_og_sasa_A2": 17.885,
+      "druggability": 0.028,
+      "depth": 0.493,
+      "volume_A3": 261.266,
+      "aromatics": 5,
+      "hydrophobicity": 42.917,
+      "polarity": 4.0,
+      "composite": -1.28,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 12
+    },
+    {
+      "id": "AnFaeA",
+      "accession": "1USW",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Esterase",
+      "description": "Fungal feruloyl esterase A",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 133,
+      "catalytic_his": 247,
+      "catalytic_acid": "ASP194",
+      "ser_og_his_ne2_A": 2.955,
+      "his_nd1_acid_A": 3.419,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.062,
+      "exposure_rg_norm": 0.6089,
+      "exposure_absolute_A": 10.094,
+      "raw_og_sasa_A2": 10.69,
+      "druggability": 0.793,
+      "depth": 0.508,
+      "volume_A3": 550.67,
+      "aromatics": 2,
+      "hydrophobicity": 25.778,
+      "polarity": 12.0,
+      "composite": -2.1997,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 23
+    },
+    {
+      "id": "AxEst",
+      "accession": "1G66",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Esterase",
+      "description": "Fungal acetylxylan esterase II",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 90,
+      "catalytic_his": 187,
+      "catalytic_acid": "ASP175",
+      "ser_og_his_ne2_A": 2.68,
+      "his_nd1_acid_A": 2.709,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.082,
+      "exposure_rg_norm": 0.6435,
+      "exposure_absolute_A": 9.804,
+      "raw_og_sasa_A2": 10.69,
+      "druggability": 0.416,
+      "depth": 0.491,
+      "volume_A3": 404.613,
+      "aromatics": 4,
+      "hydrophobicity": 14.364,
+      "polarity": 9.0,
+      "composite": -1.4509,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 13
+    },
+    {
+      "id": "hAChE",
+      "accession": "4EY4",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Cholinesterase",
+      "description": "Human acetylcholinesterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 203,
+      "catalytic_his": 447,
+      "catalytic_acid": "GLU334",
+      "ser_og_his_ne2_A": 2.646,
+      "his_nd1_acid_A": 2.728,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.004,
+      "exposure_rg_norm": 0.2197,
+      "exposure_absolute_A": 4.931,
+      "raw_og_sasa_A2": 5.962,
+      "druggability": 0.472,
+      "depth": 0.502,
+      "volume_A3": 361.53,
+      "aromatics": 9,
+      "hydrophobicity": 34.375,
+      "polarity": 8.0,
+      "composite": -1.7259,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 21
+    },
+    {
+      "id": "mAChE",
+      "accession": "1J06",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Cholinesterase",
+      "description": "Mouse acetylcholinesterase",
+      "triad_found": true,
+      "catalytic_chain": "B",
+      "catalytic_ser": 203,
+      "catalytic_his": 447,
+      "catalytic_acid": "GLU334",
+      "ser_og_his_ne2_A": 2.399,
+      "his_nd1_acid_A": 2.71,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.004,
+      "exposure_rg_norm": 0.2236,
+      "exposure_absolute_A": 5.005,
+      "raw_og_sasa_A2": 6.578,
+      "druggability": 0.292,
+      "depth": 0.563,
+      "volume_A3": 486.02,
+      "aromatics": 9,
+      "hydrophobicity": 27.091,
+      "polarity": 14.0,
+      "composite": -2.2711,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 24
+    },
+    {
+      "id": "hBChE",
+      "accession": "1P0I",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Cholinesterase",
+      "description": "Human butyrylcholinesterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 198,
+      "catalytic_his": 438,
+      "catalytic_acid": "GLU325",
+      "ser_og_his_ne2_A": 2.791,
+      "his_nd1_acid_A": 2.682,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.006,
+      "exposure_rg_norm": 0.2287,
+      "exposure_absolute_A": 5.096,
+      "raw_og_sasa_A2": 7.812,
+      "druggability": 0.879,
+      "depth": 0.474,
+      "volume_A3": 946.901,
+      "aromatics": 6,
+      "hydrophobicity": 35.103,
+      "polarity": 15.0,
+      "composite": -2.65,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 28
+    },
+    {
+      "id": "bBChE",
+      "accession": "2BCE",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Cholinesterase",
+      "description": "Bovine butyrylcholinesterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 194,
+      "catalytic_his": 435,
+      "catalytic_acid": "ASP320",
+      "ser_og_his_ne2_A": 2.755,
+      "his_nd1_acid_A": 3.081,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.006,
+      "exposure_rg_norm": 0.2233,
+      "exposure_absolute_A": 5.026,
+      "raw_og_sasa_A2": 4.317,
+      "druggability": 0.235,
+      "depth": 0.589,
+      "volume_A3": 126.01,
+      "aromatics": 5,
+      "hydrophobicity": 70.25,
+      "polarity": 2.0,
+      "composite": -2.4192,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 26
+    },
+    {
+      "id": "EeAChE",
+      "accession": "1C2B",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Cholinesterase",
+      "description": "Electric eel acetylcholinesterase",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 203,
+      "catalytic_his": 447,
+      "catalytic_acid": "GLU334",
+      "ser_og_his_ne2_A": 2.796,
+      "his_nd1_acid_A": 2.856,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.004,
+      "exposure_rg_norm": 0.2154,
+      "exposure_absolute_A": 4.854,
+      "raw_og_sasa_A2": 6.681,
+      "druggability": 0.396,
+      "depth": 0.555,
+      "volume_A3": 456.096,
+      "aromatics": 8,
+      "hydrophobicity": 25.381,
+      "polarity": 13.0,
+      "composite": -2.3136,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 25
+    },
+    {
+      "id": "POP",
+      "accession": "1QFS",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Serine Protease",
+      "description": "Prolyl oligopeptidase (alpha/beta-hydrolase)",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 554,
+      "catalytic_his": 680,
+      "catalytic_acid": "ASP641",
+      "ser_og_his_ne2_A": 3.294,
+      "his_nd1_acid_A": 3.072,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.004,
+      "exposure_rg_norm": 0.3033,
+      "exposure_absolute_A": 7.746,
+      "raw_og_sasa_A2": 10.896,
+      "druggability": 0.025,
+      "depth": 0.462,
+      "volume_A3": 276.719,
+      "aromatics": 4,
+      "hydrophobicity": 46.182,
+      "polarity": 7.0,
+      "composite": -1.2475,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 11
+    },
+    {
+      "id": "Chymotrypsin",
+      "accession": "1ACB",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Serine Protease",
+      "description": "Mammalian PA-clan alpha-chymotrypsin",
+      "triad_found": true,
+      "catalytic_chain": "E",
+      "catalytic_ser": 195,
+      "catalytic_his": 57,
+      "catalytic_acid": "ASP102",
+      "ser_og_his_ne2_A": 2.95,
+      "his_nd1_acid_A": 2.873,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.041,
+      "exposure_rg_norm": 0.5407,
+      "exposure_absolute_A": 8.677,
+      "raw_og_sasa_A2": 13.876,
+      "druggability": 0.108,
+      "depth": 0.471,
+      "volume_A3": 827.622,
+      "aromatics": 4,
+      "hydrophobicity": 31.417,
+      "polarity": 12.0,
+      "composite": -1.584,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 15
+    },
+    {
+      "id": "ProteinaseK",
+      "accession": "2PKC",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Serine Protease",
+      "description": "Fungal subtilisin-clan proteinase K",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 224,
+      "catalytic_his": 69,
+      "catalytic_acid": "ASP39",
+      "ser_og_his_ne2_A": 3.114,
+      "his_nd1_acid_A": 2.657,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.054,
+      "exposure_rg_norm": 0.5519,
+      "exposure_absolute_A": 9.02,
+      "raw_og_sasa_A2": 10.382,
+      "druggability": 0.063,
+      "depth": 0.559,
+      "volume_A3": 391.393,
+      "aromatics": 2,
+      "hydrophobicity": 16.429,
+      "polarity": 6.0,
+      "composite": -1.6471,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 16
+    },
+    {
+      "id": "SubtilisinC",
+      "accession": "1CSE",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Serine Protease",
+      "description": "Bacterial subtilisin Carlsberg",
+      "triad_found": true,
+      "catalytic_chain": "E",
+      "catalytic_ser": 221,
+      "catalytic_his": 64,
+      "catalytic_acid": "ASP32",
+      "ser_og_his_ne2_A": 2.684,
+      "his_nd1_acid_A": 2.685,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.051,
+      "exposure_rg_norm": 0.5375,
+      "exposure_absolute_A": 8.746,
+      "raw_og_sasa_A2": 13.054,
+      "druggability": 0.236,
+      "depth": 0.531,
+      "volume_A3": 501.021,
+      "aromatics": 1,
+      "hydrophobicity": 29.438,
+      "polarity": 8.0,
+      "composite": -1.7235,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 20
+    },
+    {
+      "id": "SgTrypsin",
+      "accession": "1SGT",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Serine Protease",
+      "description": "Bacterial PA-clan trypsin",
+      "triad_found": true,
+      "catalytic_chain": "A",
+      "catalytic_ser": 195,
+      "catalytic_his": 57,
+      "catalytic_acid": "ASP102",
+      "ser_og_his_ne2_A": 3.049,
+      "his_nd1_acid_A": 2.834,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.027,
+      "exposure_rg_norm": 0.509,
+      "exposure_absolute_A": 8.037,
+      "raw_og_sasa_A2": 16.96,
+      "druggability": 0.284,
+      "depth": 0.443,
+      "volume_A3": 428.511,
+      "aromatics": 3,
+      "hydrophobicity": 12.714,
+      "polarity": 7.0,
+      "composite": -1.455,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 14
+    },
+    {
+      "id": "hHLE",
+      "accession": "1PPF",
+      "role": "benchmark_negative",
+      "panel_class": "negative",
+      "binary_label": 0,
+      "family": "Negative: Serine Protease",
+      "description": "Human leukocyte elastase",
+      "triad_found": true,
+      "catalytic_chain": "E",
+      "catalytic_ser": 195,
+      "catalytic_his": 57,
+      "catalytic_acid": "ASP102",
+      "ser_og_his_ne2_A": 2.48,
+      "his_nd1_acid_A": 2.56,
+      "oxyanion_donors": 3,
+      "pocket_ok": true,
+      "exposure": 0.032,
+      "exposure_rg_norm": 0.5037,
+      "exposure_absolute_A": 7.892,
+      "raw_og_sasa_A2": 13.876,
+      "druggability": 0.585,
+      "depth": 0.473,
+      "volume_A3": 416.691,
+      "aromatics": 5,
+      "hydrophobicity": 44.0,
+      "polarity": 3.0,
+      "composite": -1.6548,
+      "pass_pinned_threshold": false,
+      "pass_production_threshold": false,
+      "rank": 17
+    }
+  ]
+}

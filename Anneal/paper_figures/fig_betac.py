@@ -128,7 +128,7 @@ def main():
     yerr = np.array([[k - paper_ci[b][0] for b, k in zip(betas_k, kv)],
                      [paper_ci[b][1] - k for b, k in zip(betas_k, kv)]])
     ax_d.errorbar(betas_k, kv, yerr=yerr, fmt="o-", ms=4, color=P["purple"],
-                  elinewidth=0.9, lw=1.0, label=r"$k_\infty(\beta)$ (Table app:ring)")
+                  elinewidth=0.9, lw=1.0, label=r"$k_\infty(\beta)$ (Table V)")
     lo, hi = kx["measured_beta_c_inf_ci95"]
     ax_d.axvspan(lo, hi, color=P["orange"], alpha=0.25, lw=0)
     ax_d.axvline(kx["measured_beta_c_inf"], color=P["vermillion"], lw=1.2)

@@ -47,11 +47,13 @@ for row, (beta, N, seed, title) in enumerate(EXAMPLES):
     if row == len(EXAMPLES) - 1:
         ax.set_xlabel("ring index $k$")
 
-fig.suptitle("CP2 (C2): what the $\\rho_{std}<0.04$ criterion kills at N=256 — "
+fig.suptitle("What the $\\rho_{std}<0.04$ criterion kills at N=256 — "
              "97–98% genuine chimera deaths, 2–3% degenerate channel\n"
              "filtered Weibull $k$ unchanged (0.110: 1.220$\\to$1.241; 0.130: 1.466$\\to$1.481, "
              "CIs exclude 1)", fontsize=10)
 fig.tight_layout(rect=[0, 0, 1, 0.95])
 fig.savefig(os.path.join(OUT, "cp2_representative.png"), dpi=150)
 fig.savefig(os.path.join(OUT, "cp2_representative.pdf"))
-print("[fig] cp2_representative.png/.pdf")
+fig.savefig(os.path.join( os.path.dirname(HERE), "paper", "critical_review_figs", "cp2_object.pdf"))
+print("[fig] cp2_representative.png/.pdf and paper/critical_review_figs/cp2_object.pdf")
+

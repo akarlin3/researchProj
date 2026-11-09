@@ -1,6 +1,21 @@
 """The robust b-value extractor handles both the standard DICOM tag and the
 Siemens SequenceName encoding used by TCGA-LIHC."""
-from pydicom.dataset import Dataset
+try:
+    from pydicom.dataset import Dataset
+except ImportError:
+    from types import SimpleNamespace
+
+    class Dataset(dict):
+        """Lightweight DICOM Dataset mock when pydicom is not installed."""
+
+        def add_new(self, tag, vr, value):
+            self[tag] = SimpleNamespace(VR=vr, value=value)
+
+        def __setattr__(self, name, value):
+            super().__setattr__(name, value)
+            if name == "SequenceName":
+                self[(0x0018, 0x0024)] = SimpleNamespace(VR="SH", value=value)
+
 
 from sextant.dicom_io import bvalue
 

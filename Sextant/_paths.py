@@ -14,9 +14,10 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))            # .../Sextant
 _MONO = os.path.dirname(_HERE)                                # monorepo root
 _CORE = os.path.join(_HERE, "sextant-core")                  # sextant package
+_SRC = os.path.join(_CORE, "src")                            # sextant_core src layout
 _FASHION = os.path.join(_MONO, "Fashion")                    # reuse target (read-only)
 
-for p in (_CORE,):
+for p in (_SRC, _CORE):
     if p not in sys.path:
         sys.path.insert(0, p)
 

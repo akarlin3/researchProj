@@ -6,16 +6,19 @@ regime), the optimiser frequently terminates *on* a parameter bound rather than
 at an interior minimum. The fraction of high-SNR voxels whose NLLS D* estimate
 rails to a bound is a property of the optimiser + data, requiring no ground truth
 and no calibration-trust argument — it cannot be "overextended".
-
-All fitting and thresholds are reused read-only from Fashion
-(:mod:`sextant.fashion_reuse`); this module only orchestrates and characterises.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import hashlib
+import multiprocessing as mp
+import os
+from pathlib import Path
+from typing import Any, Sequence
 
 import numpy as np
 
+from sextant_core.fitting import _load_image_or_array
 from .fashion_reuse import load_railing, load_wide
 from .seeding import GLOBAL_SEED, make_rng
 
@@ -36,31 +39,56 @@ def _fit_chunk_worker(args):
     return np.array([fit(b, chunk[i]) for i in range(len(chunk))], dtype=float)
 
 
-def fit_params(fit_signals: np.ndarray, bvals=None, wide: bool = False) -> np.ndarray:
-    """Return per-voxel NLLS (D, D*, f) estimates at the cohort's b-scheme."""
+def fit_params(
+    fit_signals: np.ndarray | Any,
+    bvals: np.ndarray | Sequence[float] | None = None,
+    wide: bool = False,
+    cache_dir: str | Path | None = None,
+) -> np.ndarray:
+    """Return per-voxel NLLS ``(D, D*, f)`` estimates for ``fit_signals`` at ``bvals``.
+
+    Parameters
+    ----------
+    fit_signals : np.ndarray or nibabel.Nifti1Image
+        Array of voxel signal decay curves of shape ``(N_voxels, N_b)`` or
+        ``(N_b,)`` (or a NIfTI image).
+    bvals : np.ndarray or Sequence[float], optional
+        1D array of diffusion b-values (s/mm^2). Defaults to ``TARGET_BVALS``.
+    wide : bool, default=False
+        If ``True``, uses wide parameter bounds instead of tight prior-box bounds.
+    cache_dir : str, Path, or None, default=None
+        Optional cache directory for large batch fits. Defaults to ``None``
+        (no filesystem I/O).
+
+    Returns
+    -------
+    np.ndarray
+        Fitted parameter array of shape ``(N_voxels, 3)`` with columns ``[D, D*, f]``.
+    """
     R = load_railing()
     b = R["TARGET_BVALS"] if bvals is None else np.asarray(bvals, float)
-    fit_signals = np.asarray(fit_signals, float)
-    if len(fit_signals) == 0:
+    sig_arr, _ = _load_image_or_array(fit_signals)
+    if sig_arr.ndim == 1 and sig_arr.size == b.size:
+        sig_arr = sig_arr[None, :]
+    elif sig_arr.ndim > 2:
+        sig_arr = sig_arr.reshape(-1, b.size)
+
+    if len(sig_arr) == 0:
         return np.empty((0, 3), dtype=float)
-    if len(fit_signals) >= 1000:
-        import hashlib
-        import multiprocessing as mp
-        import os
-        from pathlib import Path
-        cache_dir = Path(__file__).resolve().parents[2] / "data" / ".fit_cache"
-        cache_dir.mkdir(parents=True, exist_ok=True)
+    if len(sig_arr) >= 1000 and cache_dir is not None:
+        cpath = Path(cache_dir)
+        cpath.mkdir(parents=True, exist_ok=True)
         n_workers = max(2, min(os.cpu_count() or 2, 4))
         block_size = 5000
         out_blocks = []
-        for start in range(0, len(fit_signals), block_size):
-            blk = fit_signals[start:start + block_size]
+        for start in range(0, len(sig_arr), block_size):
+            blk = sig_arr[start : start + block_size]
             h = hashlib.sha256(
                 np.ascontiguousarray(b).tobytes()
                 + np.ascontiguousarray(blk).tobytes()
                 + (b"wide" if wide else b"tight")
             ).hexdigest()[:20]
-            cfile = cache_dir / f"sim_{h}.npy"
+            cfile = cpath / f"sim_{h}.npy"
             if cfile.exists():
                 out_blocks.append(np.load(cfile))
                 continue
@@ -68,25 +96,24 @@ def fit_params(fit_signals: np.ndarray, bvals=None, wide: bool = False) -> np.nd
                 ctx = mp.get_context("fork")
                 chunks = np.array_split(blk, n_workers * 2)
                 with ctx.Pool(n_workers) as pool:
-                    parts = pool.map(_fit_chunk_worker, [(b, c, wide) for c in chunks if len(c) > 0])
+                    parts = pool.map(
+                        _fit_chunk_worker, [(b, c, wide) for c in chunks if len(c) > 0]
+                    )
                 res_blk = np.vstack(parts)
             except Exception:
                 res_blk = _fit_chunk_worker((b, blk, wide))
             np.save(cfile, res_blk)
             out_blocks.append(res_blk)
         return np.vstack(out_blocks)
-    return _fit_chunk_worker((b, fit_signals, wide))
+    return _fit_chunk_worker((b, sig_arr, wide))
 
 
-def fit_dstar(fit_signals: np.ndarray, bvals=None, wide: bool = False) -> np.ndarray:
-    """Return per-voxel NLLS D* estimates (mm^2/s) at the cohort's b-scheme.
-
-    ``bvals`` defaults to Fashion's 10-pt ``TARGET_BVALS`` (the OSIPI analysis);
-    pass a cohort's native scheme for other data. ``wide=False`` uses Fashion's
-    tight prior-box bounds (the original analysis); ``wide=True`` uses the generous
-    wide bounds (sensitivity check that railing is not merely an artefact of tight
-    bounds). The fit function itself is reused read-only from Fashion.
-    """
+def fit_dstar(
+    fit_signals: np.ndarray | Any,
+    bvals: np.ndarray | Sequence[float] | None = None,
+    wide: bool = False,
+) -> np.ndarray:
+    """Return per-voxel NLLS D* estimates (mm^2/s) at the cohort's b-scheme."""
     return fit_params(fit_signals, bvals=bvals, wide=wide)[:, 1]
 
 
@@ -112,9 +139,9 @@ class RailingResult:
     frac_lower: float
     frac_upper: float
     n_railed: int
-    by_snr: list = field(default_factory=list)   # [{lo,hi,n,frac_railed,frac_lower,frac_upper}]
-    n_analyzed: int = 0          # voxels actually fit (== n_high_snr unless subsampled)
-    subsampled: bool = False     # True if high-SNR set exceeded MAX_HIGH_SNR
+    by_snr: list = field(default_factory=list)
+    n_analyzed: int = 0
+    subsampled: bool = False
 
     def to_dict(self) -> dict:
         return {k: getattr(self, k) for k in self.__dataclass_fields__}
@@ -126,28 +153,40 @@ def _strata(snr_hi, railed, lower, upper, dstar_hi):
         sel = (snr_hi >= lo) & (snr_hi < hi)
         n = int(sel.sum())
         if n == 0:
-            out.append({"lo": lo, "hi": (None if np.isinf(hi) else hi),
-                        "n": 0, "frac_railed": None, "frac_lower": None, "frac_upper": None})
+            out.append(
+                {
+                    "lo": lo,
+                    "hi": (None if np.isinf(hi) else hi),
+                    "n": 0,
+                    "frac_railed": None,
+                    "frac_lower": None,
+                    "frac_upper": None,
+                }
+            )
             continue
         d = dstar_hi[sel]
         m, ml, mu = rail_mask(d, lower, upper)
-        out.append({
-            "lo": lo, "hi": (None if np.isinf(hi) else hi), "n": n,
-            "frac_railed": float(np.mean(m)),
-            "frac_lower": float(np.mean(ml)), "frac_upper": float(np.mean(mu)),
-        })
+        out.append(
+            {
+                "lo": lo,
+                "hi": (None if np.isinf(hi) else hi),
+                "n": n,
+                "frac_railed": float(np.mean(m)),
+                "frac_lower": float(np.mean(ml)),
+                "frac_upper": float(np.mean(mu)),
+            }
+        )
     return out
 
 
-def analyze_cohort(cohort, *, bounds: str = "tight",
-                   max_high_snr: int | None = MAX_HIGH_SNR,
-                   seed: int = GLOBAL_SEED) -> RailingResult:
-    """Compute the railing diagnostic for one cohort (see :class:`RailingResult`).
-
-    If the high-SNR set exceeds ``max_high_snr``, a seeded random subsample of that
-    size is analysed (recorded via ``subsampled`` / ``n_analyzed``); ``n_high_snr``
-    always reports the true high-SNR count.
-    """
+def analyze_cohort(
+    cohort,
+    *,
+    bounds: str = "tight",
+    max_high_snr: int | None = MAX_HIGH_SNR,
+    seed: int = GLOBAL_SEED,
+) -> RailingResult:
+    """Compute the railing diagnostic for one cohort (see :class:`RailingResult`)."""
     R = load_railing()
     snr_floor = float(R["SNR_FLOOR"])
     snrs = np.asarray(cohort.snrs, float)
@@ -160,7 +199,6 @@ def analyze_cohort(cohort, *, bounds: str = "tight",
         subsampled = True
 
     wide = bounds == "wide"
-    # Fit only the (possibly subsampled) high-SNR voxels; the rest are never used.
     signals_hi = cohort.fit_signals[roi_idx]
     params_hi = fit_params(signals_hi, bvals=cohort.bvals, wide=wide)
     d_hi = params_hi[:, 0]
@@ -170,22 +208,33 @@ def analyze_cohort(cohort, *, bounds: str = "tight",
 
     if wide:
         W = load_wide()
-        lower = float(W["WIDE_LOW"][1] + W["_RAIL_TOL"] * (W["WIDE_HIGH"][1] - W["WIDE_LOW"][1]))
-        upper = float(W["WIDE_HIGH"][1] - W["_RAIL_TOL"] * (W["WIDE_HIGH"][1] - W["WIDE_LOW"][1]))
+        lower = float(
+            W["WIDE_LOW"][1] + W["_RAIL_TOL"] * (W["WIDE_HIGH"][1] - W["WIDE_LOW"][1])
+        )
+        upper = float(
+            W["WIDE_HIGH"][1] - W["_RAIL_TOL"] * (W["WIDE_HIGH"][1] - W["WIDE_LOW"][1])
+        )
     else:
         lower = float(R["DSTAR_LOWER_RAIL"])
         upper = float(R["DSTAR_UPPER_RAIL"])
 
     m, ml, mu = rail_mask(dstar_hi, lower, upper)
     res = RailingResult(
-        cohort=cohort.name, n_voxels=int(cohort.n_voxels), n_high_snr=n_total,
-        snr_floor=snr_floor, bounds=bounds, lower_rail=lower, upper_rail=upper,
-        frac_railed=float(np.mean(m)), frac_lower=float(np.mean(ml)),
-        frac_upper=float(np.mean(mu)), n_railed=int(np.sum(m)),
+        cohort=cohort.name,
+        n_voxels=int(cohort.n_voxels),
+        n_high_snr=n_total,
+        snr_floor=snr_floor,
+        bounds=bounds,
+        lower_rail=lower,
+        upper_rail=upper,
+        frac_railed=float(np.mean(m)),
+        frac_lower=float(np.mean(ml)),
+        frac_upper=float(np.mean(mu)),
+        n_railed=int(np.sum(m)),
         by_snr=_strata(snr_hi, m, lower, upper, dstar_hi),
-        n_analyzed=int(roi_idx.size), subsampled=subsampled,
+        n_analyzed=int(roi_idx.size),
+        subsampled=subsampled,
     )
-    # Per-voxel arrays for downstream bootstrap and summaries (not serialised by to_dict()).
     res.railed_hi = m
     res.lower_hi = ml
     res.upper_hi = mu

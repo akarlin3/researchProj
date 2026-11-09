@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: "sextant-core: Quantitative IVIM-DWI Segmented Fitting, Boundary-Railing Diagnostics, and Synthetic Phantom Benchmarking"
+message: "If you use sextant-core in your research, please cite the software package and the associated manuscripts below."
+type: software
+authors:
+  - family-names: "Karlin"
+    given-names: "Avery"
+repository-code: "https://github.com/akarlin3/sextant-core"
+license: MIT
+version: 0.1.0
+date-released: 2026-11-08
+keywords:
+  - IVIM
+  - diffusion MRI
+  - quantitative imaging
+  - medical physics
+  - OSIPI
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Karlin"
+      given-names: "Avery"
+  title: "[Insert Full Title of Your NMR in Biomedicine IVIM Manuscript]"
+  journal: "NMR in Biomedicine"
+  year: 2026
+references:
+  - type: article
+    authors:
+      - family-names: "Karlin"
+        given-names: "Avery"
+    title: "[Insert Full Title of Your Magnetic Resonance in Medicine (MRM) Manuscript]"
+    journal: "Magnetic Resonance in Medicine"
+    year: 2026

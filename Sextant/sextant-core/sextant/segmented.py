@@ -3,89 +3,67 @@ sextant-core/sextant/segmented.py
 
 Two-step segmented IVIM fitting and contextual (D, f) summary statistics
 for the NMR in Biomedicine revision (Reviewer 1 Major 1; Reviewer 2 Specific 1).
+Decoupled from local filesystem paths; accepts standard NumPy arrays (bvals, signal)
+and optional NIfTI images.
 """
 
 from __future__ import annotations
+
+import hashlib
+import multiprocessing as mp
+import os
+from pathlib import Path
+from typing import Any, Dict, Sequence, Tuple
+
 import numpy as np
-from scipy.optimize import least_squares
-from typing import Dict, Any, Tuple
+
+from sextant_core.fitting import (
+    _bounded_lm_1d,
+    _load_image_or_array,
+    classify_railing as _core_classify_railing,
+    fit_segmented_voxel as _core_fit_segmented_voxel,
+)
 
 
 def fit_segmented_voxel(
-    bvals: np.ndarray,
-    signal: np.ndarray,
+    bvals: np.ndarray | Sequence[float],
+    signal: np.ndarray | Sequence[float],
     b_thresh: float = 200.0,
     bounds_D: Tuple[float, float] = (1e-4, 5e-3),
     bounds_f: Tuple[float, float] = (0.0, 0.7),
     bounds_Dstar: Tuple[float, float] = (3e-3, 0.05),
 ) -> Tuple[float, float, float]:
+    """Standard two-step segmented IVIM fit on a single voxel.
+
+    Parameters
+    ----------
+    bvals : np.ndarray or Sequence[float]
+        1D array of diffusion b-values (s/mm^2) with shape ``(N_b,)``.
+    signal : np.ndarray or Sequence[float]
+        1D array of measured DWI signal intensities with shape ``(N_b,)``.
+    b_thresh : float, default=200.0
+        Threshold b-value (s/mm^2) separating high-b tissue diffusion from
+        low-b microvascular pseudo-diffusion.
+    bounds_D : tuple of (float, float), default=(1e-4, 5e-3)
+        Optimization bounds for tissue diffusivity D (mm^2/s).
+    bounds_f : tuple of (float, float), default=(0.0, 0.7)
+        Optimization bounds for perfusion fraction f (dimensionless).
+    bounds_Dstar : tuple of (float, float), default=(3e-3, 0.05)
+        Optimization bounds for pseudo-diffusion coefficient D* (mm^2/s).
+
+    Returns
+    -------
+    tuple of (float, float, float)
+        Fitted ``(D_hat, Dstar_hat, f_hat)``.
     """
-    Standard two-step segmented IVIM fit on a single voxel.
-
-    Step 1: Fit mono-exponential decay S(b) = S_int * exp(-b * D) for b >= b_thresh
-            via clipped log-linear least squares; compute f = 1 - S_int / S(b_min).
-    Step 2: Fix D and f, and fit D* via bounded NLLS (trust-region reflective)
-            over all b-values.
-
-    Returns:
-        (D_hat, Dstar_hat, f_hat)
-    """
-    bvals = np.asarray(bvals, dtype=np.float64)
-    signal = np.asarray(signal, dtype=np.float64)
-
-    # Normalise by lowest available b-value (b=0 for OSIPI & LIHC-4b; b=50 for LIHC-3b)
-    min_idx = int(np.argmin(bvals))
-    s0 = max(float(signal[min_idx]), 1e-12)
-    y = np.clip(signal / s0, 1e-9, None)
-
-    # --- Step 1: High-b mono-exponential fit for D and f ---
-    high_mask = bvals >= b_thresh
-    if np.sum(high_mask) < 2:
-        # Fallback if a protocol has fewer than 2 points >= b_thresh
-        sorted_idx = np.argsort(bvals)
-        high_mask = np.zeros_like(bvals, dtype=bool)
-        high_mask[sorted_idx[-2:]] = True
-
-    b_high = bvals[high_mask]
-    log_y_high = np.log(y[high_mask])
-
-    # Linear regression: log(y) = log_S_int - b * D
-    A = np.vstack([np.ones_like(b_high), -b_high]).T
-    coeffs, _, _, _ = np.linalg.lstsq(A, log_y_high, rcond=None)
-    log_s_int, d_raw = float(coeffs[0]), float(coeffs[1])
-
-    d_hat = float(np.clip(d_raw, bounds_D[0], bounds_D[1]))
-    s_int = np.exp(log_s_int)
-    f_raw = 1.0 - s_int
-    f_hat = float(np.clip(f_raw, bounds_f[0], bounds_f[1]))
-
-    # --- Step 2: 1D bounded NLLS fit for D* holding (d_hat, f_hat) fixed ---
-    dstar_lo, dstar_hi = bounds_Dstar
-    # Enforce physiological separation D* >= D
-    effective_lo = max(dstar_lo, d_hat)
-    if effective_lo >= dstar_hi:
-        return d_hat, dstar_hi, f_hat
-
-    dstar_init = float(np.clip(0.015, effective_lo + 1e-5, dstar_hi - 1e-5))
-    tail = (1.0 - f_hat) * np.exp(-bvals * d_hat)
-
-    def residuals(p: np.ndarray) -> np.ndarray:
-        dstar = p[0]
-        pred = tail + f_hat * np.exp(-bvals * dstar)
-        return pred - y
-
-    res = least_squares(
-        residuals,
-        x0=np.array([dstar_init], dtype=np.float64),
-        bounds=([effective_lo], [dstar_hi]),
-        method="trf",
-        ftol=1e-8,
-        xtol=1e-8,
-        gtol=1e-8,
-        max_nfev=200,
+    return _core_fit_segmented_voxel(
+        bvals=bvals,
+        signal=signal,
+        b_thresh=b_thresh,
+        bounds_D=bounds_D,
+        bounds_f=bounds_f,
+        bounds_D_star=bounds_Dstar,
     )
-    dstar_hat = float(res.x[0])
-    return d_hat, dstar_hat, f_hat
 
 
 def _seg_chunk_worker(args):
@@ -107,36 +85,61 @@ def _seg_chunk_worker(args):
 
 
 def fit_segmented_cohort(
-    bvals: np.ndarray,
-    signals: np.ndarray,
+    bvals: np.ndarray | Sequence[float],
+    signals: np.ndarray | Any,
     b_thresh: float = 200.0,
     bounds_D: Tuple[float, float] = (1e-4, 5e-3),
     bounds_f: Tuple[float, float] = (0.0, 0.7),
     bounds_Dstar: Tuple[float, float] = (3e-3, 0.05),
+    cache_dir: str | Path | None = None,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Fit an array or NIfTI volume of voxel signals using two-step segmented IVIM.
+
+    Parameters
+    ----------
+    bvals : np.ndarray or Sequence[float]
+        1D array of diffusion b-values (s/mm^2) with shape ``(N_b,)``.
+    signals : np.ndarray or nibabel.Nifti1Image
+        Array of voxel signals with shape ``(N_voxels, N_b)`` or spatial volume
+        ``(..., N_b)`` (or NIfTI image).
+    b_thresh : float, default=200.0
+        Threshold b-value (s/mm^2) for the Step 1 mono-exponential tissue fit.
+    bounds_D : tuple of (float, float), default=(1e-4, 5e-3)
+        Bounds on tissue diffusivity D (mm^2/s).
+    bounds_f : tuple of (float, float), default=(0.0, 0.7)
+        Bounds on perfusion fraction f (dimensionless).
+    bounds_Dstar : tuple of (float, float), default=(3e-3, 0.05)
+        Bounds on pseudo-diffusion coefficient D* (mm^2/s).
+    cache_dir : str, Path, or None, default=None
+        Optional directory for caching large batch fits. By default ``None``
+        (no filesystem I/O).
+
+    Returns
+    -------
+    tuple of (np.ndarray, np.ndarray, np.ndarray)
+        Tuple of ``(D_arr, Dstar_arr, f_arr)`` matching ``signals.shape[:-1]``.
     """
-    Fits an array of voxel signals (N_voxels, N_bvals) using two-step segmented IVIM.
-    """
-    n_vox = signals.shape[0]
-    if n_vox >= 1000:
-        import hashlib
-        import multiprocessing as mp
-        import os
-        from pathlib import Path
-        cache_dir = Path(__file__).resolve().parents[2] / "data" / ".fit_cache"
-        cache_dir.mkdir(parents=True, exist_ok=True)
+    bvals_arr = np.asarray(bvals, dtype=np.float64)
+    sig_arr, _ = _load_image_or_array(signals)
+    orig_shape = sig_arr.shape[:-1]
+    flat_signals = sig_arr.reshape(-1, bvals_arr.size)
+    n_vox = flat_signals.shape[0]
+
+    if n_vox >= 1000 and cache_dir is not None:
+        cpath = Path(cache_dir)
+        cpath.mkdir(parents=True, exist_ok=True)
         n_workers = max(2, min(os.cpu_count() or 2, 4))
         block_size = 5000
         d_blocks, ds_blocks, f_blocks = [], [], []
         cfg_bytes = f"{b_thresh}_{bounds_D}_{bounds_f}_{bounds_Dstar}".encode()
         for start in range(0, n_vox, block_size):
-            blk = signals[start:start + block_size]
+            blk = flat_signals[start : start + block_size]
             h = hashlib.sha256(
-                np.ascontiguousarray(bvals).tobytes()
+                np.ascontiguousarray(bvals_arr).tobytes()
                 + np.ascontiguousarray(blk).tobytes()
                 + cfg_bytes
             ).hexdigest()[:20]
-            cfile = cache_dir / f"seg_{h}.npy"
+            cfile = cpath / f"seg_{h}.npy"
             if cfile.exists():
                 arr = np.load(cfile)
                 d_blocks.append(arr[:, 0])
@@ -149,19 +152,32 @@ def fit_segmented_cohort(
                 with ctx.Pool(n_workers) as pool:
                     parts = pool.map(
                         _seg_chunk_worker,
-                        [(bvals, c, b_thresh, bounds_D, bounds_f, bounds_Dstar) for c in chunks if len(c) > 0],
+                        [
+                            (bvals_arr, c, b_thresh, bounds_D, bounds_f, bounds_Dstar)
+                            for c in chunks
+                            if len(c) > 0
+                        ],
                     )
                 d_b = np.concatenate([p[0] for p in parts])
                 ds_b = np.concatenate([p[1] for p in parts])
                 f_b = np.concatenate([p[2] for p in parts])
             except Exception:
-                d_b, ds_b, f_b = _seg_chunk_worker((bvals, blk, b_thresh, bounds_D, bounds_f, bounds_Dstar))
+                d_b, ds_b, f_b = _seg_chunk_worker(
+                    (bvals_arr, blk, b_thresh, bounds_D, bounds_f, bounds_Dstar)
+                )
             np.save(cfile, np.column_stack([d_b, ds_b, f_b]))
             d_blocks.append(d_b)
             ds_blocks.append(ds_b)
             f_blocks.append(f_b)
-        return np.concatenate(d_blocks), np.concatenate(ds_blocks), np.concatenate(f_blocks)
-    return _seg_chunk_worker((bvals, signals, b_thresh, bounds_D, bounds_f, bounds_Dstar))
+        d_out = np.concatenate(d_blocks).reshape(orig_shape)
+        ds_out = np.concatenate(ds_blocks).reshape(orig_shape)
+        f_out = np.concatenate(f_blocks).reshape(orig_shape)
+        return d_out, ds_out, f_out
+
+    d_out, ds_out, f_out = _seg_chunk_worker(
+        (bvals_arr, flat_signals, b_thresh, bounds_D, bounds_f, bounds_Dstar)
+    )
+    return d_out.reshape(orig_shape), ds_out.reshape(orig_shape), f_out.reshape(orig_shape)
 
 
 def classify_railing(
@@ -169,19 +185,12 @@ def classify_railing(
     bounds_Dstar: Tuple[float, float] = (3e-3, 0.05),
     rel_tol: float = 1e-2,
 ) -> Dict[str, np.ndarray]:
-    """
-    Flags lower-bound and upper-bound railed voxels within tolerance eps.
-    """
-    lo, hi = bounds_Dstar
-    span = hi - lo
-    eps = rel_tol * span
-    lower_mask = np.abs(dstar - lo) <= eps
-    upper_mask = np.abs(dstar - hi) <= eps
-    railed_mask = lower_mask | upper_mask
+    """Flag lower-bound and upper-bound railed voxels within tolerance eps."""
+    res = _core_classify_railing(dstar, bounds_D_star=bounds_Dstar, rel_tol=rel_tol)
     return {
-        "railed_mask": railed_mask,
-        "lower_mask": lower_mask,
-        "upper_mask": upper_mask,
+        "railed_mask": np.asarray(res["railed_mask"], dtype=bool),
+        "lower_mask": np.asarray(res["lower_mask"], dtype=bool),
+        "upper_mask": np.asarray(res["upper_mask"], dtype=bool),
     }
 
 
@@ -190,13 +199,10 @@ def bootstrap_railing_ci(
     n_boot: int = 5000,
     seed: int = 20260613,
 ) -> Tuple[float, float, float]:
-    """
-    Voxel-level bootstrap 95% confidence interval for the railing percentage.
-    """
+    """Voxel-level bootstrap 95% confidence interval for the railing percentage."""
     rng = np.random.default_rng(seed)
     n = len(railed_mask)
     point_pct = 100.0 * float(np.mean(railed_mask))
-    # Binomial count resampling is exact and O(n_boot) fast for binary masks
     k_samples = rng.binomial(n=n, p=point_pct / 100.0, size=n_boot)
     boot_pcts = 100.0 * (k_samples / float(n))
     ci_low, ci_high = np.percentile(boot_pcts, [2.5, 97.5])
@@ -208,10 +214,7 @@ def summarize_df_context(
     f_arr: np.ndarray,
     railed_mask: np.ndarray,
 ) -> Dict[str, Any]:
-    """
-    Computes median and IQR for D (x 10^-3 mm^2/s) and f (%) across all,
-    railed, and non-railed voxels (Reviewer 2 Specific 1).
-    """
+    """Compute median and IQR for D (x 10^-3 mm^2/s) and f (%) across all, railed, and interior voxels."""
     def _med_iqr(arr: np.ndarray, scale: float) -> Dict[str, float]:
         if arr.size == 0:
             return {"median": float("nan"), "q25": float("nan"), "q75": float("nan")}

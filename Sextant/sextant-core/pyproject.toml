@@ -5,20 +5,47 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sextant-core"
 version = "0.1.0"
-description = "Boundary-railing of conventional NLLS IVIM fits: an assumption-free optimizer fact, re-centred from Fashion's calibration diagnostic and replicated on open human-abdominal DWI."
-requires-python = ">=3.9"
+description = "OSIPI-ready bi-exponential IVIM-DWI fitting (two-step segmented and bounded NLLS) with boundary-railing diagnostics and synthetic phantom generation."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [
+    { name = "Avery Karlin" }
+]
+keywords = ["IVIM", "DWI", "diffusion MRI", "OSIPI", "bi-exponential fitting", "boundary-railing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
 dependencies = [
     "numpy>=1.23",
     "scipy>=1.9",
     "nibabel>=5.0",
+    "matplotlib>=3.6",
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=7.0"]
+dev = [
+    "pytest>=7.0",
+    "jupyter>=1.0",
+]
+test = [
+    "pytest>=7.0",
+]
+
+[tool.setuptools.package-dir]
+sextant_core = "src/sextant_core"
+sextant = "sextant"
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["sextant*"]
+where = ["src", "."]
+include = ["sextant_core*", "sextant*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

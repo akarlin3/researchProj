@@ -30,7 +30,7 @@ CANDIDATES = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 FRAC = (0.5, 1.5)
 THR = 0.01
 N_TRIALS = 500
-GRID = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+GRID = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
 METHODS = ["pointwise", "weak", "tikhonov", "ensemble"]
 
 
@@ -46,19 +46,24 @@ def tikhonov_lambda(snr):
     return 10.0 ** (3.2 - 0.05 * snr)
 
 
+_TIK_CACHE = {}
 def fast_tikhonov_smooth(u, lambd):
     """Smooth along time (axis 0); factor the system once and solve all columns."""
     if lambd <= 0:
         return u.copy()
     nt, nx, nv = u.shape
-    D2 = np.zeros((nt - 2, nt))
-    idx = np.arange(nt - 2)
-    D2[idx, idx] = 1.0
-    D2[idx, idx + 1] = -2.0
-    D2[idx, idx + 2] = 1.0
-    A = np.eye(nt) + lambd * (D2.T @ D2)
+    key = (nt, float(lambd))
+    if key not in _TIK_CACHE:
+        D2 = np.zeros((nt - 2, nt))
+        idx = np.arange(nt - 2)
+        D2[idx, idx] = 1.0
+        D2[idx, idx + 1] = -2.0
+        D2[idx, idx + 2] = 1.0
+        A = np.eye(nt) + lambd * (D2.T @ D2)
+        _TIK_CACHE[key] = np.linalg.inv(A)
+    S_mat = _TIK_CACHE[key]
     U = u.reshape(nt, nx * nv)
-    Us = np.linalg.solve(A, U)
+    Us = S_mat @ U
     return Us.reshape(nt, nx, nv)
 
 
@@ -186,6 +191,8 @@ def main():
     print("Saved data/cp3_fairgrid.json")
     write_md(results, brackets)
     print("Saved RESULTS_mitigation_fairgrid.md")
+    from ouroboros_plot_figures import render_figure5_mitigation
+    render_figure5_mitigation("data/cp3_fairgrid.json", "data/cp1_fairlambda.json", "figures/mitigation_fairgrid.png")
 
 
 def _fmt(b):
@@ -201,7 +208,7 @@ def write_md(results, brackets):
     Ln = []
     A = Ln.append
     A("# Fair Common-Grid Mitigation Comparison (Checkpoint 3)\n")
-    A("All four methods on the **identical** grid {10,15,…,60} dB, 500 realizations per "
+    A("All four methods on the **identical** grid {5,10,15,…,60} dB, 500 realizations per "
       "cell, identical seeds (`int(snr)+42`), identical clean-derivative oracle scoring. "
       "Brackets are `[highest SNR that fails <95%, lowest SNR that succeeds ≥95%]`. "
       "Tikhonov $\\lambda$ is SNR-tuned ($\\log_{10}\\lambda = 3.2 - 0.05\\,\\mathrm{SNR}$); "

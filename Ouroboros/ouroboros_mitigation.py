@@ -1,11 +1,17 @@
 import os
 import json
 import numpy as np
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
 from ouroboros_fractional_sindy import gl_weights, gl_derivative_time, FractionalPDELibrary, build_fractional_pde_model
 from ouroboros_identifiability import solve_fractional_system, add_noise
 from ouroboros_model_select import select_temporal_order
-import pysindy as ps
+try:
+    import pysindy as ps
+except ImportError:
+    ps = None
 
 # Set random seed for reproducibility
 np.random.seed(42)
@@ -140,9 +146,13 @@ def select_temporal_order_weak(u, u_clean, dt, dx, candidates, frac_space_orders
             u, dt, dx, alpha_t, library, train_windows, test_windows, u_clean=u_clean, true_alpha=true_alpha
         )
         
-        optimizer = ps.STLSQ(threshold=threshold, alpha=1e-4, normalize_columns=True)
-        optimizer.fit(X_train, Y_train)
-        coefs = optimizer.coef_
+        if ps is not None:
+            optimizer = ps.STLSQ(threshold=threshold, alpha=1e-4, normalize_columns=True)
+            optimizer.fit(X_train, Y_train)
+            coefs = optimizer.coef_
+        else:
+            from ouroboros_fractional_sindy import _fast_stlsq_fallback
+            coefs = _fast_stlsq_fallback(X_train, Y_train, threshold=threshold, alpha=1e-4)
         
         Y_pred = X_test @ coefs.T
         

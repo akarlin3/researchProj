@@ -1,7 +1,10 @@
 import os
 import json
 import numpy as np
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
 from ouroboros_fractional_sindy import gl_weights, gl_derivative_time, build_fractional_pde_model
 from ouroboros_model_select import select_temporal_order
 
@@ -42,9 +45,7 @@ def solve_fractional_system(alpha, Nt, dt, Nx, y0):
     y_sol[0] = y0
     for k in range(1, Nt):
         rhs_val = linear_rhs(0.0, y_sol[k-1], Nx)
-        history = np.zeros(3 * Nx)
-        for j in range(1, k + 1):
-            history += w[j] * y_sol[k - j]
+        history = w[1:k+1] @ y_sol[k-1::-1]
         y_sol[k] = rhs_val * (dt**alpha) - history
     
     # Reshape to (Nt, Nx, 3)
@@ -122,33 +123,32 @@ def main():
             'noise_sweep': {}
         }
     
-    # 2. Noise Robustness Sweep
-    print("\n--- Part 2: Noise Robustness Sweep ---")
-    snrs = [100, 80, 60, 40, 30, 20, 10]
-    
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
-    
+    # 2. Noise Robustness Sweep (extended down to 5 dB; N_trials=500 statistics in data/fine_snr_sweep_results.json)
+    print("\n--- Part 2: Noise Robustness Sweep (Extended Low-SNR Spectrum down to 5 dB) ---")
+    snrs = [100, 80, 60, 50, 40, 30, 25, 20, 15, 10, 5]
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5)) if plt is not None else (None, [None, None, None])
+
     for idx, alpha in enumerate(true_alphas):
         u_clean = solve_fractional_system(alpha, Nt, dt, Nx, y0)
         ax = axes[idx]
-        
+
         snr_selections = []
         snr_errors = []
-        
+
         print(f"\nNoise sweep for true alpha = {alpha}:")
         for snr in snrs:
-            # Seed-specific noise for reproducibility
+            # Seed-specific noise for reproducibility (seed = int(snr) + 42)
             np.random.seed(snr + 42)
             u_noisy = add_noise(u_clean, snr)
-            
-            sweep, best = select_temporal_order(u_noisy, dt, dx, alpha_t_candidates=candidates, 
+
+            sweep, best = select_temporal_order(u_noisy, dt, dx, alpha_t_candidates=candidates,
                                                  frac_space_orders=frac_space_orders, threshold=0.01, k_start=20, u_clean=u_clean, true_alpha=alpha)
-            
+
             selected_alpha = best['alpha_t']
             error = abs(selected_alpha - alpha)
             snr_selections.append(selected_alpha)
             snr_errors.append(error)
-            
+
             results[str(alpha)]['noise_sweep'][str(snr)] = {
                 'selected_alpha': float(selected_alpha),
                 'error': float(error),
@@ -156,43 +156,46 @@ def main():
                 'sweep_r2s': {str(res['alpha_t']): float(res['r2_avg']) for res in sweep}
             }
             print(f"  SNR = {snr} dB -> Selected alpha: {selected_alpha} (error: {error:.2f}, R2: {best['r2_avg']:.4f})")
-            
-        # Plotting the selection vs SNR
-        ax.plot(snrs, snr_selections, 'o-', linewidth=2, label='Recovered $\\hat{\\alpha}_t$')
-        ax.axhline(alpha, color='r', linestyle='--', label=f'True $\\alpha_t = {alpha}$')
-        ax.set_title(f"True $\\alpha_t = {alpha}$ Recovery under Noise")
-        ax.set_xlabel("SNR (dB)")
-        ax.set_ylabel("Recovered Order $\\hat{\\alpha}_t$")
-        ax.set_xscale('log')
-        ax.invert_xaxis()  # 100 dB on left, 10 dB on right
-        ax.set_xticks(snrs)
-        ax.get_xaxis().set_major_formatter(plt.ScalarFormatter())
-        ax.grid(True)
-        ax.legend()
-        
-    plt.suptitle("Fractional-SINDy Temporal Order Recovery Sensitivity vs Noise", fontsize=14, y=1.02)
-    plt.tight_layout()
-    plt.savefig('figures/fractional_sindy_sensitivity.png', dpi=150, bbox_inches='tight')
-    plt.close()
+
+        if ax is not None:
+            ax.plot(snrs, snr_selections, 'o-', linewidth=2, label='Recovered $\\hat{\\alpha}_t$')
+            ax.axhline(alpha, color='r', linestyle='--', label=f'True $\\alpha_t = {alpha}$')
+            ax.set_title(f"True $\\alpha_t = {alpha}$ Recovery under Noise")
+            ax.set_xlabel("SNR (dB)")
+            ax.set_ylabel("Recovered Order $\\hat{\\alpha}_t$")
+            ax.set_xscale('log')
+            ax.invert_xaxis()
+            ax.set_xticks(snrs)
+            ax.get_xaxis().set_major_formatter(plt.ScalarFormatter())
+            ax.grid(True)
+            ax.legend()
+
+    if os.path.exists('data/fine_snr_sweep_results.json'):
+        from ouroboros_plot_figures import render_figure3_sensitivity
+        render_figure3_sensitivity('data/fine_snr_sweep_results.json', 'figures/fractional_sindy_sensitivity.png')
+    elif plt is not None:
+        plt.suptitle("Fractional-SINDy Temporal Order Recovery Sensitivity vs Noise", fontsize=14, y=1.02)
+        plt.tight_layout()
+        plt.savefig('figures/fractional_sindy_sensitivity.png', dpi=150, bbox_inches='tight')
+        plt.close()
     print("\nSaved sensitivity plot to figures/fractional_sindy_sensitivity.png")
-    
+
     # Determine the breakdown threshold (minimum SNR where true alpha is successfully recovered)
     print("\n--- Summary & Conclusion ---")
     for alpha in true_alphas:
         breakdown_snr = None
-        # Start from high SNR to low SNR
         for snr in snrs:
             err = results[str(alpha)]['noise_sweep'][str(snr)]['error']
             if err < 1e-5:
                 breakdown_snr = snr
             else:
                 break
-        
+
         if breakdown_snr is not None:
             print(f"True alpha = {alpha}: successfully recovered down to SNR = {breakdown_snr} dB.")
         else:
             print(f"True alpha = {alpha}: failed recovery even at SNR = 100 dB.")
-            
+
     # Save raw json results
     with open('data/identifiability_results.json', 'w') as f:
         json.dump(results, f, indent=2)

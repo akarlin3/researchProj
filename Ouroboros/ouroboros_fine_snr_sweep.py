@@ -1,13 +1,27 @@
 import os
 import json
 import numpy as np
-import matplotlib.pyplot as plt
+try:
+    import matplotlib.pyplot as plt
+except ImportError:
+    plt = None
 from ouroboros_fractional_sindy import gl_weights, FractionalPDELibrary, build_fractional_pde_model
 from ouroboros_identifiability import solve_fractional_system, add_noise
 from ouroboros_model_select import select_temporal_order
 from ouroboros_mitigation import weak_gl_derivative_time, select_temporal_order_weak
-import pysindy as ps
-from scipy.linalg import toeplitz
+try:
+    import pysindy as ps
+except ImportError:
+    ps = None
+try:
+    from scipy.linalg import toeplitz
+except ImportError:
+    def toeplitz(c, r=None):
+        c = np.asarray(c).ravel()
+        r = c.conjugate() if r is None else np.asarray(r).ravel()
+        vals = np.concatenate((r[-1:0:-1], c))
+        a, b = np.ogrid[0:len(c), len(r) - 1:-1:-1]
+        return vals[a + b]
 
 # Suppress all numpy warnings for clean log and speed
 np.seterr(all='ignore')
@@ -32,13 +46,13 @@ def fast_stlsq(X, Y, threshold, alpha=1e-4, max_iter=10):
     X_normalized = X / norms
     
     coefs = np.zeros((n_targets, n_features))
+    XtX = X_normalized.T @ X_normalized
+    Xty_all = X_normalized.T @ Y
+    base_beta = np.linalg.solve(XtX + alpha * np.eye(n_features), Xty_all)
     
     for d in range(n_targets):
-        y = Y[:, d]
-        XtX = X_normalized.T @ X_normalized
-        Xty = X_normalized.T @ y
-        
-        beta = np.linalg.solve(XtX + alpha * np.eye(n_features), Xty)
+        Xty = Xty_all[:, d]
+        beta = base_beta[:, d].copy()
         
         for _ in range(max_iter):
             small_inds = np.abs(beta) < threshold
@@ -57,6 +71,31 @@ def fast_stlsq(X, Y, threshold, alpha=1e-4, max_iter=10):
             
         coefs[d] = beta / norms
         
+    return coefs
+
+def stlsq_from_XtX_Xty(XtX, Xty_all, norms, threshold, alpha=1e-4, max_iter=10):
+    n_features = XtX.shape[0]
+    n_targets = Xty_all.shape[1]
+    coefs = np.zeros((n_targets, n_features))
+    base_beta = np.linalg.solve(XtX + alpha * np.eye(n_features), Xty_all)
+    for d in range(n_targets):
+        Xty = Xty_all[:, d]
+        beta = base_beta[:, d].copy()
+        for _ in range(max_iter):
+            small_inds = np.abs(beta) < threshold
+            beta[small_inds] = 0.0
+            big_inds = ~small_inds
+            if not np.any(big_inds):
+                break
+            X_sub = XtX[np.ix_(big_inds, big_inds)]
+            Xty_sub = Xty[big_inds]
+            beta_sub = np.linalg.solve(X_sub + alpha * np.eye(np.sum(big_inds)), Xty_sub)
+            beta_new = np.zeros(n_features)
+            beta_new[big_inds] = beta_sub
+            if np.allclose(beta, beta_new):
+                break
+            beta = beta_new
+        coefs[d] = beta / norms
     return coefs
 
 def get_features(u, dx, frac_space_orders):
@@ -78,18 +117,22 @@ def gl_derivative_time(u, dt, order):
     return u_diff / (dt**order)
 
 # Optimized spatial Grünwald-Letnikov derivative using Toeplitz matrix multiplication
+_W_SPACE_CACHE = {}
 def gl_derivative_space(u, dx, order):
     u = np.asarray(u)
     if u.ndim == 3:
         nt, nx, n_vars = u.shape
-        w = gl_weights(order, nx)
-        r = np.zeros(nx)
-        r[0] = w[0]
-        W_space = toeplitz(w, r)
+        key = (nx, dx, float(order))
+        if key not in _W_SPACE_CACHE:
+            w = gl_weights(order, nx)
+            r = np.zeros(nx)
+            r[0] = w[0]
+            _W_SPACE_CACHE[key] = (toeplitz(w, r) / (dx**order)).T
+        W_space_T = _W_SPACE_CACHE[key]
         u_flat = u.transpose(0, 2, 1).reshape(-1, nx)
-        u_diff_flat = u_flat @ W_space.T
+        u_diff_flat = u_flat @ W_space_T
         u_diff = u_diff_flat.reshape(nt, n_vars, nx).transpose(0, 2, 1)
-        return u_diff / (dx**order)
+        return u_diff
     else:
         nx, n_vars = u.shape
         w = gl_weights(order, nx)
@@ -103,35 +146,47 @@ def gl_derivative_space(u, dx, order):
 import ouroboros_fractional_sindy
 ouroboros_fractional_sindy.gl_derivative_space = gl_derivative_space
 
+_PARSEVAL_CACHE = {}
 def select_temporal_order_pointwise_fast(u, u_clean, dt, dx, candidates, frac_space_orders, threshold, k_start, true_alpha, Theta_test_flat, u_dot_test_clean_flat):
     nt, nx, n_vars = u.shape
     nt_train = int(0.8 * nt)
-    
+    n_fft = 1024
+
+    cache_key = (nt_train, dt, tuple(candidates), n_fft)
+    if cache_key not in _PARSEVAL_CACHE:
+        W_fft = np.array([np.fft.rfft(gl_weights(a, nt_train) / (dt**a), n=n_fft) for a in candidates])
+        pw = np.full(n_fft // 2 + 1, 2.0 / n_fft)
+        pw[0] = 1.0 / n_fft
+        pw[-1] = 1.0 / n_fft
+        _PARSEVAL_CACHE[cache_key] = W_fft * pw[None, :]
+    W_pw = _PARSEVAL_CACHE[cache_key]
+
     u_train = u[:nt_train]
-    Theta_train, _ = get_features(u_train, dx, frac_space_orders)
-    Theta_train_flat = Theta_train[k_start:].reshape(-1, Theta_train.shape[-1])
-    
+    Theta_train, _ = get_features(u_train[k_start:], dx, frac_space_orders)
+    Theta_train_flat = Theta_train.reshape(-1, Theta_train.shape[-1])
+    n_features = Theta_train_flat.shape[1]
+
+    norms = np.linalg.norm(Theta_train_flat, axis=0)
+    norms[norms < 1e-10] = 1.0
+    X_norm = Theta_train_flat / norms
+    XtX = X_norm.T @ X_norm
+
+    X_pad = np.zeros((n_fft, nx, n_features))
+    X_pad[k_start:nt_train] = X_norm.reshape(nt_train - k_start, nx, n_features)
+    X_f = np.fft.rfft(X_pad, n=n_fft, axis=0)
+    U_f = np.fft.rfft(u_train, n=n_fft, axis=0)
+    XU_f = np.einsum("kxf,kxd->kfd", np.conj(X_f), U_f)
+    Xty_all_cands = np.real(np.einsum("ak,kfd->afd", W_pw, XU_f))
+
+    ss_tot = np.sum((u_dot_test_clean_flat - np.mean(u_dot_test_clean_flat, axis=0, keepdims=True))**2, axis=0) + 1e-10
     sweep_results = []
-    
-    for alpha_t in candidates:
-        u_dot = gl_derivative_time(u, dt, alpha_t)
-        u_dot_train_slice = u_dot[k_start:nt_train].reshape(-1, n_vars)
-        
-        coefs = fast_stlsq(Theta_train_flat, u_dot_train_slice, threshold=threshold)
-        
+
+    for a_idx, alpha_t in enumerate(candidates):
+        coefs = stlsq_from_XtX_Xty(XtX, Xty_all_cands[a_idx], norms, threshold=threshold)
         u_dot_pred_flat = Theta_test_flat @ coefs.T
-        
-        r2_scores = []
-        for i in range(n_vars):
-            y_true = u_dot_test_clean_flat[:, i]
-            y_pred = u_dot_pred_flat[:, i]
-            
-            ss_res = np.sum((y_true - y_pred)**2)
-            ss_tot = np.sum((y_true - np.mean(y_true))**2)
-            r2 = 1.0 - (ss_res / (ss_tot + 1e-10))
-            r2_scores.append(r2)
-            
-        r2_avg = np.mean(r2_scores)
+        ss_res = np.sum((u_dot_test_clean_flat - u_dot_pred_flat)**2, axis=0)
+        r2_scores = 1.0 - (ss_res / ss_tot)
+        r2_avg = float(np.mean(r2_scores))
         sweep_results.append({
             'alpha_t': alpha_t,
             'r2_avg': r2_avg
@@ -158,6 +213,7 @@ def get_phi_matrix(nt, train_windows, phi):
         Phi_mat[k_a:k_b+1, j] = phi
     return Phi_mat
 
+_PSI_TRAIN_CACHE = {}
 def select_temporal_order_weak_fast(u, u_clean, dt, dx, candidates, frac_space_orders, threshold, k_start, true_alpha, Phi_mat_train, X_test, Y_test):
     nt, nx, n_vars = u.shape
     nt_train = int(0.8 * nt)
@@ -177,35 +233,43 @@ def select_temporal_order_weak_fast(u, u_clean, dt, dx, candidates, frac_space_o
     X_train_temp = np.tensordot(Theta_train, Phi_mat_train, axes=([0], [0])) * dt # (nx, n_features, n_windows)
     X_train = np.transpose(X_train_temp, (2, 0, 1)).reshape(-1, Theta_train.shape[-1])
     
+    norms = np.linalg.norm(X_train, axis=0)
+    norms[norms < 1e-10] = 1.0
+    X_norm = X_train / norms
+    XtX = X_norm.T @ X_norm
+    ss_tot = np.sum((Y_test - np.mean(Y_test, axis=0, keepdims=True))**2, axis=0) + 1e-10
+    
+    stack_key = (nt, nt_train, k_start, tuple(float(a) for a in candidates))
+    if stack_key not in _PSI_TRAIN_CACHE:
+        psi_list = []
+        phi_vec = Phi_mat_train[train_windows[0][0]:train_windows[0][1]+1, 0]
+        for alpha_t in candidates:
+            w_train = gl_weights(alpha_t, nt)
+            psi_mat = get_psi_matrix(nt_train, train_windows, alpha_t, w_train, phi=phi_vec) * (dt / (dt**alpha_t))
+            psi_list.append(psi_mat)
+        # shape: (nt_train, n_cands * n_windows)
+        _PSI_TRAIN_CACHE[stack_key] = np.hstack(psi_list)
+    Psi_stack = _PSI_TRAIN_CACHE[stack_key]
+    n_cands = len(candidates)
+    n_win = len(train_windows)
+
+    # Project noisy u_train for all candidates at once: (nx * n_vars, nt_train) @ (nt_train, n_cands * n_win)
+    u_flat = np.transpose(u[:nt_train], (1, 2, 0)).reshape(nx * n_vars, nt_train)
+    Y_all_flat = u_flat @ Psi_stack  # (nx * n_vars, n_cands * n_win)
+    Y_all = Y_all_flat.reshape(nx, n_vars, n_cands, n_win).transpose(2, 3, 0, 1).reshape(n_cands, n_win * nx, n_vars)
+    Xty_all = np.einsum("nf,and->afd", X_norm, Y_all)
+
     sweep_results = []
-    for alpha_t in candidates:
-        w_train = gl_weights(alpha_t, nt)
-        Psi_train = get_psi_matrix(nt_train, train_windows, alpha_t, w_train, phi=Phi_mat_train[train_windows[0][0]:train_windows[0][1]+1, 0])
-        
-        # Project noisy u_train
-        Y_train_temp = np.tensordot(u[:nt_train], Psi_train, axes=([0], [0])) # (nx, n_vars, n_windows)
-        Y_train = np.transpose(Y_train_temp, (2, 0, 1)).reshape(-1, n_vars) * (dt / (dt**alpha_t))
-        
-        coefs = fast_stlsq(X_train, Y_train, threshold=threshold)
-        
+    for a_idx, alpha_t in enumerate(candidates):
+        coefs = stlsq_from_XtX_Xty(XtX, Xty_all[a_idx], norms, threshold=threshold)
         Y_pred = X_test @ coefs.T
-        
-        r2_scores = []
-        for i in range(n_vars):
-            y_true = Y_test[:, i]
-            y_pred_i = Y_pred[:, i]
-            
-            ss_res = np.sum((y_true - y_pred_i)**2)
-            ss_tot = np.sum((y_true - np.mean(y_true))**2)
-            r2 = 1.0 - (ss_res / (ss_tot + 1e-10))
-            r2_scores.append(r2)
-            
-        r2_avg = np.mean(r2_scores)
+        ss_res = np.sum((Y_test - Y_pred)**2, axis=0)
+        r2_avg = float(np.mean(1.0 - (ss_res / ss_tot)))
         sweep_results.append({
             'alpha_t': alpha_t,
             'r2_avg': r2_avg
         })
-        
+
     best_idx = np.argmax([res['r2_avg'] for res in sweep_results])
     return sweep_results, sweep_results[best_idx]
 

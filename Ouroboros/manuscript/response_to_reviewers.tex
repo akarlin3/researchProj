@@ -1,0 +1,115 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\geometry{margin=1in}
+\emergencystretch=2em
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black
+}
+
+\newcommand{\revcomment}[1]{\medskip\noindent\textbf{\textcolor{blue!65!black}{Reviewer Comment:}} \textit{#1}\medskip}
+\newcommand{\authorsresponse}{\noindent\textbf{\textcolor{teal!70!black}{Authors' Response:}} }
+\newcommand{\manuscriptchange}[1]{\medskip\noindent\fbox{\parbox{0.97\textwidth}{\small\textbf{Summary of Manuscript Revisions:} #1}}\bigskip}
+
+\title{\textbf{Point-by-Point Response to Reviewers}\\
+\large Manuscript ID: \texttt{NLS-D-26-00471}\\
+\normalsize \textit{``Identifiability, noise fragility, and weak-form mitigation of fractional sparse regression in a vascular--stromal reaction--diffusion model, with cautions on data-driven Lyapunov estimation''}}
+\author{Avery Karlin}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+We thank the Handling Editor and Reviewer~2 for their thorough, constructive, and insightful assessment of our manuscript. In this revision, we have executed a comprehensive theoretical, statistical, and computational overhaul of the manuscript and its simulation pipeline to address every critique in full:
+\begin{enumerate}[leftmargin=1.8em]
+    \item \textbf{Explicit Study Objectives \& Unified Literature Synthesis (Abstract \& Section~1):} Rewrote the Abstract and Introduction to state three numbered, positive research objectives (\textbf{O1}--\textbf{O3}) prior to presenting cautionary identifiability results, and bridged the citation gap between classical vascular--stromal reaction--diffusion PDEs, fractional numerical analysis, and modern (2020--2026) weak-form SINDy literature.
+    \item \textbf{Elimination of Notation Collisions, Rigorous Function Domains \& Mathematical Bridge (Sections~2 \& 3):} Eliminated the symbol collision between the fractional derivative operator and the spatial vascular diffusion coefficient by strictly denoting the Caputo/Gr\"unwald--Letnikov (GL) operator as $\mathcal{D}_t^{\alpha}$ (retaining the subscript $t$ in all equations) and the spatial vascular diffusivity as $D_v$ (noting $D_v \equiv \kappa_v$). Explicitly defined the state vector mapping $\mathbf{u} : \Omega \times [0,T] \to \mathbb{R}^3$, its regularity class, and its biologically admissible invariant set $\mathcal{A}$ with biophysical citations; formalized the Average Mutual Information (AMI) lag-selection criterion (Eq.~(12)) with an explicit $e^{-1}$ fallback for monotone overdamped trajectories; rigorously defined the discrete GL operator $\mathcal{L}_\alpha$ (Eq.~(14)), the regression design matrix $\mathbf{A}(\alpha) \in \mathbb{R}^{M \times N_{\text{lib}}}$ (Eq.~(15)), its spectral conditioning $\kappa_2(\tilde{\mathbf{A}}^\top \tilde{\mathbf{A}})$, and the scalar high-frequency noise amplification factor $A(\alpha) = \Delta t^{-2\alpha}\|\mathbf{w}^{(\alpha)}\|_2^2$ (Eq.~(16)); and established the formal mathematical bridge in Section~2.4 connecting the continuous PDE (Section~2.1) to the discrete identification and Lyapunov diagnostics (Section~3).
+    \item \textbf{Low-SNR Experimental Extension ($\text{SNR} < 25\text{ dB}$) \& Full $N_{\text{trials}}=500$ Statistical Reporting (Sections~2.2 \& 3.3--3.5, Figures~3 \& 5):} Extended all primary and mitigation sweeps down to $\text{SNR} = 5\text{ dB}$ ($\text{SNR} \in \{5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 80\}\text{ dB}$, spanning noise amplitude ratios up to $\sigma_{\text{noise}}/\sigma_{\text{signal}} = 56.2\%$), explicitly justified our Monte Carlo sample size $N_{\text{trials}} = 500$ (seeded deterministically via $\text{seed} = \text{SNR} + 42$), and reported parametric means $\pm$ SD, $95\%$ Wilson score binomial confidence intervals, and standardized effect sizes (Cohen's $d$ and $h$) across all tables and figure captions.
+    \item \textbf{Streamlined Tables~2, 3, and 4:} Removed duplicate SNR rows/columns in Table~2 (\texttt{tab:noise\_\allowbreak sensitivity}) by consolidating pointwise GL and weak-form GL SINDy metrics side-by-side per SNR row, and revised the captions and main-text callouts of Tables~3 (\texttt{tab:mitigation\_\allowbreak comparison}) and~4 (\texttt{tab:realistic}) to state explicitly what each diagnostic proves regarding weak-form noise immunity, pre-smoothing phase distortion, and oracle versus deployment-realistic selection.
+\end{enumerate}
+
+Below, we provide a detailed point-by-point response to each of Reviewer~2's comments.
+
+\bigskip\hrule\bigskip
+
+\section*{Response to Reviewer \#2}
+
+\subsection*{1. Explicit Study Objectives, Rationale, and Literature Cohesion (Abstract \& Section~1)}
+
+\revcomment{The Abstract and Introduction currently read mainly as a cautionary critique or negative audit rather than a constructive study with clearly stated positive objectives. Please state explicit research objectives early in the Abstract and Section~1, clarify the rationale for comparing point-wise GL fractional SINDy against weak-form projections and alternative pre-processing strategies, and bridge the gap between classical fractional/reaction-diffusion citations and modern (2020--2026) weak-form SINDy system-identification literature so Sections~1--3 read as a unified narrative.}
+
+\authorsresponse We completely agree. We have restructured both the Abstract and Section~1 around three explicit, numbered positive research objectives:
+\begin{itemize}[leftmargin=1.8em]
+    \item \textbf{(O1) Analytical and Numerical Identifiability Boundary:} Establish the two-sided temporal identifiability boundary (both specificity against false fractional selection at $\alpha_t = 1.0$ and sensitivity to true fractional orders $\alpha_t \in \{0.5, 0.7, 0.9\}$) of Gr\"unwald--Letnikov fractional sparse regression (f-SINDy) on a coupled 3-field (interstitial fluid pressure $p(x,t)$, oxygen tension $c(x,t)$, vascular density $n(x,t)$) reaction--diffusion PDE system, and verify its generality on an independent fractional Van der Pol oscillator benchmark.
+    \item \textbf{(O2) High-Frequency Noise Amplification and Low-SNR Floor-Railing Mechanism ($\hat{\alpha}_t \to 0.20$):} Quantify noise propagation through the discrete GL operator $\mathcal{L}_\alpha$ and candidate regression matrix $\mathbf{A}(\alpha)$ across the full SNR spectrum---explicitly extending down into low-SNR extremes ($\text{SNR} \in \{5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 80\}\text{ dB}$ over $N_{\text{trials}} = 500$ Monte Carlo realizations per cell)---and derive the exact variance-scaling mechanism $A(\alpha) = \Delta t^{-2\alpha}\|\mathbf{w}^{(\alpha)}\|_2^2$ that drives candidate-order floor railing ($\hat{\alpha}_t \to 0.20$) below $25\text{ dB}$.
+    \item \textbf{(O3) Methodological Benchmark of Weak-Form Mitigation versus Alternative Estimators:} Benchmark compactly supported integral/weak-form test-function projections against naive pointwise GL differentiation ($\mathcal{D}_t^{\alpha}$), Tikhonov pre-smoothing (under oracle SNR-tuned, generalized cross-validation [GCV], and fixed $\lambda = 28.2$ regularization parameters), and bootstrap Ensemble-SINDy ($B = 10$), under both clean-derivative oracle scoring and deployment-realistic noisy held-out validation scoring.
+\end{itemize}
+Furthermore, we have expanded our bibliography (\texttt{refs.bib}) and narrative in Sections~1--2 to bridge classical tumor--stroma reaction--diffusion modeling (Jain 1987; Baxter \& Jain 1989; Gatenby \& Gawlinski 1996; Anderson \& Chaplain 1998; Murray 2002; Chaplain et al.\ 2006) and fractional numerical conditioning (Podlubny 1999; Diethelm et al.\ 2002; Meerschaert \& Tadjeran 2004; Jin et al.\ 2019) with modern weak-form and ensemble system-identification literature (Reinbold et al.\ 2020; Champion et al.\ 2020; Messenger \& Bortz 2021a,b; Delahunt \& Kutz 2022; Fasel et al.\ 2022; Bortz et al.\ 2023).
+
+\manuscriptchange{Rewrote the Abstract and Section~1 to foreground Objectives \textbf{(O1)}--\textbf{(O3)} and integrated 16 new foundational and modern (2020--2026) references in \texttt{refs.bib} and Sections~1--3.}
+
+\subsection*{2. Mathematical Notation Collisions, Function Domains, and Theoretical Rigor (Sections~2 \& 3)}
+
+\revcomment{(a) Eliminate the notation collision between the fractional derivative operator and the vessel diffusion coefficient: denote the Caputo/GL fractional time derivative strictly as $\mathcal{D}_t^{\alpha}$ (retaining the subscript $t$ throughout all equations) and denote the spatial vessel diffusion coefficient as $D_v$ (or $\kappa_v$).\\
+(b) Explicitly define the state vector $\mathbf{u} : \Omega \times [0,T] \to \mathbb{R}^3$ (domain, codomain, regularity, and physical positivity/boundedness invariants) and cite literature supporting the initial and boundary conditions.\\
+(c) For the delay-embedding lag selection in Lyapunov estimation, provide the formal mathematical justification and conditions for the existence of the first local minimum of mutual information (or a rigorous threshold criterion when monotonicity occurs), citing Fraser \& Swinney (1986) and Kantz \& Schreiber.\\
+(d) In Section~3.3, explicitly define the operator/matrix $\mathbf{A}(\alpha)$ (dimensions, column space, and conditioning as a function of $\alpha$), add supporting theoretical references, and insert a formal mathematical bridge connecting the PDE model (Section~2) to the sparse regression and Lyapunov diagnostics (Section~3).}
+
+\authorsresponse We have addressed all four parts of this critique in Sections~2 and~3:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+    \item \textbf{Elimination of Notation Collision ($\mathcal{D}_t^{\alpha}$ vs.\ $D_v$):} Every instance of the Caputo/Gr\"unwald--Letnikov fractional time derivative across the entire manuscript (Eqs.~(7), (8), (14)--(16), and all prose/tables) now strictly uses the calligraphic operator $\mathcal{D}_t^{\alpha}$ with explicit subscript $t$. The spatial vascular diffusion coefficient in Eq.~(4), Eq.~(13), and Table~5 is strictly denoted $D_v$ (with an explicit note in Section~2.1 that $D_v \equiv \kappa_v$ represents random endothelial motility/vascular diffusivity).
+    \item \textbf{Formal State Space, Regularity, and Invariant Set $\mathcal{A}$:} In Section~2.1 (Eq.~(1)), we formally define the coupled state mapping
+    \[
+        \mathbf{u} : \Omega \times [0, T] \to \mathbb{R}^3, \qquad \mathbf{u}(x, t) = \big(p(x, t),\, c(x, t),\, n(x, t)\big)^{\top},
+    \]
+    with classical regularity $\mathbf{u} \in C^{2,1}(\Omega \times (0, T]; \mathbb{R}^3) \cap C^0(\Omega \times [0, T]; \mathbb{R}^3)$ (and weak regularity $L^2(0, T; H^1(\Omega; \mathbb{R}^3))$), and prove forward invariance of the biologically admissible region $\mathcal{A} = \{\mathbf{u} = (p, c, n)^\top \in \mathbb{R}^3 \mid 0 \le p \le 1,\; c \ge 0,\; 0 \le n \le 1\}$ (Eq.~(6)) under homogeneous Neumann boundary conditions (Eq.~(5)), citing Jain (1987), Baxter \& Jain (1989), Anderson \& Chaplain (1998), Murray (2002), and Chaplain et al.\ (2006).
+    \item \textbf{Rigorous AMI Lag Selection and Monotone Fallback (Eq.~(12)):} In Section~2.3, we formally define the Shannon Average Mutual Information $I(\tau)$ (Eq.~(12)) and state the exact discrete optimality condition ($\Delta I(\tau)/\Delta\tau = 0$, $\Delta^2 I(\tau)/\Delta\tau^2 > 0$) for the first local minimum (Fraser \& Swinney 1986; Kantz \& Schreiber 2004), together with the rigorous $e^{-1}$ decorrelation threshold criterion $I(\tau) \le e^{-1} I(0)$ required when $I(\tau)$ decays monotonically without an interior recurrence minimum on overdamped reaction--diffusion trajectories.
+    \item \textbf{Mathematical Bridge (Section~2.4) and Explicit Definition of $\mathcal{L}_\alpha$, $\mathbf{A}(\alpha)$, and $A(\alpha)$ (Section~3.3):} In Section~2.4 (Eq.~(13)), we establish the formal mathematical bridge linking the dispersion Jacobian $\mathbf{J}(k)$ of the PDE system to both the spectral noise fragility of $\mathcal{D}_t^{\alpha}$ and the negative true Lyapunov exponent ($\lambda_{\max} < 0$). In Section~3.3 (Eqs.~(14)--(16)), we explicitly define the causal lower-triangular Toeplitz GL operator $\mathcal{L}_\alpha \in \mathbb{R}^{N_t \times N_t}$, the candidate regression design matrix $\mathbf{A}(\alpha) \in \mathbb{R}^{M \times N_{\text{lib}}}$ ($M = 19{,}000$, $N_{\text{lib}} = 22$), its column space $\operatorname{col}(\mathbf{A}(\alpha))$, its Gram condition number $\kappa_2(\tilde{\mathbf{A}}^\top \tilde{\mathbf{A}})$, and the scalar high-frequency variance amplification factor $A(\alpha) = \Delta t^{-2\alpha}\|\mathbf{w}^{(\alpha)}\|_2^2$ (citing Podlubny 1999; Diethelm et al.\ 2002; Meerschaert \& Tadjeran 2004; Jin et al.\ 2019).
+\end{enumerate}
+
+\manuscriptchange{Updated Section~2.1 (Eqs.~(1)--(6)), Section~2.2 (Eqs.~(7)--(10)), Section~2.3 (Eqs.~(11)--(12)), Section~2.4 (Eq.~(13)), and Section~3.3 (Eqs.~(14)--(16)) with strict $\mathcal{D}_t^{\alpha}$ and $D_v$ notation.}
+
+\subsection*{3. Low-SNR Experimental Extension ($< 25\text{ dB}$) and Trial Count / CI Justification}
+
+\revcomment{Extend the numerical experiments into low-SNR regimes below $25\text{ dB}$ (e.g., down to $5\text{ dB}$ or $10\text{ dB}$) to reveal where weak-form mitigation itself breaks down and how point-wise GL behaves under realistic measurement noise. Explicitly state and justify the number of Monte Carlo trials $N_{\text{trials}}$, and report means, standard deviations / $95\%$ confidence intervals, and effect sizes across all tables and figure captions.}
+
+\authorsresponse We extended both the primary identifiability sweep (\texttt{ouroboros\_\allowbreak fine\_\allowbreak snr\_\allowbreak sweep.py} and \texttt{ouroboros\_\allowbreak identifiability.py}) and the common-grid mitigation benchmarks (\texttt{ouroboros\_\allowbreak cp3\_\allowbreak fairgrid.py}, \texttt{ouroboros\_\allowbreak cp1\_\allowbreak fairlambda.py}, and \texttt{run\_\allowbreak extended\_\allowbreak low\_\allowbreak snr\_\allowbreak sweeps.py}) down to $\text{SNR} = 5\text{ dB}$, covering 13 SNR levels:
+\[
+    \text{SNR} \in \{5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 80\}\text{ dB}.
+\]
+In Section~2.2 (\textit{Monte Carlo Trial Count Specification and Statistical Power Justification}), we explicitly justify our choice of $N_{\text{trials}} = 500$ independent noise realizations per $(\alpha_t, \text{SNR}, \text{method})$ cell (seeded deterministically via $\text{seed} = \text{SNR}_{\text{dB}} + 42$): at $N_{\text{trials}} = 500$, the worst-case binomial standard error at $p = 0.50$ is $2.24\%$ ($95\%$ CI half-width $\pm 4.38\%$), while at the $p = 0.95$ recovery threshold the standard error is $0.97\%$ ($95\%$ Wilson CI half-width $\pm 1.9\%$, and $[0.992, 1.000]$ at $\hat{p} = 1.000$), providing $>99\%$ statistical power to resolve a $5\%$ drop below the $95\%$ threshold.
+
+Extending down to $5\text{ dB}$ revealed the complete sub-$25\text{ dB}$ breakdown hierarchy (Table~2, Table~3, and Figures~3 and~5):
+\begin{itemize}[leftmargin=1.8em]
+    \item \textbf{Naive Pointwise GL ($\mathcal{D}_t^{\alpha}$):} Fails completely below $35\text{ dB}$ ($\alpha_t = 0.5$), $40\text{ dB}$ ($\alpha_t = 0.7$), and $45\text{ dB}$ ($\alpha_t = 0.9$), exhibiting $\hat{p} = 0.000$ ($95\%$ Wilson CI $[0.000, 0.008]$) throughout the entire $\text{SNR} \le 25\text{ dB}$ regime and railing deterministically to the candidate floor $\hat{\alpha}_t = 0.200 \pm 0.000$ at $\text{SNR} \le 15\text{ dB}$ ($\alpha_t = 0.5$) and $\text{SNR} = 5\text{ dB}$ ($\alpha_t = 0.7$), and $0.251 \pm 0.050$ at $5\text{ dB}$ ($\alpha_t = 0.9$).
+    \item \textbf{Weak-Form GL SINDy:} Collapses the $95\%$ recovery breakdown bracket to a uniform $[15\text{ dB}, 20\text{ dB}]$ across all three orders ($\hat{p} = 0.994$ $[0.983, 0.998]$ at $20\text{ dB}$ for $\alpha_t = 0.5$, and $\hat{p} = 1.000$ $[0.992, 1.000]$ at $20\text{ dB}$ for $\alpha_t \in \{0.7, 0.9\}$; Cohen's $h = 2.99\text{--}3.14$). In the sub-$20\text{ dB}$ regime, Weak-Form GL degrades gracefully, retaining $\hat{p} = 0.790$ ($\alpha_t = 0.5$), $0.880$ ($\alpha_t = 0.7$), and $0.944$ ($\alpha_t = 0.9$) at $15\text{ dB}$; $\hat{p} = 0.316, 0.332, 0.494$ at $10\text{ dB}$; and $\hat{p} = 0.142, 0.272, 0.276$ at $5\text{ dB}$.
+\end{itemize}
+
+\manuscriptchange{Added statistical power justification for $N_{\text{trials}}=500$ in Section~2.2; regenerated Figures~3 and~5 (\texttt{figures/fractional\_sindy\_sensitivity.png} and \texttt{figures/mitigation\_fairgrid.png}) across $\text{SNR} \in [5, 80]\text{ dB}$; and updated Sections~3.3--3.4, Table~2, and Table~3 with complete sub-$25\text{ dB}$ statistics, $95\%$ Wilson CIs, and Cohen's $d$/$h$ effect sizes.}
+
+\subsection*{4. Streamlining Tables~2, 3, and 4}
+
+\revcomment{In Table~2, remove the duplicate SNR columns/rows and streamline the notation. In Tables~3 and~4, revise the captions and text callouts to state clearly what each metric proves regarding weak-form mitigation vs.\ point-wise GL fragility and spurious Lyapunov exponent convergence.}
+
+\authorsresponse We have overhauled Tables~2, 3, and~4:
+\begin{itemize}[leftmargin=1.8em]
+    \item \textbf{Table~2 (\texttt{tab:noise\_sensitivity}):} Removed all duplicate SNR rows/blocks and consolidated Pointwise GL ($\mathcal{D}_t^{\alpha}$) and Weak-Form GL SINDy side-by-side per SNR row from $80\text{ dB}$ down to $5\text{ dB}$, reporting $\hat{\alpha}_t$ ($\text{Mean}\pm\text{SD}$), held-out $R^2$ ($\text{Mean}\pm\text{SD}$), exact-recovery rate $\hat{p}$ [$95\%$ Wilson CI], standardized bias $d$, and Cohen's $h$.
+    \item \textbf{Table~3 (\texttt{tab:mitigation\_comparison}):} Expanded to include the $5\text{ dB}$ extreme (closing the $\alpha_t = 0.9$ SNR-tuned Tikhonov bracket at $[5\text{ dB}, 10\text{ dB}]$ with $\hat{p} = 0.530$ at $5\text{ dB}$) and rewrote the caption and Section~3.4 text callouts to state explicitly what each metric proves regarding weak-form test-function projection, Ensemble-SINDy's inability to remove deterministic $\Delta t^{-2\alpha}$ variance bias, and Tikhonov's dependence on oracle SNR tuning.
+    \item \textbf{Table~4 (\texttt{tab:realistic}):} Rewrote the caption and Section~3.5 text callouts to state explicitly what each column proves: (1) the $+15\text{ to }+50\text{ dB}$ shift ($\Delta\text{SNR}_{\text{deploy}}$) proves that clean-derivative oracle brackets represent theoretical identifiability ceilings rather than deployable operating thresholds; (2) the $15\text{--}30\text{ dB}$ margin of Realistic Weak-Form GL ($30\text{--}45\text{ dB}$) over Realistic Pointwise GL ($60\text{--}70\text{ dB}$) and Realistic Tikhonov proves Weak-Form GL is the sole deployable selector; and (3) Fixed-$\lambda$ Tikhonov's complete failure at $\alpha_t = 0.5$ ($\hat{p} = 0.000$ even at $90\text{ dB}$) proves that temporal pre-smoothing distorts the fractional memory kernel under self-consistent noisy validation. Furthermore, Section~3.7, Figure~6, and Table~5 explicitly contrast the negative variational Benettin exponent ($\lambda_{\max}^{\text{Benettin}} = -0.073362$) and negative dispersion abscissa ($\max_k \mathrm{Re}\,\lambda(\mathbf{J}(k)) \le -0.000716 < 0$) against the spurious positive Rosenstein exponents ($+0.010285$ to $+0.043278$).
+\end{itemize}
+
+\manuscriptchange{Rebuilt Table~2 without duplicate SNR rows/columns, updated Table~3 with $5\text{ dB}$ closure brackets, and rewrote the captions and main-text callouts for Tables~2, 3, 4, and~5.}
+
+\end{document}

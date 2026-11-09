@@ -1,8 +1,71 @@
 import numpy as np
-import pysindy as ps
-from pysindy.utils import AxesArray, comprehend_axes
-from pysindy.feature_library.base import BaseFeatureLibrary
-from pysindy.differentiation import FiniteDifference
+try:
+    import pysindy as ps
+    from pysindy.utils import AxesArray, comprehend_axes
+    from pysindy.feature_library.base import BaseFeatureLibrary
+    from pysindy.differentiation import FiniteDifference
+    HAS_PYSINDY = True
+except ImportError:
+    ps = None
+    HAS_PYSINDY = False
+    class BaseFeatureLibrary:
+        pass
+    def AxesArray(xp, axes=None):
+        return xp
+    def comprehend_axes(xp):
+        return None
+    class FiniteDifference:
+        def __init__(self, d=1, axis=1):
+            self.d = d
+            self.axis = axis
+        def _differentiate(self, x_3d, dx):
+            out = np.zeros_like(x_3d)
+            if self.d == 1:
+                out[:, 1:-1, :] = (x_3d[:, 2:, :] - x_3d[:, :-2, :]) / (2.0 * dx)
+                out[:, 0, :] = (-1.5 * x_3d[:, 0, :] + 2.0 * x_3d[:, 1, :] - 0.5 * x_3d[:, 2, :]) / dx
+                out[:, -1, :] = (1.5 * x_3d[:, -1, :] - 2.0 * x_3d[:, -2, :] + 0.5 * x_3d[:, -3, :]) / dx
+            elif self.d == 2:
+                out[:, 1:-1, :] = (x_3d[:, 2:, :] - 2.0 * x_3d[:, 1:-1, :] + x_3d[:, :-2, :]) / (dx ** 2)
+                out[:, 0, :] = (2.0 * x_3d[:, 0, :] - 5.0 * x_3d[:, 1, :] + 4.0 * x_3d[:, 2, :] - x_3d[:, 3, :]) / (dx ** 2)
+                out[:, -1, :] = (2.0 * x_3d[:, -1, :] - 5.0 * x_3d[:, -2, :] + 4.0 * x_3d[:, -3, :] - x_3d[:, -4, :]) / (dx ** 2)
+            return out
+
+def _fast_stlsq_fallback(X, Y, threshold=0.05, alpha=1e-4, max_iter=10):
+    n_features = X.shape[1]
+    n_targets = Y.shape[1]
+    norms = np.linalg.norm(X, axis=0)
+    norms[norms < 1e-10] = 1.0
+    X_normalized = X / norms
+    coefs = np.zeros((n_targets, n_features))
+    XtX = X_normalized.T @ X_normalized
+    Xty_all = X_normalized.T @ Y
+    base_beta = np.linalg.solve(XtX + alpha * np.eye(n_features), Xty_all)
+    for d in range(n_targets):
+        Xty = Xty_all[:, d]
+        beta = base_beta[:, d].copy()
+        for _ in range(max_iter):
+            small_inds = np.abs(beta) < threshold
+            beta[small_inds] = 0.0
+            big_inds = ~small_inds
+            if not np.any(big_inds):
+                break
+            X_sub = XtX[np.ix_(big_inds, big_inds)]
+            Xty_sub = Xty[big_inds]
+            beta_sub = np.linalg.solve(X_sub + alpha * np.eye(np.sum(big_inds)), Xty_sub)
+            beta_new = np.zeros(n_features)
+            beta_new[big_inds] = beta_sub
+            if np.allclose(beta, beta_new):
+                break
+            beta = beta_new
+        coefs[d] = beta / norms
+    return coefs
+
+class _FallbackSINDyModel:
+    def __init__(self, coefs):
+        self._coefs = coefs
+    def coefficients(self):
+        return self._coefs
+
 
 def gl_weights(order, n):
     w = np.zeros(n)
@@ -187,7 +250,16 @@ def build_fractional_pde_model(u, dt, dx, beta_x_candidates, x_dot, threshold=0.
     Instantiates FractionalPDELibrary and fits SINDy using pre-computed temporal derivative x_dot.
     """
     library = FractionalPDELibrary(dx=dx, beta_candidates=beta_x_candidates, include_interaction=False)
-    optimizer = ps.STLSQ(threshold=threshold, alpha=1e-4, normalize_columns=True)
-    model = ps.SINDy(feature_library=library, optimizer=optimizer)
-    model.fit(u, t=dt, x_dot=x_dot)
-    return model, library
+    if HAS_PYSINDY:
+        optimizer = ps.STLSQ(threshold=threshold, alpha=1e-4, normalize_columns=True)
+        model = ps.SINDy(feature_library=library, optimizer=optimizer)
+        model.fit(u, t=dt, x_dot=x_dot)
+        return model, library
+    else:
+        library.fit(u)
+        Theta = np.asarray(library.transform(u))
+        X = Theta.reshape(-1, Theta.shape[-1])
+        Y = np.asarray(x_dot).reshape(-1, np.asarray(x_dot).shape[-1])
+        coefs = _fast_stlsq_fallback(X, Y, threshold=threshold, alpha=1e-4)
+        return _FallbackSINDyModel(coefs), library
+

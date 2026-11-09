@@ -57,9 +57,13 @@ def _build_L(nt):
     return D2.T @ D2
 
 
-_L = _build_L(Nt)
-_MU, _V = np.linalg.eigh(_L)          # L = V diag(MU) V^T ; MU >= 0
-_MU = np.clip(_MU, 0.0, None)
+_EIG_CACHE = {}
+def _get_eig(nt):
+    if nt not in _EIG_CACHE:
+        L_mat = _build_L(nt)
+        mu, v = np.linalg.eigh(L_mat)
+        _EIG_CACHE[nt] = (np.clip(mu, 0.0, None), v)
+    return _EIG_CACHE[nt]
 
 
 def gcv_select_lambda(u):
@@ -72,6 +76,7 @@ def gcv_select_lambda(u):
     Returns the argmin lambda over LAMBDA_GRID.
     """
     nt, nx, nv = u.shape
+    _MU, _V = _get_eig(nt)
     U = u.reshape(nt, nx * nv)
     C = _V.T @ U                                   # (nt, m) eigen-coefficients
     row_energy = np.sum(C * C, axis=1)             # ||C_i||^2 pooled, shape (nt,)
@@ -88,6 +93,7 @@ def gcv_tikhonov_smooth(u):
     """Smooth with the GCV-selected global lambda (eigenbasis solve)."""
     lam = gcv_select_lambda(u)
     nt, nx, nv = u.shape
+    _MU, _V = _get_eig(nt)
     U = u.reshape(nt, nx * nv)
     C = _V.T @ U
     f = 1.0 / (1.0 + lam * _MU)                    # (nt,)

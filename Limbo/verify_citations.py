@@ -31,12 +31,12 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
-BIB = ROOT / "limbo.bib"
+BIB = ROOT / "paper" / "refs.bib"
 LEDGER = ROOT / "CITATIONS.md"
 # Prose sources whose \cite{} keys must all resolve to a bib entry (GATE 5).
 # Both the markdown survey draft and the compiled manuscript are checked so a
-# phantom citation cannot slip into the document of record (limbo.tex).
-PROSE_SOURCES = (ROOT / "SURVEY.md", ROOT / "limbo.tex")
+# phantom citation cannot slip into the document of record (paper/limbo.tex).
+PROSE_SOURCES = (ROOT / "SURVEY.md", ROOT / "paper" / "limbo.tex")
 
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 ARXIV_RE = re.compile(r"^\d{4}\.\d{4,5}(v\d+)?$")
@@ -160,23 +160,23 @@ def main(argv: list[str] | None = None) -> int:
     # GATE 2: bib and ledger list the same keys; every ledger claim non-empty.
     bib_keys, ledger_keys = set(bib), set(ledger)
     for key in sorted(bib_keys - ledger_keys):
-        failures.append(f"[unverified] {key}: in limbo.bib but no verified claim in CITATIONS.md")
+        failures.append(f"[unverified] {key}: in paper/refs.bib but no verified claim in CITATIONS.md")
     for key in sorted(ledger_keys - bib_keys):
-        failures.append(f"[orphan-claim] {key}: in CITATIONS.md but no entry in limbo.bib")
+        failures.append(f"[orphan-claim] {key}: in CITATIONS.md but no entry in paper/refs.bib")
     for key in sorted(ledger_keys & bib_keys):
         if not ledger[key].strip():
             failures.append(f"[empty-claim] {key}: verified claim is blank")
 
-    # GATE 5 (prose citations): every \cite{key} in a prose source (the survey draft
-    # and the compiled manuscript) resolves to a bib entry.
+    # GATE 5 (prose citations): every \cite{key} / \citep{key} / \citet{key} in a prose
+    # source resolves to a bib entry.
     for src in PROSE_SOURCES:
         if not src.exists():
             continue
         cited: set[str] = set()
-        for m in re.finditer(r"\\cite\{([^}]*)\}", src.read_text()):
+        for m in re.finditer(r"\\cite[tp]?\*?\{([^}]*)\}", src.read_text()):
             cited.update(k.strip() for k in m.group(1).split(",") if k.strip())
         for key in sorted(cited - bib_keys):
-            failures.append(f"[phantom-prose-cite] {key}: \\cite in {src.name} but no entry in limbo.bib")
+            failures.append(f"[phantom-prose-cite] {key}: \\cite in {src.relative_to(ROOT)} but no entry in paper/refs.bib")
 
     # Optional GATE 4: network resolvability.
     if args.online:
@@ -186,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
                 failures.append(f"[unresolved-online] {key}: {ident[0]}:{ident[1]} did not resolve")
 
     n = len(bib)
-    print(f"limbo.bib: {n} entries | CITATIONS.md: {len(ledger)} verified claims"
+    print(f"paper/refs.bib: {n} entries | CITATIONS.md: {len(ledger)} verified claims"
           + (" | online checks ON" if args.online else ""))
     if failures:
         print(f"\nFAIL — {len(failures)} unverifiable entr{'y' if len(failures) == 1 else 'ies'}:")

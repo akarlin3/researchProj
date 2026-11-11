@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# build.sh — compile the Limbo manuscript, gated on the citation gate.
-#   Mirrors the sibling pattern (cf. Gauge build.sh): run the hard gate first,
-#   then compile with tectonic. The gate's non-zero exit aborts the build
-#   (set -e), so a phantom \cite or unresolved identifier never reaches a PDF.
-# Pass --online to also HEAD-check every identifier resolves live.
+# build.sh — compile Limbo/paper/limbo.tex -> Limbo/paper/limbo.pdf,
+# gated on verify_citations.py and audited for zero undefined citations / overfull boxes.
+# Pass --online to also HEAD-check that every DOI/arXiv/URL resolves live.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -14,11 +12,24 @@ echo "== Limbo citation gate (build precondition) =="
 python3 verify_citations.py $ONLINE
 
 echo
-echo "== compiling limbo.tex with tectonic =="
-if command -v tectonic >/dev/null 2>&1; then
-  tectonic limbo.tex
+echo "== Compiling paper/limbo.tex (pdflatex -> bibtex -> pdflatex -> pdflatex) =="
+if command -v pdflatex >/dev/null 2>&1 && command -v bibtex >/dev/null 2>&1; then
+  (
+    cd paper
+    pdflatex -interaction=nonstopmode -halt-on-error limbo.tex >/dev/null
+    bibtex limbo
+    pdflatex -interaction=nonstopmode -halt-on-error limbo.tex >/dev/null
+    pdflatex -interaction=nonstopmode -halt-on-error limbo.tex >/dev/null
+  )
+  if grep -iE "Citation .* undefined|Reference .* undefined|There were undefined|Overfull \\\\[hv]box" paper/limbo.log; then
+    echo "ERROR: Undefined citations/references or Overfull boxes detected in paper/limbo.log" >&2
+    exit 1
+  fi
+elif command -v tectonic >/dev/null 2>&1; then
+  (cd paper && tectonic limbo.tex)
 else
-  echo "ERROR: tectonic not found; install tectonic to build limbo.pdf" >&2
+  echo "ERROR: neither pdflatex+bibtex nor tectonic found to compile paper/limbo.tex" >&2
   exit 1
 fi
-echo "built: $(pwd)/limbo.pdf"
+
+echo "Built clean: $(pwd)/paper/limbo.pdf"

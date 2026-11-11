@@ -10,7 +10,7 @@ quantitative-MRI-methods half and the MR-guided-RT half of the spine).
 
 | item | value |
 |---|---|
-| Stage | CP1 complete (taxonomy + verified citation base + gate). CP2/CP3 pending. |
+| Stage | Complete (`paper/limbo.tex` → `paper/limbo.pdf`, 112 verified entries in `paper/refs.bib`, synthetic concept figures in `figures/`). |
 | Standalone value | **Trigger-independent.** Strengthens the *first* PhD application (field command + a citable review); does **not** depend on the author's papers publishing. |
 | Submission gating | **NOT publish-gated.** Unlike Augur, Limbo can be submitted on its own scientific merit. |
 | Embedding | Embedded subrepo (`Limbo/`) for now; carve out to `projLimbo` later **iff** it grades portfolio-worthy (the Caliper/Lattice precedent, PR #59). |
@@ -64,7 +64,7 @@ review *is* the thickener — a citable artifact that adds field command to the 
 Verified citations are the dominant risk for any review and the repeat failure mode in this
 portfolio (Ouroboros's phantom "Sun et al."; Augur's mis-quoted "r≈0.39"). Therefore:
 
-- every `limbo.bib` entry carries a **resolvable identifier** (DOI / arXiv / stable proceedings URL);
+- every `paper/refs.bib` entry carries a **resolvable identifier** (DOI / arXiv / stable proceedings URL);
 - every entry has a **one-line verified claim** in `CITATIONS.md`, traceable to the source;
 - `verify_citations.py` fails the build on any orphan or identifier-less entry (run by `reproduce.sh`
   and the test-suite). CP1 verified all identifiers against primary sources on **2026-06-22**; CP3

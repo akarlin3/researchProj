@@ -389,15 +389,13 @@ peer-cited entries (the CP0 distinctness gate; [`Limbo/ASSUMPTIONS.md`](Limbo/AS
 
 > **The hard gate is verified citations.** A review's dominant failure mode is the phantom citation
 > (this portfolio's own history: Ouroboros's non-existent "Sun et al."; Augur's mis-quoted "r≈0.39").
-> [`Limbo/limbo.bib`](Limbo/limbo.bib) holds **59 entries, each with a resolvable DOI / arXiv / stable
+> [`Limbo/paper/refs.bib`](Limbo/paper/refs.bib) holds **112 entries, each with a resolvable DOI / arXiv / stable
 > proceedings id**; [`Limbo/CITATIONS.md`](Limbo/CITATIONS.md) carries a one-line verified claim per
 > key; [`verify_citations.py`](Limbo/verify_citations.py) fails the build on any identifier-less
-> entry, any bib↔ledger orphan, or any phantom `\cite` in the survey prose. CP1 resolved all 59
-> identifiers against primary sources (offline **and** `--online`); the survey cites the full base
-> with zero phantoms (10 tests).
+> entry, any bib↔ledger orphan, or any phantom `\cite` in `paper/limbo.tex` or `SURVEY.md`.
 
-- `limbo.tex` → `limbo.pdf` (the compiled IOP manuscript) ported from `SURVEY.md` (the CP2 draft + gap map), `TAXONOMY.md` (the survey axis), `build.sh` (gate → compile).
-- `limbo.bib` (59 verified entries), `CITATIONS.md` (per-citekey verified claim + resolvable id), `verify_citations.py` (the gate; `--online` resolvability, all 59 resolve live), `ASSUMPTIONS.md` (scope + distinctness + clean IP), `reproduce.sh` (one-command), `tests/`.
+- `paper/limbo.tex` → `paper/limbo.pdf` (25-page, 6-section IOP Topical Review manuscript targeting *Phys. Med. Biol.* / *Med. Phys.*, with 2 `booktabs` synthesis tables and the C1–C8 reporting checklist), `scripts/make_review_figures.py` → `figures/fig{1,2,3}_*.pdf` (reproducible pedagogical vector figures), `build.sh` (gate → 4-pass `pdflatex`+`bibtex` compile + zero-overfull audit).
+- `paper/refs.bib` (112 verified entries), `CITATIONS.md` (per-citekey verified claim + resolvable id), `verify_citations.py` (the citation gate), `ASSUMPTIONS.md` (scope + distinctness + clean IP), `reproduce.sh` (one-command end-to-end validation), `tests/` (13 tests).
 
 ### `Matrix/` — Synthetic-twin closed loop (Keystone's no-scanner mode)
 

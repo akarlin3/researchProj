@@ -2,12 +2,16 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+.venv/
 
-# LaTeX build intermediates (the committed artifact is limbo.pdf; orcid.pdf is a vendored asset)
+# LaTeX build intermediates (committed artifacts: paper/limbo.pdf and figures/*.pdf)
 *.aux
 *.bbl
 *.blg
 *.log
 *.out
 *.toc
+*.fls
+*.fdb_latexmk
+*.synctex*
 limbo.txt

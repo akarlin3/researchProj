@@ -1,0 +1,1161 @@
+% refs.bib — verified citation base for Project Limbo
+% ("Trustworthy Uncertainty Quantification for Quantitative Body MRI in
+%  Biologically Adaptive Radiotherapy: From Inverse-Problem Identifiability
+%  to Clinical Decision Gates").
+%
+% HARD GATE (verify_citations.py — zero phantom citations, zero drift):
+%   * every entry carries a resolvable identifier: doi, arXiv eprint, or a
+%     stable proceedings / technical-report URL (for venues without DOIs);
+%   * every entry has a matching one-line VERIFIED claim in ../CITATIONS.md;
+%   * verify_citations.py fails the build on any entry missing an identifier,
+%     any orphan between refs.bib and CITATIONS.md, or any phantom \cite{}.
+
+% ====================================================================
+% A — Classical & Deep-Learning Parameter Estimation and UQ in Body qMRI
+% ====================================================================
+
+@article{gudbjartsson1995,
+  author  = {Gudbjartsson, H{\'a}kon and Patz, Samuel},
+  title   = {The {Rician} distribution of noisy {MRI} data},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {1995},
+  volume  = {34},
+  number  = {6},
+  pages   = {910--914},
+  doi     = {10.1002/mrm.1910340618}
+}
+
+@article{constantinides1997,
+  author  = {Constantinides, Chris D. and Atalar, Ergin and McVeigh, Elliot R.},
+  title   = {Signal-to-noise measurements in magnitude images from {NMR} phased arrays},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {1997},
+  volume  = {38},
+  number  = {5},
+  pages   = {852--857},
+  doi     = {10.1002/mrm.1910380524}
+}
+
+@article{veraart2013,
+  author  = {Veraart, Jelle and Sijbers, Jan and Sunaert, Stefan and Leemans, Alexander and Jeurissen, Ben},
+  title   = {Weighted linear least squares estimation of diffusion {MRI} parameters: strengths, limitations, and pitfalls},
+  journal = {NeuroImage},
+  year    = {2013},
+  volume  = {81},
+  pages   = {335--346},
+  doi     = {10.1016/j.neuroimage.2013.05.028}
+}
+
+@article{alexander2008,
+  author  = {Alexander, Daniel C.},
+  title   = {A general framework for experiment design in diffusion {MRI} and its application in measuring direct tissue-microstructure features},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2008},
+  volume  = {60},
+  number  = {2},
+  pages   = {439--448},
+  doi     = {10.1002/mrm.21646}
+}
+
+@article{lemke2011,
+  author  = {Lemke, Andreas and Stieltjes, Bram and Schad, Lothar R. and Laun, Frederik B.},
+  title   = {Toward an optimal distribution of b values for intravoxel incoherent motion imaging},
+  journal = {Magnetic Resonance Imaging},
+  year    = {2011},
+  volume  = {29},
+  number  = {6},
+  pages   = {766--776},
+  doi     = {10.1016/j.mri.2011.03.004}
+}
+
+@article{deoni2003,
+  author  = {Deoni, Sean C. L. and Rutt, Brian K. and Peters, Terry M.},
+  title   = {Rapid combined {$T_1$} and {$T_2$} mapping using gradient recalled acquisition in the steady state},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2003},
+  volume  = {49},
+  number  = {3},
+  pages   = {515--526},
+  doi     = {10.1002/mrm.10407}
+}
+
+@article{ma2013,
+  author  = {Ma, Dan and Gulani, Vikas and Seiberlich, Nicole and Liu, Kecheng and Sunshine, Jeffrey L. and Duerk, Jeffrey L. and Griswold, Mark A.},
+  title   = {Magnetic resonance fingerprinting},
+  journal = {Nature},
+  year    = {2013},
+  volume  = {495},
+  number  = {7440},
+  pages   = {187--192},
+  doi     = {10.1038/nature11971}
+}
+
+@article{boudreau2017,
+  author  = {Boudreau, Mathieu and Tardif, Christine L. and Stikov, Nikola and Sled, John G. and Lee, Wayne and Pike, G. Bruce},
+  title   = {{$B_1$} mapping for bias-correction in quantitative {$T_1$} imaging of the brain at {3T} using standard pulse sequences},
+  journal = {Journal of Magnetic Resonance Imaging},
+  year    = {2017},
+  volume  = {46},
+  number  = {6},
+  pages   = {1673--1682},
+  doi     = {10.1002/jmri.25692}
+}
+
+@article{taouli2010,
+  author  = {Taouli, Bachir and Koh, Dow-Mu},
+  title   = {Diffusion-weighted {MR} imaging of the liver},
+  journal = {Radiology},
+  year    = {2010},
+  volume  = {254},
+  number  = {1},
+  pages   = {47--66},
+  doi     = {10.1148/radiol.09090021}
+}
+
+@article{raue2009,
+  author  = {Raue, Andreas and Kreutz, Clemens and Maiwald, Thomas and Bachmann, Julie and Schilling, Marcel and Klingm{\"u}ller, Ursula and Timmer, Jens},
+  title   = {Structural and practical identifiability analysis of partially observed dynamical models by exploiting the profile likelihood},
+  journal = {Bioinformatics},
+  year    = {2009},
+  volume  = {25},
+  number  = {15},
+  pages   = {1923--1929},
+  doi     = {10.1093/bioinformatics/btp358}
+}
+
+@article{efron1979,
+  author  = {Efron, Bradley},
+  title   = {Bootstrap methods: another look at the jackknife},
+  journal = {The Annals of Statistics},
+  year    = {1979},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  doi     = {10.1214/aos/1176344552}
+}
+
+@inproceedings{zhang2013,
+  author    = {Zhang, Qinwei and Wang, Yi-Xiang J. and Ma, Heather Ting and Yuan, Jing},
+  title     = {Cram{\'e}r-Rao bound for intravoxel incoherent motion diffusion weighted imaging fitting},
+  booktitle = {35th Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC)},
+  year      = {2013},
+  pages     = {511--514},
+  doi       = {10.1109/EMBC.2013.6609549}
+}
+
+@article{jalnefjord2019,
+  author  = {Jalnefjord, Oscar and Montelius, Mikael and Starck, G{\"o}ran and Ljungberg, Maria},
+  title   = {Optimization of b-value schemes for estimation of the diffusion coefficient and the perfusion fraction with segmented intravoxel incoherent motion model fitting},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2019},
+  volume  = {82},
+  pages   = {1541--1552},
+  doi     = {10.1002/mrm.27826}
+}
+
+@article{orton2014,
+  author  = {Orton, Matthew R. and Collins, David J. and Koh, Dow-Mu and Leach, Martin O.},
+  title   = {Improved intravoxel incoherent motion analysis of diffusion weighted imaging by data driven {Bayesian} modeling},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2014},
+  volume  = {71},
+  number  = {1},
+  pages   = {411--420},
+  doi     = {10.1002/mrm.24649}
+}
+
+@article{barbieri2016,
+  author  = {Barbieri, Sebastiano and Donati, Olivio F. and Froehlich, Johannes M. and Thoeny, Harriet C.},
+  title   = {Impact of the calculation algorithm on biexponential fitting of diffusion-weighted {MRI} in upper abdominal organs},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2016},
+  volume  = {75},
+  pages   = {2175--2184},
+  doi     = {10.1002/mrm.25765}
+}
+
+@article{while2017,
+  author  = {While, Peter T.},
+  title   = {A comparative simulation study of bayesian fitting approaches to intravoxel incoherent motion modeling in diffusion-weighted {MRI}},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2017},
+  volume  = {78},
+  pages   = {2373--2387},
+  doi     = {10.1002/mrm.26598}
+}
+
+@article{gustafsson2018,
+  author  = {Gustafsson, Oscar and Montelius, Mikael and Starck, G{\"o}ran and Ljungberg, Maria},
+  title   = {Impact of prior distributions and central tendency measures on {Bayesian} intravoxel incoherent motion model fitting},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2018},
+  volume  = {79},
+  number  = {3},
+  pages   = {1674--1683},
+  doi     = {10.1002/mrm.26783}
+}
+
+@article{gurneychampion2018,
+  author  = {Gurney-Champion, Oliver J. and Klaassen, Remy and Froeling, Martijn and Barbieri, Sebastiano and Stoker, Jaap and Engelbrecht, Marc R. W. and Wilmink, Johanna W. and Besselink, Marc G. and Bel, Arjan and van Laarhoven, Hanneke W. M. and Nederveen, Aart J.},
+  title   = {Comparison of six fit algorithms for the intra-voxel incoherent motion model of diffusion-weighted magnetic resonance imaging data of pancreatic cancer patients},
+  journal = {PLOS ONE},
+  year    = {2018},
+  volume  = {13},
+  pages   = {e0194590},
+  doi     = {10.1371/journal.pone.0194590}
+}
+
+@article{spinner2021,
+  author  = {Spinner, Georg R. and Federau, Christian and Kozerke, Sebastian},
+  title   = {{Bayesian} inference using hierarchical and spatial priors for intravoxel incoherent motion {MR} imaging in the brain: analysis of cancer and acute stroke},
+  journal = {Medical Image Analysis},
+  year    = {2021},
+  volume  = {73},
+  pages   = {102144},
+  doi     = {10.1016/j.media.2021.102144}
+}
+
+@article{blei2017,
+  author  = {Blei, David M. and Kucukelbir, Alp and McAuliffe, Jon D.},
+  title   = {Variational inference: a review for statisticians},
+  journal = {Journal of the American Statistical Association},
+  year    = {2017},
+  volume  = {112},
+  number  = {518},
+  pages   = {859--877},
+  doi     = {10.1080/01621459.2017.1285773}
+}
+
+@techreport{bishop1994,
+  author      = {Bishop, Christopher M.},
+  title       = {Mixture density networks},
+  institution = {Aston University},
+  number      = {NCRG/94/004},
+  year        = {1994},
+  url         = {https://publications.aston.ac.uk/id/eprint/373/}
+}
+
+@inproceedings{papamakarios2016,
+  author        = {Papamakarios, George and Murray, Iain},
+  title         = {Fast $\epsilon$-free inference of simulation models with {Bayesian} conditional density estimation},
+  booktitle     = {Advances in Neural Information Processing Systems 29 (NeurIPS)},
+  year          = {2016},
+  eprint        = {1605.06376},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{kendall2017,
+  author        = {Kendall, Alex and Gal, Yarin},
+  title         = {What uncertainties do we need in {Bayesian} deep learning for computer vision?},
+  booktitle     = {Advances in Neural Information Processing Systems 30 (NeurIPS)},
+  year          = {2017},
+  eprint        = {1703.04977},
+  archivePrefix = {arXiv}
+}
+
+@article{bertleff2017,
+  author  = {Bertleff, Marco and Domsch, Sebastian and Weing{\"a}rtner, Sebastian and Zapp, Jascha and O'Brien, Kieran and Barth, Markus and Schad, Lothar R.},
+  title   = {Diffusion parameter mapping with the combined intravoxel incoherent motion and kurtosis model using artificial neural networks at {3 T}},
+  journal = {NMR in Biomedicine},
+  year    = {2017},
+  volume  = {30},
+  pages   = {e3833},
+  doi     = {10.1002/nbm.3833}
+}
+
+@inproceedings{zhang2019,
+  author    = {Zhang, Lihao and Vishnevskiy, Valery and Jakab, Andras and Goksel, Orcun},
+  title     = {Implicit modeling with uncertainty estimation for intravoxel incoherent motion imaging},
+  booktitle = {2019 IEEE 16th International Symposium on Biomedical Imaging (ISBI)},
+  year      = {2019},
+  pages     = {1003--1007},
+  doi       = {10.1109/ISBI.2019.8759391}
+}
+
+@article{barbieri2020,
+  author  = {Barbieri, Sebastiano and Gurney-Champion, Oliver J. and Klaassen, Remy and Thoeny, Harriet C.},
+  title   = {Deep learning how to fit an intravoxel incoherent motion model to diffusion-weighted {MRI}},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2020},
+  volume  = {83},
+  pages   = {312--321},
+  doi     = {10.1002/mrm.27910}
+}
+
+@article{kaandorp2021,
+  author  = {Kaandorp, Misha P. T. and Barbieri, Sebastiano and Klaassen, Remy and van Laarhoven, Hanneke W. M. and Crezee, Hans and While, Peter T. and Nederveen, Aart J. and Gurney-Champion, Oliver J.},
+  title   = {Improved unsupervised physics-informed deep learning for intravoxel incoherent motion modeling and evaluation in pancreatic cancer patients},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2021},
+  volume  = {86},
+  pages   = {2250--2265},
+  doi     = {10.1002/mrm.28852}
+}
+
+@article{vasylechko2021,
+  author  = {Vasylechko, Serge Didenko and Warfield, Simon K. and Afacan, Onur and Kurugol, Sila},
+  title   = {Self-supervised {IVIM DWI} parameter estimation with a physics based forward model},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2021},
+  volume  = {87},
+  pages   = {904--914},
+  doi     = {10.1002/mrm.28989}
+}
+
+@article{mastropietro2022,
+  author  = {Mastropietro, Alfonso and Procissi, Daniele and Scalco, Elisa and Rizzo, Giovanna and Bertolino, Nicola},
+  title   = {A supervised deep neural network approach with standardized targets for enhanced accuracy of {IVIM} parameter estimation from multi-{SNR} images},
+  journal = {NMR in Biomedicine},
+  year    = {2022},
+  volume  = {35},
+  number  = {10},
+  pages   = {e4774},
+  doi     = {10.1002/nbm.4774}
+}
+
+@article{cranmer2020,
+  author  = {Cranmer, Kyle and Brehmer, Johann and Louppe, Gilles},
+  title   = {The frontier of simulation-based inference},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {2020},
+  volume  = {117},
+  number  = {48},
+  pages   = {30055--30062},
+  doi     = {10.1073/pnas.1912789117}
+}
+
+@article{papamakarios2021,
+  author  = {Papamakarios, George and Nalisnick, Eric and Rezende, Danilo Jimenez and Mohamed, Shakir and Lakshminarayanan, Balaji},
+  title   = {Normalizing flows for probabilistic modeling and inference},
+  journal = {Journal of Machine Learning Research},
+  year    = {2021},
+  volume  = {22},
+  number  = {57},
+  pages   = {1--64},
+  url     = {https://jmlr.org/papers/v22/19-1028.html}
+}
+
+@article{jallais2024,
+  author  = {Jallais, Ma{\"e}lig and Palombo, Marco},
+  title   = {Introducing {$\mu$GUIDE} for quantified uncertainty and invariant microstructure estimation},
+  journal = {eLife},
+  year    = {2024},
+  volume  = {13},
+  pages   = {RP101069},
+  doi     = {10.7554/eLife.101069}
+}
+
+@article{manzanopatron2025,
+  author  = {Manzano-Patr{\'o}n, J. P. and Deistler, Michael and Schr{\"o}der, Cornelius and Kypraios, Theodore and Pedro, Gon{\c{c}}alo and Macke, Jakob H. and Sotiropoulos, Stamatios N.},
+  title   = {Uncertainty mapping and probabilistic tractography using simulation-based inference in diffusion {MRI}: a comparison with classical {Bayes}},
+  journal = {Medical Image Analysis},
+  year    = {2025},
+  volume  = {103},
+  pages   = {103580},
+  doi     = {10.1016/j.media.2025.103580}
+}
+
+@article{casali2025,
+  author        = {Casali, Nicola and Brusaferri, Alessandro and Baselli, Giuseppe and Fumagalli, Stefano and Micotti, Edoardo and Forloni, Gianluigi and Hussein, Riaz and Rizzo, Giovanna and Mastropietro, Alfonso},
+  title         = {A comprehensive framework for uncertainty quantification of voxel-wise supervised models in {IVIM MRI}},
+  journal       = {arXiv preprint},
+  year          = {2025},
+  eprint        = {2508.04588},
+  archivePrefix = {arXiv},
+  note          = {also NMR in Biomedicine, 2026}
+}
+
+@article{schmid2006,
+  author  = {Schmid, Volker J. and Whitcher, Brandon and Padhani, Anwar R. and Taylor, N. Jane and Yang, Guang-Zhong},
+  title   = {{Bayesian} methods for pharmacokinetic models in dynamic contrast-enhanced magnetic resonance imaging},
+  journal = {IEEE Transactions on Medical Imaging},
+  year    = {2006},
+  volume  = {25},
+  pages   = {1627--1636},
+  doi     = {10.1109/TMI.2006.884210}
+}
+
+% ====================================================================
+% B — Calibration, Conformal Prediction, Misspecification & Metrology
+% ====================================================================
+
+@article{gneiting2007,
+  author  = {Gneiting, Tilmann and Raftery, Adrian E.},
+  title   = {Strictly proper scoring rules, prediction, and estimation},
+  journal = {Journal of the American Statistical Association},
+  year    = {2007},
+  volume  = {102},
+  number  = {477},
+  pages   = {359--378},
+  doi     = {10.1198/016214506000001437}
+}
+
+@article{talts2018,
+  author        = {Talts, Sean and Betancourt, Michael and Simpson, Daniel and Vehtari, Aki and Gelman, Andrew},
+  title         = {Validating {Bayesian} inference algorithms with simulation-based calibration},
+  journal       = {arXiv preprint},
+  year          = {2018},
+  eprint        = {1804.06788},
+  archivePrefix = {arXiv}
+}
+
+@article{hermans2022,
+  author        = {Hermans, Joeri and Delaunoy, Arnaud and Rozet, Fran{\c{c}}ois and Wehenkel, Antoine and Begy, Volodimir and Louppe, Gilles},
+  title         = {A crisis in simulation-based inference? {Beware}, your posterior approximations can be unfaithful},
+  journal       = {Transactions on Machine Learning Research},
+  year          = {2022},
+  eprint        = {2110.06581},
+  archivePrefix = {arXiv}
+}
+
+@article{frazier2020,
+  author  = {Frazier, David T. and Robert, Christian P. and Rousseau, Judith},
+  title   = {Model misspecification in approximate {Bayesian} computation: consequences and diagnostics},
+  journal = {Journal of the Royal Statistical Society: Series B (Statistical Methodology)},
+  year    = {2020},
+  volume  = {82},
+  number  = {2},
+  pages   = {421--444},
+  doi     = {10.1111/rssb.12356}
+}
+
+@article{cannon2022,
+  author        = {Cannon, Patrick and Ward, Daniel and Schmon, Sebastian M.},
+  title         = {Investigating the impact of model misspecification in neural simulation-based inference},
+  journal       = {arXiv preprint},
+  year          = {2022},
+  eprint        = {2209.01845},
+  archivePrefix = {arXiv}
+}
+
+@book{vovk2005,
+  author    = {Vovk, Vladimir and Gammerman, Alex and Shafer, Glenn},
+  title     = {Algorithmic Learning in a Random World},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {2005},
+  doi       = {10.1007/b106715}
+}
+
+@article{shafer2008,
+  author  = {Shafer, Glenn and Vovk, Vladimir},
+  title   = {A tutorial on conformal prediction},
+  journal = {Journal of Machine Learning Research},
+  year    = {2008},
+  volume  = {9},
+  pages   = {371--421},
+  url     = {https://www.jmlr.org/papers/v9/shafer08a.html}
+}
+
+@article{lei2018,
+  author  = {Lei, Jing and G'Sell, Max and Rinaldo, Alessandro and Tibshirani, Ryan J. and Wasserman, Larry},
+  title   = {Distribution-free predictive inference for regression},
+  journal = {Journal of the American Statistical Association},
+  year    = {2018},
+  volume  = {113},
+  number  = {523},
+  pages   = {1094--1111},
+  doi     = {10.1080/01621459.2017.1307116}
+}
+
+@inproceedings{romano2019,
+  author        = {Romano, Yaniv and Patterson, Evan and Cand{\`e}s, Emmanuel J.},
+  title         = {Conformalized quantile regression},
+  booktitle     = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  year          = {2019},
+  pages         = {3538--3548},
+  eprint        = {1905.03222},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{tibshirani2019,
+  author        = {Tibshirani, Ryan J. and Foygel Barber, Rina and Cand{\`e}s, Emmanuel J. and Ramdas, Aaditya},
+  title         = {Conformal prediction under covariate shift},
+  booktitle     = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  year          = {2019},
+  eprint        = {1904.06019},
+  archivePrefix = {arXiv}
+}
+
+@article{barber2021,
+  author  = {Barber, Rina Foygel and Cand{\`e}s, Emmanuel J. and Ramdas, Aaditya and Tibshirani, Ryan J.},
+  title   = {The limits of distribution-free conditional predictive inference},
+  journal = {Information and Inference: A Journal of the IMA},
+  year    = {2021},
+  volume  = {10},
+  number  = {2},
+  pages   = {455--482},
+  doi     = {10.1093/imaiai/iaaa017}
+}
+
+@article{barber2023,
+  author  = {Barber, Rina Foygel and Cand{\`e}s, Emmanuel J. and Ramdas, Aaditya and Tibshirani, Ryan J.},
+  title   = {Conformal prediction beyond exchangeability},
+  journal = {The Annals of Statistics},
+  year    = {2023},
+  volume  = {51},
+  number  = {2},
+  pages   = {816--845},
+  doi     = {10.1214/23-AOS2276}
+}
+
+@article{angelopoulos2021,
+  author        = {Angelopoulos, Anastasios N. and Bates, Stephen},
+  title         = {A gentle introduction to conformal prediction and distribution-free uncertainty quantification},
+  journal       = {arXiv preprint},
+  year          = {2021},
+  eprint        = {2107.07511},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{angelopoulos2022,
+  author    = {Angelopoulos, Anastasios N. and Kohli, Amit Pal and Bates, Stephen and Jordan, Michael and Malik, Jitendra and Alshaabi, Thayer and Upadhyayula, Srigokul and Romano, Yaniv},
+  title     = {Image-to-image regression with distribution-free uncertainty quantification and applications in imaging},
+  booktitle = {Proceedings of the 39th International Conference on Machine Learning (ICML)},
+  year      = {2022},
+  volume    = {162},
+  pages     = {717--730},
+  url       = {https://proceedings.mlr.press/v162/angelopoulos22a.html}
+}
+
+@article{lu2022,
+  author    = {Lu, Charles and Lemay, Andreanne and Chang, Ken and H{\"o}bel, Katharina and Kalpathy-Cramer, Jayashree},
+  title     = {Fair conformal predictors for applications in medical imaging},
+  journal   = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2022},
+  volume    = {36},
+  number    = {11},
+  pages     = {12008--12016},
+  doi       = {10.1609/aaai.v36i11.21459}
+}
+
+@inproceedings{kuleshov2018,
+  author    = {Kuleshov, Volodymyr and Fenner, Nathan and Ermon, Stefano},
+  title     = {Accurate uncertainties for deep learning using calibrated regression},
+  booktitle = {Proceedings of the 35th International Conference on Machine Learning (ICML)},
+  year      = {2018},
+  volume    = {80},
+  pages     = {2796--2804},
+  url       = {https://proceedings.mlr.press/v80/kuleshov18a.html}
+}
+
+@inproceedings{guo2017,
+  author    = {Guo, Chuan and Pleiss, Geoff and Sun, Yu and Weinberger, Kilian Q.},
+  title     = {On calibration of modern neural networks},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  year      = {2017},
+  volume    = {70},
+  pages     = {1321--1330},
+  url       = {https://proceedings.mlr.press/v70/guo17a.html}
+}
+
+@inproceedings{lakshminarayanan2017,
+  author        = {Lakshminarayanan, Balaji and Pritzel, Alexander and Blundell, Charles},
+  title         = {Simple and scalable predictive uncertainty estimation using deep ensembles},
+  booktitle     = {Advances in Neural Information Processing Systems 30 (NeurIPS)},
+  year          = {2017},
+  eprint        = {1612.01474},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{gal2016,
+  author        = {Gal, Yarin and Ghahramani, Zoubin},
+  title         = {Dropout as a bayesian approximation: representing model uncertainty in deep learning},
+  booktitle     = {Proceedings of the 33rd International Conference on Machine Learning (ICML)},
+  year          = {2016},
+  volume        = {48},
+  pages         = {1050--1059},
+  eprint        = {1506.02142},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{amini2020,
+  author        = {Amini, Alexander and Schwarting, Wilko and Soleimany, Ava and Rus, Daniela},
+  title         = {Deep evidential regression},
+  booktitle     = {Advances in Neural Information Processing Systems 33 (NeurIPS)},
+  year          = {2020},
+  eprint        = {1910.02600},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{ovadia2019,
+  author        = {Ovadia, Yaniv and Fertig, Emily and Ren, Jie and Nado, Zachary and Sculley, D. and Nowozin, Sebastian and Dillon, Joshua V. and Lakshminarayanan, Balaji and Snoek, Jasper},
+  title         = {Can you trust your model's uncertainty? {Evaluating} predictive uncertainty under dataset shift},
+  booktitle     = {Advances in Neural Information Processing Systems 32 (NeurIPS)},
+  year          = {2019},
+  eprint        = {1906.02530},
+  archivePrefix = {arXiv}
+}
+
+@article{raunig2015,
+  author  = {Raunig, David L. and McShane, Lisa M. and Pennello, Gene and Gatsonis, Constantine and Carson, Paul L. and Voyvodic, James T. and Wahl, Richard L. and Kurland, Brenda F. and Schwarz, Adam J. and G{\"o}nen, Mithat and Zahlmann, Gudrun and Kondratovich, Marina V. and O'Donnell, Kevin and Petrick, Nicholas and Cole, Patricia E. and Garra, Brian and Sullivan, Daniel C.},
+  title   = {Quantitative imaging biomarkers: a review of statistical methods for technical performance assessment},
+  journal = {Statistical Methods in Medical Research},
+  year    = {2015},
+  volume  = {24},
+  pages   = {27--67},
+  doi     = {10.1177/0962280214537344}
+}
+
+@article{obuchowski2015,
+  author  = {Obuchowski, Nancy A. and Barnhart, Huiman X. and Buckler, Andrew J. and Pennello, Gene and Wang, Xiao-Feng and Kalpathy-Cramer, Jayashree and Kim, Hyun J. and Reeves, Anthony P.},
+  title   = {Statistical issues in the comparison of quantitative imaging biomarker algorithms using pulmonary nodule volume as an example},
+  journal = {Statistical Methods in Medical Research},
+  year    = {2015},
+  volume  = {24},
+  pages   = {107--140},
+  doi     = {10.1177/0962280214537392}
+}
+
+@article{sullivan2015,
+  author  = {Sullivan, Daniel C. and Obuchowski, Nancy A. and Kessler, Larry G. and Raunig, David L. and Gatsonis, Constantine and Huang, Erich P. and Kondratovich, Marina and McShane, Lisa M. and Reeves, Anthony P. and Barboriak, Daniel P. and Guimaraes, Alexander R. and Wahl, Richard L.},
+  title   = {Metrology standards for quantitative imaging biomarkers},
+  journal = {Radiology},
+  year    = {2015},
+  volume  = {277},
+  pages   = {813--825},
+  doi     = {10.1148/radiol.2015142202}
+}
+
+@article{shukladave2019,
+  author  = {Shukla-Dave, Amita and Obuchowski, Nancy A. and Chenevert, Thomas L. and Jambawalikar, Sachin and Schwartz, Lawrence H. and Malyarenko, Dariya and Huang, Wei and Noworolski, Susan M. and Young, Robert J. and Shiroishi, Mark S. and Kim, HyungJoon and Coolens, Catherine and Laue, Hendrik and Chung, Caroline and Rosen, Mark and Boss, Michael and Jackson, Edward F.},
+  title   = {Quantitative imaging biomarkers alliance ({QIBA}) recommendations for improved precision of {DWI} and {DCE-MRI} derived biomarkers in multicenter oncology trials},
+  journal = {Journal of Magnetic Resonance Imaging},
+  year    = {2019},
+  volume  = {49},
+  number  = {7},
+  pages   = {e101--e121},
+  doi     = {10.1002/jmri.26518}
+}
+
+@article{koo2016,
+  author  = {Koo, Terry K. and Li, Mae Y.},
+  title   = {A guideline of selecting and reporting intraclass correlation coefficients for reliability research},
+  journal = {Journal of Chiropractic Medicine},
+  year    = {2016},
+  volume  = {15},
+  pages   = {155--163},
+  doi     = {10.1016/j.jcm.2016.02.012}
+}
+
+@article{blandaltman1986,
+  author  = {Bland, J. Martin and Altman, Douglas G.},
+  title   = {Statistical methods for assessing agreement between two methods of clinical measurement},
+  journal = {The Lancet},
+  year    = {1986},
+  volume  = {327},
+  pages   = {307--310},
+  doi     = {10.1016/S0140-6736(86)90837-8}
+}
+
+% ====================================================================
+% C — Body qMRI Biomarkers, Repeatability & Open Benchmarks
+% ====================================================================
+
+@article{lebihan1986,
+  author  = {Le Bihan, Denis and Breton, E. and Lallemand, D. and Grenier, P. and Cabanis, E. and Laval-Jeantet, M.},
+  title   = {{MR} imaging of intravoxel incoherent motions: application to diffusion and perfusion in neurologic disorders},
+  journal = {Radiology},
+  year    = {1986},
+  volume  = {161},
+  pages   = {401--407},
+  doi     = {10.1148/radiology.161.2.3763909}
+}
+
+@article{lebihan1988,
+  author  = {Le Bihan, Denis and Breton, E. and Lallemand, D. and Aubin, M. L. and Vignaud, J. and Laval-Jeantet, M.},
+  title   = {Separation of diffusion and perfusion in intravoxel incoherent motion {MR} imaging},
+  journal = {Radiology},
+  year    = {1988},
+  volume  = {168},
+  pages   = {497--505},
+  doi     = {10.1148/radiology.168.2.3393671}
+}
+
+@article{lebihan2019,
+  author  = {Le Bihan, Denis},
+  title   = {What can we see with {IVIM MRI}?},
+  journal = {NeuroImage},
+  year    = {2019},
+  volume  = {187},
+  pages   = {56--67},
+  doi     = {10.1016/j.neuroimage.2017.12.062}
+}
+
+@article{tofts1991,
+  author  = {Tofts, Paul S. and Kermode, A. G.},
+  title   = {Measurement of the blood-brain barrier permeability and leakage space using dynamic {MR} imaging. 1. {Fundamental} concepts},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {1991},
+  volume  = {17},
+  pages   = {357--367},
+  doi     = {10.1002/mrm.1910170208}
+}
+
+@article{tofts1999,
+  author  = {Tofts, Paul S. and Brix, G. and Buckley, D. L. and Evelhoch, J. L. and Henderson, E. and Knopp, M. V. and Larsson, H. B. and Lee, T. Y. and Mayr, N. A. and Parker, G. J. and Port, R. E. and Taylor, J. and Weisskoff, R. M.},
+  title   = {Estimating kinetic parameters from dynamic contrast-enhanced {T1}-weighted {MRI} of a diffusable tracer: standardized quantities and symbols},
+  journal = {Journal of Magnetic Resonance Imaging},
+  year    = {1999},
+  volume  = {10},
+  pages   = {223--232},
+  doi     = {10.1002/(SICI)1522-2586(199909)10:3<223::AID-JMRI2>3.0.CO;2-S}
+}
+
+@article{koh2007,
+  author  = {Koh, Dow-Mu and Collins, David J.},
+  title   = {Diffusion-weighted {MRI} in the body: applications and challenges in oncology},
+  journal = {American Journal of Roentgenology},
+  year    = {2007},
+  volume  = {188},
+  pages   = {1622--1635},
+  doi     = {10.2214/AJR.06.1403}
+}
+
+@article{padhani2009,
+  author  = {Padhani, Anwar R. and Liu, Guoying and Koh, Dow-Mu and Chenevert, Thomas L. and Thoeny, Harriet C. and Takahara, Taro and Dzik-Jurasz, Andrew and Ross, Brian D. and Van Cauteren, Marc and Collins, David and Hammoud, Dima A. and Rustin, Gordon J. S. and Taouli, Bachir and Choyke, Peter L.},
+  title   = {Diffusion-weighted magnetic resonance imaging as a cancer biomarker: consensus and recommendations},
+  journal = {Neoplasia},
+  year    = {2009},
+  volume  = {11},
+  pages   = {102--125},
+  doi     = {10.1593/neo.81328}
+}
+
+@article{miquel2016,
+  author  = {Jafar, Maysam M. and Parsai, Arman and Miquel, Marc E.},
+  title   = {Diffusion-weighted magnetic resonance imaging in cancer: reported apparent diffusion coefficients, in-vitro and in-vivo reproducibility},
+  journal = {World Journal of Radiology},
+  year    = {2016},
+  volume  = {8},
+  pages   = {21--49},
+  doi     = {10.4329/wjr.v8.i1.21}
+}
+
+@article{sun2017,
+  author  = {Sun, Hongliang and Xu, Yanyan and Xu, Qiaoyu and Shi, Kaining and Wang, Wu},
+  title   = {Rectal cancer: short-term reproducibility of intravoxel incoherent motion parameters in {3.0T} magnetic resonance imaging},
+  journal = {Medicine (Baltimore)},
+  year    = {2017},
+  volume  = {96},
+  pages   = {e6866},
+  doi     = {10.1097/MD.0000000000006866}
+}
+
+@article{sun2019,
+  author  = {Sun, Hongliang and Xu, Yanyan and Xu, Qiaoyu and Duan, Jianghui and Zhang, Haibo and Liu, Tongxi and Li, Lu and Chan, Queenie and Xie, Sheng and Wang, Wu},
+  title   = {Correlation between intravoxel incoherent motion and dynamic contrast-enhanced magnetic resonance imaging parameters in rectal cancer},
+  journal = {Academic Radiology},
+  year    = {2019},
+  volume  = {26},
+  pages   = {e134--e140},
+  doi     = {10.1016/j.acra.2018.08.012}
+}
+
+@article{yang2019,
+  author  = {Yang, Xinyue and Xiao, Xiaojuan and Lu, Baolan and Chen, Yan and Wen, Ziqiang and Yu, Shenping},
+  title   = {Perfusion-sensitive parameters of intravoxel incoherent motion {MRI} in rectal cancer: evaluation of reproducibility and correlation with dynamic contrast-enhanced {MRI}},
+  journal = {Acta Radiologica},
+  year    = {2019},
+  volume  = {60},
+  pages   = {569--577},
+  doi     = {10.1177/0284185118791201}
+}
+
+@article{simchick2024,
+  author  = {Simchick, Gregory and Allen, Timothy J. and Hernando, Diego},
+  title   = {Reproducibility of intravoxel incoherent motion quantification in the liver across field strengths and gradient hardware},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2024},
+  volume  = {92},
+  pages   = {2652--2669},
+  doi     = {10.1002/mrm.30237}
+}
+
+@article{keenan2018,
+  author  = {Keenan, Kathryn E. and Ainslie, Maureen and Barker, Alex J. and Boss, Michael A. and Cecil, Kim M. and Charles, Cecil and Chenevert, Thomas L. and Clarke, Larry and Evelhoch, Jeffrey L. and Finn, Paul and Gembris, Daniel and Gunter, Jeffrey L. and Hill, Derek L. G. and Jack, Clifford R. and Jackson, Edward F. and Liu, Guoying and Russek, Stephen E. and Sharma, Samir D. and Steckner, Michael and Stupic, Karl F. and Trzasko, Joshua D. and Yuan, Chun and Zheng, Jie},
+  title   = {Quantitative magnetic resonance imaging phantoms: a review and the need for a system phantom},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2018},
+  volume  = {79},
+  number  = {1},
+  pages   = {48--61},
+  doi     = {10.1002/mrm.26982}
+}
+
+@misc{osipidata2025,
+  author       = {Gurney-Champion, Oliver J. and Rashid, Imaad and van der Thiel, Merel and Periquito, Joao and Jalnefjord, Oscar and Barbieri, Sebastiano and Gustafsson, Oscar and While, Peter T.},
+  title        = {Data for testing the {OSIPI} {TF2.4} {IVIM-MRI} code collection},
+  howpublished = {Zenodo repository},
+  year         = {2025},
+  doi          = {10.5281/zenodo.14605039}
+}
+
+@article{vanhoudt2024osipi,
+  author  = {van Houdt, Petra J. and Ragunathan, Sudarshan and Berks, Michael and Ahmed, Zaki and Kershaw, Lucy E. and Gurney-Champion, Oliver J. and Tadimalla, Sirisha and Arvidsson, Jonathan and Sun, Yu and Sourbron, Steven and Thrippleton, Michael J. and Barber, Mark},
+  title   = {Contrast-agent-based perfusion {MRI} code repository and testing framework: {ISMRM} {Open Science Initiative for Perfusion Imaging} ({OSIPI})},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2024},
+  volume  = {91},
+  number  = {5},
+  pages   = {1764--1786},
+  doi     = {10.1002/mrm.29826}
+}
+
+@article{shalom2024osipi,
+  author  = {Shalom, Eve S. and Kim, Harrison and van der Heijden, Rianne A. and Ahmed, Zaki and Patel, Reyna and Hormuth, David A. and DiCarlo, Julie C. and Yankeelov, Thomas E. and Sisco, Nicholas J. and Dortch, Richard D. and Stokes, Ashley M. and Inglese, Marianna and Grech-Sollars, Matthew and Toschi, Nicola and Sahoo, Prativa and Singh, Anup and Verma, Gaurav and Rathore, Saima and Kazerouni, Anum S. and Partridge, Savannah C. and LoCastro, Eve and Paudyal, Ramesh and Wolansky, Ivan A. and Shukla-Dave, Amita and Schmainda, Kathleen M. and Sourbron, Steven P.},
+  title   = {The {ISMRM} {Open Science Initiative for Perfusion Imaging} ({OSIPI}) dynamic contrast-enhanced {MRI} challenge},
+  journal = {Magnetic Resonance in Medicine},
+  year    = {2024},
+  volume  = {91},
+  number  = {5},
+  pages   = {1803--1821},
+  doi     = {10.1002/mrm.29909}
+}
+
+@article{clark2013tcia,
+  author  = {Clark, Kenneth and Vendt, Bruce and Smith, Kirk and Freymann, John and Kirby, Justin and Koppel, Paul and Moore, Stephen and Phillips, Stanley and Maffitt, David and Pringle, Michael and Tarbox, Lawrence and Prior, Fred},
+  title   = {The {Cancer Imaging Archive} ({TCIA}): maintaining and operating a public information repository},
+  journal = {Journal of Digital Imaging},
+  year    = {2013},
+  volume  = {26},
+  number  = {6},
+  pages   = {1045--1057},
+  doi     = {10.1007/s10278-013-9622-7}
+}
+
+@misc{qinprostate2018,
+  author       = {Fedorov, Andrey and Schwier, Michael and Clunie, David and Herz, Christian and Pieper, Steve and Kikinis, Ron and Tempany, Clare and Fennessy, Fiona},
+  title        = {Data from {QIN-PROSTATE-Repeatability}},
+  howpublished = {The Cancer Imaging Archive (TCIA)},
+  year         = {2018},
+  doi          = {10.7937/K9/TCIA.2018.MR1CKGND}
+}
+
+@misc{acrin6698,
+  author       = {Newitt, David C. and Partridge, Savannah C. and Zhang, Zheng and Gibbs, Jessica and Chenevert, Thomas L. and Rosen, Mark A. and Bolan, Patrick J. and Marques, Henrique S. and Romanoff, Justin and Cimino, Lisa and Joe, Bonnie N. and Umphrey, Heidi R. and Ojeda-Fournier, Haydee and Dogan, Basak and Oh, Karen Y. and Abe, Hiroyuki and Drukteinis, Jennifer S. and Esserman, Laura J. and Hylton, Nola M.},
+  title        = {{ACRIN 6698/I-SPY2} breast {DWI}},
+  howpublished = {The Cancer Imaging Archive (TCIA)},
+  year         = {2021},
+  doi          = {10.7937/TCIA.KK02-6D95}
+}
+
+@misc{tcgalihc2016,
+  author       = {Erickson, Bradley J. and Kirk, Shanah and Lee, Yulia and Bathe, Oliver and Kearns, Michael and Gerdes, Cynthia and Rieger-Christ, Kimberly and Lemmerman, Jonathan},
+  title        = {The {Cancer Genome Atlas} liver hepatocellular carcinoma collection ({TCGA-LIHC})},
+  howpublished = {The Cancer Imaging Archive (TCIA)},
+  year         = {2016},
+  doi          = {10.7937/K9/TCIA.2016.IMMQW8UQ}
+}
+
+% ====================================================================
+% D — Value of Information & Loss-Calibrated Clinical Decision Making
+% ====================================================================
+
+@article{vickers2006,
+  author  = {Vickers, Andrew J. and Elkin, Elena B.},
+  title   = {Decision curve analysis: a novel method for evaluating prediction models},
+  journal = {Medical Decision Making},
+  year    = {2006},
+  volume  = {26},
+  pages   = {565--574},
+  doi     = {10.1177/0272989X06295361}
+}
+
+@article{vickers2016,
+  author  = {Vickers, Andrew J. and Van Calster, Ben and Steyerberg, Ewout W.},
+  title   = {Net benefit approaches to the evaluation of prediction models, molecular markers, and diagnostic tests},
+  journal = {BMJ},
+  year    = {2016},
+  volume  = {352},
+  pages   = {i6},
+  doi     = {10.1136/bmj.i6}
+}
+
+@article{vickers2019,
+  author  = {Vickers, Andrew J. and van Calster, Ben and Steyerberg, Ewout W.},
+  title   = {A simple, step-by-step guide to interpreting decision curve analysis},
+  journal = {Diagnostic and Prognostic Research},
+  year    = {2019},
+  volume  = {3},
+  pages   = {18},
+  doi     = {10.1186/s41512-019-0064-7}
+}
+
+@article{steyerberg2010,
+  author  = {Steyerberg, Ewout W. and Vickers, Andrew J. and Cook, Nancy R. and Gerds, Thomas and Gonen, Mithat and Obuchowski, Nancy and Pencina, Michael J. and Kattan, Michael W.},
+  title   = {Assessing the performance of prediction models: a framework for traditional and novel measures},
+  journal = {Epidemiology},
+  year    = {2010},
+  volume  = {21},
+  pages   = {128--138},
+  doi     = {10.1097/EDE.0b013e3181c30fb2}
+}
+
+@article{baker2009,
+  author  = {Baker, Stuart G. and Cook, Nancy R. and Vickers, Andrew and Kramer, Barnett S.},
+  title   = {Using relative utility curves to evaluate risk prediction},
+  journal = {Journal of the Royal Statistical Society, Series A (Statistics in Society)},
+  year    = {2009},
+  volume  = {172},
+  pages   = {729--748},
+  doi     = {10.1111/j.1467-985X.2009.00592.x}
+}
+
+@inproceedings{zhao2021,
+  author        = {Zhao, Shengjia and Kim, Michael P. and Sahoo, Roshni and Ma, Tengyu and Ermon, Stefano},
+  title         = {Calibrating predictions to decisions: a novel approach to multi-class calibration},
+  booktitle     = {Advances in Neural Information Processing Systems 34 (NeurIPS)},
+  year          = {2021},
+  eprint        = {2107.05719},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{lacostejulien2011,
+  author    = {Lacoste-Julien, Simon and Husz{\'a}r, Ferenc and Ghahramani, Zoubin},
+  title     = {Approximate inference for the loss-calibrated bayesian},
+  booktitle = {Proceedings of the 14th International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  year      = {2011},
+  volume    = {15},
+  pages     = {416--424},
+  url       = {https://proceedings.mlr.press/v15/lacoste_julien11a.html}
+}
+
+@inproceedings{vadera2021,
+  author        = {Vadera, Meet P. and Ghosh, Soumya and Ng, Kenney and Marlin, Benjamin M.},
+  title         = {Post-hoc loss-calibration for bayesian neural networks},
+  booktitle     = {Proceedings of the 37th Conference on Uncertainty in Artificial Intelligence (UAI)},
+  year          = {2021},
+  volume        = {161},
+  eprint        = {2106.06997},
+  archivePrefix = {arXiv}
+}
+
+@article{felli1998,
+  author  = {Felli, James C. and Hazen, Gordon B.},
+  title   = {Sensitivity analysis and the expected value of perfect information},
+  journal = {Medical Decision Making},
+  year    = {1998},
+  volume  = {18},
+  pages   = {95--109},
+  doi     = {10.1177/0272989X9801800117}
+}
+
+@article{claxton1999,
+  author  = {Claxton, Karl},
+  title   = {The irrelevance of inference: a decision-making approach to the stochastic evaluation of health care technologies},
+  journal = {Journal of Health Economics},
+  year    = {1999},
+  volume  = {18},
+  pages   = {341--364},
+  doi     = {10.1016/S0167-6296(98)00039-3}
+}
+
+% ====================================================================
+% E — MR-Guided Adaptive Radiotherapy, Margins, TCP/NTCP & Dose Painting
+% ====================================================================
+
+@article{lagendijk2008,
+  author  = {Lagendijk, Jan J. W. and Raaymakers, Bas W. and Raaijmakers, Alexander J. E. and Overweg, Johan and Brown, Kevin J. and Kerkhof, Ellen M. and van der Put, Richard W. and Hardemark, Bjorn and van Vulpen, Marco and van der Heide, Uulke A.},
+  title   = {{MRI}/linac integration},
+  journal = {Radiotherapy and Oncology},
+  year    = {2008},
+  volume  = {86},
+  pages   = {25--29},
+  doi     = {10.1016/j.radonc.2007.10.034}
+}
+
+@article{raaymakers2009,
+  author  = {Raaymakers, Bas W. and Lagendijk, Jan J. W. and Overweg, J. and Kok, J. G. M. and Raaijmakers, A. J. E. and Kerkhof, E. M. and van der Put, R. W. and Meijsing, I. and Crijns, S. P. M. and Benedosso, F. and van Vulpen, M. and de Graaff, C. H. W. and Allen, J. and Brown, K. J.},
+  title   = {Integrating a {1.5 T MRI} scanner with a {6 MV} accelerator: proof of concept},
+  journal = {Physics in Medicine and Biology},
+  year    = {2009},
+  volume  = {54},
+  pages   = {N229--N237},
+  doi     = {10.1088/0031-9155/54/12/N01}
+}
+
+@article{raaymakers2017,
+  author  = {Raaymakers, Bas W. and J{\"u}rgenliemk-Schulz, I. M. and Bol, G. H. and Glitzner, M. and Kotte, A. N. T. J. and van Asselen, B. and de Boer, J. C. J. and Bluemink, J. J. and Hackett, S. L. and Moerland, M. A. and Woodings, S. J. and Wolthaus, J. W. H. and van Zijp, H. M. and Philippens, M. E. P. and Tijssen, R. and Kok, J. G. M. and de Groot-van Breugel, E. N. and Kiekebosch, I. and Meijers, L. T. C. and Nomden, C. N. and Sikkes, G. G. and Doornaert, P. A. H. and Eppinga, W. S. C. and Kasperts, N. and Kerkmeijer, L. G. W. and Tersteeg, J. H. A. and Brown, K. J. and Pais, B. and Woodhead, P. and Lagendijk, J. J. W.},
+  title   = {First patients treated with a {1.5 T MRI-Linac}: clinical proof of concept of a high-precision, high-field {MRI} guided radiotherapy treatment},
+  journal = {Physics in Medicine and Biology},
+  year    = {2017},
+  volume  = {62},
+  pages   = {L41--L50},
+  doi     = {10.1088/1361-6560/aa9517}
+}
+
+@article{lagendijk2014,
+  author  = {Lagendijk, Jan J. W. and Raaymakers, Bas W. and van Vulpen, Marco},
+  title   = {The magnetic resonance imaging--linac system},
+  journal = {Seminars in Radiation Oncology},
+  year    = {2014},
+  volume  = {24},
+  pages   = {207--209},
+  doi     = {10.1016/j.semradonc.2014.02.009}
+}
+
+@article{kooreman2019,
+  author  = {Kooreman, Ernst S. and van Houdt, Petra J. and Nowee, Marlies E. and van Pelt, Vivian W. J. and Tijssen, Rob H. N. and Paulson, Eric S. and Gurney-Champion, Oliver J. and Wang, Jihong and Koetsveld, Frederik and van Buuren, Laurens D. and Ter Beek, Leon C. and van der Heide, Uulke A.},
+  title   = {Feasibility and accuracy of quantitative imaging on a {1.5 T MR-linear} accelerator},
+  journal = {Radiotherapy and Oncology},
+  year    = {2019},
+  volume  = {133},
+  pages   = {156--162},
+  doi     = {10.1016/j.radonc.2019.01.011}
+}
+
+@article{kooreman2021,
+  author  = {Kooreman, Ernst S. and van Houdt, Petra J. and Keesman, Rick and van Pelt, Vivian W. J. and Nowee, Marlies E. and Pos, Floris and Sikkes, G. G. and Wiersma, Jan and Kroon, Petra S. and Kerkmeijer, Linda G. W. and Raaymakers, Bas W. and van der Heide, Uulke A.},
+  title   = {Daily intravoxel incoherent motion ({IVIM}) in prostate cancer patients during {MR}-guided radiotherapy---a multicenter study},
+  journal = {Frontiers in Oncology},
+  year    = {2021},
+  volume  = {11},
+  pages   = {705964},
+  doi     = {10.3389/fonc.2021.705964}
+}
+
+@article{ling2000,
+  author  = {Ling, C. Clifton and Humm, John and Larson, Steven and Amols, Howard and Fuks, Zvi and Leibel, Steven and Koutcher, Jason A.},
+  title   = {Towards multidimensional radiotherapy ({MD-CRT}): biological imaging and biological conformality},
+  journal = {International Journal of Radiation Oncology, Biology, Physics},
+  year    = {2000},
+  volume  = {47},
+  pages   = {551--560},
+  doi     = {10.1016/S0360-3016(00)00467-3}
+}
+
+@article{bentzen2005,
+  author  = {Bentzen, S{\o}ren M.},
+  title   = {Theragnostic imaging for radiation oncology: dose-painting by numbers},
+  journal = {The Lancet Oncology},
+  year    = {2005},
+  volume  = {6},
+  pages   = {112--117},
+  doi     = {10.1016/S1470-2045(05)01737-7}
+}
+
+@article{bentzen2011,
+  author  = {Bentzen, S{\o}ren M. and Gregoire, Vincent},
+  title   = {Molecular imaging-based dose painting: a novel paradigm for radiation therapy prescription},
+  journal = {Seminars in Radiation Oncology},
+  year    = {2011},
+  volume  = {21},
+  pages   = {101--110},
+  doi     = {10.1016/j.semradonc.2010.10.001}
+}
+
+@article{thorwarth2007,
+  author  = {Thorwarth, Daniela and Eschmann, Susanne-Martina and Paulsen, Frank and Alber, Markus},
+  title   = {Hypoxia dose painting by numbers: a planning study},
+  journal = {International Journal of Radiation Oncology, Biology, Physics},
+  year    = {2007},
+  volume  = {68},
+  number  = {1},
+  pages   = {291--300},
+  doi     = {10.1016/j.ijrobp.2006.11.061}
+}
+
+@article{vanherk2000,
+  author  = {van Herk, Marcel and Remeijer, Peter and Rasch, Coen and Lebesque, Joos V.},
+  title   = {The probability of correct target dosage: dose-population histograms for deriving treatment margins in radiotherapy},
+  journal = {International Journal of Radiation Oncology, Biology, Physics},
+  year    = {2000},
+  volume  = {47},
+  number  = {4},
+  pages   = {1121--1135},
+  doi     = {10.1016/S0360-3016(00)00518-6}
+}
+
+@article{webb1993,
+  author  = {Webb, Steve and Nahum, Alan E.},
+  title   = {A model for calculating tumour control probability in radiotherapy including the effects of inhomogeneous distributions of dose and clonogenic cell density},
+  journal = {Physics in Medicine and Biology},
+  year    = {1993},
+  volume  = {38},
+  number  = {6},
+  pages   = {653--666},
+  doi     = {10.1088/0031-9155/38/6/001}
+}
+
+@article{lyman1985,
+  author  = {Lyman, John T.},
+  title   = {Complication probability as assessed from dose-volume histograms},
+  journal = {Radiation Research},
+  year    = {1985},
+  volume  = {104},
+  number  = {2s},
+  pages   = {S13--S19},
+  doi     = {10.2307/3583506}
+}
+
+@article{niemierko1997,
+  author  = {Niemierko, Andrzej},
+  title   = {Reporting and analyzing dose distributions: a concept of equivalent uniform dose},
+  journal = {Medical Physics},
+  year    = {1997},
+  volume  = {24},
+  number  = {1},
+  pages   = {103--110},
+  doi     = {10.1118/1.598063}
+}
+
+@article{unkelbach2018,
+  author  = {Unkelbach, Jan and Alber, Markus and Bangert, Mark and Bokrantz, Rasmus and Chan, Timothy C. Y. and Deasy, Joseph O. and Fredriksson, Albin and Gorissen, Bram L. and van Herk, Marcel and Liu, Wei and Mahmoudzadeh, Houra and Nohadani, Omid and Siebers, Jeffrey V. and Witte, Marnix and Xu, Huijun},
+  title   = {Robust radiotherapy planning},
+  journal = {Physics in Medicine and Biology},
+  year    = {2018},
+  volume  = {63},
+  pages   = {22TR02},
+  doi     = {10.1088/1361-6560/aae659}
+}
+
+@article{otazo2021,
+  author  = {Otazo, Ricardo and Lambin, Philippe and Pignol, Jean-Philippe and Ladd, Mark E. and Schlemmer, Heinz-Peter and Baumann, Michael and Hricak, Hedvig},
+  title   = {{MRI}-guided radiation therapy: an emerging paradigm in adaptive radiation oncology},
+  journal = {Radiology},
+  year    = {2021},
+  volume  = {298},
+  pages   = {248--260},
+  doi     = {10.1148/radiol.2020202747}
+}
+
+@article{vanhoudt2021,
+  author  = {van Houdt, Petra J. and Yang, Yingli and van der Heide, Uulke A.},
+  title   = {Quantitative magnetic resonance imaging for biological image-guided adaptive radiotherapy},
+  journal = {Frontiers in Oncology},
+  year    = {2021},
+  volume  = {10},
+  pages   = {615643},
+  doi     = {10.3389/fonc.2020.615643}
+}
+
+@article{vanhoudt2021qib,
+  author  = {van Houdt, Petra J. and Saeed, Hina and Thorwarth, Daniela and Fuller, Clifton D. and Hall, William A. and McDonald, Brigid A. and {MR-Linac Consortium Imaging Biomarker Working Group}},
+  title   = {Integration of quantitative imaging biomarkers in clinical trials for {MR}-guided radiotherapy: conceptual guidance for multicentre studies from the {MR-Linac Consortium Imaging Biomarker Working Group}},
+  journal = {European Journal of Cancer},
+  year    = {2021},
+  volume  = {153},
+  pages   = {64--71},
+  doi     = {10.1016/j.ejca.2021.04.041}
+}
+
+@article{leibfarth2018,
+  author  = {Leibfarth, Sara and Winter, Rene M. and Lyng, Heidi and Zips, Daniel and Thorwarth, Daniela},
+  title   = {Potentials and challenges of diffusion-weighted magnetic resonance imaging in radiotherapy},
+  journal = {Clinical and Translational Radiation Oncology},
+  year    = {2018},
+  volume  = {13},
+  pages   = {29--37},
+  doi     = {10.1016/j.ctro.2018.09.002}
+}
+
+@article{hall2022,
+  author  = {Hall, William A. and Paulson, Eric and Li, X. Allen and Erickson, Beth and Schultz, Christopher and Tree, Alison and Awan, Musaddiq and Low, Daniel A. and McDonald, Brigid A. and Salzillo, Travis and Glide-Hurst, Carri K. and Kishan, Amar U. and Fuller, Clifton D.},
+  title   = {Magnetic resonance linear accelerator technology and adaptive radiation therapy: an overview for clinicians},
+  journal = {CA: A Cancer Journal for Clinicians},
+  year    = {2022},
+  volume  = {72},
+  pages   = {34--56},
+  doi     = {10.3322/caac.21707}
+}

@@ -1,0 +1,567 @@
+% limbo.tex -- Topical Review Manuscript (Project Limbo)
+%
+% Target venue: Physics in Medicine & Biology / Medical Physics (Topical Review).
+% Class       : iopjournal.cls (IOP Publishing 2025 author class, LPPL 1.3c).
+% Build       : pdflatex limbo -> bibtex limbo -> pdflatex limbo -> pdflatex limbo
+%               (gated on ../verify_citations.py; see ../build.sh and ../reproduce.sh).
+%
+% Scope & provenance contract:
+%   * Purely synthetic pedagogical concept figures (../scripts/make_review_figures.py);
+%     zero patient or proprietary clinical measurements.
+%   * Every \cite{} resolves to a verified external record in refs.bib and ../CITATIONS.md.
+
+\documentclass{iopjournal}
+
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+
+\emergencystretch=2em
+\graphicspath{{../figures/}{./}}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+
+\newcommand{\Dstar}{D^{*}}
+\newcommand{\Ktrans}{K^{\mathrm{trans}}}
+\newcommand{\kep}{k_{\mathrm{ep}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\FIM}{\mathcal{I}}
+\newcommand{\CVaR}{\mathrm{CVaR}}
+\newcommand{\TCP}{\mathrm{TCP}}
+\newcommand{\NTCP}{\mathrm{NTCP}}
+\newcommand{\gEUD}{\mathrm{gEUD}}
+\newcommand{\EVPI}{\mathrm{EVPI}}
+\newcommand{\RC}{\mathrm{RC}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+
+\articletype{Topical Review}
+
+\title{Trustworthy Uncertainty Quantification for Quantitative Body MRI in Biologically Adaptive Radiotherapy: From Inverse-Problem Identifiability to Clinical Decision Gates}
+
+\author{Avery Karlin\orcid{0000-0003-3848-6782}}
+
+\affil{Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA}
+\affil{Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA}
+\affil{The Annealing Signet Institute}
+
+\email{averykarlin3@gmail.com}
+
+\keywords{quantitative MRI, diffusion-weighted MRI, intravoxel incoherent motion, uncertainty quantification, inverse problems, conformal prediction, out-of-distribution detection, MR-guided adaptive radiotherapy, dose painting}
+
+\begin{abstract}
+Hybrid magnetic resonance--linear accelerators (MR-Linacs) and online adaptive workflows have transformed quantitative body MRI (qMRI) from a diagnostic staging adjunct into a candidate control signal for biologically guided radiotherapy. By mapping cellularity via diffusion-weighted imaging (DWI) and intravoxel incoherent motion (IVIM), tissue oxygenation and longitudinal/transverse relaxation ($T_1$, $T_2$), and microvascular permeability via dynamic contrast-enhanced (DCE) MRI, online qMRI promises voxel-level biological target volumes, dose painting by numbers (DPBN), and mid-treatment response-adapted prescriptions. Yet acting on point-estimate parameter maps in the thorax, abdomen, and pelvis exposes treatment planning to severe mathematical hazards: multi-exponential and compartmental forward models suffer from structural and practical collinearity, compounded by non-Gaussian Rician and non-central $\chi$ noise floors, respiratory and peristaltic motion, transmit $B_1^+$ shading, and off-resonance echo-planar geometric distortion. Under nonlinear radiobiological dose--response curves, plugging noisy or biased point estimates directly into fluence optimization induces systematic tumor-control optimism (via Jensen's inequality) and risks spilling high-dose boosts into abutting radiosensitive organs at risk. This topical review establishes an end-to-end mathematical taxonomy connecting qMRI inverse-problem identifiability to clinical radiotherapy decision gates along a \emph{trust $\to$ value-of-information $\to$ action} spine. We derive the Fisher-information conditioning of body DWI/IVIM, relaxometry, and DCE-MRI; compare classical frequentist/Cram\'er--Rao, Bayesian, amortized deep-learning/simulation-based inference, and distribution-free conformal uncertainty quantification (UQ) paradigms head-to-head; analyze why synthetic calibration collapses across the simulation-to-\emph{in-vivo} transfer gap; formulate mathematical propagation from calibrated voxel-wise posteriors and prediction sets to probabilistic target margins, stochastic/$\CVaR$ TCP/NTCP optimization, and expected value of information triggers; and provide a consensus 8-point reporting checklist for qMRI-UQ studies in radiation oncology.
+\end{abstract}
+
+% ============================================================================
+\section{Clinical Motivation: From Point-Estimate Biomarkers to Decision-Grade Uncertainty}
+\label{sec:motivation}
+% ============================================================================
+
+\subsection{The Online MR-Guided Biologically Adaptive Paradigm}
+Conventional image-guided radiotherapy (IGRT) treats the Gross Tumor Volume (GTV) and Clinical Target Volume (CTV) as radiobiologically homogeneous compartments prescribed a uniform radiation dose, reserving spatial adaptation solely for geometric anatomical shifts \cite{vanherk2000,unkelbach2018}. Over the past two decades, two converging technological and conceptual advances have challenged this uniform-dose paradigm. First, Ling \emph{et al} \cite{ling2000} introduced the Biological Target Volume (BTV), proposing that functional imaging of cellular proliferation, hypoxia, and angiogenesis should sculpt subvolume boost prescriptions, while Bentzen and colleagues \cite{bentzen2005,bentzen2011} formalized \emph{dose painting by numbers} (DPBN), wherein voxel-level prescription dose $d(\mathbf{r})$ is mapped continuously from local quantitative imaging biomarkers rather than binary contours \cite{thorwarth2007}. Second, the clinical realization of integrated magnetic resonance--linear accelerators (MR-Linacs)---coupling diagnostic-grade $1.5\,\mathrm{T}$ (and low-field) MRI scanners directly with $6\,\mathrm{MV}$ medical linear accelerators \cite{lagendijk2008,raaymakers2009,lagendijk2014,raaymakers2017}---made longitudinal, daily quantitative MRI feasible on the treatment table without repositioning the patient \cite{otazo2021,vanhoudt2021,hall2022}.
+
+Across thoracic, upper-abdominal, and pelvic malignancies (pancreatic adenocarcinoma, hepatocellular carcinoma, rectal cancer, and prostate cancer), quantitative body MRI interrogates microstructural and physiological hallmarks that precede morphological regression by weeks \cite{koh2007,padhani2009,otazo2021}. Multi-$b$-value diffusion-weighted MRI (DWI) and intravoxel incoherent motion (IVIM) separate restricted water diffusion $D$ in hypercellular tumor cores from capillary pseudo-diffusion $\Dstar$ and microvascular perfusion fraction $f$ \cite{lebihan1986,lebihan1988,lebihan2019}. Longitudinal and transverse relaxometry ($T_1$, $T_2$) and MR Fingerprinting (MRF) characterize edema, fibrosis, and macromolecular content \cite{deoni2003,ma2013}, while dynamic contrast-enhanced (DCE) MRI quantifies endothelial transfer constant $\Ktrans$, extravascular extracellular volume fraction $v_e$, and plasma volume $v_p$ \cite{tofts1991,tofts1999}. Multicenter consortium studies on $1.5\,\mathrm{T}$ MR-Linac systems have demonstrated that serial $T_1$, $T_2$, apparent diffusion coefficient (ADC), IVIM, and DCE acquisitions can be executed within clinical online treatment slots \cite{kooreman2019,kooreman2021,vanhoudt2021qib}.
+
+\subsection{Why Point Estimates Fail in High-Stakes Dose Escalation}
+Despite hardware readiness, clinical translation of online qMRI-driven dose adaptation has stalled at a fundamental metrological bottleneck \cite{leibfarth2018,vanhoudt2021qib}: \emph{a quantitative parameter map is an inverse-problem estimate, not a direct physical measurement}. Standard clinical pipelines collapse the noisy multi-contrast signal vector $\mathbf{y}(\mathbf{r}) \in \R^M$ at each voxel $\mathbf{r} \in \Omega \subset \R^3$ to a single point estimate $\hat{\boldsymbol{\theta}}(\mathbf{r}) \in \R^P$ and pass $\hat{\boldsymbol{\theta}}(\mathbf{r})$ downstream as if it were exact ground truth. In body radiotherapy, acting on uncalibrated point estimates creates three distinct clinical failure modes:
+
+\begin{enumerate}
+\item \textbf{Asymmetric toxicity at tumor--OAR interfaces.} Upper-abdominal and pelvic targets routinely abut serial or serial-leaning organs at risk (OARs)---such as the duodenum adjacent to the pancreatic head, small bowel loops adjacent to retroperitoneal nodes, or the anterior rectal wall abutting the peripheral prostate \cite{hall2022}. Susceptibility gradients ($\Delta B_0$) at air--tissue bowel interfaces and peristaltic motion induce localized signal dropouts and apparent parameter dips \cite{taouli2010,leibfarth2018}. Under a deterministic DPBN mapping $d(\mathbf{r}) = g(\hat{\theta}(\mathbf{r}))$, an artifactual dip in $\hat{D}(\mathbf{r})$ near the GTV periphery triggers a spurious $70\text{--}80\,\mathrm{Gy}$ boost whose finite beamlet penumbra spills directly into the adjacent OAR mucosa.
+\item \textbf{Systematic optimism via Jensen's inequality.} Radiobiological objective functionals---such as Poisson Linear--Quadratic Tumor Control Probability ($\TCP$) \cite{webb1993} and Lyman--Kutcher--Burman Normal Tissue Complication Probability ($\NTCP$) \cite{lyman1985}---are strongly nonlinear in the underlying tissue state $\boldsymbol{\theta}$. Whenever clonogenic survival $S(d;\theta) = \exp(-\alpha(\theta)d - \beta(\theta)d^2/N_{\mathrm{fx}})$ is convex in $\theta$, Jensen's inequality guarantees that expected surviving clonogens under parameter uncertainty strictly exceed the plug-in estimate:
+\begin{equation}
+\label{eq:jensen_motivation}
+\E_{\boldsymbol{\theta}\mid\mathbf{y}}\!\left[\sum_{i \in \mathcal{T}} \rho(\theta_i)\, S(d_i; \theta_i)\right] > \sum_{i \in \mathcal{T}} \rho(\bar{\theta}_i)\, S(d_i; \bar{\theta}_i),
+\end{equation}
+where $\bar{\boldsymbol{\theta}} = \E[\boldsymbol{\theta}\mid\mathbf{y}]$. Consequently, plug-in treatment plans systematically overestimate $\TCP$ while under-dosing genuinely radioresistant pockets masked by upward noise fluctuations \cite{unkelbach2018}.
+\item \textbf{False-positive mid-treatment adaptation.} Longitudinal MR-Linac adaptation updates the dose plan at fraction $t_{k+1}$ based on observed mid-treatment biomarker changes $\Delta \hat{\theta}(\mathbf{r}) = \hat{\theta}_{t_{k+1}}(\mathbf{r}) - \hat{\theta}_{t_0}(\mathbf{r})$ \cite{vanhoudt2021,kooreman2021}. Yet \emph{in vivo} test--retest studies reveal massive parameter-specific heteroscedasticity: while cellular $D$ and ADC achieve within-subject repeatability coefficients ($\RC$) of $10\text{--}20\%$, microvascular IVIM parameters $f$ and $\Dstar$ exhibit rectal and abdominal $\RC$ values exceeding $100\text{--}197\%$ \cite{miquel2016,sun2017,yang2019,simchick2024}. Without calibrated voxel-wise uncertainty anchored to QIBA metrology \cite{raunig2015,sullivan2015,shukladave2019}, longitudinal noise fluctuations are indistinguishable from true biological resistance or response.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.99\textwidth]{fig1_uq_taxonomy_pipeline.pdf}
+\caption{\textbf{End-to-end architecture for uncertainty-aware biologically adaptive radiotherapy.} Stage~1 acquires multi-contrast body qMRI observations $\mathbf{y}(\mathbf{r})$ corrupted by non-Gaussian magnitude noise and physiological/hardware nuisances $\boldsymbol{\eta}$. Stage~2 wraps inverse parameter estimation in one of four uncertainty quantification (UQ) paradigms, producing voxel-wise posteriors $p(\boldsymbol{\theta}\mid\mathbf{y})$ or distribution-free prediction sets $\mathcal{C}_{1-\alpha}(\mathbf{y})$. Stage~3 enforces a dual out-of-distribution (OOD) physics-residual check and QIBA repeatability-precision gate: unidentifiable or motion-corrupted voxels trigger deterministic abstention to a safe uniform CTV baseline rather than uncalibrated dose escalation. Stage~4 propagates validated uncertainty distributions into probabilistic BTV excursion sets, stochastic/$\CVaR_\beta$ DPBN optimization, OAR pDVH chance constraints, and expected value of perfect information ($\EVPI$) longitudinal replanning gates.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Scope and Organizing Spine: Trust \texorpdfstring{$\to$}{->} Value of Information \texorpdfstring{$\to$}{->} Action}
+Closing the gap between voxel-wise qMRI inversion and clinical radiation oncology requires treating uncertainty not as an optional diagnostic heat map, but as a mathematically calibrated input to constrained stochastic control. Figure~\ref{fig:pipeline} illustrates the closed-loop architecture that organizes this review along three sequential clinical gates:
+\begin{itemize}
+\item \textbf{Foundations \& Identifiability (Section~\ref{sec:illposed}):} Why body DWI/IVIM, relaxometry, and DCE-MRI inverse problems become ill-conditioned, and how Rician/non-central $\chi$ noise, organ motion, and $B_0/B_1^+$ field errors deform the likelihood surface.
+\item \textbf{Trust \& Transferability (Sections~\ref{sec:taxonomy} and \ref{sec:transfer}):} Whether frequentist, Bayesian, amortized deep-learning, and conformal UQ wrappers produce intervals whose empirical coverage matches nominal probability across SNR regimes and across the synthetic-to-\emph{in-vivo} domain gap, backed by explicit out-of-distribution (OOD) abstention monitors.
+\item \textbf{Value of Information \& Action (Sections~\ref{sec:rt_prop} and \ref{sec:benchmarks}):} How calibrated posteriors and prediction sets propagate mathematically into robust target margins, probabilistic DVHs, and $\TCP/\NTCP$ dose optimization, when resolving parameter uncertainty alters clinical net benefit \cite{felli1998,claxton1999,vickers2006}, and what consensus reporting standards (Items C1--C8) are required for clinical deployment.
+\end{itemize}
+
+% ============================================================================
+\section{Mathematical Sources of Ill-Posedness in Body qMRI}
+\label{sec:illposed}
+% ============================================================================
+
+\subsection{Unified Forward Operator, Fisher Conditioning, and Identifiability}
+At spatial coordinate $\mathbf{r} \in \Omega$, a quantitative MRI sequence acquires $M$ measurements $\mathbf{y}(\mathbf{r}) = [y_1(\mathbf{r}), \dots, y_M(\mathbf{r})]^\top \in \R_{\ge 0}^M$ indexed by controllable acquisition settings $\boldsymbol{\xi} = (\xi_1, \dots, \xi_M)$ (e.g., diffusion $b$-values, flip angles $\alpha_m$, inversion times $\mathrm{TI}_m$, or dynamic post-injection timestamps $t_m$). Let $\boldsymbol{\theta}(\mathbf{r}) \in \Theta \subset \R^P$ denote the biophysical tissue parameters of interest and $\boldsymbol{\eta}(\mathbf{r})$ denote hardware and physiological nuisance fields. The observation process takes the general form
+\begin{equation}
+\label{eq:general_forward}
+\mathbf{y}(\mathbf{r}) = \mathcal{N}_{\sigma(\mathbf{r}), L}\!\Big(\mathcal{A}_{\boldsymbol{\eta}(\mathbf{r})}\!\big[\mathcal{F}(\boldsymbol{\theta}(\mathbf{r}); \boldsymbol{\xi})\big]\Big),
+\end{equation}
+where $\mathcal{F}: \Theta \to \R^M$ is the idealized biophysical signal model, $\mathcal{A}_{\boldsymbol{\eta}}$ encodes spatial-temporal nuisance perturbations (off-resonance distortion, transmit $B_1^+$ scaling, intra-scan motion), and $\mathcal{N}_{\sigma,L}$ is the non-additive magnitude reconstruction noise operator parameterized by coil noise level $\sigma(\mathbf{r})$ and effective coil count $L$ \cite{gudbjartsson1995,constantinides1997}.
+
+In the idealized limit ($\mathcal{A}_{\boldsymbol{\eta}} = \mathrm{Id}$) with log-likelihood $\ell(\boldsymbol{\theta}; \mathbf{y}) = \log p(\mathbf{y} \mid \boldsymbol{\theta}, \boldsymbol{\xi})$, local parameter identifiability is governed by the $P \times P$ Fisher Information Matrix (FIM) \cite{alexander2008}:
+\begin{equation}
+\label{eq:fim_general}
+\FIM_{jk}(\boldsymbol{\theta}; \boldsymbol{\xi}) = \E_{\mathbf{y}\mid\boldsymbol{\theta}}\!\left[\frac{\partial \ell(\boldsymbol{\theta};\mathbf{y})}{\partial \theta_j}\frac{\partial \ell(\boldsymbol{\theta};\mathbf{y})}{\partial \theta_k}\right] = -\E_{\mathbf{y}\mid\boldsymbol{\theta}}\!\left[\frac{\partial^2 \ell(\boldsymbol{\theta};\mathbf{y})}{\partial \theta_j \partial \theta_k}\right].
+\end{equation}
+Under high-SNR additive white Gaussian approximations $\mathbf{y} \sim \mathcal{N}(\mathcal{F}(\boldsymbol{\theta};\boldsymbol{\xi}), \sigma^2 \mathbf{I}_M)$, equation~\eqref{eq:fim_general} reduces to $\FIM(\boldsymbol{\theta}; \boldsymbol{\xi}) = \sigma^{-2} \mathbf{J}(\boldsymbol{\theta})^\top \mathbf{J}(\boldsymbol{\theta})$, where $J_{mj}(\boldsymbol{\theta}) = \partial \mathcal{F}_m(\boldsymbol{\theta};\xi_m)/\partial \theta_j$ is the sensitivity Jacobian. Following Raue \emph{et al} \cite{raue2009}, a model is \emph{structurally non-identifiable} at $\boldsymbol{\theta}$ if $\det \FIM(\boldsymbol{\theta};\boldsymbol{\xi}) = 0$ for all noise levels $\sigma > 0$ (exact manifold degeneracy), and \emph{practically non-identifiable} at clinical SNR if $\FIM(\boldsymbol{\theta};\boldsymbol{\xi})$ is formally nonsingular but severely ill-conditioned, with condition number
+\begin{equation}
+\label{eq:cond_fim}
+\kappa\!\big(\FIM(\boldsymbol{\theta};\boldsymbol{\xi})\big) = \frac{\lambda_{\max}(\FIM(\boldsymbol{\theta};\boldsymbol{\xi}))}{\lambda_{\min}(\FIM(\boldsymbol{\theta};\boldsymbol{\xi}))} \gg 10^4,
+\end{equation}
+producing elongated banana-shaped likelihood valleys along the eigenvector $\mathbf{v}_{\min}$ of $\FIM$ where finite-SNR confidence regions become unbounded \cite{raue2009,zhang2013}.
+
+\subsection{Multi-Exponential Diffusion and Kurtosis (DWI, IVIM, DKI)}
+In diffusion-weighted body imaging, the Le Bihan biexponential IVIM model separates hindered interstitial/intracellular water diffusion $D$ ($\sim 0.7\text{--}1.8 \times 10^{-3}\,\mathrm{mm^2/s}$) from incoherently oriented microvascular blood flow $\Dstar$ ($\sim 10\text{--}40 \times 10^{-3}\,\mathrm{mm^2/s}$) weighted by perfusion fraction $f \in [0,1]$ \cite{lebihan1986,lebihan1988,lebihan2019}:
+\begin{equation}
+\label{eq:ivim_forward}
+\mathcal{F}_{\mathrm{IVIM}}(\boldsymbol{\theta}; b_m) = S_0 \Big[(1 - f)\,\mathrm{e}^{-b_m D} + f\,\mathrm{e}^{-b_m \Dstar}\Big], \qquad \boldsymbol{\theta} = (S_0, D, f, \Dstar)^\top.
+\end{equation}
+When non-Gaussian microstructural restriction at high $b$-values ($b \gtrsim 1000\,\mathrm{s/mm^2}$) is modeled via diffusional kurtosis $K$, the parenchymal term becomes $(1-f)\exp(-b_m D + \frac{1}{6}b_m^2 D^2 K)$ \cite{bertleff2017}. Evaluating the column sensitivities of $\mathbf{J}(\boldsymbol{\theta})$ in equation~\eqref{eq:ivim_forward} exposes three structural and practical singularities:
+\begin{align}
+\frac{\partial \mathcal{F}_m}{\partial D} &= -b_m S_0 (1-f)\,\mathrm{e}^{-b_m D}, \label{eq:jac_D}\\
+\frac{\partial \mathcal{F}_m}{\partial f} &= S_0 \big(\mathrm{e}^{-b_m \Dstar} - \mathrm{e}^{-b_m D}\big), \label{eq:jac_f}\\
+\frac{\partial \mathcal{F}_m}{\partial \Dstar} &= -b_m S_0 f\,\mathrm{e}^{-b_m \Dstar}. \label{eq:jac_Dstar}
+\end{align}
+First, in hypoperfused necrotic or densely fibrotic tumor cores (e.g., pancreatic ductal adenocarcinoma \cite{gurneychampion2018}), $f \to 0$ drives $\|\partial \mathcal{F}/\partial \Dstar\|_2 = \mathcal{O}(f) \to 0$, rendering $\Dstar$ structurally non-identifiable and driving $[\FIM^{-1}]_{\Dstar\Dstar} \propto f^{-2} \to \infty$ \cite{zhang2013,jalnefjord2019}. Second, as $\Dstar / D$ decreases toward unity (slow capillary flow or elevated interstitial edema), Taylor expansion in $\Delta D = \Dstar - D$ yields $\partial \mathcal{F}_m/\partial f \approx -b_m S_0 \Delta D \mathrm{e}^{-b_m D}$, making $\partial \mathcal{F}/\partial f$, $\partial \mathcal{F}/\partial D$, and $\partial \mathcal{F}/\partial \Dstar$ nearly collinear across all $b_m$. This Laplace-inversion ill-posedness explains why even optimal $b$-value designs \cite{lemke2011,jalnefjord2019} yield Cram\'er--Rao relative standard deviations at $\mathrm{SNR}=40$ of $\sim 4\%$ for $D$, $\sim 12\%$ for $f$, and $>30\text{--}80\%$ for $\Dstar$ \cite{zhang2013}, directly mirroring clinical rectal and hepatic test--retest studies where $D$ is reliable ($\mathrm{CV} \approx 5\text{--}10\%$) while $\Dstar$ suffers $\RC > 120\%$ \cite{sun2017,yang2019,simchick2024}. Third, adding kurtosis $K$ introduces a quadratic high-$b$ curvature term that competes with $f$ whenever intermediate $b$-values ($150\text{--}400\,\mathrm{s/mm^2}$) are sparsely sampled \cite{bertleff2017}.
+
+\subsection{Longitudinal and Transverse Relaxometry (\texorpdfstring{$T_1$, $T_2$}{T1, T2} Mapping and MRF)}
+Rapid 3D abdominal and pelvic $T_1$ mapping (essential both as an intrinsic biomarker and as the baseline conversion step for quantitative DCE-MRI) frequently relies on Variable Flip Angle (VFA / DESPOT1) spoiled gradient-echo acquisitions \cite{deoni2003} with repetition time $\mathrm{TR}$ and nominal flip angles $\{\alpha_m\}_{m=1}^M$:
+\begin{equation}
+\label{eq:vfa_ernst}
+\mathcal{F}_{\mathrm{VFA}}(M_0, T_1; \alpha_m, \kappa_{B_1}) = M_0 \sin(\kappa_{B_1}\alpha_m)\,\frac{1 - E_1}{1 - E_1 \cos(\kappa_{B_1}\alpha_m)}, \qquad E_1 = \mathrm{e}^{-\mathrm{TR}/T_1},
+\end{equation}
+where $\kappa_{B_1}(\mathbf{r}) = B_1^+(\mathbf{r}) / B_{1,\mathrm{nom}}^+$ denotes the spatially varying radiofrequency transmit scale factor \cite{boudreau2017}. In the short-$\mathrm{TR}$, small-angle regime ($\mathrm{TR} \ll T_1$, $\kappa_{B_1}\alpha_m \ll 1$), expanding $\sin(\kappa_{B_1}\alpha_m) \approx \kappa_{B_1}\alpha_m$ and $1 - \cos(\kappa_{B_1}\alpha_m) \approx \frac{1}{2}\kappa_{B_1}^2 \alpha_m^2$ yields
+\begin{equation}
+\label{eq:vfa_b1_coupling}
+\mathcal{F}_{\mathrm{VFA}}(M_0, T_1; \alpha_m, \kappa_{B_1}) \approx \frac{(M_0 \kappa_{B_1})\,\alpha_m}{(\mathrm{TR}/T_1) + \frac{1}{2}\kappa_{B_1}^2 \alpha_m^2 T_1^0} = \frac{\tilde{M}_0\,\alpha_m}{\frac{\mathrm{TR}}{\kappa_{B_1}^2 T_1} + \frac{1}{2}\alpha_m^2} \kappa_{B_1}^2,
+\end{equation}
+demonstrating an exact structural degeneracy along the manifold $(M_0, T_1, \kappa_{B_1}) \mapsto (M_0/\kappa_{B_1}, \kappa_{B_1}^{-2} T_1, 1)$: a $15\%$ dielectric $B_1^+$ drop across the central abdomen or pelvis at $1.5\text{--}3.0\,\mathrm{T}$ induces an unmitigated $\approx (0.85)^{-2} - 1 \approx +38\%$ bias in $\hat{T}_1$ unless an auxiliary $B_1^+$ calibration scan is jointly inverted (and its own estimation variance propagated) \cite{boudreau2017}. Look--Locker inversion-recovery schemes (MOLLI) reduce $B_1^+$ sensitivity but introduce apparent $T_1^*$ readout perturbation coupled to $T_2$ and magnetization transfer, while multi-echo spin-echo $T_2$ mapping suffers stimulated-echo contamination under imperfect $180^\circ$ refocusing pulses. Magnetic Resonance Fingerprinting (MRF) breaks steady-state degeneracies via pseudorandom $(\alpha_m, \mathrm{TR}_m)$ schedules matched against precomputed Bloch dictionaries \cite{ma2013}, yet highly undersampled spiral/radial $k$-space readouts in moving abdominal organs inject coherent aliasing and slice-profile errors that act as structured non-Gaussian noise in dictionary inner-product matching.
+
+\subsection{Dynamic Contrast-Enhanced (DCE) Pharmacokinetic Modeling}
+Quantitative DCE-MRI converts dynamic $T_1$-weighted signal time-series $S(t_m)$ into gadolinium concentration curves $C_t(t_m)$ via pre-contrast $T_{10}(\mathbf{r})$ and relaxivity $r_1$, then fits the Extended Tofts two-compartment model \cite{tofts1991,tofts1999}:
+\begin{equation}
+\label{eq:extended_tofts}
+C_t(t) = v_p\, C_p(t - \tau_a) + \Ktrans \int_0^{t - \tau_a} C_p(u)\, \mathrm{e}^{-\kep (t - \tau_a - u)}\,\mathrm{d}u, \qquad \kep = \frac{\Ktrans}{v_e},
+\end{equation}
+where $C_p(t)$ is the arterial input function (AIF) and $\tau_a$ is the local bolus arrival delay. Ill-posedness enters equation~\eqref{eq:extended_tofts} through three coupled mechanisms \cite{schmid2006,vanhoudt2024osipi,shalom2024osipi}:
+\begin{enumerate}
+\item \textbf{AIF amplitude and delay degeneracy:} Scaling $C_p(t) \mapsto \gamma C_p(t)$ (due to inflow enhancement, $B_1^+$ error in the feeding artery, or partial-volume truncation) leaves $C_t(t)$ invariant under $(v_p, \Ktrans, v_e) \mapsto (\gamma^{-1}v_p, \gamma^{-1}\Ktrans, \gamma^{-1}v_e)$, creating a global inter-patient calibration variance that voxel-wise Fisher matrices conditioned on a fixed AIF completely miss.
+\item \textbf{Temporal sampling vs.\ vascular separation:} When temporal resolution $\Delta t$ ($3\text{--}8\,\mathrm{s}$ in breath-hold or free-breathing 3D body DCE) exceeds capillary transit scales, the exponentially decaying kernel $\Ktrans \mathrm{e}^{-\kep t}$ at large $\kep$ mimics the delta-like vascular bolus $v_p C_p(t)$, inducing strong negative posterior correlation $\mathrm{Corr}(\hat{v}_p, \hat{K}^{\mathrm{trans}}) \ll 0$.
+\item \textbf{Washout truncation and $T_{10}$ propagation:} If scan duration $T_{\max}$ is too short to observe tracer washout in poorly perfused or necrotic tumor regions ($\kep T_{\max} \ll 1$), $\mathrm{e}^{-\kep(t-u)} \approx 1 - \kep(t-u)$, decoupling $\Ktrans$ from $v_e$ ($\kep \to 0 \implies v_e = \Ktrans/\kep \to \infty$); simultaneously, baseline $T_{10}(\mathbf{r})$ errors nonlinearly rescale the entire concentration trajectory $C_t(t)$.
+\end{enumerate}
+
+\subsection{Compounding Torso Nuisances: Non-Gaussian Noise, Motion, and \texorpdfstring{$\Delta B_0$}{Delta B0} Distortion}
+Even well-designed acquisition schedules $\boldsymbol{\xi}$ encounter harsh physical violations of idealized Gaussian forward models in thoracic, abdominal, and pelvic radiotherapy:
+
+\paragraph{Rician and Non-Central $\chi$ Magnitude Noise Floors.}
+Complex coil-combined MRI reconstructions possess zero-mean Gaussian real and imaginary channels, so single-coil or SENSE-reconstructed magnitude intensities $y_m = |\mathcal{F}_m(\boldsymbol{\theta}) + n_{\mathrm{re}} + \mathrm{i}n_{\mathrm{im}}|$ follow the Rician density \cite{gudbjartsson1995}:
+\begin{equation}
+\label{eq:rician_pdf}
+p_{\mathrm{Rice}}(y_m \mid \mu_m, \sigma) = \frac{y_m}{\sigma^2}\,\exp\!\left(-\frac{y_m^2 + \mu_m^2}{2\sigma^2}\right) I_0\!\left(\frac{y_m \mu_m}{\sigma^2}\right) \mathbf{1}_{y_m \ge 0},
+\end{equation}
+where $\mu_m = \mathcal{F}_m(\boldsymbol{\theta})$ and $I_0$ is the modified Bessel function of the first kind. For unaccelerated $L$-channel phased-array root-sum-of-squares reconstruction, $y_m/\sigma$ follows a non-central $\chi_{2L}$ distribution \cite{constantinides1997}:
+\begin{equation}
+\label{eq:ncchi_pdf}
+p_{\chi_{2L}}(y_m \mid \mu_m, \sigma) = \frac{y_m^L}{\sigma^2 \mu_m^{L-1}}\,\exp\!\left(-\frac{y_m^2 + \mu_m^2}{2\sigma^2}\right) I_{L-1}\!\left(\frac{y_m \mu_m}{\sigma^2}\right) \mathbf{1}_{y_m \ge 0},
+\end{equation}
+whose second moment $\E[y_m^2 \mid \mu_m] = \mu_m^2 + 2L\sigma^2$ imposes a positive bias floor $\E[y_m \mid \mu_m \to 0] \propto \sqrt{L}\sigma$. At high diffusion weightings ($b \ge 800\,\mathrm{s/mm^2}$) in low-SNR body coils or split-gradient MR-Linac receivers, this floor flattens the apparent high-$b$ tail, systematically underestimating $D$, inflating apparent kurtosis $K$, and biasing unweighted or log-linear least-squares estimators \cite{veraart2013}. Moreover, the exact Rician Fisher information reads $\FIM^{\mathrm{Rice}}_{jk}(\boldsymbol{\theta}) = \sigma^{-2}\sum_{m=1}^M \psi(\mu_m/\sigma)\, J_{mj} J_{mk}$, where the Rician information loss factor $\psi(\zeta) \in (0, 1)$ vanishes quadratically ($\psi(\zeta) \sim \zeta^2/2$) as local $\mathrm{SNR}_m = \zeta = \mu_m/\sigma \to 0$ \cite{alexander2008}.
+
+\paragraph{Respiratory, Cardiac, and Peristaltic Motion.}
+During multi-$b$ DWI or dynamic DCE acquisitions, non-rigid organ motion $\mathbf{u}(\mathbf{r}, t)$ corrupts signal physics at two distinct scales \cite{koh2007,taouli2010}: (i) \emph{intra-readout bulk shear and cardiac pulsatility} during bipolar diffusion-sensitizing gradients impart spatially varying spin phase $\phi(\mathbf{r}) = \gamma \int \mathbf{G}(t)\cdot \mathbf{u}(\mathbf{r},t)\,\mathrm{d}t$, causing intravoxel dephasing and sporadic signal dropouts at low $b$-values (particularly in the left hepatic lobe and pancreas) that mimic gigantic pseudo-diffusion $\Dstar$ and inflated $f$ \cite{taouli2010,gurneychampion2018}; and (ii) \emph{inter-volume respiratory drift and erratic bowel peristalsis} misregister $b$-value or dynamic frames across tissue boundaries, creating hybrid multi-tissue decay curves at GTV margins that violate every single-voxel forward model $\mathcal{F}(\boldsymbol{\theta})$.
+
+\paragraph{Susceptibility Off-Resonance ($\Delta B_0$) Geometric Distortion.}
+Single-shot spin-echo echo-planar imaging (SS-EPI)---the workhorse readout for body DWI/IVIM on both diagnostic scanners and MR-Linacs \cite{kooreman2019,kooreman2021}---has low effective bandwidth $\mathrm{BW}_{\mathrm{PE}}$ (typically $10\text{--}30\,\mathrm{Hz/pixel}$) along the phase-encoding axis $\hat{\mathbf{e}}_{\mathrm{PE}}$. Local magnetic susceptibility jumps $\Delta B_0(\mathbf{r})$ near rectal gas, stomach/duodenal air pockets, or lung bases induce both geometric voxel displacement and Jacobian intensity pile-up/stretching \cite{leibfarth2018}:
+\begin{equation}
+\label{eq:epi_shift}
+\Delta r_{\mathrm{PE}}(\mathbf{r}) = \frac{\gamma\,\Delta B_0(\mathbf{r})}{2\pi\,\mathrm{BW}_{\mathrm{PE}}\,/\,\Delta y_{\mathrm{vox}}}, \qquad S_{\mathrm{EPI}}(\mathbf{r}') = \frac{S_{\mathrm{true}}(\mathbf{r})}{\big|1 + \partial (\Delta r_{\mathrm{PE}}) / \partial r_{\mathrm{PE}}\big|},
+\end{equation}
+regularly shifting DWI/IVIM biomarkers by $3\text{--}8\,\mathrm{mm}$ relative to anatomical $T_2$-weighted planning volumes precisely where steep IMRT dose gradients must spare adjacent OARs \cite{leibfarth2018,otazo2021}.
+
+% ============================================================================
+\section{Comparative Taxonomy of Uncertainty Quantification Paradigms}
+\label{sec:taxonomy}
+% ============================================================================
+
+To compare UQ paradigms rigorously, one must distinguish \emph{sharpness} (interval compactness, a property of the forecast alone) from \emph{calibration} (statistical consistency between predicted probabilities and realized frequencies) \cite{gneiting2007,kuleshov2018}. Given a predictive distribution $\hat{P}(\boldsymbol{\theta}\mid\mathbf{y})$ or a $(1-\alpha)$ interval/region $\mathcal{C}_{1-\alpha}(\mathbf{y})$, trustworthiness requires evaluating both \emph{marginal coverage} and \emph{input-conditional coverage}:
+\begin{equation}
+\label{eq:marginal_vs_cond}
+\underbrace{\Prob_{(\mathbf{y},\boldsymbol{\theta}) \sim P}\!\big(\boldsymbol{\theta} \in \mathcal{C}_{1-\alpha}(\mathbf{y})\big) \ge 1 - \alpha}_{\text{Marginal coverage}}, \qquad
+\underbrace{\Prob_{\boldsymbol{\theta} \sim P(\cdot\mid\mathbf{y})}\!\big(\boldsymbol{\theta} \in \mathcal{C}_{1-\alpha}(\mathbf{y}) \,\big|\, \mathbf{y}\big) \ge 1 - \alpha}_{\text{Conditional (voxel-level) coverage}},
+\end{equation}
+alongside strictly proper scoring rules \cite{gneiting2007} such as negative log-likelihood ($\mathrm{NLL}$), Continuous Ranked Probability Score ($\mathrm{CRPS}(\hat{F}, \theta) = \int_{\R} [\hat{F}(z) - \mathbf{1}_{z \ge \theta}]^2\,\mathrm{d}z$), and the Winkler interval score:
+\begin{equation}
+\label{eq:winkler_score}
+S_\alpha([l, u], \theta) = (u - l) + \frac{2}{\alpha}(l - \theta)\mathbf{1}_{\theta < l} + \frac{2}{\alpha}(\theta - u)\mathbf{1}_{\theta > u}.
+\end{equation}
+Crucially, aggregate marginal calibration across a whole organ mask (dominated by thousands of normoxic parenchymal voxels) can appear nominal ($90\%$) while conditional coverage inside small, low-SNR hypoxic subvolumes or motion-corrupted interfaces collapses toward zero \cite{ovadia2019,barber2021}. Figure~\ref{fig:paradigms} illustrates this divergence across four canonical UQ families on a nonlinear multi-$b$ decay problem spanning high SNR, low-SNR Rician noise with box constraints, and forward-model misspecification; Table~\ref{tab:paradigms} synthesizes their mathematical assumptions, computational scaling, and failure modes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.99\textwidth]{fig2_paradigm_comparison.pdf}
+\caption{\textbf{Pedagogical 4-panel comparison of UQ paradigms across SNR regimes and forward-model misspecification.} A ground-truth mono-exponential decay profile $\theta(u)$ is observed across $M=8$ $b$-values under three regimes: (I)~high SNR ($\mathrm{SNR}=55$), (II)~low SNR ($\mathrm{SNR}=7.2$) with Rician magnitude noise and optimizer box bound $\theta_{\min}$, and (III)~forward-model misspecification (unmodeled $26\%$ microvascular IVIM compartment). Bottom badges report Monte Carlo empirical coverage $\hat{C}_{90}$ of nominal $90\%$ intervals ($200$ trials). \textbf{(a)}~Bounded NLLS + Fisher CRLB maintains coverage at high/moderate SNR but exhibits point-estimate boundary railing onto $\theta_{\min}$ in Regime~II and complete coverage collapse ($0\%$) under misspecification. \textbf{(b)}~Bayesian inference with an informative Gaussian shrinkage prior ($\mu_0=1.38$) reduces low-SNR variance but pulls extrema toward $\mu_0$ and collapses under Regime~III bias. \textbf{(c)}~A synthetic-trained Mixture Density Network (MDN) trained on high-SNR mono-exponential simulations becomes severely overconfident in low-SNR Rician tails ($\hat{C}_{90}=19\%$) and under misspecification ($0\%$). \textbf{(d)}~Locally noise-scaled split conformal prediction restores finite-sample coverage across Regimes~I--II ($94\%$, $87\%$), while a signal-space $\chi^2$ physics-residual gate detects $99\%$ of misspecified Regime~III observations and triggers clinical abstention.}
+\label{fig:paradigms}
+\end{figure}
+
+\subsection{Classical Frequentist and Fisher-Information Paradigms}
+\label{sec:freq}
+Classical voxel-wise qMRI inversion computes a maximum-likelihood or nonlinear least-squares (NLLS) estimator $\hat{\boldsymbol{\theta}}(\mathbf{y}) = \arg\max_{\boldsymbol{\theta} \in \Theta} \ell(\boldsymbol{\theta}; \mathbf{y})$ (e.g., Trust-Region Reflective Levenberg--Marquardt or segmented two-step IVIM fitting \cite{barbieri2016,jalnefjord2019}). Under standard regularity conditions (true parameter in the interior $\mathrm{int}(\Theta)$, well-specified likelihood, asymptotic high SNR / large $M$), any unbiased estimator $\tilde{\boldsymbol{\theta}}$ obeys the Cram\'er--Rao inequality $\Cov_{\boldsymbol{\theta}}(\tilde{\boldsymbol{\theta}}) \succeq \FIM(\boldsymbol{\theta})^{-1}$ \cite{alexander2008,zhang2013}. When regularizers, segmented clamping, or Rician noise floors induce non-zero estimator bias $\mathbf{b}(\boldsymbol{\theta}) = \E_{\boldsymbol{\theta}}[\hat{\boldsymbol{\theta}}] - \boldsymbol{\theta}$, total mean-squared error is bounded instead by the \emph{biased Cram\'er--Rao bound}:
+\begin{equation}
+\label{eq:biased_crlb}
+\E_{\boldsymbol{\theta}}\!\big[(\hat{\boldsymbol{\theta}} - \boldsymbol{\theta})(\hat{\boldsymbol{\theta}} - \boldsymbol{\theta})^\top\big] \succeq \big(\mathbf{I}_P + \nabla_{\boldsymbol{\theta}}\mathbf{b}(\boldsymbol{\theta})\big)\,\FIM(\boldsymbol{\theta})^{-1}\,\big(\mathbf{I}_P + \nabla_{\boldsymbol{\theta}}\mathbf{b}(\boldsymbol{\theta})\big)^\top + \mathbf{b}(\boldsymbol{\theta})\mathbf{b}(\boldsymbol{\theta})^\top.
+\end{equation}
+Equation~\eqref{eq:biased_crlb} exposes a pervasive pitfall in qMRI: algorithms that strongly damp step sizes or fix $\Dstar$ in segmented IVIM achieve smaller variance ($\nabla_{\boldsymbol{\theta}}\mathbf{b} \approx -\mathbf{I}$) only by trading variance for structural bias $\mathbf{b}(\boldsymbol{\theta})$ \cite{jalnefjord2019}.
+
+When $\kappa(\FIM)$ is large at clinical $M \sim 8\text{--}16$, symmetric Wald ellipses $\hat{\theta}_j \pm z_{1-\alpha/2}\sqrt{[\FIM(\hat{\boldsymbol{\theta}})^{-1}]_{jj}}$ fail to capture curved banana ridges. \emph{Profile likelihood} \cite{raue2009} remedies quadratic linearization by optimizing out nuisance coordinates for each target coordinate $\theta_j$:
+\begin{equation}
+\label{eq:profile_lik}
+\ell_{\mathrm{prof}}(\theta_j; \mathbf{y}) = \sup_{\boldsymbol{\theta}_{-j} \in \Theta_{-j}} \ell(\theta_j, \boldsymbol{\theta}_{-j}; \mathbf{y}), \qquad \mathcal{C}_{1-\alpha}^{\mathrm{prof}}(\mathbf{y}) = \Big\{\theta_j : 2\big[\ell(\hat{\boldsymbol{\theta}};\mathbf{y}) - \ell_{\mathrm{prof}}(\theta_j;\mathbf{y})\big] \le \chi^2_{1,1-\alpha}\Big\},
+\end{equation}
+accurately yielding asymmetric or one-sided infinite intervals whenever a parameter (such as $\Dstar$ at low $f$) is practically non-identifiable. Nonparametric residual/wild and parametric Rician bootstrap methods \cite{efron1979} similarly propagate nonlinearity by refitting $B \sim 200\text{--}1000$ resampled signal vectors $\mathbf{y}^{(b)}$, at a prohibitive $B\times$ computational cost ($\sim\text{hours}$ per 3D volume).
+
+\paragraph{The Boundary-Railing Pathology.}
+In clinical body IVIM and DCE software, box constraints $\Theta = \prod_{j=1}^P [\theta_{j,\min}, \theta_{j,\max}]$ (e.g., $f \in [0, 1]$, $\Dstar \in [5, 100]\times 10^{-3}\,\mathrm{mm^2/s}$) are universally imposed to prevent unphysical divergences \cite{barbieri2016,gurneychampion2018}. Under low SNR, a substantial fraction of abdominal voxels hit an active Karush--Kuhn--Tucker boundary ($\hat{\theta}_j = \theta_{j,\min}$ or $\theta_{j,\max}$; see Figure~\ref{fig:paradigms}a). At active boundaries, asymptotic normality fails (the limiting distribution is a half-normal/point-mass mixture), local gradients $\nabla \ell(\hat{\boldsymbol{\theta}}) \neq \mathbf{0}$ invalidate inverse-Hessian covariance formulas, and bootstrap replicates repeatedly pile up on the exact same bound---producing near-zero apparent bootstrap variance precisely in the least identifiable voxels!
+
+\subsection{Bayesian Inference: MCMC, Hierarchical Shrinkage, Spatial MRFs, and Variational Bounds}
+\label{sec:bayesian}
+Bayesian qMRI places an explicit prior $\pi(\boldsymbol{\theta})$ over tissue parameters and updates via Bayes' rule, $p(\boldsymbol{\theta}\mid\mathbf{y}) = p(\mathbf{y}\mid\boldsymbol{\theta})\pi(\boldsymbol{\theta}) / \int_\Theta p(\mathbf{y}\mid\boldsymbol{\theta}')\pi(\boldsymbol{\theta}')\,\mathrm{d}\boldsymbol{\theta}'$. In upper-abdominal and pancreatic IVIM, empirical and hierarchical Bayesian estimators \cite{orton2014,barbieri2016,while2017,gurneychampion2018} model voxel parameters across a region of interest $\{\boldsymbol{\theta}_i\}_{i=1}^{N_{\mathrm{vox}}}$ as draws from a population hyper-distribution $\boldsymbol{\theta}_i \sim \mathcal{N}(\boldsymbol{\mu}_{\mathrm{pop}}, \boldsymbol{\Sigma}_{\mathrm{pop}})$ (typically on log-transformed positive parameters), borrowing statistical strength across voxels to suppress salt-and-pepper NLLS outliers. Spatial Markov Random Field (MRF) and Gaussian MRF (GMRF) priors extend shrinkage to explicit neighborhood couplings $\mathcal{E}$ across the 3D image lattice \cite{schmid2006,spinner2021}:
+\begin{equation}
+\label{eq:gmrf_prior}
+\pi_{\mathrm{MRF}}(\boldsymbol{\Theta} \mid \lambda) \propto \exp\!\left(-\frac{\lambda}{2}\sum_{(i,i') \in \mathcal{E}} w_{ii'}\,\rho_{\mathrm{edge}}\!\big(\|\boldsymbol{\theta}_i - \boldsymbol{\theta}_{i'}\|\big)\right),
+\end{equation}
+where edge-preserving Huber/Cauchy potentials $\rho_{\mathrm{edge}}$ or anisotropic weights $w_{ii'}$ avoid blurring sharp tumor--parenchyma boundaries in DCE-MRI \cite{schmid2006} and IVIM \cite{spinner2021}.
+
+Exact posterior exploration via Markov chain Monte Carlo (Metropolis-within-Gibbs, Hamiltonian Monte Carlo) resolves multimodal ridges and asymmetric tails, but requires $10^3\text{--}10^4$ likelihood evaluations per voxel---far exceeding online MR-Linac planning windows ($< 3\text{--}5\,\mathrm{min}$). Variational Inference (VI) accelerates Bayesian inversion by optimizing a tractable density family $q_\phi(\boldsymbol{\theta})$ (commonly factorized mean-field Gaussians $q_\phi(\boldsymbol{\theta}) = \prod_{j=1}^P \mathcal{N}(\theta_j; m_j, s_j^2)$) to maximize the Evidence Lower Bound (ELBO) \cite{blei2017}:
+\begin{equation}
+\label{eq:vi_elbo}
+\mathrm{ELBO}(\phi) = \E_{q_\phi}[\log p(\mathbf{y}, \boldsymbol{\theta})] - \E_{q_\phi}[\log q_\phi(\boldsymbol{\theta})] = \log p(\mathbf{y}) - \KL\!\big(q_\phi(\boldsymbol{\theta}) \parallel p(\boldsymbol{\theta}\mid\mathbf{y})\big).
+\end{equation}
+Two structural limitations govern Bayesian UQ in radiotherapy:
+\begin{enumerate}
+\item \textbf{Mean-field variance under-dispersion:} Minimizing the mode-seeking reverse Kullback--Leibler divergence $\KL(q_\phi \parallel p)$ forces $q_\phi$ to vanish wherever $p(\boldsymbol{\theta}\mid\mathbf{y})$ is small. For a correlated posterior with precision matrix $\boldsymbol{\Lambda} = \boldsymbol{\Sigma}^{-1}$, mean-field VI yields marginal variance $s_j^2 = \Lambda_{jj}^{-1} \le [\boldsymbol{\Lambda}^{-1}]_{jj} = \Sigma_{jj}$ \cite{blei2017}. Along strongly correlated $f\text{--}\Dstar$ or $\Ktrans\text{--}v_p$ ridges, mean-field VI can underestimate marginal posterior standard deviation by $2\text{--}5\times$.
+\item \textbf{Prior-shrinkage bias on focal subvolumes:} As demonstrated by Gustafsson \emph{et al} \cite{gustafsson2018}, when likelihood information $\FIM(\boldsymbol{\theta})$ is weak (low SNR or small $f$), posterior means and credible intervals are dominated by the prior $\pi(\boldsymbol{\theta})$. In hierarchical tumor fits, shrinking a small, severely hypoxic or hyperperfused focal pocket toward the whole-tumor mean $\boldsymbol{\mu}_{\mathrm{pop}}$ improves global root-mean-square error while systematically erasing the exact biological extreme that DPBN intends to boost (Figure~\ref{fig:paradigms}b).
+\end{enumerate}
+
+\subsection{Amortized Deep Learning and Simulation-Based Inference (SBI)}
+\label{sec:dl_uq}
+To achieve sub-second 3D volumetric inference compatible with online MR-Linac workflows, deep neural networks $f_\psi(\mathbf{y})$ amortize inverse solving across millions of voxels \cite{bertleff2017,barbieri2020,kaandorp2021,vasylechko2021,mastropietro2022}. Whereas first-generation self-supervised networks (such as IVIM-NET \cite{barbieri2020,kaandorp2021} and physics-informed encoder--decoders \cite{vasylechko2021}) output deterministic point estimates by minimizing signal reconstruction loss $\|\mathbf{y} - \mathcal{F}(f_\psi(\mathbf{y}))\|_2^2$, four probabilistic architectures endow amortized inversion with uncertainty estimates:
+
+\begin{enumerate}
+\item \textbf{Heteroscedastic Gaussian Heads, Mixture Density Networks (MDNs), and Evidential Regression:} Heteroscedastic MLPs output $(\hat{\boldsymbol{\mu}}_\psi(\mathbf{y}), \hat{\boldsymbol{\Sigma}}_\psi(\mathbf{y}))$ trained via Gaussian NLL \cite{kendall2017,zhang2019,casali2025}, capturing unimodal \emph{aleatoric} measurement noise. MDNs \cite{bishop1994,papamakarios2016} generalize this to $K$-component Gaussian mixtures $q_\psi(\boldsymbol{\theta}\mid\mathbf{y}) = \sum_{k=1}^K \pi_k(\mathbf{y}) \mathcal{N}(\boldsymbol{\theta}; \boldsymbol{\mu}_k(\mathbf{y}), \boldsymbol{\Sigma}_k(\mathbf{y}))$, capable of representing bimodal branch degeneracies. Deep Evidential Regression \cite{amini2020} predicts Normal-Inverse-Gamma hyperparameters in a single forward pass without sampling, though its epistemic heuristic lacks formal posterior convergence guarantees under misspecification.
+\item \textbf{Monte Carlo (MC) Dropout and Deep Ensembles:} MC Dropout retains stochastic Bernoulli masks at test time as a variational approximation to deep Gaussian processes \cite{gal2016}, whereas Deep Ensembles train $E \sim 5\text{--}15$ independently initialized heteroscedastic networks $\{\psi^{(e)}\}_{e=1}^E$ \cite{lakshminarayanan2017}. By the law of total variance, ensemble predictions decompose total variance into aleatoric (data noise) and epistemic (model/initialization disagreement) terms \cite{kendall2017,lakshminarayanan2017,casali2025}:
+\begin{equation}
+\label{eq:total_var_decomp}
+\Var(\theta_j \mid \mathbf{y}) \approx \underbrace{\frac{1}{E}\sum_{e=1}^E \sigma_{j,\psi^{(e)}}^2(\mathbf{y})}_{\text{Aleatoric (observation noise / ill-posedness)}} + \underbrace{\frac{1}{E}\sum_{e=1}^E \Big(\mu_{j,\psi^{(e)}}(\mathbf{y}) - \bar{\mu}_j(\mathbf{y})\Big)^2}_{\text{Epistemic (network disagreement)}}.
+\end{equation}
+In systematic benchmarks across dataset shift, Deep Ensembles consistently outperform MC Dropout in calibration and OOD sensitivity \cite{lakshminarayanan2017,ovadia2019}.
+\item \textbf{Normalizing Flows and Neural Posterior Estimation (SBI):} Simulation-Based Inference (SBI) draws prior-predictive pairs $(\boldsymbol{\theta}^{(s)}, \mathbf{y}^{(s)}) \sim \pi(\boldsymbol{\theta})\, p_{\mathrm{sim}}(\mathbf{y}\mid\boldsymbol{\theta})$ from a mechanistic forward simulator (incorporating Rician/non-central $\chi$ noise without requiring closed-form likelihoods) \cite{cranmer2020} and trains a conditional Normalizing Flow $q_\psi(\boldsymbol{\theta}\mid\mathbf{y}) = p_Z(T_\psi^{-1}(\boldsymbol{\theta};\mathbf{y}))\,|\det \nabla_{\boldsymbol{\theta}} T_\psi^{-1}(\boldsymbol{\theta};\mathbf{y})|$ via exact forward-KL maximum likelihood \cite{papamakarios2021}:
+\begin{equation}
+\label{eq:npe_loss}
+\mathcal{L}_{\mathrm{NPE}}(\psi) = -\E_{(\boldsymbol{\theta}, \mathbf{y}) \sim \pi(\boldsymbol{\theta})p_{\mathrm{sim}}(\mathbf{y}\mid\boldsymbol{\theta})}\big[\log q_\psi(\boldsymbol{\theta} \mid \mathbf{y})\big].
+\end{equation}
+Recent qMRI frameworks such as $\mu\text{GUIDE}$ \cite{jallais2024} and diffusion-MRI SBI uncertainty mappers \cite{manzanopatron2025} demonstrate $10^3\text{--}10^4\times$ inference speedups over MCMC while recovering full non-Gaussian, degenerate multi-parameter posteriors.
+\end{enumerate}
+
+\paragraph{The Amortized SBI Calibration Crisis.}
+Crucially, Simulation-Based Calibration (SBC) \cite{talts2018}---checking uniformity of prior-predictive rank statistics---is a \emph{necessary but insufficient} condition for posterior faithfulness \cite{hermans2022}. Hermans \emph{et al} \cite{hermans2022} proved that finite-capacity amortized neural posteriors routinely yield overconfident credible sets in low-density or weakly identifiable regions (Figure~\ref{fig:paradigms}c), and Cannon \emph{et al} \cite{cannon2022} showed that when real \emph{in vivo} observations fall outside the support of the synthetic simulator $p_{\mathrm{sim}}(\mathbf{y})$, neural density estimators extrapolate arbitrarily without widening their credible regions \cite{ovadia2019}.
+
+\begin{table}[!htbp]
+\caption{\textbf{Cross-paradigm comparative taxonomy of uncertainty quantification (UQ) frameworks for quantitative body MRI.} $M$: number of signal contrasts/$b$-values per voxel; $P$: number of biophysical parameters; $B$: bootstrap resamples; $S$: MCMC posterior samples; $E$: ensemble members. Finite-sample guarantees hold only within the stated validity assumptions.}
+\label{tab:paradigms}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}L{2.35cm} L{2.80cm} L{1.95cm} L{2.30cm} L{4.85cm}@{}}
+\toprule
+\textbf{UQ Paradigm \& Key Methods} & \textbf{Core Mathematical Assumptions} & \textbf{Online Compute Cost (per 3D vol.)} & \textbf{Finite-Sample Coverage Guarantee} & \textbf{Primary Failure Modes in Body qMRI (Motion, Low SNR, Misspecification)} \\
+\midrule
+\textbf{(a) Frequentist \& Fisher} \newline
+NLLS + CRLB \cite{alexander2008,zhang2013}, Profile $L_p$ \cite{raue2009}, Bootstrap \cite{efron1979} &
+Well-specified parametric likelihood (Gaussian or exact Rician); interior $\hat{\boldsymbol{\theta}} \in \mathrm{int}(\Theta)$; asymptotic $M \cdot \mathrm{SNR}^2 \gg 1$ for CRLB. &
+\textbf{CRLB:} $1\text{--}15\,\mathrm{s}$ \newline
+\textbf{Profile $L_p$:} $2\text{--}15\,\mathrm{min}$ \newline
+\textbf{Bootstrap:} $20\text{--}180\,\mathrm{min}$ ($\mathcal{O}(B)$ fits) &
+\textbf{None} (asymptotic only; biased CRLB shifts under regularization or segmented clamping). &
+\textbf{Optimizer boundary railing:} Active box bounds ($\hat{f}\in\{0,1\}$, $\hat{D}^*=\Dstar_{\max}$) collapse bootstrap SD to $0$ and invalidate inverse-Hessian bounds; severe under-coverage under motion spikes or unmodeled compartments. \\
+\addlinespace[2pt]
+\textbf{(b) Bayesian Inference} \newline
+MCMC \cite{while2017,gustafsson2018}, Hierarchical \cite{orton2014}, Spatial GMRF \cite{schmid2006,spinner2021}, VI \cite{blei2017} &
+Exact forward likelihood $p(\mathbf{y}\mid\boldsymbol{\theta})$ + informative prior $\pi(\boldsymbol{\theta})$ reflecting true target pathology. &
+\textbf{MCMC:} $1\text{--}10\,\mathrm{h}$ ($\mathcal{O}(S)$ evals) \newline
+\textbf{VI / Laplace:} $5\text{--}60\,\mathrm{s}$ &
+\textbf{Bayes-optimal only under true prior \& model}; no frequentist guarantee under misspecification \cite{frazier2020}. &
+\textbf{Shrinkage bias \& VI under-dispersion:} Population/spatial priors pull focal hypoxic or hyperperfused subvolumes toward parenchymal means \cite{gustafsson2018}; mean-field VI ($\KL(q\parallel p)$) underestimates collinear $f\text{--}\Dstar$ variance \cite{blei2017}. \\
+\addlinespace[2pt]
+\textbf{(c) Amortized Deep UQ} \newline
+MDN \cite{bishop1994,papamakarios2016}, Evidential \cite{amini2020}, MC Dropout \cite{gal2016}, Ensembles \cite{lakshminarayanan2017}, Flows / SBI \cite{cranmer2020,jallais2024} &
+Test \emph{in vivo} signals $\mathbf{y}_{\mathrm{test}}$ are drawn from the exact synthetic/training joint law $\pi(\boldsymbol{\theta})p_{\mathrm{sim}}(\mathbf{y}\mid\boldsymbol{\theta})$. &
+\textbf{Single pass / Flow:} $0.05\text{--}1.5\,\mathrm{s}$ \newline
+\textbf{Ensemble ($E$):} $0.3\text{--}5\,\mathrm{s}$ (amortized) &
+\textbf{None} (amortized SBI frequently produces overconfident credible sets even in-distribution \cite{hermans2022}). &
+\textbf{Sim-to-in-vivo extrapolation:} Silent, sharp overconfidence when confronted with $B_1^+$ shading, $L$-coil non-central $\chi$ tails, $b$-value protocol shifts, or peristaltic phase dispersion outside synthetic training support \cite{ovadia2019,cannon2022}. \\
+\addlinespace[2pt]
+\textbf{(d) Conformal + OOD Gates} \newline
+Split Conformal \cite{vovk2005,lei2018}, CQR \cite{romano2019}, Weighted CP \cite{tibshirani2019,barber2023} + Physics Residual Gate &
+Exchangeability (or bounded density ratio / total-variation shift) between calibration set $\mathcal{D}_{\mathrm{cal}}$ and test voxels; paired reference targets on $\mathcal{D}_{\mathrm{cal}}$. &
+\textbf{Online wrapper:} $< 0.2\,\mathrm{s}$ overhead atop base solver + residual check &
+\textbf{Exact finite-sample marginal validity} $\Prob(\theta\in\mathcal{C}_{1-\alpha})\ge 1-\alpha$; group-conditional via Mondrian strata \cite{lu2022}. &
+\textbf{Lack of exact \emph{in vivo} ground truth \& conditional gap:} Exact continuous conditional coverage is impossible distribution-free \cite{barber2021}; calibrating purely on synthetic $\mathcal{D}_{\mathrm{cal}}$ still breaks \emph{in vivo} unless paired with covariate-shift weighting and OOD abstention gates. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distribution-Free Conformal Prediction and OOD Deployment Monitors}
+\label{sec:conformal}
+Conformal prediction \cite{vovk2005,shafer2008,lei2018,angelopoulos2021} decouples uncertainty validity from forward-model correctness by wrapping \emph{any} black-box point or probabilistic predictor $\hat{f}$ with a post-hoc calibration layer. Given a held-out calibration dataset $\mathcal{D}_{\mathrm{cal}} = \{(\mathbf{y}_i, \theta_i)\}_{i=1}^n$ and a test voxel $(\mathbf{y}_{n+1}, \theta_{n+1})$ that are exchangeable, one defines a scalar nonconformity score $s(\mathbf{y}, \theta) \in \R$ measuring prediction error---for example, locally scaled residuals $s(\mathbf{y},\theta) = |\theta - \hat{\mu}(\mathbf{y})| / \hat{\sigma}(\mathbf{y})$ \cite{lei2018} or Conformalized Quantile Regression (CQR) scores $s_{\mathrm{CQR}}(\mathbf{y},\theta) = \max\{\hat{q}_{\alpha/2}(\mathbf{y}) - \theta,\, \theta - \hat{q}_{1-\alpha/2}(\mathbf{y})\}$ \cite{romano2019}. Setting $\hat{Q}_{1-\alpha}$ to the $\lceil(n+1)(1-\alpha)\rceil / n$ empirical quantile of $\{s(\mathbf{y}_i, \theta_i)\}_{i=1}^n$ yields the prediction set $\mathcal{C}_{1-\alpha}(\mathbf{y}) = \{\theta : s(\mathbf{y},\theta) \le \hat{Q}_{1-\alpha}\}$, which satisfies the exact distribution-free finite-sample bound \cite{vovk2005,lei2018}:
+\begin{equation}
+\label{eq:conformal_guarantee}
+1 - \alpha \le \Prob\!\big(\theta_{n+1} \in \mathcal{C}_{1-\alpha}(\mathbf{y}_{n+1})\big) \le 1 - \alpha + \frac{1}{n + 1},
+\end{equation}
+with extensions to pixel-wise image-to-image risk control bounding expected spatial false-coverage rates across whole anatomical slices \cite{angelopoulos2022}.
+
+\paragraph{Conditional Coverage Limits and Covariate-Shift Extensions.}
+While equation~\eqref{eq:conformal_guarantee} is remarkably general, Barber, Cand\`es, Ramdas, and Tibshirani \cite{barber2021} proved a foundational impossibility theorem: \emph{no distribution-free method can guarantee exact input-conditional coverage $\Prob(\theta \in \mathcal{C}_{1-\alpha}(\mathbf{y}) \mid \mathbf{y}) \ge 1-\alpha$ with non-trivial finite-length intervals over continuous distributions}. In body qMRI, naive marginal conformal calibration achieves $90\%$ overall coverage by slightly over-covering high-SNR liver/prostate parenchyma ($95\%$) while severely under-covering low-SNR or motion-degraded lesion margins ($60\%$). Practical clinical implementations must therefore approximate local validity via (i)~\emph{heteroscedastic CQR or physics-informed noise scaling} $\hat{\sigma}_{\mathrm{adapt}}(\mathbf{y}) = \sqrt{\hat{\sigma}_{\mathrm{net}}^2(\mathbf{y}) + c\,\hat{\sigma}_{\mathrm{coil}}^2}$ \cite{lei2018,romano2019} and (ii)~\emph{Mondrian (group-conditional) conformal calibration} \cite{lu2022}, partitioning $\mathcal{D}_{\mathrm{cal}}$ across explicit SNR, perfusion-regime, or organ strata $\mathcal{G}_1, \dots, \mathcal{G}_K$ to guarantee $\Prob(\theta \in \mathcal{C}_{1-\alpha}(\mathbf{y}) \mid \mathbf{y} \in \mathcal{G}_k) \ge 1-\alpha$ within every clinical stratum. Furthermore, when deployment protocol or SNR shifts covariates from $P_{\mathrm{cal}}(\mathbf{y})$ to $P_{\mathrm{test}}(\mathbf{y})$ while $P(\theta\mid\mathbf{y})$ remains invariant, Tibshirani \emph{et al} \cite{tibshirani2019} restore validity via likelihood-ratio weights $w(\mathbf{y}) = \mathrm{d}P_{\mathrm{test}}/\mathrm{d}P_{\mathrm{cal}}(\mathbf{y})$, and Barber \emph{et al} \cite{barber2023} bound worst-case coverage degradation under arbitrary non-exchangeability via total-variation distance $\sum_{i=1}^n \tilde{w}_i\,\mathrm{d}_{\mathrm{TV}}(P_i, P_{n+1})$.
+
+\paragraph{Signal-Space Out-of-Distribution (OOD) Abstention Gates.}
+When forward-model assumptions themselves break down (e.g., severe respiratory dropout, peristaltic misregistration, or susceptibility pile-up), $P_{\mathrm{test}}(\theta\mid\mathbf{y}) \neq P_{\mathrm{cal}}(\theta\mid\mathbf{y})$ and \emph{no} purely internal uncertainty wrapper remains valid. Trustworthy radiotherapy pipelines must therefore pair UQ with an explicit \textbf{label-free deployment gate} combining two complementary statistics (Figures~\ref{fig:pipeline} and \ref{fig:paradigms}d):
+\begin{align}
+\label{eq:ood_gate}
+\mathcal{G}_{\mathrm{valid}}(\mathbf{y}) = {} & \mathbf{1}\!\left\{\frac{1}{M - P}\big\|\mathbf{y} - \mathcal{F}(\hat{\boldsymbol{\theta}}(\mathbf{y}); \boldsymbol{\xi})\big\|_{\mathbf{W}(\hat{\sigma})}^2 \le \tau_{\mathrm{phys}}\right\} \nonumber\\
+& \times \mathbf{1}\!\Big\{\log \hat{p}_{\mathrm{ID}}(\mathbf{y}) \ge \tau_{\mathrm{lat}}\Big\} \cdot \mathbf{1}\!\Big\{\big|\mathcal{C}_{1-\alpha}(\mathbf{y})\big| \le w_{\max}\Big\},
+\end{align}
+where the first indicator checks whether the signal-space weighted forward-model residual exceeds the $(1-\delta)$ quantile $\tau_{\mathrm{phys}}$ of well-specified Rician/$\chi_{2L}$ signals, the second checks marginal input density $\hat{p}_{\mathrm{ID}}(\mathbf{y})$ (or Deep Ensemble epistemic spread), and the third blocks unidentifiable parameter regimes whose interval width exceeds the QIBA repeatability ceiling $w_{\max}$. Whenever $\mathcal{G}_{\mathrm{valid}}(\mathbf{y}) = 0$, the voxel abstains from biological dose modification and reverts safely to the standard uniform CTV prescription.
+
+% ============================================================================
+\section{The Simulation-to-\emph{In-Vivo} Transfer Gap}
+\label{sec:transfer}
+% ============================================================================
+
+A striking paradox pervades modern qMRI-UQ literature: deep-learning and Bayesian estimators routinely achieve near-nominal $90\%$ or $95\%$ empirical coverage and single-digit percent errors in Monte Carlo synthetic test sets \cite{while2017,mastropietro2022,jallais2024,casali2025}, yet exhibit wide inter-algorithm disagreement and inflated test--retest dispersion when deployed \emph{in vivo} \cite{barbieri2016,miquel2016,sun2017,shalom2024osipi}. Understanding and bridging this \emph{simulation-to-in-vivo transfer gap} is the central prerequisite for clinical radiotherapy deployment.
+
+\subsection{Forward-Model Misspecification and Pseudo-True Posterior Concentration}
+Suppose true \emph{in vivo} signal vectors at a voxel follow nature's data-generating distribution $P_{\mathrm{true}}(\mathbf{y})$, whereas our Bayesian, NLLS, or SBI solver posits a simplified parametric likelihood family $\{P_{\mathcal{F}}(\mathbf{y}\mid\boldsymbol{\theta}) : \boldsymbol{\theta} \in \Theta\}$. Under misspecification ($P_{\mathrm{true}} \notin \{P_{\mathcal{F}}(\cdot\mid\boldsymbol{\theta})\}$), asymptotic theory for misspecified likelihoods and likelihood-free inference \cite{frazier2020,cannon2022} shows that posteriors concentrate not around the true physiological parameter $\boldsymbol{\theta}_{\mathrm{bio}}$, but around the Kullback--Leibler pseudo-true projection:
+\begin{equation}
+\label{eq:kl_pseudotrue}
+\boldsymbol{\theta}^{*} = \arg\min_{\boldsymbol{\theta} \in \Theta}\, \KL\!\big(P_{\mathrm{true}}(\cdot) \parallel P_{\mathcal{F}}(\cdot \mid \boldsymbol{\theta})\big).
+\end{equation}
+Critically, posterior variance shrinks at rate $\mathcal{O}((M \cdot \mathrm{SNR}^2)^{-1})$ around $\boldsymbol{\theta}^{*}$ while structural bias $\|\boldsymbol{\theta}^{*} - \boldsymbol{\theta}_{\mathrm{bio}}\|$ remains $\mathcal{O}(1)$! Consequently, higher SNR actually \emph{worsens} frequentist coverage of misspecified posteriors (driving $\hat{C}_{90} \to 0\%$, as seen in Regime~III of Figure~\ref{fig:paradigms}a--c). In body qMRI, ubiquitous sources of structural misspecification include: (i)~differing $T_2$ relaxation times between capillary blood ($T_{2,\mathrm{blood}} \approx 180\text{--}250\,\mathrm{ms}$) and liver/prostate parenchyma ($T_{2,\mathrm{tissue}} \approx 40\text{--}80\,\mathrm{ms}$), which makes the apparent IVIM perfusion fraction $f(\mathrm{TE})$ strongly echo-time dependent unless joint $b\text{--}\mathrm{TE}$ compartment modeling is performed \cite{lebihan2019,simchick2024}; (ii)~transcytolemmal water exchange in high-dose DCE-MRI violating fast-exchange-limit linear $R_1([Gd])$ assumptions; and (iii)~unmodeled non-Gaussian restricted diffusion kurtosis at $b > 800\,\mathrm{s/mm^2}$ \cite{bertleff2017}.
+
+\subsection{Protocol Shift and Scanner / MR-Linac Hardware Domain Shift}
+Amortized neural estimators $q_\psi(\boldsymbol{\theta}\mid\mathbf{y})$ are typically trained for a fixed input dimension $M$ and fixed protocol vector $\boldsymbol{\xi}_{\mathrm{train}}$ \cite{barbieri2020,mastropietro2022}. Across multicenter radiation oncology trials \cite{shukladave2019,kooreman2019,vanhoudt2021qib}, three domain shifts invalidate fixed-protocol synthetic calibration:
+\begin{enumerate}
+\item \textbf{Acquisition schedule drift:} Modifying $b$-value subsets, echo time $\mathrm{TE}$, repetition time $\mathrm{TR}$, or DCE temporal sampling $\Delta t$ alters the forward Jacobian $\mathbf{J}(\boldsymbol{\theta};\boldsymbol{\xi})$ and shifts signal manifolds out of training support.
+\item \textbf{Split-gradient MR-Linac physics:} To open a central radiation beam portal, $1.5\,\mathrm{T}$ MR-Linac systems employ split gradient coils and radiolucent anterior/posterior receive arrays \cite{lagendijk2014,raaymakers2017}. Compared with closed-bore $3\,\mathrm{T}$ diagnostic scanners, MR-Linac gradients operate at lower maximum slew rates and gradient amplitudes (lengthening minimum $\mathrm{TE}$ for high-$b$ DWI), exhibit distinct spatially dependent eddy-current and concomitant-field profiles at off-axis abdominal positions, and operate at lower baseline SNR \cite{kooreman2019,kooreman2021,simchick2024}.
+\item \textbf{Parallel-imaging $g$-factor heteroscedasticity:} SENSE/GRAPPA reconstructions introduce spatially varying coil geometry factors $g(\mathbf{r})$ so noise variance $\sigma^2(\mathbf{r}) = g(\mathbf{r})^2 \sigma_0^2 / R$ varies by $2\text{--}3\times$ from superficial subcutaneous tissue to deep retroperitoneal targets, invalidating spatially stationary synthetic SNR assumptions.
+\end{enumerate}
+
+\subsection{Bridging the Gap Without \emph{In-Vivo} Ground Truth}
+Because destructive histological ground truth does not exist at the voxel scale in living radiotherapy patients, clinical UQ validation cannot rely solely on synthetic holdout sets. Bridging the transfer gap requires a three-tier metrological hierarchy \cite{raunig2015,obuchowski2015,sullivan2015,vanhoudt2021qib}:
+\begin{enumerate}
+\item \textbf{Tier~1 --- Physical calibration phantoms (bias \& linearity floor):} Temperature-controlled ice-water/PVP diffusion phantoms and NIST/ISMRM $T_1/T_2$ system phantoms \cite{keenan2018,kooreman2019} establish a scanner-specific lower bound on static bias and thermal-noise calibration, catching gross gradient-nonlinearity or $B_1^+$ scaling errors before patient scanning. However, static phantoms possess zero respiratory motion, zero capillary perfusion, and homogeneous susceptibility \cite{miquel2016,keenan2018}.
+\item \textbf{Tier~2 --- Coffee-break \emph{in vivo} test--retest repeatability priors (physiological precision floor):} Following QIBA metrology \cite{raunig2015,shukladave2019} and Bland--Altman limits-of-agreement analysis \cite{blandaltman1986,koo2016}, paired baseline scans $(\mathbf{y}^{(1)}, \mathbf{y}^{(2)})$ acquired prior to treatment define the empirical within-subject variance $s_w^2(\mathcal{G}_k)$ and $95\%$ Repeatability Coefficient $\RC(\mathcal{G}_k) = 1.96\sqrt{2}\,s_w(\mathcal{G}_k) \approx 2.77\,s_w(\mathcal{G}_k)$ across anatomical/SNR strata $\mathcal{G}_k$. A trustworthy single-scan predictive variance $\hat{\sigma}_{\mathrm{total}}^2(\mathbf{y})$ must satisfy a \emph{repeatability consistency floor}: across test--retest pairs, normalized differences $(\hat{\theta}(\mathbf{y}^{(1)}) - \hat{\theta}(\mathbf{y}^{(2)})) / \sqrt{\hat{\sigma}^2(\mathbf{y}^{(1)}) + \hat{\sigma}^2(\mathbf{y}^{(2)})}$ should have unit variance. Inflating synthetic intervals via variance-floor quadrature $\hat{\sigma}_{\mathrm{cal}}^2(\mathbf{y}) = \hat{\sigma}_{\mathrm{model}}^2(\mathbf{y}) + \sigma_{\mathrm{retest},\mathcal{G}_k}^2$ prevents synthetic overconfidence from understating physiological motion jitter.
+\item \textbf{Tier~3 --- Protocol-conditioned architectures, shift-weighted conformal recalibration, and physics-residual monitors:} Passing protocol metadata $\boldsymbol{\xi}$ and local noise maps $\hat{\sigma}(\mathbf{r})$ directly as conditioning tokens into amortized flows $q_\psi(\boldsymbol{\theta}\mid \mathbf{y}, \boldsymbol{\xi}, \hat{\sigma}(\mathbf{r}))$, reweighting split-conformal quantiles via unlabeled \emph{in vivo} signal-density ratios $\hat{w}(\mathbf{y}) = \hat{p}_{\mathrm{vivo}}(\mathbf{y}) / p_{\mathrm{sim}}(\mathbf{y})$ \cite{tibshirani2019}, and enforcing the online physics-residual abstention gate $\mathcal{G}_{\mathrm{valid}}(\mathbf{y})$ (equation~\eqref{eq:ood_gate}) ensure that out-of-support acquisitions are flagged dynamically on the MR-Linac console.
+\end{enumerate}
+
+% ============================================================================
+\section{Propagating Imaging Uncertainty into Radiotherapy Treatment Planning}
+\label{sec:rt_prop}
+% ============================================================================
+
+Once voxel-wise qMRI inversion yields a calibrated joint posterior $P(\boldsymbol{\Theta} \mid \mathbf{Y})$ (or validated prediction sets $\{\mathcal{C}_{1-\alpha}(\mathbf{y}_i)\}_{i=1}^{N_{\mathrm{vox}}}$ gated by $\mathcal{G}_{\mathrm{valid}}$), that uncertainty must be propagated mathematically through contour definition, radiobiological dose prescription, inverse fluence optimization, and longitudinal adaptation triggers \cite{unkelbach2018}.
+
+\subsection{From Geometric Margin Recipes to Probabilistic BTV Excursion Sets}
+In classical anatomical radiotherapy, van Herk \emph{et al} \cite{vanherk2000} derived CTV-to-PTV geometric margin recipes from dose-population histograms by separating systematic treatment-preparation errors $\Sigma$ (which shift the entire cumulative dose distribution for a given patient) from random daily execution errors $\sigma_{\mathrm{rand}}$ (which blur the dose penumbra):
+\begin{equation}
+\label{eq:vanherk}
+M_{\mathrm{PTV}} = \alpha_{\mathrm{cov}}\,\Sigma + \beta_{\mathrm{pen}}\!\left(\sqrt{\sigma_{\mathrm{rand}}^2 + \sigma_p^2} - \sigma_p\right) \approx 2.5\,\Sigma + 0.7\,\sigma_{\mathrm{rand}},
+\end{equation}
+ensuring that $90\%$ of patients receive at least $95\%$ of the prescribed dose across the CTV ($\alpha_{\mathrm{cov}}=2.5$ in 3D, $\sigma_p$: beam penumbra width). When delineating a sub-GTV Biological Target Volume (BTV) \cite{ling2000} from a noisy qMRI map $\boldsymbol{\theta}(\mathbf{r})$ that is also subject to residual EPI geometric distortion $\mathbf{u}_{\Delta B_0}(\mathbf{r}) \sim \mathcal{N}(\hat{\mathbf{u}}(\mathbf{r}), \boldsymbol{\Sigma}_{\mathrm{geo}}(\mathbf{r}))$ \cite{leibfarth2018}, boundary uncertainty is no longer a rigid translational shift. Instead, letting $\Theta_{\mathrm{risk}}$ denote the biologically resistant parameter set (e.g., cellularity-driven restricted diffusion $D \le D_{\mathrm{crit}}$ or hypoxic perfusion fraction $f \le f_{\mathrm{crit}}$), every voxel $\mathbf{r} \in \Omega_{\mathrm{GTV}}$ carries a \emph{voxel-wise posterior boost-inclusion probability}:
+\begin{equation}
+\label{eq:btv_prob}
+\pi_{\mathrm{BTV}}(\mathbf{r} \mid \mathbf{Y}) = \int_{\R^3} \Prob\!\Big(\boldsymbol{\theta}(\mathbf{r} - \mathbf{u}) \in \Theta_{\mathrm{risk}} \,\Big|\, \mathbf{Y}\Big)\, p(\mathbf{u} \mid \Delta\hat{B}_0(\mathbf{r}))\,\mathrm{d}\mathbf{u}.
+\end{equation}
+Thresholding equation~\eqref{eq:btv_prob} defines a family of nested \emph{probabilistic excursion sets} $\mathcal{V}_{\mathrm{BTV}}(\beta) = \{\mathbf{r} \in \Omega_{\mathrm{GTV}} : \pi_{\mathrm{BTV}}(\mathbf{r}\mid\mathbf{Y}) \ge 1 - \beta\}$. Notice the fundamental clinical asymmetry between core boosting and OAR proximity: choosing a permissive threshold ($1-\beta = 0.25$, boosting wherever resistance is plausible) maximizes sensitivity to occult hypoxia inside the GTV interior, whereas near a critical OAR boundary one must require high confidence ($1-\beta = 0.85$ and $\mathcal{G}_{\mathrm{valid}}(\mathbf{r}) = 1$) before escalating dose above the safe baseline CTV prescription \cite{unkelbach2018}.
+
+\subsection{Propagating Biomarker Posteriors into DPBN and Poisson LQ TCP}
+In continuous Dose Painting by Numbers \cite{bentzen2005,thorwarth2007,bentzen2011}, fluence intensities $\mathbf{x} \in \R_{\ge 0}^{N_{\mathrm{beam}}}$ produce voxel doses $\mathbf{d}(\mathbf{x}) = \mathbf{D}_{\mathrm{dep}}\mathbf{x}$ via the dose-deposition matrix $\mathbf{D}_{\mathrm{dep}}$. Under the heterogeneous Webb--Nahum Poisson Linear--Quadratic (LQ) model \cite{webb1993}, both clonogenic cell density $\rho_i(\boldsymbol{\theta}_i)$ and effective radiosensitivity $\alpha_i(\boldsymbol{\theta}_i)$ at tumor voxel $i \in \mathcal{T}$ depend on the local qMRI biomarker state $\boldsymbol{\theta}_i$:
+\begin{equation}
+\label{eq:webb_nahum_tcp}
+\TCP(\mathbf{d}; \boldsymbol{\Theta}) = \exp\!\left(-\sum_{i \in \mathcal{T}} v_i\,\rho_i(\boldsymbol{\theta}_i)\,\exp\!\Big[-\alpha_i(\boldsymbol{\theta}_i)\, d_i - \beta_i(\boldsymbol{\theta}_i)\,\frac{d_i^2}{N_{\mathrm{fx}}}\Big]\right),
+\end{equation}
+where $v_i$ is voxel volume and $N_{\mathrm{fx}}$ is the number of fractions. Letting $\Lambda(\mathbf{d}; \boldsymbol{\Theta}) = \sum_{i \in \mathcal{T}} \lambda_i(d_i; \boldsymbol{\theta}_i)$ denote the expected surviving clonogen count across the tumor, a second-order cumulant/Laplace expansion around the posterior mean $\bar{\boldsymbol{\Theta}} = \E[\boldsymbol{\Theta}\mid\mathbf{Y}]$ with joint spatial posterior covariance $\boldsymbol{\Sigma}_{\Theta\mid Y} = \Cov(\boldsymbol{\Theta}\mid\mathbf{Y})$ reveals two competing uncertainty terms:
+\begin{equation}
+\label{eq:tcp_second_order}
+\E_{\boldsymbol{\Theta}\mid\mathbf{Y}}\big[\Lambda(\mathbf{d}; \boldsymbol{\Theta})\big] \approx \Lambda(\mathbf{d}; \bar{\boldsymbol{\Theta}}) + \frac{1}{2}\sum_{i \in \mathcal{T}} \mathrm{tr}\!\Big(\nabla^2_{\boldsymbol{\theta}_i}\lambda_i(d_i; \bar{\boldsymbol{\theta}}_i)\,\boldsymbol{\Sigma}_{ii}\Big),
+\end{equation}
+and for the survival-exponent variance across spatially correlated tumor voxels,
+\begin{equation}
+\label{eq:spatial_cov_tcp}
+\Var_{\boldsymbol{\Theta}\mid\mathbf{Y}}\big(\Lambda(\mathbf{d}; \boldsymbol{\Theta})\big) \approx \sum_{i \in \mathcal{T}}\sum_{j \in \mathcal{T}} \nabla_{\boldsymbol{\theta}_i}\lambda_i(d_i; \bar{\boldsymbol{\theta}}_i)^\top \, \boldsymbol{\Sigma}_{ij} \, \nabla_{\boldsymbol{\theta}_j}\lambda_j(d_j; \bar{\boldsymbol{\theta}}_j).
+\end{equation}
+Equations~\eqref{eq:tcp_second_order}--\eqref{eq:spatial_cov_tcp} yield two essential insights for radiation physics:
+\begin{enumerate}
+\item Because $\lambda_i(d_i; \theta_i) \propto \exp(c_1 \theta_i - \alpha(\theta_i) d_i)$ has strictly positive second derivative $\nabla^2_{\theta_i}\lambda_i > 0$, ignoring voxel-wise variance $\boldsymbol{\Sigma}_{ii}$ underestimates surviving clonogens $\E[\Lambda]$ and produces \textbf{Jensen's optimism bias} ($\TCP(\mathbf{d}; \bar{\boldsymbol{\Theta}}) > \E[\TCP(\mathbf{d}; \boldsymbol{\Theta})]$), as demonstrated quantitatively in Figure~\ref{fig:rt_prop}c. Maximizing $\E_{\boldsymbol{\Theta}\mid\mathbf{Y}}[\TCP]$ naturally adds a variance-proportional dose hedge inside genuinely radioresistant regions while avoiding noise-chasing spikes.
+\item Equation~\eqref{eq:spatial_cov_tcp} proves that \textbf{spatial error correlation $\boldsymbol{\Sigma}_{ij}$ ($i \neq j$) matters}: independent voxel-wise salt-and-pepper thermal noise averages out partially across $\mathcal{T}$, whereas spatially coherent errors (such as a regional $B_1^+$ shading ramp or respiratory slab artifact with correlation length $\ell_c \sim 10\,\mathrm{mm}$) sum quadratically ($\propto N_{\mathrm{corr}}^2$) and broaden the lower tail of the realized $\TCP$ distribution!
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.99\textwidth]{fig3_rt_propagation.pdf}
+\caption{\textbf{Propagating calibrated qMRI uncertainty and validity gates into biologically adaptive radiotherapy dose painting.} \textbf{(a)}~Across a 1D GTV--OAR cross-section, the true cellularity-linked diffusion profile $D(x)$ contains a genuine hypoxic core ($x \approx -5.5\,\mathrm{mm}$, tight calibrated $90\%$ interval) whereas the observed point estimate $\hat{D}(x)$ suffers an additional motion/$\Delta B_0$ artifactual dip near the GTV--OAR margin ($x \approx +10.2\,\mathrm{mm}$), accompanied by wide calibrated UQ exceeding the QIBA repeatability threshold ($\RC$) that triggers the abstention gate (hatched). \textbf{(b)}~Naive point-estimate DPBN escalates both dips to $\sim 70\text{--}75\,\mathrm{Gy}$, spilling high dose across the IMRT penumbra into the abutting OAR; UQ-gated robust DPBN hedges dose over the true hypoxic core while reverting the gated boundary zone to the safe $60\,\mathrm{Gy}$ baseline. \textbf{(c)}~Across $S=2500$ spatially correlated posterior draws, plug-in evaluation at the mean overstates Naive DPBN tumor control ($80\%$ vs.\ realized $\E[\TCP]=76\%$, Jensen optimism); Robust DPBN preserves full $\E[\TCP]=75\%$ vs.\ $32\%$ for uniform $60\,\mathrm{Gy}$. \textbf{(d)}~OAR probabilistic DVHs ($10\text{th}\text{--}90\text{th}$ percentile bands under residual $1.4\,\mathrm{mm}$ inter-fraction OAR shifts) show Naive DPBN violating $V_{45\,\mathrm{Gy}} \le 20\%$ and quadrupling expected Lyman--Kutcher--Burman toxicity ($\E[\NTCP]=26.4\%$), whereas UQ-gated Robust DPBN maintains baseline OAR safety ($\E[\NTCP]=6.4\%$).}
+\label{fig:rt_prop}
+\end{figure}
+
+\subsection{Probabilistic DVHs, Generalized EUD, and OAR Chance Constraints}
+For an adjacent organ at risk $\mathcal{O}$ subject to joint geometric/registration shift $\mathbf{u} \sim P(\mathbf{u})$ and qMRI-derived functional weighting (when functional avoidance is used), the classical deterministic DVH curve is replaced by a \emph{probabilistic Dose--Volume Histogram (pDVH)} \cite{unkelbach2018}:
+\begin{align}
+\label{eq:pdvh}
+V_{\mathcal{O}}(d_{\mathrm{thr}}; \mathbf{x}, \omega) &= \frac{1}{|\mathcal{O}|}\int_{\mathcal{O}} \mathbf{1}\!\Big\{d\big(\mathbf{r} + \mathbf{u}(\mathbf{r},\omega); \mathbf{x}\big) \ge d_{\mathrm{thr}}\Big\}\,\mathrm{d}\mathbf{r}, \nonumber\\
+Q_{1-\gamma}^{\mathrm{DVH}}(d_{\mathrm{thr}};\mathbf{x}) &= \inf\!\Big\{v \in [0,1] : \Prob_\omega\!\big(V_{\mathcal{O}}(d_{\mathrm{thr}};\mathbf{x},\omega) \le v\big) \ge 1-\gamma\Big\},
+\end{align}
+summarized radiobiologically via Niemierko's generalized Equivalent Uniform Dose ($\gEUD$) \cite{niemierko1997} and the Lyman--Kutcher--Burman (LKB) probit toxicity model \cite{lyman1985}:
+\begin{equation}
+\label{eq:geud_lkb}
+\gEUD_{\mathcal{O}}(\mathbf{d}; a) = \left(\frac{1}{|\mathcal{O}|}\sum_{k \in \mathcal{O}} d_k^{\,a}\right)^{\!1/a}, \qquad \NTCP_{\mathcal{O}}(\mathbf{d}) = \Phi\!\left(\frac{\gEUD_{\mathcal{O}}(\mathbf{d}; a) - \mathrm{TD}_{50}}{m \cdot \mathrm{TD}_{50}}\right),
+\end{equation}
+where $\Phi$ is the standard normal CDF, $a \ge 1$ governs serial ($a \gg 1$, hotspot-driven: spinal cord, duodenal/rectal mucosa) versus parallel ($a \approx 1$, mean-dose-driven: liver parenchyma, parotid, lung) architecture, $\mathrm{TD}_{50}$ is the $50\%$ tolerance dose, and $m$ is the probit slope. As Figure~\ref{fig:rt_prop}d illustrates, serial-leaning luminal GI OARs ($a \approx 8$) amplify peripheral DPBN penumbra spillover via $d_k^a$, making $90\text{th}$-percentile pDVH and $\NTCP$ chance constraints essential safety barriers.
+
+\subsection{Stochastic/\texorpdfstring{$\CVaR$}{CVaR} Optimization and Value-of-Information Replanning Gates}
+Combining equations~\eqref{eq:ood_gate}, \eqref{eq:webb_nahum_tcp}, and \eqref{eq:geud_lkb} yields a tractable stochastic / Conditional Value-at-Risk ($\CVaR_\beta$) fluence optimization program approximated via Sample Average Approximation over $S$ correlated posterior scenarios $\{\boldsymbol{\Theta}^{(s)}, \mathbf{u}^{(s)}\}_{s=1}^S$ \cite{unkelbach2018}:
+\begin{align}
+\max_{\mathbf{x} \ge \mathbf{0}} \quad & (1 - \lambda_{\mathrm{tail}})\,\frac{1}{S}\sum_{s=1}^S \TCP\!\big(\mathbf{D}_{\mathrm{dep}}(\mathbf{u}^{(s)})\mathbf{x}; \boldsymbol{\Theta}^{(s)}\big) + \lambda_{\mathrm{tail}}\,\CVaR_\beta\!\Big(\TCP\big(\mathbf{D}_{\mathrm{dep}}(\mathbf{u})\mathbf{x}; \boldsymbol{\Theta}\big)\Big) \label{eq:robust_opt}\\
+\text{s.t.} \quad & \CVaR_{1-\gamma}\!\Big(\NTCP_{\mathcal{O}}\big(\mathbf{D}_{\mathrm{dep}}(\mathbf{u})\mathbf{x}\big)\Big) \le \eta_{\max, \mathcal{O}} \qquad \forall \mathcal{O}, \nonumber\\
+& d_{\min,\mathrm{CTV}} \le d_i(\mathbf{x}) \le d_{\mathrm{base}} + (d_{\max} - d_{\mathrm{base}})\,\mathcal{G}_{\mathrm{valid}}(\mathbf{y}_i) \qquad \forall i \in \mathcal{T}, \nonumber
+\end{align}
+where $\CVaR_\beta(Z) = \sup_{t \in \R}\{t - \frac{1}{\beta}\E[\max(t - Z, 0)]\}$ preserves convexity when applied to convex dose-penalty surrogates (such as negative log-TCP $\Lambda(\mathbf{d};\boldsymbol{\Theta})$ and convex $\gEUD$ upper tails for $a \ge 1$) \cite{unkelbach2018}.
+
+\paragraph{Loss Calibration, Decision Curves, and $\EVPI$ Triggers.}
+Finally, calibrating an upstream qMRI predictor should reflect downstream asymmetric clinical utility $U(a, \boldsymbol{\theta})$ over candidate radiotherapy actions $a \in \mathcal{A}$ (e.g., $a_0$: maintain baseline uniform plan; $a_1$: execute online adaptive boost/de-escalation). \emph{Loss-calibrated approximate inference} \cite{lacostejulien2011,vadera2021} and \emph{decision calibration} \cite{zhao2021} demonstrate that two posteriors with identical marginal $\mathrm{RMSE}$ can induce markedly different clinical utilities if one misplaces tail mass across the decision boundary. For binary adaptation decisions at risk threshold $p_t$ (encoding the clinician's harm-to-benefit exchange rate $p_t/(1-p_t)$ between unnecessary boost toxicity and missed local progression), Vickers and Elkin's Decision Curve Analysis \cite{vickers2006,steyerberg2010,vickers2016,vickers2019} and relative utility curves \cite{baker2009} evaluate Net Benefit directly:
+\begin{equation}
+\label{eq:net_benefit}
+\mathrm{NB}(p_t) = \frac{\mathrm{TP}(p_t)}{N} - \frac{\mathrm{FP}(p_t)}{N}\,\frac{p_t}{1 - p_t}.
+\end{equation}
+On a longitudinal MR-Linac workflow at fraction $t_k$, deciding whether to trigger an expensive online replan (or acquire an extended high-SNR multi-$b$ confirmation sequence) is governed by the \textbf{Expected Value of Perfect Information ($\EVPI$)} \cite{felli1998,claxton1999}:
+\begin{equation}
+\label{eq:evpi_trigger}
+\EVPI(\mathbf{Y}_{t_k}) = \E_{\boldsymbol{\Theta}\mid\mathbf{Y}_{t_k}}\!\left[\max_{a \in \mathcal{A}}\, U(a, \boldsymbol{\Theta})\right] - \max_{a \in \mathcal{A}}\, \E_{\boldsymbol{\Theta}\mid\mathbf{Y}_{t_k}}\!\big[U(a, \boldsymbol{\Theta})\big].
+\end{equation}
+Equation~\eqref{eq:evpi_trigger} completes the closed loop of Figure~\ref{fig:pipeline}: if $\hat{P}(\boldsymbol{\Theta}\mid\mathbf{Y}_{t_k})$ lies entirely on one side of the indifference boundary, $\EVPI(\mathbf{Y}_{t_k}) = 0$ even when interval width is moderate (uncertainty is decision-irrelevant, so action proceeds immediately); conversely, when posterior mass straddles the dose-adaptation threshold ($\EVPI > c_{\mathrm{replan}}$) \emph{and} $|\Delta\hat{\theta}| > \RC$, acquiring additional $b$-values or triggering robust replanning yields positive expected clinical net benefit.
+
+% ============================================================================
+\section{Open Benchmarks, Reporting Checklist \& Consensus Recommendations}
+\label{sec:benchmarks}
+% ============================================================================
+
+\subsection{Public Phantoms, Open-Source Toolboxes, and Body qMRI Benchmark Datasets}
+Reproducible evaluation of qMRI-UQ algorithms requires standardized physical phantoms, unit-tested forward/inverse reference code, and multi-scanner \emph{in vivo} test--retest cohorts. Table~\ref{tab:benchmarks} synthesizes the principal open resources available across the quantitative MRI and oncology communities, spanning NIST/QIBA physical phantoms \cite{keenan2018,shukladave2019}, the ISMRM Open Science Initiative for Perfusion Imaging (OSIPI) code and challenge benchmarks \cite{vanhoudt2024osipi,shalom2024osipi,osipidata2025}, The Cancer Imaging Archive (TCIA) test--retest and longitudinal cohorts \cite{clark2013tcia,qinprostate2018,acrin6698,tcgalihc2016}, and multicenter MR-Linac validation studies \cite{kooreman2019,kooreman2021}.
+
+\begin{table}[!htbp]
+\caption{\textbf{Summary of open-source phantoms, reference software collections, and public body qMRI validation benchmarks.} Resources are grouped by metrological tier (physical calibration phantoms, community code/digital twins, and \emph{in vivo} clinical/repeatability cohorts).}
+\label{tab:benchmarks}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{tabular}{@{}L{2.40cm} L{2.25cm} L{2.20cm} L{2.70cm} L{4.70cm}@{}}
+\toprule
+\textbf{Resource / Benchmark} & \textbf{Modality \& Organ Scope} & \textbf{Ground Truth / Validation Anchor} & \textbf{Access \& Identifier} & \textbf{Primary Role \& Limitations for qMRI-UQ Evaluation} \\
+\midrule
+\textbf{NIST / ISMRM System \& QIBA Diffusion Phantoms} \cite{keenan2018,shukladave2019} &
+$T_1, T_2$, proton density; ice-water / PVP multi-$b$ DWI &
+NIST-traceable NMR relaxation \& temperature-calibrated $D$ &
+Commercial / open specs; QIBA Profiles \cite{sullivan2015,shukladave2019} &
+Establishes static cross-vendor linearity, $B_1^+$ / gradient-offset bias, and thermal-noise CRLB baseline; lacks perfusion ($f,\Dstar$), respiratory motion, and tissue susceptibility interfaces. \\
+\addlinespace[2pt]
+\textbf{ISMRM OSIPI TF2.4 IVIM Code \& Data Collection} \cite{osipidata2025} &
+Multi-$b$ IVIM ($D, f, \Dstar$); numerical + \emph{in vivo} brain / abdomen &
+Known synthetic digital-twin parameters + multi-algorithm reference suite &
+Open-source Python + Zenodo (\nolinkurl{doi:10.5281/zenodo.14605039}) &
+Standardized unit-tested implementations of NLLS, segmented, Bayesian, and deep-learning IVIM solvers for reproducible head-to-head UQ benchmarking. \\
+\addlinespace[2pt]
+\textbf{ISMRM OSIPI DCE Code Repo \& Challenge} \cite{vanhoudt2024osipi,shalom2024osipi} &
+DCE-MRI ($\Ktrans$, $v_e$, $v_p$); digital reference objects + clinical tumors &
+Synthetic DRO ground truth + paired clinical test--retest repeatability &
+Open-source OSIPI GitHub \& challenge archive \cite{vanhoudt2024osipi,shalom2024osipi} &
+Benchmarks pharmacokinetic solver accuracy, AIF sensitivity, and inter-software reproducibility ($\RC$) under realistic temporal sampling and SNR. \\
+\addlinespace[2pt]
+\textbf{TCIA QIN-PROSTATE-Repeatability} \cite{clark2013tcia,qinprostate2018} &
+Multi-parametric prostate MRI ($T_2\text{w}$, DWI/ADC, DCE) &
+Short-interval coffee-break test--retest + expert 3D zone/tumor contours &
+Public TCIA (\nolinkurl{doi:10.7937/K9/TCIA.2018.MR1CKGND}) &
+Gold-standard pelvic test--retest cohort for validating \emph{in vivo} UQ interval scaling against empirical Bland--Altman repeatability ($\RC$) in peripheral/transition zones and tumors. \\
+\addlinespace[2pt]
+\textbf{TCIA ACRIN 6698 / I-SPY2 Multi-$b$ DWI} \cite{acrin6698} &
+Multicenter longitudinal 4-$b$ breast DWI + QIBA phantom QA &
+Test--retest subset + longitudinal neoadjuvant pathologic complete response &
+Public TCIA (\nolinkurl{doi:10.7937/TCIA.KK02-6D95}) &
+Enables joint evaluation of multicenter protocol harmonization, longitudinal $\Delta\mathrm{ADC}$ repeatability, and downstream clinical decision net benefit ($\mathrm{NB}, \EVPI$). \\
+\addlinespace[2pt]
+\textbf{TCIA TCGA-LIHC Abdominal MRI} \cite{tcgalihc2016} &
+Clinical abdominal liver MRI (DWI, dynamic $T_1\text{w}$, $T_2\text{w}$) &
+Multi-institutional free-breathing / breath-hold OOD stress-test + outcomes &
+Public TCIA (\nolinkurl{doi:10.7937/K9/TCIA.2016.IMMQW8UQ}) &
+Tests domain-shift resilience and signal-space OOD abstention gates under real hepatic respiratory/cardiac motion and vendor heterogeneity. \\
+\addlinespace[2pt]
+\textbf{MR-Linac Consortium Multicenter QA Studies} \cite{kooreman2019,kooreman2021,vanhoudt2021qib} &
+$1.5\,\mathrm{T}$ MR-Linac $T_1, T_2$, ADC, daily prostate IVIM, DCE &
+Phantom cross-site reproducibility + daily longitudinal \emph{in vivo} $\RC$ &
+Published protocols \& summary $\RC$ benchmarks \cite{kooreman2019,kooreman2021} &
+Provides split-gradient MR-Linac hardware noise/eddy-current parameters and daily fraction-to-fraction prostate IVIM repeatability thresholds; raw multicenter k-space remains largely unshared. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Research Seams and Scope Guardrails}
+Synthesizing Sections~\ref{sec:motivation}--\ref{sec:rt_prop} exposes four open research seams that currently separate qMRI estimation papers from safe clinical adaptive radiotherapy:
+\begin{enumerate}
+\item \textbf{Conditional voxel-level calibration without \emph{in vivo} ground truth:} Moving beyond aggregate organ-level marginal coverage to stratify calibration across SNR, motion severity, and low-$f$ identifiability walls using hybrid phantom + test--retest anchors \cite{barber2021,lu2022,casali2025}.
+\item \textbf{Decision- and loss-calibrated qMRI inference:} Training or recalibrating inverse solvers directly under asymmetric dose-escalation losses ($\TCP$ under-dosing vs.\ serial OAR $\NTCP$ overdose) rather than symmetric parameter MSE \cite{lacostejulien2011,vadera2021,zhao2021}.
+\item \textbf{Joint spatial-covariance and geometric-distortion propagation:} Passing low-rank spatial posterior covariance factors $\boldsymbol{\Sigma}_{\Theta\mid Y}$ (capturing $B_1^+$ ramps and correlated motion slabs) jointly with $\Delta B_0$ EPI deformation posteriors into online $<2\,\mathrm{min}$ MR-Linac fluence optimizers \cite{leibfarth2018,unkelbach2018}.
+\item \textbf{Public end-to-end MR-Linac digital-twin and longitudinal \emph{in vivo} benchmarks:} As Table~\ref{tab:benchmarks} highlights, no public dataset currently pairs raw multi-fraction MR-Linac multi-$b$/relaxometry acquisitions with 3D delivered dose matrices, OAR deformation tracks, and clinical toxicity/control outcomes.
+\end{enumerate}
+\emph{Scope statement:} In keeping with a strict metrological review contract, all quantitative demonstrations in Figures~\ref{fig:pipeline}--\ref{fig:rt_prop} are self-contained analytical and Monte Carlo pedagogical models; this review introduces no unvalidated clinical measurements and claims no clinical efficacy for uncalibrated perfusion-driven dose painting.
+
+\subsection{Consensus 8-Point Reporting Checklist for qMRI-UQ Studies in Radiation Oncology}
+To prevent uncalibrated or boundary-railed uncertainty maps from entering biologically adaptive clinical trials, we propose that future qMRI-UQ studies in radiation oncology report against an explicit \textbf{8-point consensus checklist (C1--C8)}:
+
+\begin{enumerate}
+\item[\textbf{C1.}] \textbf{Complete Forward Signal, Noise, and Nuisance Specification.} State the exact signal equation $\mathcal{F}(\boldsymbol{\theta}; \boldsymbol{\xi})$, acquisition schedule $\boldsymbol{\xi}$ ($b$-values, $\mathrm{TE/TR}$, flip angles, temporal resolution $\Delta t$), coil-combination magnitude noise law (Rician vs.\ non-central $\chi_{2L}$ vs.\ spatially varying SENSE/GRAPPA $g$-factor map $\hat{\sigma}(\mathbf{r})$) \cite{gudbjartsson1995,constantinides1997}, and whether $B_1^+$ transmit maps and $\Delta B_0$ EPI distortion corrections were jointly propagated or treated as deterministic plug-ins \cite{boudreau2017,leibfarth2018}.
+\item[\textbf{C2.}] \textbf{Local Identifiability Audit and Boundary-Railing Fraction.} Report the condition number $\kappa(\FIM(\boldsymbol{\theta};\boldsymbol{\xi}))$ or profile-likelihood curvature across the target parameter domain \cite{alexander2008,raue2009}, state all optimizer box bounds $[\boldsymbol{\theta}_{\min}, \boldsymbol{\theta}_{\max}]$ or prior supports $\mathrm{supp}(\pi)$, and explicitly report the percentage of GTV and OAR-margin voxels hitting active constraints (where CRLB and bootstrap variance collapse).
+\item[\textbf{C3.}] \textbf{Stratified Conditional Calibration Alongside Sharpness.} Never report global marginal coverage alone. Report empirical coverage $\hat{C}_{1-\alpha}$, interval width (sharpness), and strictly proper scoring rules ($\mathrm{CRPS}$, Winkler interval score; equation~\eqref{eq:winkler_score}) \cite{gneiting2007} stratified across clinically critical regimes (e.g., $\mathrm{SNR} < 10$, hypoxic/low-$D$ tumor cores, low-$f$ necrotic zones, and GTV--OAR interfaces) \cite{barber2021,lu2022}.
+\item[\textbf{C4.}] \textbf{Prior Sensitivity and Shrinkage-Bias Disclosure.} For Bayesian, regularized, or supervised/SBI deep-learning estimators, quantify shrinkage bias $\E[\hat{\theta} - \theta \mid \theta \in \Theta_{\mathrm{extreme}}]$ on small ($< 1\,\mathrm{cm^3}$) focal biological hotspots embedded in normal background to prove that spatial or population priors do not erase actionable radioresistant subvolumes \cite{gustafsson2018,hermans2022}.
+\item[\textbf{C5.}] \textbf{\emph{In-Vivo} Test--Retest Repeatability Alignment.} Anchor single-scan predicted uncertainty $\hat{\sigma}(\mathbf{y})$ against short-interval \emph{in vivo} test--retest repeatability ($\RC = 2.77\,s_w$ and Bland--Altman limits of agreement, not correlation coefficients alone) \cite{blandaltman1986,raunig2015,koo2016,shukladave2019}, reporting the empirical distribution of normalized test--retest $z$-scores $(\hat{\theta}_1 - \hat{\theta}_2)/\sqrt{\hat{\sigma}_1^2 + \hat{\sigma}_2^2}$.
+\item[\textbf{C6.}] \textbf{Out-of-Distribution (OOD) Stress Testing and Abstention Gate Behavior.} Evaluate UQ behavior under realistic forward-model misspecification (e.g., respiratory phase dropouts, peristaltic misregistration, $T_2$-compartment mismatch, protocol/$b$-value shift) \cite{ovadia2019,cannon2022}, specify an explicit signal-space residual or epistemic abstention rule $\mathcal{G}_{\mathrm{valid}}(\mathbf{y})$ (equation~\eqref{eq:ood_gate}), and define the safe clinical fallback prescription when abstention triggers.
+\item[\textbf{C7.}] \textbf{End-to-End Dosimetric and Radiobiological Uncertainty Propagation.} Propagate full parameter posteriors or conformal sets---including spatial error correlation lengths and residual $\Delta B_0$ geometric shifts---through the treatment planning system to report realized $\E[\TCP]$, lower-tail $\CVaR_\beta(\TCP)$ (quantifying Jensen's plug-in gap), and adjacent-OAR pDVH / $\NTCP$ chance bounds \cite{webb1993,unkelbach2018}.
+\item[\textbf{C8.}] \textbf{Decision-Theoretic Net Benefit, Online Latency, and Open Reproducibility.} Report total wall-clock inference + gate + optimization latency relative to online MR-Linac slot constraints, evaluate longitudinal adaptation rules via Decision Curve Net Benefit ($\mathrm{NB}(p_t)$) or $\EVPI$ against uniform-dose and treat-none baselines \cite{felli1998,vickers2006,vanhoudt2021qib}, and release reference code benchmarked against public OSIPI/TCIA datasets \cite{vanhoudt2024osipi,osipidata2025,qinprostate2018}.
+\end{enumerate}
+
+% --- iopjournal back-matter ---
+\ack{The author declares no competing interests. \emph{Generative AI use disclosure:} during the preparation of this manuscript, generative AI coding and drafting assistants were used under the author's direction for figure-generation scripting, bibliography verification gating, and LaTeX formatting; the author verified all mathematical derivations, checked every cited record against its primary source, and takes full responsibility for the content of the publication.}
+
+\funding{This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors; it was conducted independently by the author.}
+
+\roles{Avery Karlin (sole author): Conceptualization; Methodology; Software; Formal analysis; Investigation; Data curation; Visualization; Writing --- original draft; Writing --- review and editing.}
+
+\data{This topical review reports no new clinical or patient data. The pedagogical figure-generation script (\texttt{scripts/make\_review\_figures.py}), the verified 112-entry bibliography (\texttt{paper/refs.bib}), the per-citation verified-claim ledger (\texttt{CITATIONS.md}), and the automated citation gate (\texttt{verify\_citations.py}) are openly available in the project repository and reproducible via \texttt{./reproduce.sh}.}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

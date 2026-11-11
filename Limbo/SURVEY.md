@@ -2,7 +2,7 @@
 
 > **Working draft** for the field review. Organised along the survey axis of
 > [`TAXONOMY.md`](TAXONOMY.md). Every claim cites a key verified in
-> [`CITATIONS.md`](CITATIONS.md); every citation key used below is checked against `limbo.bib` by
+> [`CITATIONS.md`](CITATIONS.md); every citation key used below is checked against `paper/refs.bib` by
 > `verify_citations.py` (prose-citation gate). This is **synthesis, taxonomy, and
 > gap-identification** — it reports no new measurement or result of its own.
 

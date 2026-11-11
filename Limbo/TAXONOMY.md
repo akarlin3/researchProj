@@ -10,7 +10,7 @@ surveyed paper is placed by the question it answers about *somebody's* uncertain
 
 A cross-cutting **gap map** sits over all three (the open-problems layer, drafted at CP2). The
 five buckets below are the survey's sections; the citekeys are the CP1 verified base
-(`limbo.bib` / `CITATIONS.md`), extensible at CP2.
+(`paper/refs.bib` / `CITATIONS.md`), expanded across 112 verified entries in `paper/limbo.tex`.
 
 ---
 

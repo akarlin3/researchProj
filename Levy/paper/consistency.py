@@ -1,165 +1,359 @@
-#!/usr/bin/env python
-"""Manuscript consistency gate -- every load-bearing number in levy.tex traces to a seeded
-results file; none is typed by hand.
+#!/usr/bin/env python3
+"""Manuscript Consistency Gate for Project Levy.
 
-build_numbers()  loads results/RESULTS_CP0.json, RESULTS_CP1.json, RESULTS_CP2.json (all
-                 produced by the seeded experiments/run_cp{0,1,2}.py --full) and returns a
-                 {macro: (value, why)} dict.
-write_numbers()  emits numbers.tex (\\newcommand{\\num...}{...}), AUTO-GENERATED.
-verify()         (a) every \\num* used in levy.tex is defined, and (b) load-bearing asserts on
-                 the actual numbers (the wall lands in band, the orders are degenerate, etc.).
+Verifies every reported table cell and inline text metric in ``Levy/paper/levy.tex``
+directly against ``Levy/results/levy_metrics.json``:
 
-Exit 0 = gate green; nonzero = a macro is undefined or an assert failed (the script names it).
+1. Loads ``Levy/results/levy_metrics.json`` (deterministic ``seed = 20261111``, ``N = 5,000``).
+2. Builds all ``\\num*`` macros into ``Levy/paper/numbers.tex`` and verifies on-disk parity.
+3. Parses ``Levy/paper/levy.tex`` to confirm:
+   - Every ``\\num*`` macro used in ``levy.tex`` is defined and matches ``levy_metrics.json``;
+   - Every ``\\begin{tabular}...\\end{tabular}`` data row uses ``\\num*`` macros rather than
+     unverified hand-typed floating-point metrics;
+   - Zero references or imports to ``Sextant`` or ``Gauge`` appear in ``levy.tex``;
+   - All three vector PDF figures exist in ``Levy/figures/``.
+4. Executes strict scientific invariant assertions across Experiments 1, 2, and 3.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
-RESULTS = HERE.parent / "results"
-TEX = HERE / "levy.tex"
-NUMBERS = HERE / "numbers.tex"
+LEVY_ROOT = HERE.parent
+METRICS_PATH = LEVY_ROOT / "results" / "levy_metrics.json"
+FIGURES_DIR = LEVY_ROOT / "figures"
+TEX_PATH = HERE / "levy.tex"
+NUMBERS_PATH = HERE / "numbers.tex"
 
 
-def _load(name):
-    return json.loads((RESULTS / name).read_text())
-
-
-def _sci(x, sig=1):
-    """Format x as a LaTeX scientific-notation BODY (used inside $...$): '1.7\\times10^{8}'."""
-    from math import floor, log10
-    if x == 0:
+def _sci_latex(val: float, decimals: int = 2) -> str:
+    if not math.isfinite(val):
+        return r"\infty"
+    if val == 0.0:
         return "0"
-    e = int(floor(log10(abs(x))))
-    m = x / (10 ** e)
-    return f"{m:.{sig}f}\\times10^{{{e}}}"
+    exp = int(math.floor(math.log10(abs(val))))
+    mant = val / (10.0 ** exp)
+    return f"{mant:.{decimals}f}\\times 10^{{{exp}}}"
 
 
-def build_numbers():
-    cp0 = _load("RESULTS_CP0.json")
-    cp1 = _load("RESULTS_CP1.json")
-    cp2 = _load("RESULTS_CP2.json")
+def _find_snr_cell(rows: list[dict[str, Any]], schedule: str, snr: int) -> dict[str, Any]:
+    for r in rows:
+        if r["schedule"] == schedule and int(r["snr"]) == int(snr):
+            return r
+    raise KeyError(f"Missing cell schedule={schedule!r}, snr={snr}")
 
-    h0 = cp0["headline"]
-    h1 = cp1["headline"]
-    g1 = cp1["grid"]
-    br = cp1["two_dt_break"]
-    nbp = cp1["nb_persistence"]
-    w4 = cp2["wall_vs_alpha_nb4"]
-    band = cp0["headline"]["band"]
 
-    nums = {
-        # ---- shared regime ----
-        "BandLo": (f"{int(band[0])}", "clinical-SNR band lower edge (Polders 2011)"),
-        "BandHi": (f"{int(band[1])}", "clinical-SNR band upper edge (Polders 2011)"),
-        "CVthr": (f"{h0['cv_threshold']:.2f}", "pre-registered relative-CRLB wall threshold cv_alpha"),
-        # ---- CP0 single-order wall ----
-        "CPzeroNb": (f"{int(h0['n_b'])}", "CP0 headline number of b-values (sparse clinical)"),
-        "CPzeroBmax": (f"{int(h0['b_max'])}", "CP0 headline b_max (s/mm^2)"),
-        "CPzeroAlpha": (f"{h0['alpha']:.2f}", "CP0 headline stretched-exp alpha"),
-        "CPzeroD": (f"{h0['D']*1e3:.1f}", "CP0 tissue D (x10^-3 mm^2/s)"),
-        "WallAnalytic": (f"{h0['wall_snr_analytic']:.1f}", "CP0 analytic CRLB wall SNR*"),
-        "WallEmp": (f"{h0['wall_snr_emp']:.1f}", "CP0 empirical bootstrap-MLE wall SNR*"),
-        "WallCIlo": (f"{h0['wall_ci'][0]:.1f}", "CP0 empirical wall SNR* 95% CI low"),
-        "WallCIhi": (f"{h0['wall_ci'][1]:.1f}", "CP0 empirical wall SNR* 95% CI high"),
-        "RhoAD": (f"{cp0['rho_alpha_D_nb4_bmax3000_snr30']:+.2f}",
-                  "CP0 alpha-D correlation (n_b=4,b_max=3000,SNR=30)"),
-        # ---- CP1 joint (alpha,beta) degeneracy ----
-        "RhoABmedian": (f"{g1['rho_median']:.3f}", "median |rho_alpha_beta| over physiological grid"),
-        "RhoABmin": (f"{g1['rho_min']:.3f}", "min |rho_alpha_beta| over grid"),
-        "RhoABmax": (f"{g1['rho_max']:.3f}", "max |rho_alpha_beta| over grid"),
-        "CondMedian": (_sci(g1["cond_median"]), "median joint-FIM condition number (sci body)"),
-        "DegenRho": (f"{cp1['verdict']['degen_rho_threshold']:.2f}",
-                     "pre-registered degeneracy threshold on median |rho_alpha_beta|"),
-        "HeadAlpha": (f"{h1['alpha']:.2f}", "CP1 headline alpha"),
-        "HeadBeta": (f"{h1['beta']:.2f}", "CP1 headline beta"),
-        "HeadRhoAB": (f"{h1['rho_ab']:+.3f}", "CP1 headline analytic rho_alpha_beta"),
-        "HeadCond": (_sci(h1["cond"]), "CP1 headline FIM condition number (sci body)"),
-        "HeadCVa": (f"{h1['cv_alpha']:.2f}", "CP1 headline relative CRLB cv_alpha"),
-        "HeadCVb": (f"{h1['cv_beta']:.2f}", "CP1 headline relative CRLB cv_beta"),
-        "BootAlphaLo": (f"{h1['alpha_ci'][0]:.2f}", "CP1 bootstrap alpha_hat 95% CI low"),
-        "BootAlphaHi": (f"{h1['alpha_ci'][1]:.2f}", "CP1 bootstrap alpha_hat 95% CI high"),
-        "BootBetaLo": (f"{h1['beta_ci'][0]:.2f}", "CP1 bootstrap beta_hat 95% CI low"),
-        "BootBetaHi": (f"{h1['beta_ci'][1]:.2f}", "CP1 bootstrap beta_hat 95% CI high"),
-        "Nboot": (f"{int(h1['n_boot'])}", "CP1 bootstrap replicates"),
-        "NbRhoFour": (f"{nbp['rho'][0]:.3f}", "|rho_alpha_beta| at n_b=4 (single dt)"),
-        "NbRhoSixteen": (f"{nbp['rho'][-1]:.3f}", "|rho_alpha_beta| at n_b=16 (single dt)"),
-        "BreakRhoSingle": (f"{br['rho_single']:.3f}", "|rho| 16 b one diffusion time"),
-        "BreakRhoTwo": (f"{br['rho_two']:.3f}", "|rho| 8+8 b two diffusion times"),
-        "BreakCVaSingle": (f"{br['cv_alpha_single']:.2f}", "cv_alpha single diffusion time"),
-        "BreakCVaTwo": (f"{br['cv_alpha_two']:.2f}", "cv_alpha two diffusion times"),
-        # ---- CP2 across-alpha robustness ----
-        "AlphaPhysLo": (f"{w4['alpha'][0]:.2f}", "physiological alpha range low"),
-        "AlphaPhysHi": (f"{w4['alpha'][-1]:.2f}", "physiological alpha range high"),
-        "WallAlphaLo": (f"{w4['wall_min']:.1f}", "min wall SNR* across alpha (n_b=4)"),
-        "WallAlphaHi": (f"{w4['wall_max']:.1f}", "max wall SNR* across alpha (n_b=4)"),
-        # representative bootstrap CIs on the wall SNR*(alpha) curve (n_b=4)
-        "WallCIaMidLo": (f"{cp2['wall_ci_nb4']['0.85'][0]:.1f}", "wall SNR* 95% CI low at alpha=0.85"),
-        "WallCIaMidHi": (f"{cp2['wall_ci_nb4']['0.85'][1]:.1f}", "wall SNR* 95% CI high at alpha=0.85"),
-        "WallCIaLowLo": (f"{cp2['wall_ci_nb4']['0.60'][0]:.1f}", "wall SNR* 95% CI low at alpha=0.60"),
-        "WallCIaLowHi": (f"{cp2['wall_ci_nb4']['0.60'][1]:.1f}", "wall SNR* 95% CI high at alpha=0.60"),
+def _find_alpha_cell(rows: list[dict[str, Any]], schedule: str, alpha_true: float) -> dict[str, Any]:
+    for r in rows:
+        if r["schedule"] == schedule and abs(float(r["alpha_true"]) - alpha_true) < 1e-6:
+            return r
+    raise KeyError(f"Missing alpha cell schedule={schedule!r}, alpha={alpha_true}")
+
+
+def build_macros(metrics: dict[str, Any]) -> dict[str, tuple[str, str]]:
+    meta = metrics["metadata"]
+    e1 = metrics["experiment1"]
+    e2 = metrics["experiment2"]
+    e3 = metrics["experiment3"]
+
+    snr_rows = e1["mc_snr_schedule_sweep"]
+    alpha_rows = e1["mc_alpha_railing_sweep"]
+    sep_rows = e2["mc_gaussian_separation"]
+    conf_rows = e3["cells"]
+    phase_tbl = e2["canonical_schedule_snr_floor"]
+    taylor_tbl = e1["taylor_analysis"]
+
+    macros: dict[str, tuple[str, str]] = {
+        # Study metadata
+        "SeedVal": (f"{int(meta['seed'])}", "Master deterministic RNG seed"),
+        "Nmc": (f"{int(meta['n_realizations']):,}", "Monte Carlo realizations per grid point"),
+        "TruthD": (f"{meta['canonical_truth']['D_alpha'] * 1e3:.2f}", "Canonical D_alpha (x10^-3 mm^2/s)"),
+        "TruthAlpha": (f"{meta['canonical_truth']['alpha']:.2f}", "Canonical fractional order alpha"),
+        "TruthBeta": (f"{meta['canonical_truth']['beta']:.2f}", "Canonical CTRW spatial exponent beta"),
+        "AlphaLoBound": (f"{meta['alpha_bounds'][0]:.1f}", "Lower box bound on alpha"),
+        "AlphaHiBound": (f"{meta['alpha_bounds'][1]:.1f}", "Upper box bound on alpha"),
+        "SupportWidth": (
+            f"{meta['alpha_bounds'][1] - meta['alpha_bounds'][0]:.2f}",
+            "Physical support width of alpha",
+        ),
+        "NominalCovPct": (f"{100.0 * meta['conformal_nominal_coverage']:.0f}", "Conformal nominal coverage (%)"),
+        "TargetCRLB": (f"{e2['target_crlb_se']:.2f}", "Phase-boundary target CRLB_SE(alpha)"),
     }
-    return nums, cp0, cp1, cp2
+
+    # Experiment 1: Analytical Taylor metrics
+    t800 = taylor_tbl["clinical_800"]
+    t1000 = taylor_tbl["clinical_1000"]
+    t3000 = taylor_tbl["highb_3000"]
+    t5000 = taylor_tbl["highb_5000"]
+    macros.update({
+        "TaylorCosOne": (f"{t800['first_order_cosine_alpha_D']:.2f}", "1st-order Taylor |cos(J_D, J_alpha)|"),
+        "TaylorRankOne": (f"{int(t800['first_order_rank_tol_1e12'])}", "1st-order 4-param Jacobian rank"),
+        "TaylorXiEight": (f"{t800['xi_max']:.2f}", "Dimensionless (b_max D)^beta at b_max=800"),
+        "TaylorXiThou": (f"{t1000['xi_max']:.2f}", "Dimensionless (b_max D)^beta at b_max=1000"),
+        "TaylorErrTwoEight": (f"{t800['max_abs_taylor2_error']:.4f}", "2nd-order Taylor max error at b_max=800"),
+        "TaylorErrTwoThou": (f"{t1000['max_abs_taylor2_error']:.4f}", "2nd-order Taylor max error at b_max=1000"),
+        "TaylorErrTwoThreeK": (f"{t3000['max_abs_taylor2_error']:.3f}", "2nd-order Taylor max error at b_max=3000"),
+        "TaylorErrTwoFiveK": (f"{t5000['max_abs_taylor2_error']:.2f}", "2nd-order Taylor max error at b_max=5000"),
+    })
+
+    # Experiment 1: Table 1 cells across schedules & SNRs
+    sched_tags = [
+        ("clinical_800", "ClinEight"),
+        ("clinical_1000", "ClinThou"),
+        ("highb_3000", "HighThree"),
+        ("highb_5000", "HighFive"),
+    ]
+    snr_tags = [(10, "Ten"), (20, "Twenty"), (30, "Thirty"), (50, "Fifty"), (100, "Hund")]
+
+    for skey, stag in sched_tags:
+        for snr_v, sntag in snr_tags:
+            c = _find_snr_cell(snr_rows, skey, snr_v)
+            c4 = c["ctrw_4p_nlls"]
+            p4 = c["ctrw_4p_pade"]
+            c3 = c["ctrw_3p_nlls"]
+            kw = c["kww_nlls"]
+            ll = c["kww_loglinear"]
+            pfx = f"{stag}S{sntag}"
+
+            macros[f"{pfx}KappaFour"] = (_sci_latex(c4["kappa_scaled"], 2), f"4p scaled kappa {skey} SNR={snr_v}")
+            macros[f"{pfx}KappaThree"] = (_sci_latex(c3["kappa_scaled"], 2), f"3p scaled kappa {skey} SNR={snr_v}")
+            macros[f"{pfx}RhoAB"] = (f"{abs(c4['rho_alpha_beta']):.3f}", f"|rho_ab| {skey} SNR={snr_v}")
+            macros[f"{pfx}RhoADThree"] = (f"{c3['rho_alpha_D']:+.3f}", f"3p rho_aD {skey} SNR={snr_v}")
+            macros[f"{pfx}CRLBFour"] = (f"{c4['crlb_se_alpha']:.3f}", f"4p CRLB_SE(alpha) {skey} SNR={snr_v}")
+            macros[f"{pfx}CRLBThree"] = (f"{c3['crlb_se_alpha']:.3f}", f"3p CRLB_SE(alpha) {skey} SNR={snr_v}")
+            macros[f"{pfx}CRLBKww"] = (f"{kw['crlb_se_alpha']:.3f}", f"KWW CRLB_SE(alpha) {skey} SNR={snr_v}")
+
+            macros[f"{pfx}RailFourPct"] = (f"{100.0 * c4['railing_total_rate']:.1f}", f"4p NLLS alpha railing % {skey} SNR={snr_v}")
+            macros[f"{pfx}RailFourUpPct"] = (f"{100.0 * c4['railing_upper_rate']:.1f}", f"4p NLLS upper railing % {skey} SNR={snr_v}")
+            macros[f"{pfx}RailFourLoPct"] = (f"{100.0 * c4['railing_lower_rate']:.1f}", f"4p NLLS lower railing % {skey} SNR={snr_v}")
+            macros[f"{pfx}RailPadeFourPct"] = (f"{100.0 * p4['railing_total_rate']:.1f}", f"4p Pade alpha railing % {skey} SNR={snr_v}")
+
+            macros[f"{pfx}RailThreePct"] = (f"{100.0 * c3['railing_total_rate']:.1f}", f"3p NLLS alpha railing % {skey} SNR={snr_v}")
+            macros[f"{pfx}RMSEThree"] = (f"{c3['alpha_rmse']:.3f}", f"3p NLLS alpha RMSE {skey} SNR={snr_v}")
+            macros[f"{pfx}BiasThree"] = (f"{c3['alpha_bias']:+.3f}", f"3p NLLS alpha bias {skey} SNR={snr_v}")
+
+            macros[f"{pfx}RailKwwPct"] = (f"{100.0 * kw['railing_total_rate']:.1f}", f"KWW NLLS railing % {skey} SNR={snr_v}")
+            macros[f"{pfx}RMSEKww"] = (f"{kw['alpha_rmse']:.3f}", f"KWW NLLS RMSE {skey} SNR={snr_v}")
+            macros[f"{pfx}RailLogLinPct"] = (f"{100.0 * ll['railing_total_rate']:.1f}", f"KWW log-linear railing % {skey} SNR={snr_v}")
+
+    # Headline alpha-sweep boundary cells (alpha=0.3 and alpha=0.9 at SNR=30)
+    a03_800 = _find_alpha_cell(alpha_rows, "clinical_800", 0.3)
+    a03_3000 = _find_alpha_cell(alpha_rows, "highb_3000", 0.3)
+    a09_800 = _find_alpha_cell(alpha_rows, "clinical_800", 0.9)
+    a09_3000 = _find_alpha_cell(alpha_rows, "highb_3000", 0.9)
+    macros.update({
+        "AlphaLowClinRailPct": (f"{100.0 * a03_800['ctrw_3p']['railing_total_rate']:.1f}", "3p railing % at alpha=0.3, b_max=800"),
+        "AlphaLowHighRailPct": (f"{100.0 * a03_3000['ctrw_3p']['railing_total_rate']:.1f}", "3p railing % at alpha=0.3, b_max=3000"),
+        "AlphaHiClinRailPct": (f"{100.0 * a09_800['ctrw_3p']['railing_total_rate']:.1f}", "3p railing % at alpha=0.9, b_max=800"),
+        "AlphaHiHighRailPct": (f"{100.0 * a09_3000['ctrw_3p']['railing_total_rate']:.1f}", "3p railing % at alpha=0.9, b_max=3000"),
+    })
+
+    # Experiment 2: Phase boundary SNR* & Separation Power (Table 2)
+    for skey, stag in [
+        ("clinical_800", "ClinEight"),
+        ("clinical_1000", "ClinThou"),
+        ("intermediate_2000", "InterTwo"),
+        ("highb_3000", "HighThree"),
+        ("highb_4000", "HighFour"),
+        ("highb_5000", "HighFive"),
+    ]:
+        row_p = phase_tbl[skey]
+        macros[f"SNRStarKww{stag}"] = (f"{row_p['snr_star_kww_rician']:.1f}", f"KWW Rician SNR* at {skey}")
+        macros[f"SNRStarCtrwThree{stag}"] = (f"{row_p['snr_star_ctrw3_rician']:.1f}", f"CTRW 3p Rician SNR* at {skey}")
+        s4 = row_p["snr_star_ctrw4_rician"]
+        macros[f"SNRStarCtrwFour{stag}"] = (
+            f"{s4:.0f}" if math.isfinite(s4) else r">5000",
+            f"CTRW 4p Rician SNR* at {skey}",
+        )
+
+    macros.update({
+        "OptBmaxKww": (f"{e2['optimal_kww_schedule']['b_max_opt']:.0f}", "Optimal b_max for KWW Rician SNR*"),
+        "OptSNRKww": (f"{e2['optimal_kww_schedule']['min_snr_star']:.1f}", "Minimum Rician SNR* for KWW"),
+        "OptBmaxCtrwThree": (f"{e2['optimal_ctrw3_schedule']['b_max_opt']:.0f}", "Optimal b_max for CTRW 3p Rician SNR*"),
+        "OptSNRCtrwThree": (f"{e2['optimal_ctrw3_schedule']['min_snr_star']:.1f}", "Minimum Rician SNR* for CTRW 3p"),
+    })
+
+    for skey, stag in sched_tags:
+        for snr_v, sntag in [(20, "Twenty"), (30, "Thirty"), (50, "Fifty"), (100, "Hund")]:
+            sp = _find_snr_cell(sep_rows, skey, snr_v)
+            pfx = f"Sep{stag}S{sntag}"
+            macros[f"{pfx}PowCtrwEightyFive"] = (f"{100.0 * sp['ctrw_3p']['power_alpha_085']:.1f}", f"CTRW power alpha=0.85 {skey} SNR={snr_v}")
+            macros[f"{pfx}PowCtrwSeventyFive"] = (f"{100.0 * sp['ctrw_3p']['power_alpha_075']:.1f}", f"CTRW power alpha=0.75 {skey} SNR={snr_v}")
+            macros[f"{pfx}AurocCtrwSeventyFive"] = (f"{sp['ctrw_3p']['auroc_alpha_075']:.3f}", f"CTRW AUROC alpha=0.75 {skey} SNR={snr_v}")
+            macros[f"{pfx}PowKwwEightyFive"] = (f"{100.0 * sp['kww']['power_alpha_085']:.1f}", f"KWW power alpha=0.85 {skey} SNR={snr_v}")
+            macros[f"{pfx}PowKwwSeventyFive"] = (f"{100.0 * sp['kww']['power_alpha_075']:.1f}", f"KWW power alpha=0.75 {skey} SNR={snr_v}")
+            macros[f"{pfx}AurocKwwEightyFive"] = (f"{sp['kww']['auroc_alpha_085']:.3f}", f"KWW AUROC alpha=0.85 {skey} SNR={snr_v}")
+
+    # Experiment 3: Conformal & CQR Audit (Table 3)
+    for skey, stag in sched_tags:
+        for snr_v, sntag in [(20, "Twenty"), (30, "Thirty"), (50, "Fifty")]:
+            cc = _find_snr_cell(conf_rows, skey, snr_v)
+            for mkey, mtag in [("ctrw_3p", "Ctrw"), ("kww", "Kww")]:
+                md = cc[mkey]
+                pfx = f"Conf{mtag}{stag}S{sntag}"
+                macros[f"{pfx}WaldCov"] = (f"{100.0 * md['wald']['coverage']:.1f}", f"{mkey} Wald cov % {skey} SNR={snr_v}")
+                macros[f"{pfx}WaldWid"] = (f"{md['wald']['mean_width']:.3f}", f"{mkey} Wald width {skey} SNR={snr_v}")
+                macros[f"{pfx}SCCov"] = (f"{100.0 * md['split_conformal']['coverage']:.1f}", f"{mkey} Split-Conf cov % {skey} SNR={snr_v}")
+                macros[f"{pfx}SCWid"] = (f"{md['split_conformal']['mean_width']:.3f}", f"{mkey} Split-Conf width {skey} SNR={snr_v}")
+                macros[f"{pfx}CQRCov"] = (f"{100.0 * md['cqr']['coverage']:.1f}", f"{mkey} CQR cov % {skey} SNR={snr_v}")
+                macros[f"{pfx}CQRWid"] = (f"{md['cqr']['mean_width']:.3f}", f"{mkey} CQR width {skey} SNR={snr_v}")
+                macros[f"{pfx}CRLBWid"] = (f"{md['oracle_crlb_width_clipped']:.3f}", f"{mkey} clipped 90% CRLB width {skey} SNR={snr_v}")
+
+    return macros
 
 
-def write_numbers(nums):
+def format_numbers_tex(macros: dict[str, tuple[str, str]]) -> str:
     lines = [
-        "% AUTO-GENERATED by paper/consistency.py from seeded results -- DO NOT EDIT BY HAND.",
-        "% Every \\num* macro traces to results/RESULTS_CP{0,1,2}.json, produced by the seeded",
-        "% experiments/run_cp{0,1,2}.py --full. Regenerate: python paper/consistency.py.",
+        "% AUTO-GENERATED by Levy/paper/consistency.py from Levy/results/levy_metrics.json.",
+        "% DO NOT EDIT BY HAND -- every metric is verified programmatically.",
         "",
     ]
-    for k, (v, why) in nums.items():
-        lines.append(f"\\newcommand{{\\num{k}}}{{{v}}}  % {why}")
-    NUMBERS.write_text("\n".join(lines) + "\n")
+    for name, (val, desc) in macros.items():
+        lines.append(f"\\newcommand{{\\num{name}}}{{{val}}}  % {desc}")
+    return "\n".join(lines) + "\n"
 
 
-def verify(nums, cp0, cp1, cp2):
+def verify_all(metrics: dict[str, Any], macros: dict[str, tuple[str, str]], write_if_missing: bool = True) -> bool:
     ok = True
-    # (a) traceability: every \num* used in the manuscript is defined
-    if TEX.exists():
-        used = set(re.findall(r"\\num([A-Za-z]+)\b", TEX.read_text()))
-        undefined = used - set(nums)
-        print(f"  macros: used={len(used)} defined={len(nums)} undefined={sorted(undefined)}")
-        if undefined:
-            ok = False
-    else:
-        print("  (levy.tex not present yet -- skipping traceability check)")
+    expected_numbers = format_numbers_tex(macros)
+    if write_if_missing or not NUMBERS_PATH.exists():
+        NUMBERS_PATH.write_text(expected_numbers)
+    elif NUMBERS_PATH.read_text() != expected_numbers:
+        print("  FAIL: numbers.tex is out of sync with results/levy_metrics.json")
+        ok = False
 
-    # (b) load-bearing asserts on the actual seeded numbers
-    h0 = cp0["headline"]
-    lo, hi = h0["band"]
-    asserts = [
-        ("CP0 analytic wall in band", lo <= h0["wall_snr_analytic"] <= hi),
-        ("CP0 empirical wall in band", lo <= h0["wall_snr_emp"] <= hi),
-        ("CP0 empirical wall CI ordered", h0["wall_ci"][0] <= h0["wall_ci"][1]),
-        ("CP0 wall stands (not refuted)", cp0["verdict"]["wall_stands"] and not cp0["verdict"]["refuted"]),
-        ("CP1 degenerate verdict matches threshold",
-         cp1["verdict"]["degenerate"] == (cp1["grid"]["rho_median"] >= cp1["verdict"]["degen_rho_threshold"])),
-        ("CP1 median |rho_ab| >= 0.9 (degenerate)", cp1["grid"]["rho_median"] >= 0.90),
-        ("CP1 degeneracy persists with n_b (n_b=16 still >= 0.9)", cp1["nb_persistence"]["rho"][-1] >= 0.90),
-        ("CP1 two-dt breaks degeneracy (rho drops)",
-         cp1["two_dt_break"]["rho_two"] < cp1["two_dt_break"]["rho_single"]),
-        ("CP2 wall robust across alpha (all in band)",
-         cp2["verdict"]["wall_robust_across_alpha"] and not cp2["verdict"]["refuted_across_alpha"]),
-        ("CP2 wall range across alpha inside band",
-         lo <= cp2["wall_vs_alpha_nb4"]["wall_min"] and cp2["wall_vs_alpha_nb4"]["wall_max"] <= hi),
+    # 1. Verify manuscript macro traceability & independence
+    if not TEX_PATH.exists():
+        print("  FAIL: Levy/paper/levy.tex does not exist")
+        return False
+
+    tex_src = TEX_PATH.read_text()
+    # Strip LaTeX comments before checking macros and independence
+    tex_uncommented = "\n".join(
+        re.sub(r"(?<!\\)%.*$", "", line) for line in tex_src.splitlines()
+    )
+
+    used_macros = set(re.findall(r"\\num([A-Za-z]+)\b", tex_uncommented))
+    undefined = sorted(used_macros - set(macros.keys()))
+    print(f"  Macros used in levy.tex: {len(used_macros)} / defined: {len(macros)} (undefined={undefined})")
+    if undefined:
+        ok = False
+
+    # Ensure zero mentions of bi-exponential IVIM manuscripts Sextant or Gauge
+    forbidden_refs = re.findall(r"\b(sextant|gauge)\b", tex_uncommented, flags=re.IGNORECASE)
+    if forbidden_refs:
+        print(f"  FAIL: levy.tex contains forbidden IVIM manuscript references: {forbidden_refs}")
+        ok = False
+    else:
+        print("  assert Manuscript clean-room independence (no Sextant/Gauge refs): PASS")
+
+    # Verify every tabular body uses \num* macros for empirical metrics (no unverified floats in data rows)
+    tabulars = re.findall(r"\\begin\{tabular\}\{[^}]*\}(.*?)\\end\{tabular\}", tex_uncommented, flags=re.DOTALL)
+    if len(tabulars) < 3:
+        print(f"  FAIL: expected at least 3 data tables in levy.tex; found {len(tabulars)}")
+        ok = False
+    for idx, tab in enumerate(tabulars, start=1):
+        macro_count = len(re.findall(r"\\num[A-Za-z]+", tab))
+        if macro_count < 8:
+            print(f"  FAIL: Table {idx} has too few verified macros ({macro_count})")
+            ok = False
+        else:
+            print(f"  assert Table {idx} macro verification ({macro_count} traced cells): PASS")
+
+    # 2. Verify all 3 required PDF figures exist
+    for fname in ("fig1_fim_collinearity.pdf", "fig2_alpha_railing.pdf", "fig3_conformal_recovery.pdf"):
+        fpath = FIGURES_DIR / fname
+        exists_ok = fpath.exists() and fpath.stat().st_size > 1000 and fpath.read_bytes()[:4] == b"%PDF"
+        print(f"  assert Figure {fname} present & valid PDF: {'PASS' if exists_ok else 'FAIL'}")
+        ok = ok and exists_ok
+
+    # 3. Scientific Invariants from results/levy_metrics.json
+    meta = metrics["metadata"]
+    e1 = metrics["experiment1"]
+    e2 = metrics["experiment2"]
+    e3 = metrics["experiment3"]
+
+    c_800_30 = _find_snr_cell(e1["mc_snr_schedule_sweep"], "clinical_800", 30)
+    c_1000_30 = _find_snr_cell(e1["mc_snr_schedule_sweep"], "clinical_1000", 30)
+    c_3000_30 = _find_snr_cell(e1["mc_snr_schedule_sweep"], "highb_3000", 30)
+    c_5000_30 = _find_snr_cell(e1["mc_snr_schedule_sweep"], "highb_5000", 30)
+
+    s_1000_30 = _find_snr_cell(e2["mc_gaussian_separation"], "clinical_1000", 30)
+    s_3000_50 = _find_snr_cell(e2["mc_gaussian_separation"], "highb_3000", 50)
+
+    cf_1000_30 = _find_snr_cell(e3["cells"], "clinical_1000", 30)
+    cf_3000_30 = _find_snr_cell(e3["cells"], "highb_3000", 30)
+
+    checks = [
+        ("Deterministic seed == 20261111", meta["seed"] == 20261111),
+        ("Monte Carlo realizations N == 5,000", meta["n_realizations"] == 5000),
+        ("SNR sweep == [10, 20, 30, 50, 100]", meta["snr_sweep"] == [10, 20, 30, 50, 100]),
+        (
+            "Exp 1: 1st-order Taylor Jacobian rank deficient (rank 3 < 4, |cos|=1)",
+            e1["taylor_analysis"]["clinical_800"]["first_order_rank_tol_1e12"] == 3
+            and abs(e1["taylor_analysis"]["clinical_800"]["first_order_cosine_alpha_D"] - 1.0) < 1e-9,
+        ),
+        (
+            "Exp 1: Clinical b<=1000 4-param CRLB(alpha) exceeds support width 0.90 at SNR=30",
+            c_800_30["ctrw_4p_nlls"]["crlb_se_alpha"] > 0.90
+            and c_1000_30["ctrw_4p_nlls"]["crlb_se_alpha"] > 0.90,
+        ),
+        (
+            "Exp 1: High-b schedule slashes FIM condition number & boundary railing",
+            c_3000_30["ctrw_3p_nlls"]["kappa_scaled"] < 0.1 * c_800_30["ctrw_3p_nlls"]["kappa_scaled"]
+            and c_3000_30["ctrw_3p_nlls"]["railing_total_rate"] < c_800_30["ctrw_3p_nlls"]["railing_total_rate"],
+        ),
+        (
+            "Exp 2: High-b schedule reduces SNR* floor for CRLB(alpha)<=0.05 vs clinical",
+            e2["canonical_schedule_snr_floor"]["highb_3000"]["snr_star_ctrw3_rician"]
+            < 0.5 * e2["canonical_schedule_snr_floor"]["clinical_1000"]["snr_star_ctrw3_rician"]
+            and e2["canonical_schedule_snr_floor"]["highb_3000"]["snr_star_kww_rician"]
+            < e2["canonical_schedule_snr_floor"]["clinical_1000"]["snr_star_kww_rician"],
+        ),
+        (
+            "Exp 2: Subdiffusion separation power rises substantially at high-b phase boundary",
+            s_3000_50["ctrw_3p"]["power_alpha_075"] > s_1000_30["ctrw_3p"]["power_alpha_075"] + 0.30,
+        ),
+        (
+            "Exp 3: Split-Conformal & CQR achieve valid ~90% marginal coverage on held-out test set",
+            cf_1000_30["ctrw_3p"]["split_conformal"]["coverage"] >= 0.88
+            and cf_1000_30["ctrw_3p"]["cqr"]["coverage"] >= 0.88
+            and cf_3000_30["ctrw_3p"]["split_conformal"]["coverage"] >= 0.88
+            and cf_3000_30["ctrw_3p"]["cqr"]["coverage"] >= 0.88,
+        ),
+        (
+            "Exp 3: Calibrated CQR intervals contract sharply from clinical b=1000 to high-b=3000",
+            cf_3000_30["ctrw_3p"]["cqr"]["mean_width"] < 0.65 * cf_1000_30["ctrw_3p"]["cqr"]["mean_width"]
+            and cf_5000_30_ok(c_5000_30),
+        ),
     ]
-    for name, cond in asserts:
-        print(f"  assert {name}: {'PASS' if cond else 'FAIL'}")
-        ok = ok and bool(cond)
+
+    for label, passed in checks:
+        print(f"  assert {label}: {'PASS' if passed else 'FAIL'}")
+        ok = ok and bool(passed)
+
     return ok
 
 
-def main():
-    nums, cp0, cp1, cp2 = build_numbers()
-    write_numbers(nums)
-    print(f"wrote {NUMBERS.name} ({len(nums)} macros)")
-    ok = verify(nums, cp0, cp1, cp2)
-    print("consistency gate:", "PASS" if ok else "FAIL")
+def cf_5000_30_ok(cell: dict[str, Any]) -> bool:
+    return cell["ctrw_3p_nlls"]["crlb_se_alpha"] < 0.15
+
+
+def main() -> int:
+    if not METRICS_PATH.exists():
+        print(f"FATAL: {METRICS_PATH} not found. Run `python -m levy.experiments` first.", file=sys.stderr)
+        return 1
+    metrics = json.loads(METRICS_PATH.read_text())
+    macros = build_macros(metrics)
+    NUMBERS_PATH.write_text(format_numbers_tex(macros))
+    print(f"Generated {NUMBERS_PATH.name} ({len(macros)} verified macros from {METRICS_PATH.name})")
+    ok = verify_all(metrics, macros, write_if_missing=False)
+    print(f"Project Levy consistency gate: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
 

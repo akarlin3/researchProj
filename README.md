@@ -27,7 +27,7 @@ what the project does, its headline result, and how it is laid out internally.
   - [`Matrix/` — Synthetic-twin closed loop (Keystone's no-scanner mode)](#matrix--synthetic-twin-closed-loop-keystones-no-scanner-mode)
   - [`Minos/` — The decision value of a calibrated error bar](#minos--the-decision-value-of-a-calibrated-error-bar)
   - [`Ouroboros/` — Identifiability limits of fractional SINDy](#ouroboros--identifiability-limits-of-fractional-sindy)
-  - [`Procrustes/` — Misspecification-aliasing of a calibrated error bar](#procrustes--misspecification-aliasing-of-a-calibrated-error-bar)
+  - [`Procrustes/` — Procrustes aliasing in ill-conditioned nonlinear inverse problems](#procrustes--procrustes-aliasing-in-ill-conditioned-nonlinear-inverse-problems)
   - [`Proteus/` — Structure-first mining of the dark proteome](#proteus--structure-first-mining-of-the-dark-proteome)
   - [`Sentinel/` — Regret-stop vs coverage-stop separation gate (refuted)](#sentinel--regret-stop-vs-coverage-stop-separation-gate-refuted)
   - [`Sextant/` — Boundary-railing as the primary, assumption-free IVIM diagnostic](#sextant--boundary-railing-as-the-primary-assumption-free-ivim-diagnostic)
@@ -55,7 +55,7 @@ what the project does, its headline result, and how it is laid out internally.
 | [`Matrix/`](Matrix/) | *(research software — no standalone paper)* Synthetic-twin **closed-loop** harness (scan→posterior→trust gate→action gate→dose replan→re-scan); Keystone's no-scanner mode, consuming Fashion/Minos/Forge behind stubbed interfaces | Adaptive quantitative-MRI dosing — a working closed loop on a synthetic twin (no scanner, no patient data) |
 | [`Minos/`](Minos/) | *Minos: the decision value of a calibrated uncertainty — A decision–calibration gap and a label-free validity floor for quantitative MRI* | Quantitative MRI — when does a calibrated error bar change a decision? |
 | [`Ouroboros/`](Ouroboros/) | *Identifiability, noise fragility, and weak-form mitigation of fractional sparse regression in a vascular–stromal reaction–diffusion model, with cautions on data-driven Lyapunov estimation* | Data-driven dynamics — fractional-order SINDy identifiability under noise |
-| [`Procrustes/`](Procrustes/) | *(research software — clean-room scaffold, CP0)* Misspecification-aliasing of a calibrated error bar: a bi-exp fit on non-bi-exp truth keeps **marginal** coverage but breaks **conditional** coverage of the *well-identified* tissue-diffusion map D — distinct from Gauge's within-model wall | IVIM diffusion-MRI — model-misspecification coverage diagnostic |
+| [`Procrustes/`](Procrustes/) | *Procrustes Aliasing in Ill-Conditioned Nonlinear Inverse Problems: How Forward-Model Misspecification Corrupts Parametric and Conformal Uncertainty Quantification* (manuscript built, `paper/procrustes.pdf`; target *SIAM/ASA J. Uncertainty Quantification* / *Inverse Problems*) | Statistical UQ & inverse problems — multi-compartment relaxometry, kinetics & conformal aliasing |
 | [`Proteus/`](Proteus/) | *Structure-first mining of the metagenomic dark proteome finds serine hydrolases but does not extend PET-hydrolase discovery beyond sequence homology* | Computational biology — structure-based enzyme discovery (a negative result) |
 | [`Sentinel/`](Sentinel/) | *(created in-repo, CP0 — no paper; pre-registered separation gate)* Does regret-targeted decision-stopping halt earlier than coverage-targeted stopping (ACI/conformal-PID, WATCH) over a fractionated RT course, on the mandated Matrix substrate? | Adaptive quantitative-MRI dosing — sequential stopping-rule separation (verdict: 🔴 RED, refuted) |
 | [`Sextant/`](Sextant/) | *(re-aim of Fashion)* Boundary-railing of conventional NLLS IVIM fits — an assumption-free optimizer fact promoted to the primary claim, replicated on open human-abdominal DWI; the calibration ruler demoted to scoped secondary | IVIM diffusion-MRI — answering the "overextended claims" critique |
@@ -495,38 +495,17 @@ stability on transient trajectories.
 - Stability/chaos: `ouroboros_stability.py`, `ouroboros_chaos.py`, `ouroboros_diagnostics_pack.py` (Benettin vs. Rosenstein).
 - `manuscript/` (elsarticle + built PDF), `data/` (committed JSON tables), `figures/`, `RESULTS_*.md`.
 
-### `Procrustes/` — Misspecification-aliasing of a calibrated error bar
+### `Procrustes/` — Procrustes aliasing in ill-conditioned nonlinear inverse problems
 
-*Research software — submission-ready but HELD (GATE B/C/D all PASS; manuscript compiles,
-`procrustes-core/paper/procrustes.pdf`); venue TBC; created in-repo (clean synthetic-only
-history).* **Procrustes** asks what bi-exponential model *misspecification* does to a
-calibrated IVIM error bar. Fitting a bi-exponential model on non-bi-exponential truth keeps
-**marginal** coverage but breaks the **conditional** coverage of the *well-identified*
-tissue-diffusion map D — a failure on an axis **orthogonal** to **Gauge**'s within-model
-high-D\* identifiability wall, and on the *opposite* parameter (the one Gauge says to
-*trust*). Ground truth is the **Lattice** DRO (seed-generated, no data files). Submission is
-withheld behind `procrustes-core/release_gate.py` pending **Gauge**'s publication.
+*Paper:* **"Procrustes Aliasing in Ill-Conditioned Nonlinear Inverse Problems: How Forward-Model Misspecification Corrupts Parametric and Conformal Uncertainty Quantification"** (`Procrustes/paper/procrustes.pdf`; target *SIAM/ASA Journal on Uncertainty Quantification* / *Inverse Problems*; completely standalone statistical methodology & physical inverse-problems benchmark).
 
-The original D\*-axis wedge was killed at the novelty gate (it reduces to Gauge §altmodel/
-§envelope); the surviving, repositioned wedge moves *off* the D\* axis. Because every Lattice
-non-bi-exp family leaves the tissue term `(1−f)·exp(−b·D)` intact, D is an exact, well-identified
-ground-truth parameter — so bi-exp misspecification breaks its conditional coverage along the
-*perfusion-departure* axis, **inside** the well-identified D\* regime. The hardened 16-seed
-headline (GATE B, Gauge's exact D\*-tercile partition) clears the heavy-tail
-(stretched-exponential) family — conditional gap of D +0.105 [+0.093, +0.117] overall,
-**+0.148 [+0.131, +0.164]** inside the well-identified region (deepest at +0.196 in the
-strict bottom tercile) versus a near-zero +0.014 in Gauge's own high-D\* wall — an opposite
-gradient from Gauge's, with marginal coverage held at 0.909 (confirms Lei 2018, not the
-contribution) and a 7.7× growth in signed D-bias from placebo to worst departure. The
-diagnostic reach (GATE C) detects the heavy-tail channel (AUC 0.684 vs a naive monitor's
-0.550) but not pure dispersion (AUC 0.578, below the pre-registered 0.60 floor); robustness
-(GATE D) survives 11/12 swept conditions, with one honest boundary at SNR 25 where Rician-floor
-noise dominates the bias. Tri-exp stays null and log-normal is a weak, diagnostically-hidden
-break, so the
-wedge is mechanism-specific (high-b aliasing), not generic.
+**Procrustes** investigates how structural forward-model and noise-correlation misspecification aliases into calibrated uncertainty intervals across multi-compartment relaxometry, chemical reaction kinetics, and Laplace-type decay spectroscopy ($M = 64$ sensors on $[0.01, 12.0]\,\mathrm{s}$, deterministic seed `20261111`):
 
-- `procrustes-core/` — the clean-room core (own `pyproject.toml`): CP0 separation, boundary gates, and the observable misspecification diagnostic (`procrustes/`, `experiments/`, `tests/`, `RESULTS.md`).
-- `procrustes-core/POSITIONING.md` — the durable novelty-gate record (vs Gauge, Lei et al. 2018, Barber et al. 2021, Wang–Tamir–Bush 2026, IVIM model selection, Casali et al. 2025) with pre-registered refute conditions (R1–R3 + boundary) enforced by the gate tests.
+- **Tangent-space stealth projection (`procrustes/theory.py`):** In ill-conditioned exponential forward models, **81.2%–92.4%** of signal discrepancy energy $\lVert \Delta\mu \rVert_2^2$ from unmodeled continuous Gamma relaxation spectra or anomalous power-law tails projects onto the local Jacobian tangent space $\operatorname{col}(J_0)$ rather than the orthogonal residual space $\operatorname{col}(J_0)^\perp$, driving the Procrustes Aliasing Ratio ($\mathrm{PAR}$) on the primary slow rate $r_1$ above **2,516** at $\varepsilon = 0.30$ while matching Huber–White + squared projection-bias MSE analytically.
+- **Synthetic-to-real calibration collapse (`procrustes/experiments.py`):** Calibrating intervals on well-specified simulations ($\varepsilon_{\mathrm{cal}} = 0$) loses marginal 90% coverage (`0.888–0.923` $\to$ `0.165–0.170` for Split Conformal at $\varepsilon = 0.30$), with sharper heteroscedastic CQR (`0.153`) and amortized Mixture Density Networks (`0.138–0.153`) failing faster than constant-width conformal intervals, matching our analytical folded-normal law.
+- **Oracle bias-into-width aliasing (`procrustes/experiments.py`):** Calibrating Split Conformal on held-out observations from the true generating process via broadband high-SNR oracle projection restores marginal 90% coverage (`0.868–0.921`) *only* by inflating median interval widths globally up to **58.7×**, **21.4×**, and **2.8×**, over-covering clean strata (`1.000`) while high-heterogeneity conditional coverage collapses (`0.656–0.802`).
+- **Label-free residual orthogonality gate (`procrustes/diagnostics.py`):** Studentizing NLLS residuals via a Rice second-difference noise estimator keeps false-alarm rates at **4.0%–8.0%** under 2×–3× pure white-noise inflation (where naive residual RMSE false-alarms at **100.0%**) while achieving **96%–100%** cohort kernel MMD detection power for $\varepsilon \ge 0.05$.
+- Package & artifacts: `Procrustes/procrustes/`, `Procrustes/results/procrustes_results.json`, vector figures in `Procrustes/figures/`, `Procrustes/paper/consistency.py` (100% JSON-to-LaTeX parity gate), `Procrustes/tests/`, and `Procrustes/reproduce.sh`.
 
 ### `Proteus/` — Structure-first mining of the dark proteome
 
@@ -687,7 +666,6 @@ Eleven folders form one IVIM diffusion-MRI uncertainty program:
 - **Vernier** asks whether *acquisition design* can still move calibration and decision value once the estimator and conformal correction are fixed — taking Gauge's acquisition-robust wall as given. Feasibility gate **PASSED** and survives the retooled ruler (Δ\_sharp 0.328, Δ\_cond 0.059, CIs exclude 0; Δ\_cond is the high-D\* conditional metric the retool retains) — standalone path active, no fold into Minos.
 - **Sextant** re-aims **Fashion** to answer the "overextended claims" critique: it promotes the assumption-free fact that conventional NLLS D\* fits *rail to a bound* on open human-abdominal data to the primary claim, demotes the calibration ruler to a scoped secondary, and replicates the railing across the full OSIPI abdomen and an independent TCGA-LIHC liver cohort. It reuses Fashion's railing computation read-only and, by default, feeds the retooled Fashion spine rather than splitting off (no salami).
 - **Lethe** (the *Echo* portion; speculative, gated) asks the ground-truth-free question of whether a deployed interval is the right *size* — validating *precision* against test–retest repeatability, explicitly distinct from Gauge's width-rank check and provably blind to accuracy. Verdict: **Lethe** — on real data the interval is ~4× too narrow for repeatability, so width rank-tracks repeatability (Gauge) but its scale under-covers it (Echo). Result PROVISIONAL on Fashion/Gauge/Minos. Its **Reverb** addendum supplies the SOLID synthetic-ground-truth counterexample showing the same precision-vs-coverage divergence is *possible* and *why*.
-- **Procrustes** moves the question *off* the within-model identifiability axis: fitting a bi-exp model on non-bi-exp truth keeps marginal coverage but breaks the conditional coverage of the *well-identified* tissue-diffusion map D (the parameter Gauge says to trust) — an orthogonal, opposite-parameter failure to Gauge's wall, surviving the novelty gate only on the heavy-tail family (clean-room scaffold, CP0).
 
 Three further folders sit *over* or *around* the program rather than inside it. **Augur** is the
 inward-facing *perspective* that threads the author's own arc (Fashion → Minos → Lethe → Gauge)

@@ -1,0 +1,454 @@
+% ============================================================================
+% Project Procrustes Manuscript
+% Target Venue: SIAM/ASA Journal on Uncertainty Quantification / Inverse Problems
+% Every empirical and theoretical number is sourced from numbers.tex, which is
+% auto-generated from results/procrustes_results.json (seed = 20261111) by
+% consistency.py. Build via: bash build.sh
+% ============================================================================
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=blue!65!black,urlcolor=blue!65!black]{hyperref}
+
+\input{numbers.tex}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\PAR}{\mathrm{PAR}}
+\newcommand{\WIF}{\mathrm{WIF}}
+\newcommand{\MMD}{\mathrm{MMD}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\title{\textbf{Procrustes Aliasing in Ill-Conditioned Nonlinear Inverse Problems:}\\
+\large How Forward-Model Misspecification Corrupts Parametric and Conformal Uncertainty Quantification}
+
+\author{Avery Karlin\thanks{Department of Applied Physics and Applied Mathematics, Columbia University; Department of Computer Science, University of Colorado Boulder; Annealing Signet Institute (\texttt{ak5232@columbia.edu}).}}
+
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Uncertainty quantification (UQ) in nonlinear physical inverse problems increasingly supplements classical Fisher-information and Bayesian posterior intervals with amortized neural density estimators and distribution-free split conformal prediction. In multi-compartment relaxometry, chemical reaction kinetics, and Laplace-type decay spectroscopy, however, the assumed parametric forward operator is almost always a finite-dimensional reduction of a richer physical continuum or correlated measurement process. We show that ill-conditioned exponential forward operators induce a severe pathology---\emph{Procrustes aliasing}---in which unmodeled physical structure projects predominantly onto the local Jacobian tangent space of the reduced model rather than its orthogonal residual complement. In a canonical two-compartment decay benchmark ($M = \numNSensors$ sensors on $[\numTMin, \numTMax]\,\mathrm{s}$, deterministic seed $\numSeed$), between $\numMeanTangPctFamB\%$ and $\numMeanTangPctFamA\%$ of the signal discrepancy energy from unmodeled spectral breadth or anomalous power-law tails is absorbed directly into pseudo-true parameter shifts, driving the Procrustes Aliasing Ratio ($\PAR$) on the primary slow rate $r_1$ above $\numThParFamAEpsThirty$ at perturbation $\varepsilon = 0.30$. We establish three consequences theoretically and empirically across four UQ paradigms. First, when intervals are calibrated on synthetic simulations from the assumed forward model, marginal coverage collapses from nominal $\numNomCov$ ($\numBaseCovMin$--$\numBaseCovMax$ at $\varepsilon = 0$) to $\numCovSynScpFamAEpsThirty$--$\numCovSynScpFamBEpsThirty$ under structural misfit, with sharper heteroscedastic estimators (amortized Mixture Density Networks and Conformalized Quantile Regression) failing \emph{faster} than constant-width split conformal intervals, in quantitative agreement with an analytical folded-normal coverage law. Second, when split conformal prediction is calibrated on held-out observations from the true generating process using broadband high-SNR oracle pseudo-labels (RMSE $\le \numOraRmseMaxSubTwenty\,\mathrm{s}^{-1}$ for $\varepsilon \le 0.20$), marginal coverage is restored to $\numOraCovMin$--$\numOraCovMax$ across all regimes \emph{only} by inflating interval widths globally up to $\numWifMaxFamA\times$ (3-compartment spectrum), $\numWifMaxFamB\times$ (power-law tail), and $\numWifMaxFamC\times$ (correlated noise), over-covering clean strata ($\numTercLoOraScpFamAEpsThirty$) while under-covering strongly perturbed specimens ($\numTercHiOraScpFamBEpsThirty$--$\numTercHiOraScpFamCEpsThirty$). Third, we construct a label-free residual-space orthogonality gate combining Rice second-difference scale studentization with per-curve Ljung--Box autocorrelation and cohort-level kernel Maximum Mean Discrepancy ($\MMD$). Under $2\times$ and $3\times$ pure white-noise inflation ($\varepsilon = 0$), naive residual root-mean-square error false-alarms at $\numStressFprRmsPctNoiseTwo\%$ whereas studentized Ljung--Box ($\numStressFprLbPctNoiseTwo\%$--$\numStressFprLbPctNoiseThree\%$) and cohort $\MMD$ ($\numStressFprMmdPctNoiseThree\%$--$\numStressFprMmdPctNoiseTwo\%$) remain scale-invariant while achieving $\numMmdPowFamCEpsZeroFive$--$\numMmdPowFamAEpsTen$ cohort detection power for $\varepsilon \ge 0.05$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} nonlinear inverse problems, model misspecification, conformal prediction, conformalized quantile regression, multi-exponential relaxometry, sandwich covariance, kernel maximum mean discrepancy
+
+\smallskip
+\noindent\textbf{AMS Subject Classifications:} 62F25, 62G15, 65J20, 62M10, 62P30
+
+% ============================================================================
+\section{Introduction}\label{sec:intro}
+% ============================================================================
+
+Quantitative physical sensing routinely requires inverting noisy time- or frequency-resolved decay measurements to recover latent rate constants and compartment weights. Across chemical reaction kinetics, time-resolved fluorescence and dielectric spectroscopy, nuclear magnetic relaxation, and transient defect characterization in semiconductors, observations take the form of discrete samples of a Laplace-type integral transform approximated by a finite sum of exponentials \cite{lanczos1956,istratov1999,kaipio2005}. Because exponential basis functions $\phi(t; r) = e^{-rt}$ are non-orthogonal and severely ill-conditioned on finite observation windows \cite{lanczos1956,istratov1999}, point estimates exhibit substantial parameter correlation and noise amplification, making trustworthy uncertainty quantification (UQ) indispensable whenever scientific or engineering decisions depend on the recovered rates.
+
+Classical parametric UQ constructs confidence or credible intervals from the local Fisher information matrix (Cram\'er--Rao lower bound, CRLB) or Laplace approximations to the Gaussian log-likelihood. Under model misspecification, classical asymptotic theory---from Huber \cite{huber1967} and White \cite{white1982} for maximum likelihood to Kleijn and van der Vaart \cite{kleijn2012} for Bayesian posteriors---shows that estimators concentrate not around the physical parameter $\theta_0$, but around a Kullback--Leibler pseudo-true projection $\theta^*(P_{\mathrm{true}})$, with asymptotic covariance governed by the Huber--White sandwich matrix rather than the inverse Fisher matrix. In the Bayesian computer-model calibration framework of Kennedy and O'Hagan \cite{kennedy2001}, and as sharpened for physical inverse problems by Brynjarsd\'ottir and O'Hagan \cite{brynjarsdottir2014} and Kaipio and Somersalo \cite{kaipio2005,kaipio2007}, ignoring structural forward-model discrepancy produces overconfident posterior intervals centered on biased pseudo-parameters.
+
+Over the past decade, two modern UQ paradigms have been widely adopted to overcome parametric fragility in nonlinear inverse problems: (i) amortized neural posterior estimators such as Mixture Density Networks (MDNs) trained on large forward-simulation libraries \cite{bishop1994}, and (ii) distribution-free conformal prediction \cite{vovk2005,lei2018}, including Conformalized Quantile Regression (CQR) for heteroscedastic intervals \cite{romano2019} and extensions to covariate shift and non-exchangeable data \cite{tibshirani2019,barber2023}. Because split conformal prediction guarantees finite-sample marginal coverage $\Prob(\Theta \in \widehat{C}(Y)) \ge 1 - \alpha$ under exchangeability without distributional assumptions on the forward model or noise \cite{vovk2005,lei2018}, it is tempting to view conformal wrappers as an automatic safeguard against inverse-model misspecification.
+
+In this work, we demonstrate that in ill-conditioned nonlinear inverse problems, forward-model misspecification interacts with both synthetic-calibrated and observation-calibrated conformal prediction through a geometric mechanism we term \emph{Procrustes aliasing}---named after the mythological bed that forces guests of arbitrary stature onto a fixed frame by stretching or amputation. Specifically:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Tangent-space stealth projection (\S\ref{sec:theory}):} When an unmodeled physical phenomenon $\Delta\mu = \mu_{\mathrm{true}} - f_0(\cdot;\theta_0)$ perturbs an ill-conditioned exponential forward model $f_0$, the near-collinearity of the Jacobian columns $J_0(\theta_0)$ causes the vast majority of $\norm{\Delta\mu}_2^2$ ($\numMeanTangPctFamB\%$--$\numMeanTangPctFamA\%$ in our benchmarks) to project onto the tangent space $\mathrm{col}(J_0)$ rather than the orthogonal residual space $\mathrm{col}(J_0)^\perp$. The reduced model stretches its parameters to $\theta^*$ to mimic the unmodeled physics, leaving deceptively small fit residuals while incurring massive parameter bias.
+  \item \textbf{Synthetic-to-real calibration collapse and the sharpness--fragility paradox (\S\ref{sec:exp1}):} When amortized neural posteriors or conformal intervals are calibrated on well-specified synthetic libraries ($P_{\mathrm{cal}} = P_{\varepsilon=0}$), test deployment on misspecified physical systems ($P_{\mathrm{test}} = P_\varepsilon$) violates exchangeability \cite{tibshirani2019,barber2023}. Coverage collapses precipitously, and heteroscedastic methods (MDN, CQR) that achieve tighter intervals in clean regions suffer \emph{steeper} coverage loss than constant-width split conformal intervals, closely following an analytical folded-normal law.
+  \item \textbf{Bias-into-width aliasing under held-out oracle calibration (\S\ref{sec:exp2}):} Even when conformal calibration is performed directly on held-out physical observations whose reference rates are determined via high-SNR broadband oracle acquisition, exchangeability holds marginally ($P_{\mathrm{cal}} = P_{\mathrm{test}} = P_\varepsilon$), yet conformal calibration can only restore $1-\alpha$ marginal coverage by pooling localized structural bias into a globally inflated conformity quantile. Systematic forward-model error is thus disguised as apparent aleatoric uncertainty (width inflation up to $\numWifMaxFamA\times$), while conditional coverage across latent physical heterogeneity collapses \cite{barber2021}.
+  \item \textbf{Label-free residual-space orthogonality gating (\S\ref{sec:diagnostics}, \S\ref{sec:exp3}):} Although the tangent component $P_{J_0}\Delta\mu$ is unobservable from single-grid data alone, the residual-space complement $(I - P_{J_0})\Delta\mu$ imprints structured serial correlation across sensors. By studentizing nonlinear least-squares (NLLS) residuals with a model-free Rice second-difference noise estimator \cite{rice1984,gasser1986} and testing white-noise orthogonality via Ljung--Box autocorrelation \cite{ljung1978} and cohort-level kernel Maximum Mean Discrepancy ($\MMD$) \cite{gretton2012}, we separate elevated white sensor noise from genuine structural misfit before conformal intervals are trusted.
+\end{enumerate}
+
+% ============================================================================
+\section{Mathematical Theory of Procrustes Aliasing}\label{sec:theory}
+% ============================================================================
+
+\subsection{Nonlinear Forward Model and Pseudo-True Projection}
+
+Let $t = (t_1, \dots, t_M)^\top \in \R_+^M$ denote an ordered sensor grid ($t_1 < \dots < t_M$) and let $f_0 : \Theta \to \R^M$, with compact parameter domain $\Theta \subset \R^p$ ($p < M$), denote the assumed parametric forward map. Throughout our benchmarks, $f_0$ is the canonical two-compartment relaxation or first-order parallel kinetic decay model ($p = 3$),
+\begin{equation}\label{eq:two_comp}
+  \bigl[f_0(\theta)\bigr]_m = f_0(t_m; \theta) = f_1 e^{-r_1 t_m} + (1 - f_1) e^{-r_2 t_m},
+  \qquad \theta = (f_1, r_1, r_2)^\top \in \Theta,
+\end{equation}
+subject to strict ordering $0 < r_1 < r_2$ so that $r_1$ identifies the primary slow relaxation rate, $r_2$ the fast relaxation rate, and $f_1 \in (0, 1)$ the slow compartment fraction.
+
+In an actual physical cohort, each specimen carries true reference parameters $\theta_0 \in \Theta$ together with a latent structural heterogeneity coordinate $Z \in [0, 1]$ (indexing, e.g., spectral dispersion width, anomalous trapping fraction, or sensor correlation strength) governed by a misspecification amplitude $\varepsilon \ge 0$. Conditional on $(\theta_0, Z)$, the noisy sensor vector $Y \in \R^M$ is generated by
+\begin{equation}\label{eq:true_dgp}
+  Y = \mu_{\mathrm{true}}(\theta_0, Z; \varepsilon) + \eta,
+  \qquad \E[\eta \mid \theta_0, Z] = 0, \quad \mathrm{Cov}(\eta \mid \theta_0, Z) = \Sigma_\eta(Z; \varepsilon),
+\end{equation}
+where $\mu_{\mathrm{true}}(\theta_0, Z; 0) = f_0(\theta_0)$ and $\Sigma_\eta(Z; 0) = \sigma_0^2 I_M$. An analyst unaware of the perturbation $(\Delta\mu, \Sigma_\eta - \sigma_0^2 I_M)$ fits~\eqref{eq:two_comp} under an assumed i.i.d.\ Gaussian likelihood via nonlinear least squares:
+\begin{equation}\label{eq:nlls}
+  \hat{\theta}(Y) \in \arg\min_{\theta \in \Theta} \mathcal{L}_n(\theta; Y),
+  \qquad \mathcal{L}_n(\theta; Y) \coloneqq \frac{1}{2}\norm{Y - f_0(\theta)}_2^2.
+\end{equation}
+In the noiseless limit ($\Sigma_\eta \to 0$), $\hat{\theta}(Y)$ targets the deterministic \emph{pseudo-true parameter} \cite{huber1967,white1982} minimizing the population discrepancy:
+\begin{equation}\label{eq:theta_star}
+  \theta^*(\theta_0, Z; \varepsilon) \coloneqq \arg\min_{\theta \in \Theta} \frac{1}{2}\norm{\mu_{\mathrm{true}}(\theta_0, Z; \varepsilon) - f_0(\theta)}_2^2.
+\end{equation}
+
+\subsection{Tangent--Residual Orthogonality and Stealth Parameter Shift}
+
+Let $\Delta\mu \coloneqq \mu_{\mathrm{true}}(\theta_0, Z; \varepsilon) - f_0(\theta_0) \in \R^M$ denote the structural forward-model discrepancy at $(\theta_0, Z)$, and let $J_0 = \nabla_\theta f_0(\theta_0) \in \R^{M \times p}$ denote the full-column-rank sensitivity Jacobian at $\theta_0$. Let $P_{J_0} \coloneqq J_0 (J_0^\top J_0)^{-1} J_0^\top$ be the orthogonal projector onto the local model tangent space $\mathcal{T}(\theta_0) = \mathrm{col}(J_0)$.
+
+\begin{proposition}[Pythagorean Tangent--Residual Split and Stealth Bias Bound]\label{prop:stealth}
+Suppose $f_0 \in C^2(\Theta; \R^M)$, $\theta_0 \in \mathrm{int}(\Theta)$, and $\sigma_{\min}(J_0) > 0$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=2pt]
+  \item The structural signal discrepancy admits the orthogonal decomposition
+  \begin{equation}\label{eq:pythagoras}
+    \Delta\mu = \underbrace{P_{J_0}\Delta\mu}_{\text{tangent-space alias}} + \underbrace{(I_M - P_{J_0})\Delta\mu}_{\text{observable residual misfit}},
+    \qquad
+    \norm{\Delta\mu}_2^2 = \norm{P_{J_0}\Delta\mu}_2^2 + \norm{(I_M - P_{J_0})\Delta\mu}_2^2.
+  \end{equation}
+  \item For small discrepancy $\norm{\Delta\mu}_2$, the pseudo-true shift satisfies the first-order expansion
+  \begin{equation}\label{eq:linear_bias}
+    \theta^* - \theta_0 = (J_0^\top J_0)^{-1} J_0^\top \Delta\mu + O\bigl(\norm{\Delta\mu}_2^2\bigr),
+  \end{equation}
+  which depends \emph{exclusively} on $P_{J_0}\Delta\mu$ and is invariant to $(I_M - P_{J_0})\Delta\mu$.
+  \item Let $\tau(\Delta\mu) \coloneqq \norm{P_{J_0}\Delta\mu}_2^2 / \norm{\Delta\mu}_2^2 \in [0, 1]$ denote the tangent-space energy fraction and let $\delta_{\mathrm{res}} \coloneqq \norm{(I_M - P_{J_0})\Delta\mu}_2$ denote the noiseless residual norm. Whenever $\tau(\Delta\mu) < 1$, the linearized parameter bias is bounded in terms of $\delta_{\mathrm{res}}$ by
+  \begin{equation}\label{eq:stealth_bound}
+    \norm{(J_0^\top J_0)^{-1} J_0^\top \Delta\mu}_2
+    \le \frac{1}{\sigma_{\min}(J_0)} \sqrt{\frac{\tau(\Delta\mu)}{1 - \tau(\Delta\mu)}}\,\delta_{\mathrm{res}},
+  \end{equation}
+  with equality achieved when $P_{J_0}\Delta\mu$ aligns with the left singular vector of $J_0$ corresponding to $\sigma_{\min}(J_0)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) follows immediately from $P_{J_0}^\top = P_{J_0}$ and $P_{J_0}^2 = P_{J_0}$. For part~(ii), the first-order stationarity condition of~\eqref{eq:theta_star} reads $\nabla_\theta f_0(\theta^*)^\top (\mu_{\mathrm{true}} - f_0(\theta^*)) = 0$. Expanding $f_0(\theta^*) = f_0(\theta_0) + J_0(\theta^* - \theta_0) + O(\norm{\theta^* - \theta_0}_2^2)$ and $\nabla_\theta f_0(\theta^*) = J_0 + O(\norm{\theta^* - \theta_0}_2)$ yields $J_0^\top (\Delta\mu - J_0(\theta^* - \theta_0)) = O(\norm{\Delta\mu}_2^2)$, giving~\eqref{eq:linear_bias}; since $J_0^\top = J_0^\top P_{J_0}$, only $P_{J_0}\Delta\mu$ enters at first order. For part~(iii), write the thin singular value decomposition $J_0 = U \Sigma V^\top$; then $\norm{(J_0^\top J_0)^{-1} J_0^\top \Delta\mu}_2 = \norm{\Sigma^{-1} U^\top \Delta\mu}_2 \le \sigma_{\min}(J_0)^{-1} \norm{P_{J_0}\Delta\mu}_2$, and substituting $\norm{P_{J_0}\Delta\mu}_2 = \delta_{\mathrm{res}}\sqrt{\tau/(1-\tau)}$ from~\eqref{eq:pythagoras} yields~\eqref{eq:stealth_bound}.
+\end{proof}
+
+Inequality~\eqref{eq:stealth_bound} captures the double jeopardy of ill-conditioned exponential analysis \cite{lanczos1956,istratov1999}. First, smooth Laplace-transform kernels have rapidly decaying singular values ($\sigma_{\min}(J_0) \ll 1$); second, smooth perturbations such as an intermediate relaxation mode or a stretched/power-law tail lie nearly inside $\mathrm{span}\{e^{-r_1 t}, e^{-r_2 t}, t e^{-r_1 t}, t e^{-r_2 t}\}$, pushing $\tau(\Delta\mu) \to 1$. Together, the factor $\sigma_{\min}(J_0)^{-1}\sqrt{\tau/(1-\tau)} \gg 1$ allows large parameter shifts $\theta^* - \theta_0$ to coexist with residual misfits $\delta_{\mathrm{res}}$ comparable to a single sensor noise standard deviation $\sigma_0$.
+
+\subsection{Huber--White Error Decomposition and the Procrustes Aliasing Ratio}
+
+At a given $(\theta_0, Z)$ with interior pseudo-true minimizer $\theta^* = \theta^*(\theta_0, Z; \varepsilon)$, let $r_* \coloneqq \mu_{\mathrm{true}} - f_0(\theta^*)$ denote the noiseless residual at $\theta^*$ and let $J_* \coloneqq \nabla_\theta f_0(\theta^*)$. The population Gauss--Newton / exact Hessian of $\mathcal{L}_n$ at $\theta^*$ is
+\begin{equation}\label{eq:hessian_star}
+  H_*(\theta_0, Z; \varepsilon) = J_*^\top J_* - \sum_{m=1}^M r_{*,m}\,\nabla_\theta^2 f_0(t_m; \theta^*),
+\end{equation}
+and the score covariance under $\mathrm{Cov}(\eta \mid \theta_0, Z) = \Sigma_\eta$ is $B_*(\theta_0, Z; \varepsilon) = J_*^\top \Sigma_\eta J_*$. By standard misspecified M-estimation asymptotics \cite{huber1967,white1982}, the local covariance of $\hat{\theta}(Y)$ around $\theta^*$ is given by the Huber--White sandwich matrix, whereas a parametric analyst assuming $\mu_{\mathrm{true}} = f_0(\theta^*)$ and $\Sigma_\eta = \sigma_0^2 I_M$ reports the nominal Fisher/CRLB covariance:
+\begin{equation}\label{eq:sandwich_vs_crlb}
+  V_*(\theta_0, Z; \varepsilon) = H_*^{-1} J_*^\top \Sigma_\eta J_* H_*^{-1},
+  \qquad
+  V_{\mathrm{CRLB}}(\theta^*) = \sigma_0^2 (J_*^\top J_*)^{-1}.
+\end{equation}
+
+\begin{theorem}[Total Prediction Error Decomposition and Procrustes Aliasing Ratio]\label{thm:par}
+Under the linearized M-estimator representation $\hat{\theta}(Y) - \theta^* = H_*^{-1} J_*^\top \eta + R_n$ with negligible higher-order remainder $R_n$, the conditional mean squared error of coordinate $j \in \{1,\dots,p\}$ decomposes as
+\begin{equation}\label{eq:mse_decomp}
+  \E\bigl[(\hat{\theta}_j(Y) - \theta_{0,j})^2 \bigm| \theta_0, Z\bigr]
+  = \underbrace{\bigl[V_*(\theta_0, Z; \varepsilon)\bigr]_{jj}}_{\text{sandwich variance}}
+  + \underbrace{\bigl(\theta_j^*(\theta_0, Z; \varepsilon) - \theta_{0,j}\bigr)^2}_{\text{squared projection bias } b_j(\theta_0,Z;\varepsilon)^2},
+\end{equation}
+where the cross-term vanishes because $\E[\eta \mid \theta_0, Z] = 0$ and $\theta^* - \theta_0$ is deterministic given $(\theta_0, Z)$. Taking expectations over $(\theta_0, Z) \sim P_{\mathrm{pop}}$, we define the scalar \emph{Procrustes Aliasing Ratio} on coordinate $j$ by
+\begin{equation}\label{eq:par}
+  \PAR_j(\varepsilon) \coloneqq
+  \frac{\E\bigl[[V_*]_{jj} - [V_{\mathrm{CRLB}}]_{jj}\bigr] + \E\bigl[b_j(\theta_0, Z; \varepsilon)^2\bigr]}{\E\bigl[[V_{\mathrm{CRLB}}]_{jj}\bigr]}.
+\end{equation}
+In particular, $\PAR_j(0) = 0$; under pure mean-function misspecification with $\Sigma_\eta = \sigma_0^2 I_M$ and small $r_*$, $\PAR_j(\varepsilon)$ is dominated by $\E[b_j^2] / \E[[V_{\mathrm{CRLB}}]_{jj}]$, whereas under pure noise-model misspecification ($\Delta\mu \equiv 0$, $\Sigma_\eta \ne \sigma_0^2 I_M$), $b_j \equiv 0$ and $\PAR_j(\varepsilon) = \E[[V_* - V_{\mathrm{CRLB}}]_{jj}] / \E[[V_{\mathrm{CRLB}}]_{jj}]$ measures pure sandwich variance inflation.
+\end{theorem}
+
+\subsection{Analytical Laws for Coverage Collapse and Oracle Width Inflation}
+
+Theorem~\ref{thm:par} directly predicts the behavior of both synthetic-calibrated and oracle-calibrated split conformal intervals $\widehat{C}_j(Y) = [\hat{\theta}_j(Y) - \hat{q}, \hat{\theta}_j(Y) + \hat{q}]$ using absolute residual conformity scores $S(Y, \theta_0) = |\hat{\theta}_j(Y) - \theta_{0,j}|$. Conditional on $(\theta_0, Z)$, approximate $\hat{\theta}_j(Y) - \theta_{0,j} \sim \mathcal{N}(b_j(\theta_0, Z; \varepsilon), s_j^2(\theta_0, Z; \varepsilon))$ where $s_j^2 = [V_*]_{jj}$, so $S(Y, \theta_0)$ follows a folded normal distribution with cumulative distribution function
+\begin{equation}\label{eq:folded_normal}
+  F_{|b_j|, s_j}(q) \coloneqq \Prob\bigl(|b_j + s_j \xi| \le q\bigr)
+  = \Phi\!\left(\frac{q - b_j}{s_j}\right) - \Phi\!\left(\frac{-q - b_j}{s_j}\right),
+  \qquad \xi \sim \mathcal{N}(0, 1).
+\end{equation}
+
+\begin{proposition}[Synthetic Collapse vs.\ Oracle Bias-into-Width Aliasing]\label{prop:conformal_laws}
+Let $q_{\mathrm{syn}}$ solve the well-specified marginal quantile equation $\E_{(\theta_0,Z)}\bigl[F_{0, s_{0,j}(\theta_0)}(q_{\mathrm{syn}})\bigr] = 1 - \alpha$ at $\varepsilon = 0$, where $s_{0,j}^2(\theta_0) = [V_{\mathrm{CRLB}}(\theta_0)]_{jj}$. When deployed at misspecification $\varepsilon > 0$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=2pt]
+  \item \textbf{Synthetic calibration ($\varepsilon_{\mathrm{cal}} = 0$, $\varepsilon_{\mathrm{test}} = \varepsilon$):} Marginal test coverage equals
+  \begin{equation}\label{eq:cov_syn_law}
+    C_{\mathrm{syn}}(\varepsilon) = \E_{(\theta_0, Z)}\!\bigl[F_{|b_j(\theta_0, Z; \varepsilon)|,\, s_j(\theta_0, Z; \varepsilon)}(q_{\mathrm{syn}})\bigr].
+  \end{equation}
+  Because $q \mapsto F_{|b|, s}(q)$ is strictly decreasing in both $|b|$ and $s$ for every $q > 0$, any nonzero structural bias $b_j \ne 0$ or sandwich variance inflation $s_j > s_{0,j}$ strictly depresses $C_{\mathrm{syn}}(\varepsilon) < 1 - \alpha$. Moreover, for a heteroscedastic interval whose local half-width $q(Y)$ shrinks in low-variance regions, the standardized bias $|b_j| / q(Y)$ is larger, accelerating coverage loss whenever $|b_j| \gg s_j$.
+  \item \textbf{Oracle calibration ($\varepsilon_{\mathrm{cal}} = \varepsilon_{\mathrm{test}} = \varepsilon$):} Calibrating on held-out observations exchangeable with $P_\varepsilon$ yields a pooled half-width $q_{\mathrm{ora}}(\varepsilon)$ solving
+  \begin{equation}\label{eq:q_ora_law}
+    \E_{(\theta_0, Z)}\!\bigl[F_{|b_j(\theta_0, Z; \varepsilon)|,\, s_j(\theta_0, Z; \varepsilon)}(q_{\mathrm{ora}}(\varepsilon))\bigr] = 1 - \alpha.
+  \end{equation}
+  If $|b_j(\theta_0, Z; \varepsilon)|$ is strictly increasing in the latent heterogeneity coordinate $Z \in [0, 1]$ with $b_j(\theta_0, 0; \varepsilon) = 0$, then $q_{\mathrm{ora}}(\varepsilon) > q_{\mathrm{syn}}$ inflates globally across all specimens (width inflation factor $\WIF(\varepsilon) \coloneqq q_{\mathrm{ora}}(\varepsilon)/q_{\mathrm{syn}} > 1$), driving conditional coverage toward $1$ as $Z \downarrow 0$ while forcing conditional under-coverage $F_{|b_j|, s_j}(q_{\mathrm{ora}}(\varepsilon)) < 1 - \alpha$ on high-$Z$ strata.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Monotonicity of $F_{|b|,s}(q)$ in $|b|$ follows from differentiating~\eqref{eq:folded_normal} for $|b| > 0$:
+$\partial_{|b|} F_{|b|,s}(q) = -s^{-1}\bigl[\phi((q - |b|)/s) - \phi((q + |b|)/s)\bigr] < 0$ for all $q, |b| > 0$ since $(q - |b|)^2 < (q + |b|)^2$ implies $\phi((q - |b|)/s) > \phi((q + |b|)/s)$. Likewise $\partial_s F_{0,s}(q) = -2 q s^{-2}\phi(q/s) < 0$, giving part~(i). In part~(ii), strict monotonicity of $(|b_j|, s_j)$ on a non-degenerate distribution of $Z$ implies $q_{\mathrm{ora}}(\varepsilon) > q_{\mathrm{syn}}$ by~\eqref{eq:q_ora_law}; continuity and strict decrease of $z \mapsto F_{|b_j(\theta_0, z; \varepsilon)|, s_j}(q_{\mathrm{ora}}(\varepsilon))$ with expectation $1 - \alpha$ guarantee values strictly above $1 - \alpha$ near $z = 0$ and strictly below $1 - \alpha$ near $z = 1$.
+\end{proof}
+
+% ============================================================================
+\section{Benchmark Data-Generating Processes and UQ Paradigms}\label{sec:methods}
+% ============================================================================
+
+\subsection{Three Controlled Structural Misspecification Families}
+
+We evaluate Procrustes aliasing on an $M = \numNSensors$ log-spaced sensor grid spanning $[t_{\min}, t_{\max}] = [\numTMin, \numTMax]\,\mathrm{s}$ at baseline Gaussian sensor noise $\sigma_0 = \numSigmaZero$ (peak SNR $\approx 222$). Reference parameters $\theta_0 = (f_1, r_1, r_2)^\top$ are drawn independently from $f_1 \sim \mathcal{U}(0.35, 0.75)$, $r_1 \sim \mathcal{U}(0.18, 0.65)\,\mathrm{s}^{-1}$, and $r_2 \sim \mathcal{U}(2.50, 7.50)\,\mathrm{s}^{-1}$, ensuring at least a $3.8\times$ separation between slow and fast modes. Each specimen also draws an independent latent physical heterogeneity coordinate $Z \sim \mathrm{Beta}(1.2, 1.8)$ on $[0, 1]$ (mean $0.40$), which modulates the local perturbation $\varepsilon_{\mathrm{loc}}(Z) = 1.6\,\varepsilon\,Z$ at global perturbation level $\varepsilon \in \{0.00, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30\}$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=3pt]
+  \item \textbf{Three-compartment / continuous-spectrum relaxation (\texttt{three\_compartment}):} Physical media with pore-size or activation-energy heterogeneity possess an intermediate relaxation mode $r_{\mathrm{mid}} = \sqrt{r_1 r_2}$ accompanied by Gamma-distributed spectral dispersion around $r_1$ and $r_2$. Setting $w_3 = \min(0.45, 0.85\,\varepsilon_{\mathrm{loc}})$ and inverse-shape dispersion $\kappa^{-1} = 0.55\,\varepsilon_{\mathrm{loc}}$, the Laplace transform of each Gamma rate cluster yields $(1 + t r_k / \kappa)^{-\kappa}$:
+  \begin{equation}\label{eq:dgp_a}
+    \mu_{\mathrm{true}}^{(a)}(t) = (1 - w_3)\!\left[f_1\!\left(1 + \frac{r_1 t}{\kappa}\right)^{-\kappa} + (1 - f_1)\!\left(1 + \frac{r_2 t}{\kappa}\right)^{-\kappa}\right] + w_3 e^{-r_{\mathrm{mid}} t},
+  \end{equation}
+  with i.i.d.\ noise $\eta \sim \mathcal{N}(0, \sigma_0^2 I_M)$. At $\varepsilon = 0$, $w_3 = 0$ and $\kappa \to \infty$, recovering~\eqref{eq:two_comp} exactly.
+  \item \textbf{Anomalous power-law relaxation tail (\texttt{power\_law\_tail}):} Disordered kinetics and dispersive transport frequently exhibit algebraic trapping tails that cannot be represented by a small number of exponentials \cite{istratov1999}. Setting $w_{\mathrm{pl}} = \min(0.42, 0.80\,\varepsilon_{\mathrm{loc}})$, exponent $\nu(Z) = 1.15 + 0.50(1 - Z)$, and matched initial slope $\beta = r_1 / \nu(Z)$,
+  \begin{equation}\label{eq:dgp_b}
+    \mu_{\mathrm{true}}^{(b)}(t) = f_1\Bigl[(1 - w_{\mathrm{pl}})e^{-r_1 t} + w_{\mathrm{pl}}(1 + \beta t)^{-\nu(Z)}\Bigr] + (1 - f_1)e^{-r_2 t},
+  \end{equation}
+  with i.i.d.\ noise $\eta \sim \mathcal{N}(0, \sigma_0^2 I_M)$.
+  \item \textbf{Correlated non-stationary sensor noise (\texttt{correlated\_noise}):} Here the deterministic forward operator is \emph{exact}, $\mu_{\mathrm{true}}^{(c)}(t) = f_0(t; \theta_0)$, isolating pure likelihood misspecification. Sensor drift and amplifier readout introduce autoregressive correlation $\rho = \min(0.92, 2.6\,\varepsilon_{\mathrm{loc}})$ with early-transient heteroscedastic envelope $g_m = 1 + 2.2\,\varepsilon_{\mathrm{loc}} e^{-t_m / 1.5}$:
+  \begin{equation}\label{eq:dgp_c}
+    \eta_m = \sigma_0 g_m u_m, \qquad u_m = \rho u_{m-1} + \sqrt{1 - \rho^2}\,\zeta_m, \qquad \zeta_m \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1).
+  \end{equation}
+\end{enumerate}
+
+\paragraph{High-SNR Broadband Oracle Projection.}
+To emulate experimental calibration cohorts where ground-truth parameters are unknown but a subset of held-out specimens undergoes expensive reference characterization (e.g., extended-window, ultra-high-averaging spectroscopy), our oracle protocol acquires $M_{\mathrm{ora}} = 256$ log-spaced points over $[0.002, 24.0]\,\mathrm{s}$ at $\sigma_{\mathrm{ora}} = 2 \times 10^{-5}$ and solves nonnegative dictionary least squares over nested multi-exponential and algebraic-tail dictionaries, selecting the minimum-residual representation and extracting the slow-mode rate $\tilde{\theta}_{\mathrm{ora},1}$ without access to $\theta_0$, $Z$, or the true DGP family. Across all three families and $\varepsilon \le 0.20$, $\tilde{\theta}_{\mathrm{ora},1}$ recovers $r_1$ with RMSE $\le \numOraRmseMaxSubTwenty\,\mathrm{s}^{-1}$ (Table~\ref{tab:exp2}), more than an order of magnitude smaller than the baseline CRLB half-width ($\approx 0.007\,\mathrm{s}^{-1}$).
+
+\subsection{Four Uncertainty Quantification Paradigms}
+
+All intervals target nominal coverage $1 - \alpha = \numNomCov$ ($\alpha = \numAlpha$) on the primary slow rate $r_1$ ($\theta_1$):
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em,itemsep=3pt]
+  \item \textbf{Parametric Laplace / Fisher Information (CRLB):} Multi-start box-constrained trust-region NLLS ($\Theta = [0.02, 0.98] \times [0.03, 2.20] \times [0.80, 18.0]$) yields $\hat{\theta}(Y)$ and empirical residual variance $\hat{\sigma}_{\mathrm{MLE}}^2 = \norm{Y - f_0(\hat{\theta})}_2^2 / (M - p)$. Symmetric intervals are $\hat{\theta}_1(Y) \pm z_{1-\alpha/2}\sqrt{[\hat{\sigma}_{\mathrm{MLE}}^2 (\hat{J}^\top \hat{J})^{-1}]_{11}}$.
+  \item \textbf{Amortized Mixture Density Network (MDN) Posterior \cite{bishop1994}:} Trained on $n_{\mathrm{train}} = \numNTrain$ synthetic draws from the well-specified model ($\varepsilon = 0$), a two-hidden-layer MLP ($64$--$64$ $\tanh$ units) maps standardized decay curves, NLLS point estimates, log-CRLB scales, and residual RMS features to a $K=3$ Gaussian mixture over estimation errors $\theta_1 - \hat{\theta}_1(Y)$, using an $80/20$ validation negative log-likelihood checkpoint to prevent variance overfitting. Equal-tailed $[\alpha/2, 1-\alpha/2]$ posterior quantiles are inverted via bisection.
+  \item \textbf{Synthetic Split Conformal \& Synthetic CQR ($\varepsilon_{\mathrm{cal}} = 0$) \cite{vovk2005,lei2018,romano2019}:} Split conformal computes $S_i = |\hat{\theta}_1(Y_i) - \theta_{0,1,i}|$ on $n_{\mathrm{cal,syn}} = \numNCalSyn$ synthetic draws ($\varepsilon = 0$) and sets $\hat{q}_{\mathrm{syn}}$ to the $\lceil (n_{\mathrm{cal,syn}} + 1)(1 - \alpha)\rceil / n_{\mathrm{cal,syn}}$ empirical quantile. Synthetic CQR fits gradient-boosted quantile regressors at levels $\alpha/2$ and $1 - \alpha/2$ to signed NLLS errors on the $\numNTrain$ synthetic training set and conformalizes $E_i = \max\{\hat{q}_{\alpha/2}(X_i) - (\theta_{0,1,i} - \hat{\theta}_1(Y_i)), (\theta_{0,1,i} - \hat{\theta}_1(Y_i)) - \hat{q}_{1-\alpha/2}(X_i)\}$ on the $\numNCalSyn$ synthetic calibration split.
+  \item \textbf{Held-Out Oracle Split Conformal \& Oracle CQR ($\varepsilon_{\mathrm{cal}} = \varepsilon_{\mathrm{test}}$):} Identical base point and quantile predictors $(\hat{\theta}_1, \hat{q}_{\alpha/2}, \hat{q}_{1-\alpha/2})$ derived from the assumed model, but conformalized on $n_{\mathrm{cal,ora}} = \numNCalOracle$ held-out observations from the \emph{true} physical process $P_\varepsilon$ whose calibration targets $\tilde{\theta}_{\mathrm{ora},1,i}$ are generated purely by broadband high-SNR oracle projection.
+\end{enumerate}
+
+% ============================================================================
+\section{Label-Free Residual-Space Orthogonality Diagnostics}\label{sec:diagnostics}
+% ============================================================================
+
+Before deploying parametric or conformal intervals on an unlabeled test cohort $\{Y_i\}_{i=1}^n$, only the NLLS fit residuals $\hat{r}_i = Y_i - f_0(\hat{\theta}(Y_i)) \in \R^M$ are observable. Crucially, testing whether $\norm{\hat{r}_i}_2 / \sqrt{M - p}$ exceeds $\sigma_0$ conflates harmless sensor-noise elevation ($\Sigma_\eta = c^2 \sigma_0^2 I_M$, $c > 1$, where re-scaled CRLB or heteroscedastic intervals remain unbiased) with structural forward-model or correlation misfit.
+
+\paragraph{Scale-Invariant Rice Studentization.}
+Because $(I_M - P_{J_0})\Delta\mu$ varies smoothly across dense sensor times $t_1 < \dots < t_M$, adjacent second differences $\Delta^2 \hat{r}_{i,m} \coloneqq \hat{r}_{i,m+2} - 2\hat{r}_{i,m+1} + \hat{r}_{i,m}$ annihilate constant and locally linear misfit trends while amplifying white noise by $\Var(\Delta^2 \eta_m) = 6\sigma^2$. Following Rice \cite{rice1984} and Gasser et al.\ \cite{gasser1986}, we estimate the local white-noise scale via
+\begin{equation}\label{eq:rice_sigma}
+  \hat{\sigma}_{\mathrm{Rice}}(\hat{r}_i) \coloneqq \sqrt{\frac{1}{6(M - 2)}\sum_{m=1}^{M-2} (\Delta^2 \hat{r}_{i,m})^2},
+  \qquad
+  \tilde{r}_i \coloneqq \frac{\hat{r}_i}{\hat{\sigma}_{\mathrm{Rice}}(\hat{r}_i)}.
+\end{equation}
+Under any white-noise scale $\eta_i \sim \mathcal{N}(0, \sigma^2 I_M)$ ($\sigma > 0$, $\varepsilon = 0$), $\hat{\sigma}_{\mathrm{Rice}}(\hat{r}_i)$ consistently estimates $\sigma$ and the distribution of the studentized residual vector $\tilde{r}_i$ is pivotal (invariant to $\sigma$).
+
+\paragraph{Per-Specimen Ljung--Box and Cohort Kernel MMD Tests.}
+To test whether $\tilde{r}_i$ exhibits serial structure incompatible with projected white noise $(I_M - P_{\hat{J}_i})\zeta$, we pair two complementary statistics calibrated against empirical null residuals from the well-specified model ($\alpha_{\mathrm{diag}} = \numDiagAlpha$):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Single-specimen Ljung--Box portmanteau statistic \cite{ljung1978}:} Using sample serial autocorrelations $\hat{\rho}_{i,\ell}$ of $\tilde{r}_i$ up to lag $L = 8$,
+  \begin{equation}\label{eq:ljung_box}
+    Q_{\mathrm{LB}}(\tilde{r}_i) = M(M + 2)\sum_{\ell=1}^L \frac{\hat{\rho}_{i,\ell}^2}{M - \ell}.
+  \end{equation}
+  \item \emph{Cohort-level Kernel Maximum Mean Discrepancy ($\MMD$) \cite{gretton2012}:} Mapping each studentized curve $\tilde{r}_i$ to a six-dimensional lag-correlation and low-frequency discrete cosine energy feature vector $\psi(\tilde{r}_i) \in \R^6$ standardized on well-specified reference draws $\{\psi(\tilde{r}_j^{\mathrm{ref}})\}_{j=1}^{n_0}$, we compute the unbiased radial-basis-function $\MMD_u^2$ with median-heuristic bandwidth \cite{gretton2012} and evaluate permutation $p$-values and batch rejection power at cohort size $n_{\mathrm{batch}} = 120$.
+\end{enumerate}
+
+\begin{remark}[Fundamental Stealth Identifiability Boundary]\label{rem:stealth_limit}
+By Proposition~\ref{prop:stealth}, any hypothetical perturbation satisfying $(I_M - P_{J_0})\Delta\mu = 0$ and $\Sigma_\eta = \sigma^2 I_M$ produces residual distributions \emph{statistically indistinguishable} from $\varepsilon = 0$ on sensor grid $t$, so no label-free single-grid test can detect it. What makes residual gating effective in physical relaxometry and kinetics is that although $\tau(\Delta\mu)$ is large ($\approx 0.81$--$0.93$), $1 - \tau(\Delta\mu) > 0$ concentrates in coherent low-order oscillatory modes across $M = \numNSensors$ sensors (Figure~\ref{fig:mechanism}A), yielding high serial correlation power especially at cohort scale.
+\end{remark}
+
+% ============================================================================
+\section{Empirical Results}\label{sec:results}
+% ============================================================================
+
+All experiments execute deterministically from master seed $\numSeed$ via \texttt{scripts/run\_all.py} ($N_{\mathrm{test}} = \numNTest$ test curves and $N_{\mathrm{quad}} = \numNQuad$ theoretical quadrature draws per $(\text{family}, \varepsilon)$ cell; total runtime $\numRuntimeSec\,\mathrm{s}$).
+
+\subsection{Tangent-Space Stealth and Analytical--Empirical MSE Parity}\label{sec:mech_results}
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_aliasing_mechanism.pdf}
+  \caption{\textbf{Geometric mechanism of Procrustes aliasing.}
+  \textbf{(A)} Representative three-compartment / continuous-spectrum specimen ($\theta_0 = (\numIllusFOne, \numIllusROne, \numIllusRTwo)^\top$, local perturbation $\varepsilon_{\mathrm{loc}} = \numIllusEpsLocal$). Top: the misspecified two-compartment projection $f_0(t; \theta^*)$ visually overlays $\mu_{\mathrm{true}}(t)$ while shifting the slow rate from $r_1 = \numIllusROne\,\mathrm{s}^{-1}$ to $r_1^* = \numIllusProjROneFamA\,\mathrm{s}^{-1}$ ($\Delta r_1 = \numIllusBiasROneFamA\,\mathrm{s}^{-1}$). Bottom: $\numIllusTangPctFamA\%$ of $\norm{\Delta\mu}_2^2$ projects onto the Jacobian tangent space $P_{J_0}\Delta\mu$, leaving only $\numIllusResidPctFamA\%$ in the observable orthogonal residual $(I - P_{J_0})\Delta\mu$.
+  \textbf{(B)} Analytical Huber--White variance plus squared projection bias (Theorem~\ref{thm:par}) tracks empirical NLLS MSE on $r_1$ across $\varepsilon \in [0, 0.30]$, reaching $\PAR(0.30) = \numThParFamAEpsThirty$.
+  \textbf{(C)} Under held-out oracle split conformal calibration ($\varepsilon = 0.20$), pooled quantile inflation restores $\approx 0.90$ marginal coverage only by over-covering low-$z$ strata ($\approx 1.00$) while high-$z$ conditional coverage collapses.}
+  \label{fig:mechanism}
+\end{figure}
+
+Figure~\ref{fig:mechanism}A illustrates Proposition~\ref{prop:stealth} on a representative specimen ($\theta_0 = (\numIllusFOne, \numIllusROne, \numIllusRTwo)^\top$, $\varepsilon_{\mathrm{loc}} = \numIllusEpsLocal$) under DGP~(a). Although the unmodeled intermediate mode and spectral dispersion perturb the decay curve by over $0.10$ signal units ($> 22\sigma_0$), $\numIllusTangPctFamA\%$ of $\norm{\Delta\mu}_2^2$ lies inside $\mathrm{col}(J_0)$. Consequently, the reduced two-compartment fit $f_0(t; \theta^*)$ tracks $\mu_{\mathrm{true}}(t)$ almost indistinguishably by shifting $r_1$ by $\numIllusBiasROneFamA\,\mathrm{s}^{-1}$ ($+26.9\%$), leaving an oscillatory orthogonal residual $(I - P_{J_0})\Delta\mu$ accounting for just $\numIllusResidPctFamA\%$ of the discrepancy energy. A parallel effect occurs in DGP~(b), where $\numIllusTangPctFamB\%$ of the power-law tail discrepancy projects onto $\mathrm{col}(J_0)$ and biases $r_1$ downward to $\numIllusProjROneFamB\,\mathrm{s}^{-1}$ ($\Delta r_1 = \numIllusBiasROneFamB\,\mathrm{s}^{-1}$) as the slow exponential stretches to absorb algebraic late-time persistence.
+
+Averaged across the population for $\varepsilon > 0$, the tangent-space energy share $\tau(\Delta\mu)$ equals $\numMeanTangPctFamA\%$ on DGP~(a) and $\numMeanTangPctFamB\%$ on DGP~(b). Figure~\ref{fig:mechanism}B confirms Theorem~\ref{thm:par}: analytical total MSE ($[V_*]_{11} + b_1^2$) closely matches empirical out-of-sample NLLS MSE across the entire $\varepsilon$ grid (e.g., $\numThMseEfourFamAEpsTwenty$ vs.\ $\numEmpMseEfourFamAEpsTwenty \times 10^{-4}\,\mathrm{s}^{-2}$ at $\varepsilon = 0.20$, and $\numThMseEfourFamAEpsThirty$ vs.\ $\numEmpMseEfourFamAEpsThirty \times 10^{-4}\,\mathrm{s}^{-2}$ at $\varepsilon = 0.30$). At $\varepsilon = 0.30$, $\PAR_1(\varepsilon)$ reaches $\numThParFamAEpsThirty$ on DGP~(a) ($\numThBiasPctFamAEpsThirty\%$ squared bias), $\numThParFamBEpsThirty$ on DGP~(b) ($\numThBiasPctFamBEpsThirty\%$ squared bias), and $\numThParFamCEpsThirty$ on DGP~(c) ($0\%$ asymptotic bias, $100\%$ sandwich variance inflation from unmodeled sensor autocorrelation).
+
+\subsection{Experiment 1: Synthetic-to-Real Calibration Collapse}\label{sec:exp1}
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_coverage_vs_epsilon.pdf}
+  \caption{\textbf{Synthetic calibration collapse vs.\ oracle width inflation across $\varepsilon \in [0, 0.30]$.}
+  \textbf{Top row (Experiment 1):} Empirical marginal coverage ($1 - \alpha = \numNomCov$, shaded $95\%$ Wilson bands) for parametric Laplace/CRLB, amortized MDN, synthetic split conformal, and synthetic CQR, overlaid with the closed-form folded-normal prediction $C_{\mathrm{syn}}(\varepsilon)$ (dotted black, Proposition~\ref{prop:conformal_laws}i) and held-out oracle split conformal (green).
+  \textbf{Bottom row (Experiment 2):} Median interval width on $r_1$ ($\mathrm{s}^{-1}$). Held-out oracle split conformal and oracle CQR preserve marginal coverage only by inflating interval widths up to $\numWifMaxFamA\times$, $\numWifMaxFamB\times$, and $\numWifMaxFamC\times$, closely tracking the analytical pooled-quantile law $2 q_{\mathrm{ora}}(\varepsilon)$ (dotted black, Proposition~\ref{prop:conformal_laws}ii).}
+  \label{fig:exp12}
+\end{figure}
+
+\begin{table}[t!]
+  \centering
+  \caption{\textbf{Experiment 1: Synthetic-to-real calibration collapse ($1 - \alpha = 0.90$, $N_{\mathrm{test}} = \numNTest$).} Empirical marginal coverage and median width ($\mathrm{s}^{-1}$, in parentheses) for intervals calibrated or trained under the assumed model ($\varepsilon_{\mathrm{cal}} = 0$), alongside the Procrustes Aliasing Ratio $\PAR_1(\varepsilon)$ and the analytical folded-normal coverage prediction $C_{\mathrm{syn}}(\varepsilon)$ from~\eqref{eq:cov_syn_law}.}
+  \label{tab:exp1}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llcccccc}
+    \toprule
+    DGP Family & $\varepsilon$ & $\PAR_1(\varepsilon)$ & Law $C_{\mathrm{syn}}$ & Laplace / CRLB & Amortized MDN & Syn.\ Split CP & Syn.\ CQR \\
+    \midrule
+    (a) 3-Comp.\ / & 0.00 & \numThParFamAEpsZero & \numThPredCovFamAEpsZero & \numCovLapFamAEpsZero{} (\numWidLapFamAEpsZero) & \numCovMdnFamAEpsZero{} (\numWidMdnFamAEpsZero) & \numCovSynScpFamAEpsZero{} (\numWidSynScpFamAEpsZero) & \numCovSynCqrFamAEpsZero{} (\numWidSynCqrFamAEpsZero) \\
+    \quad Spectrum & 0.05 & \numThParFamAEpsZeroFive & \numThPredCovFamAEpsZeroFive & \numCovLapFamAEpsZeroFive{} (\numWidLapFamAEpsZeroFive) & \numCovMdnFamAEpsZeroFive{} (\numWidMdnFamAEpsZeroFive) & \numCovSynScpFamAEpsZeroFive{} (\numWidSynScpFamAEpsZeroFive) & \numCovSynCqrFamAEpsZeroFive{} (\numWidSynCqrFamAEpsZeroFive) \\
+     & 0.10 & \numThParFamAEpsTen & \numThPredCovFamAEpsTen & \numCovLapFamAEpsTen{} (\numWidLapFamAEpsTen) & \numCovMdnFamAEpsTen{} (\numWidMdnFamAEpsTen) & \numCovSynScpFamAEpsTen{} (\numWidSynScpFamAEpsTen) & \numCovSynCqrFamAEpsTen{} (\numWidSynCqrFamAEpsTen) \\
+     & 0.20 & \numThParFamAEpsTwenty & \numThPredCovFamAEpsTwenty & \numCovLapFamAEpsTwenty{} (\numWidLapFamAEpsTwenty) & \numCovMdnFamAEpsTwenty{} (\numWidMdnFamAEpsTwenty) & \numCovSynScpFamAEpsTwenty{} (\numWidSynScpFamAEpsTwenty) & \numCovSynCqrFamAEpsTwenty{} (\numWidSynCqrFamAEpsTwenty) \\
+     & 0.30 & \numThParFamAEpsThirty & \numThPredCovFamAEpsThirty & \numCovLapFamAEpsThirty{} (\numWidLapFamAEpsThirty) & \numCovMdnFamAEpsThirty{} (\numWidMdnFamAEpsThirty) & \numCovSynScpFamAEpsThirty{} (\numWidSynScpFamAEpsThirty) & \numCovSynCqrFamAEpsThirty{} (\numWidSynCqrFamAEpsThirty) \\
+    \midrule
+    (b) Power-Law & 0.00 & \numThParFamBEpsZero & \numThPredCovFamBEpsZero & \numCovLapFamBEpsZero{} (\numWidLapFamBEpsZero) & \numCovMdnFamBEpsZero{} (\numWidMdnFamBEpsZero) & \numCovSynScpFamBEpsZero{} (\numWidSynScpFamBEpsZero) & \numCovSynCqrFamBEpsZero{} (\numWidSynCqrFamBEpsZero) \\
+    \quad Tail & 0.05 & \numThParFamBEpsZeroFive & \numThPredCovFamBEpsZeroFive & \numCovLapFamBEpsZeroFive{} (\numWidLapFamBEpsZeroFive) & \numCovMdnFamBEpsZeroFive{} (\numWidMdnFamBEpsZeroFive) & \numCovSynScpFamBEpsZeroFive{} (\numWidSynScpFamBEpsZeroFive) & \numCovSynCqrFamBEpsZeroFive{} (\numWidSynCqrFamBEpsZeroFive) \\
+     & 0.10 & \numThParFamBEpsTen & \numThPredCovFamBEpsTen & \numCovLapFamBEpsTen{} (\numWidLapFamBEpsTen) & \numCovMdnFamBEpsTen{} (\numWidMdnFamBEpsTen) & \numCovSynScpFamBEpsTen{} (\numWidSynScpFamBEpsTen) & \numCovSynCqrFamBEpsTen{} (\numWidSynCqrFamBEpsTen) \\
+     & 0.20 & \numThParFamBEpsTwenty & \numThPredCovFamBEpsTwenty & \numCovLapFamBEpsTwenty{} (\numWidLapFamBEpsTwenty) & \numCovMdnFamBEpsTwenty{} (\numWidMdnFamBEpsTwenty) & \numCovSynScpFamBEpsTwenty{} (\numWidSynScpFamBEpsTwenty) & \numCovSynCqrFamBEpsTwenty{} (\numWidSynCqrFamBEpsTwenty) \\
+     & 0.30 & \numThParFamBEpsThirty & \numThPredCovFamBEpsThirty & \numCovLapFamBEpsThirty{} (\numWidLapFamBEpsThirty) & \numCovMdnFamBEpsThirty{} (\numWidMdnFamBEpsThirty) & \numCovSynScpFamBEpsThirty{} (\numWidSynScpFamBEpsThirty) & \numCovSynCqrFamBEpsThirty{} (\numWidSynCqrFamBEpsThirty) \\
+    \midrule
+    (c) Correlated & 0.00 & \numThParFamCEpsZero & \numThPredCovFamCEpsZero & \numCovLapFamCEpsZero{} (\numWidLapFamCEpsZero) & \numCovMdnFamCEpsZero{} (\numWidMdnFamCEpsZero) & \numCovSynScpFamCEpsZero{} (\numWidSynScpFamCEpsZero) & \numCovSynCqrFamCEpsZero{} (\numWidSynCqrFamCEpsZero) \\
+    \quad Noise & 0.05 & \numThParFamCEpsZeroFive & \numThPredCovFamCEpsZeroFive & \numCovLapFamCEpsZeroFive{} (\numWidLapFamCEpsZeroFive) & \numCovMdnFamCEpsZeroFive{} (\numWidMdnFamCEpsZeroFive) & \numCovSynScpFamCEpsZeroFive{} (\numWidSynScpFamCEpsZeroFive) & \numCovSynCqrFamCEpsZeroFive{} (\numWidSynCqrFamCEpsZeroFive) \\
+     & 0.10 & \numThParFamCEpsTen & \numThPredCovFamCEpsTen & \numCovLapFamCEpsTen{} (\numWidLapFamCEpsTen) & \numCovMdnFamCEpsTen{} (\numWidMdnFamCEpsTen) & \numCovSynScpFamCEpsTen{} (\numWidSynScpFamCEpsTen) & \numCovSynCqrFamCEpsTen{} (\numWidSynCqrFamCEpsTen) \\
+     & 0.20 & \numThParFamCEpsTwenty & \numThPredCovFamCEpsTwenty & \numCovLapFamCEpsTwenty{} (\numWidLapFamCEpsTwenty) & \numCovMdnFamCEpsTwenty{} (\numWidMdnFamCEpsTwenty) & \numCovSynScpFamCEpsTwenty{} (\numWidSynScpFamCEpsTwenty) & \numCovSynCqrFamCEpsTwenty{} (\numWidSynCqrFamCEpsTwenty) \\
+     & 0.30 & \numThParFamCEpsThirty & \numThPredCovFamCEpsThirty & \numCovLapFamCEpsThirty{} (\numWidLapFamCEpsThirty) & \numCovMdnFamCEpsThirty{} (\numWidMdnFamCEpsThirty) & \numCovSynScpFamCEpsThirty{} (\numWidSynScpFamCEpsThirty) & \numCovSynCqrFamCEpsThirty{} (\numWidSynCqrFamCEpsThirty) \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Table~\ref{tab:exp1} and Figure~\ref{fig:exp12} (top row) quantify synthetic-to-real calibration collapse across all three misspecification families. At $\varepsilon = 0$, every paradigm achieves nominal $\numNomCovPct\%$ coverage ($\numBaseCovMin$--$\numBaseCovMax$), and heteroscedastic methods---parametric Laplace/CRLB (median width $\numWidLapFamAEpsZero\,\mathrm{s}^{-1}$), amortized MDN ($\numWidMdnFamAEpsZero\,\mathrm{s}^{-1}$), and synthetic CQR ($\numWidSynCqrFamAEpsZero\,\mathrm{s}^{-1}$)---deliver sharper intervals than constant-width synthetic split conformal ($\numWidSynScpFamAEpsZero\,\mathrm{s}^{-1}$).
+
+Once structural perturbation turns on, exchangeability between synthetic calibration and physical test curves breaks down violently. Even a mild perturbation $\varepsilon = 0.05$ cuts synthetic split conformal coverage roughly in half on DGP~(a) ($\numCovSynScpFamAEpsZero \to \numCovSynScpFamAEpsZeroFive$, analytical prediction $\numThPredCovFamAEpsZeroFive$) and DGP~(b) ($\numCovSynScpFamBEpsZero \to \numCovSynScpFamBEpsZeroFive$, analytical prediction $\numThPredCovFamBEpsZeroFive$). By $\varepsilon = 0.30$, synthetic split conformal drops to $\numCovSynScpFamAEpsThirty$ on DGP~(a), $\numCovSynScpFamBEpsThirty$ on DGP~(b), and $\numCovSynScpFamCEpsThirty$ on DGP~(c), tracking the closed-form folded-normal curve $C_{\mathrm{syn}}(\varepsilon)$ within $0.036$ across every cell of all three families.
+
+Furthermore, Experiment~1 reveals a systematic \emph{sharpness--fragility paradox}: methods that adaptively tighten intervals in low-aleatoric-variance regions suffer strictly worse coverage under misspecification. At $\varepsilon = 0.30$, synthetic CQR falls to $\numCovSynCqrFamAEpsThirty$, $\numCovSynCqrFamBEpsThirty$, and $\numCovSynCqrFamCEpsThirty$, while the amortized MDN posterior---which additionally incurs out-of-distribution feature shift on perturbed decay shapes---falls lowest to $\numCovMdnFamAEpsThirty$ (width $\numWidMdnFamAEpsThirty\,\mathrm{s}^{-1}$), $\numCovMdnFamBEpsThirty$ (width $\numWidMdnFamBEpsThirty\,\mathrm{s}^{-1}$), and $\numCovMdnFamCEpsThirty$ (width $\numWidMdnFamCEpsThirty\,\mathrm{s}^{-1}$). Distribution-free conformal calibration on a synthetic simulator offers zero protection against forward-model or noise-correlation misspecification.
+
+\subsection{Experiment 2: Bias-into-Width Aliasing under Oracle Calibration}\label{sec:exp2}
+
+\begin{table}[t!]
+  \centering
+  \caption{\textbf{Experiment 2: Bias-into-width aliasing under held-out oracle calibration ($1 - \alpha = 0.90$, $n_{\mathrm{cal,ora}} = \numNCalOracle$).} Broadband oracle pseudo-label RMSE ($\mathrm{s}^{-1}$), empirical vs.\ analytical width inflation factors ($\WIF$), and latent heterogeneity $z$-tercile conditional coverage ($T_1$: low $z$, $T_2$: mid $z$, $T_3$: high $z$, $\Delta_{\mathrm{cond}} = T_1 - T_3$) for Oracle Split Conformal alongside Oracle CQR.}
+  \label{tab:exp2}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llccccccccc}
+    \toprule
+     & & & \multicolumn{6}{c}{Oracle Split Conformal} & \multicolumn{2}{c}{Oracle CQR} \\
+    \cmidrule(lr){4-9}\cmidrule(lr){10-11}
+    DGP Family & $\varepsilon$ & Oracle RMSE & Marg.\ Cov. & $\WIF$ & Law $\WIF$ & $T_1$ (low $z$) & $T_3$ (high $z$) & $\Delta_{\mathrm{cond}}$ & Marg.\ Cov. & $\WIF$ ($\Delta_{\mathrm{cond}}$) \\
+    \midrule
+    (a) 3-Comp.\ / & 0.00 & \numOraRmseFamAEpsZero & \numCovOraScpFamAEpsZero & \numWifOraScpFamAEpsZero & \numThPredWifFamAEpsZero & \numTercLoOraScpFamAEpsZero & \numTercHiOraScpFamAEpsZero & \numGapOraScpFamAEpsZero & \numCovOraCqrFamAEpsZero & \numWifOraCqrFamAEpsZero{} (\numGapOraCqrFamAEpsZero) \\
+    \quad Spectrum & 0.05 & \numOraRmseFamAEpsZeroFive & \numCovOraScpFamAEpsZeroFive & \numWifOraScpFamAEpsZeroFive & \numThPredWifFamAEpsZeroFive & \numTercLoOraScpFamAEpsZeroFive & \numTercHiOraScpFamAEpsZeroFive & \numGapOraScpFamAEpsZeroFive & \numCovOraCqrFamAEpsZeroFive & \numWifOraCqrFamAEpsZeroFive{} (\numGapOraCqrFamAEpsZeroFive) \\
+     & 0.10 & \numOraRmseFamAEpsTen & \numCovOraScpFamAEpsTen & \numWifOraScpFamAEpsTen & \numThPredWifFamAEpsTen & \numTercLoOraScpFamAEpsTen & \numTercHiOraScpFamAEpsTen & \numGapOraScpFamAEpsTen & \numCovOraCqrFamAEpsTen & \numWifOraCqrFamAEpsTen{} (\numGapOraCqrFamAEpsTen) \\
+     & 0.20 & \numOraRmseFamAEpsTwenty & \numCovOraScpFamAEpsTwenty & \numWifOraScpFamAEpsTwenty & \numThPredWifFamAEpsTwenty & \numTercLoOraScpFamAEpsTwenty & \numTercHiOraScpFamAEpsTwenty & \numGapOraScpFamAEpsTwenty & \numCovOraCqrFamAEpsTwenty & \numWifOraCqrFamAEpsTwenty{} (\numGapOraCqrFamAEpsTwenty) \\
+     & 0.30 & \numOraRmseFamAEpsThirty & \numCovOraScpFamAEpsThirty & \numWifOraScpFamAEpsThirty & \numThPredWifFamAEpsThirty & \numTercLoOraScpFamAEpsThirty & \numTercHiOraScpFamAEpsThirty & \numGapOraScpFamAEpsThirty & \numCovOraCqrFamAEpsThirty & \numWifOraCqrFamAEpsThirty{} (\numGapOraCqrFamAEpsThirty) \\
+    \midrule
+    (b) Power-Law & 0.00 & \numOraRmseFamBEpsZero & \numCovOraScpFamBEpsZero & \numWifOraScpFamBEpsZero & \numThPredWifFamBEpsZero & \numTercLoOraScpFamBEpsZero & \numTercHiOraScpFamBEpsZero & \numGapOraScpFamBEpsZero & \numCovOraCqrFamBEpsZero & \numWifOraCqrFamBEpsZero{} (\numGapOraCqrFamBEpsZero) \\
+    \quad Tail & 0.05 & \numOraRmseFamBEpsZeroFive & \numCovOraScpFamBEpsZeroFive & \numWifOraScpFamBEpsZeroFive & \numThPredWifFamBEpsZeroFive & \numTercLoOraScpFamBEpsZeroFive & \numTercHiOraScpFamBEpsZeroFive & \numGapOraScpFamBEpsZeroFive & \numCovOraCqrFamBEpsZeroFive & \numWifOraCqrFamBEpsZeroFive{} (\numGapOraCqrFamBEpsZeroFive) \\
+     & 0.10 & \numOraRmseFamBEpsTen & \numCovOraScpFamBEpsTen & \numWifOraScpFamBEpsTen & \numThPredWifFamBEpsTen & \numTercLoOraScpFamBEpsTen & \numTercHiOraScpFamBEpsTen & \numGapOraScpFamBEpsTen & \numCovOraCqrFamBEpsTen & \numWifOraCqrFamBEpsTen{} (\numGapOraCqrFamBEpsTen) \\
+     & 0.20 & \numOraRmseFamBEpsTwenty & \numCovOraScpFamBEpsTwenty & \numWifOraScpFamBEpsTwenty & \numThPredWifFamBEpsTwenty & \numTercLoOraScpFamBEpsTwenty & \numTercHiOraScpFamBEpsTwenty & \numGapOraScpFamBEpsTwenty & \numCovOraCqrFamBEpsTwenty & \numWifOraCqrFamBEpsTwenty{} (\numGapOraCqrFamBEpsTwenty) \\
+     & 0.30 & \numOraRmseFamBEpsThirty & \numCovOraScpFamBEpsThirty & \numWifOraScpFamBEpsThirty & \numThPredWifFamBEpsThirty & \numTercLoOraScpFamBEpsThirty & \numTercHiOraScpFamBEpsThirty & \numGapOraScpFamBEpsThirty & \numCovOraCqrFamBEpsThirty & \numWifOraCqrFamBEpsThirty{} (\numGapOraCqrFamBEpsThirty) \\
+    \midrule
+    (c) Correlated & 0.00 & \numOraRmseFamCEpsZero & \numCovOraScpFamCEpsZero & \numWifOraScpFamCEpsZero & \numThPredWifFamCEpsZero & \numTercLoOraScpFamCEpsZero & \numTercHiOraScpFamCEpsZero & \numGapOraScpFamCEpsZero & \numCovOraCqrFamCEpsZero & \numWifOraCqrFamCEpsZero{} (\numGapOraCqrFamCEpsZero) \\
+    \quad Noise & 0.05 & \numOraRmseFamCEpsZeroFive & \numCovOraScpFamCEpsZeroFive & \numWifOraScpFamCEpsZeroFive & \numThPredWifFamCEpsZeroFive & \numTercLoOraScpFamCEpsZeroFive & \numTercHiOraScpFamCEpsZeroFive & \numGapOraScpFamCEpsZeroFive & \numCovOraCqrFamCEpsZeroFive & \numWifOraCqrFamCEpsZeroFive{} (\numGapOraCqrFamCEpsZeroFive) \\
+     & 0.10 & \numOraRmseFamCEpsTen & \numCovOraScpFamCEpsTen & \numWifOraScpFamCEpsTen & \numThPredWifFamCEpsTen & \numTercLoOraScpFamCEpsTen & \numTercHiOraScpFamCEpsTen & \numGapOraScpFamCEpsTen & \numCovOraCqrFamCEpsTen & \numWifOraCqrFamCEpsTen{} (\numGapOraCqrFamCEpsTen) \\
+     & 0.20 & \numOraRmseFamCEpsTwenty & \numCovOraScpFamCEpsTwenty & \numWifOraScpFamCEpsTwenty & \numThPredWifFamCEpsTwenty & \numTercLoOraScpFamCEpsTwenty & \numTercHiOraScpFamCEpsTwenty & \numGapOraScpFamCEpsTwenty & \numCovOraCqrFamCEpsTwenty & \numWifOraCqrFamCEpsTwenty{} (\numGapOraCqrFamCEpsTwenty) \\
+     & 0.30 & \numOraRmseFamCEpsThirty & \numCovOraScpFamCEpsThirty & \numWifOraScpFamCEpsThirty & \numThPredWifFamCEpsThirty & \numTercLoOraScpFamCEpsThirty & \numTercHiOraScpFamCEpsThirty & \numGapOraScpFamCEpsThirty & \numCovOraCqrFamCEpsThirty & \numWifOraCqrFamCEpsThirty{} (\numGapOraCqrFamCEpsThirty) \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Suppose an experimentalist avoids synthetic-to-real mismatch altogether by calibrating conformal intervals on $n_{\mathrm{cal,ora}} = \numNCalOracle$ held-out physical observations using broadband high-SNR oracle reference measurements. As shown in Table~\ref{tab:exp2} and Figure~\ref{fig:exp12}, marginal coverage is indeed restored across all 21 $(\text{family}, \varepsilon)$ cells, spanning $[\numOraCovMin, \numOraCovMax]$.
+
+However, Proposition~\ref{prop:conformal_laws}(ii) exposes the steep price paid for marginal restoration under misspecification:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Massive global width inflation:} At $\varepsilon = 0.30$, Oracle Split Conformal inflates median $r_1$ interval width from $\numWidOraScpFamAEpsZero\,\mathrm{s}^{-1}$ to $\numWidOraScpFamAEpsThirty\,\mathrm{s}^{-1}$ on DGP~(a) ($\WIF = \numWifOraScpFamAEpsThirty\times$, analytical law $\numThPredWifFamAEpsThirty\times$), from $\numWidOraScpFamBEpsZero\,\mathrm{s}^{-1}$ to $\numWidOraScpFamBEpsThirty\,\mathrm{s}^{-1}$ on DGP~(b) ($\WIF = \numWifOraScpFamBEpsThirty\times$, analytical law $\numThPredWifFamBEpsThirty\times$), and from $\numWidOraScpFamCEpsZero\,\mathrm{s}^{-1}$ to $\numWidOraScpFamCEpsThirty\,\mathrm{s}^{-1}$ on DGP~(c) ($\WIF = \numWifOraScpFamCEpsThirty\times$, analytical law $\numThPredWifFamCEpsThirty\times$). On DGP~(a), the calibrated interval width ($\numWidOraScpFamAEpsThirty\,\mathrm{s}^{-1}$) exceeds the entire support width of the true prior $r_1 \in [0.18, 0.65]\,\mathrm{s}^{-1}$ ($0.47\,\mathrm{s}^{-1}$), rendering the interval scientifically uninformative despite nominal $90\%$ validity.
+  \item \textbf{Masking localized bias via conditional stratification:} Because conformal scores pool across latent physical heterogeneity $Z$, specimens in the cleanest tercile ($T_1$, small $Z$) receive intervals bloated by heavily perturbed specimens and reach $\numTercLoOraScpFamAEpsThirty$, $\numTercLoOraScpFamBEpsThirty$, and $\numTercLoOraScpFamCEpsThirty$ coverage at $\varepsilon = 0.30$. Conversely, specimens in the upper heterogeneity tercile ($T_3$, large $Z$) suffer severe conditional under-coverage ($\numTercHiOraScpFamAEpsTwenty$ on DGP~a at $\varepsilon = 0.20$, $\numTercHiOraScpFamBEpsThirty$ on DGP~b at $\varepsilon = 0.30$, and $\numTercHiOraScpFamCEpsTwentyFive$ on DGP~c at $\varepsilon = 0.25$; Figure~\ref{fig:mechanism}C), yielding conditional coverage gaps $\Delta_{\mathrm{cond}} = T_1 - T_3$ up to $\numGapOraScpFamAEpsFifteen$ on DGP~(a) and $\numGapOraScpFamBEpsThirty$ on DGP~(b).
+  \item \textbf{Inability of synthetic-trained CQR base quantiles to cure oracle aliasing:} Oracle CQR exhibits virtually identical width inflation ($\numWifOraCqrFamAEpsThirty\times$ on DGP~a, $\numWifOraCqrFamBEpsThirty\times$ on DGP~b) and conditional coverage gaps ($\numGapOraCqrFamAEpsTwenty$ and $\numGapOraCqrFamBEpsThirty$), because quantile regressors trained under the reduced model lack features that resolve tangent-aliased structural bias and still rely on a single additive conformal shift on the oracle split \cite{romano2019,barber2021}.
+\end{itemize}
+
+\subsection{Experiment 3: Residual-Space Orthogonality Diagnostic}\label{sec:exp3}
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_residual_diagnostic.pdf}
+  \caption{\textbf{Label-free residual-space orthogonality diagnostic (Experiment 3).}
+  \textbf{(A)} Single-specimen ROC-AUC of studentized Ljung--Box autocorrelation $Q_{\mathrm{LB}}$ versus $\varepsilon$, shown both pooled across all $Z$ (solid) and conditioned on moderately/strongly perturbed specimens $Z \ge 0.5$ (dashed).
+  \textbf{(B)} Cohort-level RBF-kernel $\MMD$ gate rejection rate ($n_{\mathrm{batch}} = 120$, $\alpha_{\mathrm{diag}} = \numDiagAlpha$), holding Type-I error at $\le 0.04$ at $\varepsilon = 0$ and achieving $\ge \numMmdPowFamCEpsZeroFive$ power for all $\varepsilon \ge 0.05$.
+  \textbf{(C)} White-noise stress test ($1\times, 2\times, 3\times\,\sigma_0$ at $\varepsilon = 0$) versus structural misfit ($\varepsilon = 0.20$): naive residual RMSE false-alarms at $100\%$ under elevated white noise, whereas Rice-studentized Ljung--Box and kernel $\MMD$ remain invariant to pure noise amplitude while flagging structural misfit.}
+  \label{fig:exp3}
+\end{figure}
+
+\begin{table}[t!]
+  \centering
+  \caption{\textbf{Experiment 3: Label-free residual-space orthogonality gate and white-noise stress invariance ($\alpha_{\mathrm{diag}} = \numDiagAlpha$).} Top block: detection performance across $\varepsilon$ for Rice-studentized Ljung--Box ($Q_{\mathrm{LB}}$) and cohort kernel $\MMD$ ($n_{\mathrm{batch}} = 120$), plus comparison of naive residual $\hat{\sigma}_{\mathrm{RMS}}$ vs.\ $\hat{\sigma}_{\mathrm{Rice}}$ ($\sigma_0 = \numSigmaZero$). Bottom block: pure white-noise inflation stress test ($\varepsilon = 0$, $\sigma \in \{1\times, 2\times, 3\times\}\sigma_0$).}
+  \label{tab:exp3}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llccccccc}
+    \toprule
+    Regime / Family & Level & $\hat{\sigma}_{\mathrm{RMS}}$ & $\hat{\sigma}_{\mathrm{Rice}}$ & $Q_{\mathrm{LB}}$ AUC (all / $z \ge 0.5$) & $Q_{\mathrm{LB}}$ Rate & Cohort $\MMD_u^2$ & Cohort $\MMD$ Rate \\
+    \midrule
+    (a) 3-Comp.\ / & $\varepsilon = 0.00$ & \numSigRmsFamAEpsZero & \numSigRiceFamAEpsZero & \numAucLbFamAEpsZero{} / \numAucLbHiZFamAEpsZero & \numTprLbFamAEpsZero & \numMmdSqFamAEpsZero & \numMmdPowFamAEpsZero \\
+    \quad Spectrum & $\varepsilon = 0.05$ & \numSigRmsFamAEpsZeroFive & \numSigRiceFamAEpsZeroFive & \numAucLbFamAEpsZeroFive{} / \numAucLbHiZFamAEpsZeroFive & \numTprLbFamAEpsZeroFive & \numMmdSqFamAEpsZeroFive & \numMmdPowFamAEpsZeroFive \\
+     & $\varepsilon = 0.10$ & \numSigRmsFamAEpsTen & \numSigRiceFamAEpsTen & \numAucLbFamAEpsTen{} / \numAucLbHiZFamAEpsTen & \numTprLbFamAEpsTen & \numMmdSqFamAEpsTen & \numMmdPowFamAEpsTen \\
+     & $\varepsilon = 0.20$ & \numSigRmsFamAEpsTwenty & \numSigRiceFamAEpsTwenty & \numAucLbFamAEpsTwenty{} / \numAucLbHiZFamAEpsTwenty & \numTprLbFamAEpsTwenty & \numMmdSqFamAEpsTwenty & \numMmdPowFamAEpsTwenty \\
+     & $\varepsilon = 0.30$ & \numSigRmsFamAEpsThirty & \numSigRiceFamAEpsThirty & \numAucLbFamAEpsThirty{} / \numAucLbHiZFamAEpsThirty & \numTprLbFamAEpsThirty & \numMmdSqFamAEpsThirty & \numMmdPowFamAEpsThirty \\
+    \midrule
+    (b) Power-Law & $\varepsilon = 0.00$ & \numSigRmsFamBEpsZero & \numSigRiceFamBEpsZero & \numAucLbFamBEpsZero{} / \numAucLbHiZFamBEpsZero & \numTprLbFamBEpsZero & \numMmdSqFamBEpsZero & \numMmdPowFamBEpsZero \\
+    \quad Tail & $\varepsilon = 0.05$ & \numSigRmsFamBEpsZeroFive & \numSigRiceFamBEpsZeroFive & \numAucLbFamBEpsZeroFive{} / \numAucLbHiZFamBEpsZeroFive & \numTprLbFamBEpsZeroFive & \numMmdSqFamBEpsZeroFive & \numMmdPowFamBEpsZeroFive \\
+     & $\varepsilon = 0.10$ & \numSigRmsFamBEpsTen & \numSigRiceFamBEpsTen & \numAucLbFamBEpsTen{} / \numAucLbHiZFamBEpsTen & \numTprLbFamBEpsTen & \numMmdSqFamBEpsTen & \numMmdPowFamBEpsTen \\
+     & $\varepsilon = 0.20$ & \numSigRmsFamBEpsTwenty & \numSigRiceFamBEpsTwenty & \numAucLbFamBEpsTwenty{} / \numAucLbHiZFamBEpsTwenty & \numTprLbFamBEpsTwenty & \numMmdSqFamBEpsTwenty & \numMmdPowFamBEpsTwenty \\
+     & $\varepsilon = 0.30$ & \numSigRmsFamBEpsThirty & \numSigRiceFamBEpsThirty & \numAucLbFamBEpsThirty{} / \numAucLbHiZFamBEpsThirty & \numTprLbFamBEpsThirty & \numMmdSqFamBEpsThirty & \numMmdPowFamBEpsThirty \\
+    \midrule
+    (c) Correlated & $\varepsilon = 0.00$ & \numSigRmsFamCEpsZero & \numSigRiceFamCEpsZero & \numAucLbFamCEpsZero{} / \numAucLbHiZFamCEpsZero & \numTprLbFamCEpsZero & \numMmdSqFamCEpsZero & \numMmdPowFamCEpsZero \\
+    \quad Noise & $\varepsilon = 0.05$ & \numSigRmsFamCEpsZeroFive & \numSigRiceFamCEpsZeroFive & \numAucLbFamCEpsZeroFive{} / \numAucLbHiZFamCEpsZeroFive & \numTprLbFamCEpsZeroFive & \numMmdSqFamCEpsZeroFive & \numMmdPowFamCEpsZeroFive \\
+     & $\varepsilon = 0.10$ & \numSigRmsFamCEpsTen & \numSigRiceFamCEpsTen & \numAucLbFamCEpsTen{} / \numAucLbHiZFamCEpsTen & \numTprLbFamCEpsTen & \numMmdSqFamCEpsTen & \numMmdPowFamCEpsTen \\
+     & $\varepsilon = 0.20$ & \numSigRmsFamCEpsTwenty & \numSigRiceFamCEpsTwenty & \numAucLbFamCEpsTwenty{} / \numAucLbHiZFamCEpsTwenty & \numTprLbFamCEpsTwenty & \numMmdSqFamCEpsTwenty & \numMmdPowFamCEpsTwenty \\
+     & $\varepsilon = 0.30$ & \numSigRmsFamCEpsThirty & \numSigRiceFamCEpsThirty & \numAucLbFamCEpsThirty{} / \numAucLbHiZFamCEpsThirty & \numTprLbFamCEpsThirty & \numMmdSqFamCEpsThirty & \numMmdPowFamCEpsThirty \\
+    \midrule
+    White-Noise & $1.0\times$ ($\sigma = \numStressTrueSigNoiseOne$) & \numStressRmsSigNoiseOne & \numStressRiceSigNoiseOne & \multicolumn{1}{c}{Naive RMS FPR: \numStressFprRmsNoiseOne} & \numStressFprLbNoiseOne & \numStressMmdSqNoiseOne & \numStressFprMmdNoiseOne \\
+    \quad Stress Test & $2.0\times$ ($\sigma = \numStressTrueSigNoiseTwo$) & \numStressRmsSigNoiseTwo & \numStressRiceSigNoiseTwo & \multicolumn{1}{c}{Naive RMS FPR: \numStressFprRmsNoiseTwo} & \numStressFprLbNoiseTwo & \numStressMmdSqNoiseTwo & \numStressFprMmdNoiseTwo \\
+    \quad ($\varepsilon = 0$) & $3.0\times$ ($\sigma = \numStressTrueSigNoiseThree$) & \numStressRmsSigNoiseThree & \numStressRiceSigNoiseThree & \multicolumn{1}{c}{Naive RMS FPR: \numStressFprRmsNoiseThree} & \numStressFprLbNoiseThree & \numStressMmdSqNoiseThree & \numStressFprMmdNoiseThree \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Figure~\ref{fig:exp3} and Table~\ref{tab:exp3} evaluate our label-free residual-space orthogonality diagnostic before conformal or parametric intervals are trusted. Three findings stand out:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Single-specimen detection scales with $(1 - \tau(\Delta\mu))\norm{\Delta\mu}_2^2$:} Because $Z \sim \mathrm{Beta}(1.2, 1.8)$ places substantial mass near $Z \approx 0$ where curves are nearly unperturbed, pooled single-curve Ljung--Box ROC-AUC rises steadily with $\varepsilon$ to $\numAucLbFamAEpsThirty$ (DGP~a), $\numAucLbFamBEpsThirty$ (DGP~b), and $\numAucLbFamCEpsThirty$ (DGP~c) at $\varepsilon = 0.30$ (low-frequency spectral-ratio AUC reaches $\numAucSpecFamAEpsThirty$, $\numAucSpecFamBEpsThirty$, and $\numAucSpecFamCEpsThirty$). On specimens with $Z \ge 0.5$---precisely the high-risk subpopulation where conditional coverage collapses in Experiment~2---single-curve $Q_{\mathrm{LB}}$ achieves ROC-AUC $\numAucLbHiZFamAEpsTen$ by $\varepsilon = 0.10$ and $\numAucLbHiZFamAEpsThirty$ on DGP~(a), $\numAucLbHiZFamBEpsThirty$ on DGP~(b), and $\numAucLbHiZFamCEpsThirty$ on DGP~(c).
+  \item \textbf{Cohort-level kernel $\MMD$ detects weak structural misfit at $\varepsilon = 0.05$:} Pooling studentized spectral-autocorrelation embeddings across moderate deployment batches ($n_{\mathrm{batch}} = 120$) amplifies coherent residual signatures relative to $\sigma_0$. At $\varepsilon = 0$, empirical rejection rates remain well controlled at $\numMmdPowFamAEpsZero$, $\numMmdPowFamBEpsZero$, and $\numMmdPowFamCEpsZero$ ($\le \alpha_{\mathrm{diag}} = \numDiagAlpha$). At the smallest nonzero perturbation $\varepsilon = 0.05$, cohort $\MMD$ already achieves $\numMmdPowFamAEpsZeroFive$, $\numMmdPowFamBEpsZeroFive$, and $\numMmdPowFamCEpsZeroFive$ detection power, and hits $\numMmdPowFamAEpsTen$ ($100\%$) across all three families for every $\varepsilon \ge 0.10$.
+  \item \textbf{Clean separation of white-noise variance from structural model misfit:} Under DGP~(a) and (b), naive $\hat{\sigma}_{\mathrm{RMS}}$ inflates from $\numSigRmsFamAEpsZero$ to $\numSigRmsFamAEpsThirty$ and $\numSigRmsFamBEpsThirty$ as $\varepsilon \to 0.30$, whereas $\hat{\sigma}_{\mathrm{Rice}}$ remains pinned at the true white-noise level $\numSigRiceFamAEpsThirty$ and $\numSigRiceFamBEpsThirty$ ($\sigma_0 = \numSigmaZero$). Conversely, in the pure white-noise stress test ($\varepsilon = 0$, $\sigma \in \{1\times, 2\times, 3\times\}\sigma_0$; Figure~\ref{fig:exp3}C and Table~\ref{tab:exp3} bottom), $\hat{\sigma}_{\mathrm{Rice}}$ tracks true $\sigma$ accurately ($\numStressRiceSigNoiseOne$, $\numStressRiceSigNoiseTwo$, $\numStressRiceSigNoiseThree$ vs.\ $\numStressTrueSigNoiseOne$, $\numStressTrueSigNoiseTwo$, $\numStressTrueSigNoiseThree$). Naive residual RMSE flags $\numStressFprRmsPctNoiseTwo\%$ and $\numStressFprRmsPctNoiseThree\%$ of clean higher-noise curves as ``misspecified,'' whereas Rice-studentized Ljung--Box ($\numStressFprLbPctNoiseTwo\%$ and $\numStressFprLbPctNoiseThree\%$) and cohort kernel $\MMD$ ($\numStressFprMmdPctNoiseTwo\%$ and $\numStressFprMmdPctNoiseThree\%$; $\MMD_u^2 = \numStressMmdSqNoiseThree$, permutation $p = \numStressMmdPvalNoiseThree$ at $3\times$ noise) maintain nominal Type-I calibration.
+\end{enumerate}
+
+% ============================================================================
+\section{Discussion and Practical Recommendations}\label{sec:discussion}
+% ============================================================================
+
+Our theoretical and empirical results clarify a foundational distinction between \emph{statistical validity} and \emph{physical parameter recovery} in ill-conditioned inverse problems. Conformal prediction guarantees finite-sample marginal coverage with respect to whatever joint law $(Y, \Theta_{\mathrm{cal}})$ supplies the calibration pairs \cite{vovk2005,lei2018}. It cannot, however, enforce exchangeability between a simplified forward simulator and physical reality (Experiment~1), nor can it prevent localized forward-model projection bias from aliasing into globally uninformative intervals and severe conditional coverage gaps when calibrated against empirical reference measurements (Experiment~2).
+
+These findings motivate a concrete three-stage deployment protocol for UQ in nonlinear relaxometry and kinetic inverse problems:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Pre-calibration residual orthogonality gate:} Prior to reporting parametric, neural-posterior, or conformal intervals on a physical cohort, compute Rice second-difference studentized NLLS residuals~\eqref{eq:rice_sigma} and run both cohort-level kernel $\MMD$ and per-curve Ljung--Box screening. If cohort $\MMD$ rejects white-noise orthogonality while $\hat{\sigma}_{\mathrm{Rice}}$ remains stable, the forward or noise correlation model is structurally misspecified: synthetic-calibrated intervals must be withheld, and oracle-calibrated intervals must be accompanied by explicit model-expansion or discrepancy modeling \cite{kennedy2001,brynjarsdottir2014} rather than pooled conformal inflation.
+  \item \textbf{Stratifying conformal calibration by residual diagnostics:} When model expansion is computationally infeasible and oracle calibration data are available, conditioning conformal quantiles on single-curve residual autocorrelation features (e.g., Mondrian or localized conformal calibration stratified by $Q_{\mathrm{LB}}$) prevents clean low-$Z$ specimens from absorbing the bias of strongly misspecified curves, though irreducible limits on distribution-free conditional coverage remain \cite{barber2021}.
+  \item \textbf{Respecting the tangent-space stealth limit:} As formalized in Proposition~\ref{prop:stealth} and Remark~\ref{rem:stealth_limit}, residual diagnostics can only sense $(I_M - P_{J_0})\Delta\mu$. Breaking exact or near-exact tangent collinearity requires enriching the experimental design itself---such as multi-temperature Arrhenius coupling, extended dynamic-range windows, or orthogonal secondary observables---to rotate $\Delta\mu$ out of $\mathrm{col}(J_0)$.
+\end{enumerate}
+
+\begin{sloppypar}
+\paragraph{Reproducibility.}
+The modular Python package (\texttt{procrustes}), test suite (\texttt{tests/}), deterministic experiment runner (\texttt{scripts/run\_all.py}, seed $\numSeed$), figure script (\texttt{scripts/make\_figures.py}), serialized metrics (\texttt{results/procrustes\_results.json}), and consistency gate (\texttt{paper/consistency.py}) live under \texttt{Procrustes/} and reproduce all tables, figures, and PDF artifacts end-to-end via \texttt{bash reproduce.sh}.
+\end{sloppypar}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

@@ -649,3 +649,267 @@
 \newcommand{\numConfKwwHighFiveSFiftyCQRCov}{90.5}  % kww CQR cov % highb_5000 SNR=50
 \newcommand{\numConfKwwHighFiveSFiftyCQRWid}{0.098}  % kww CQR width highb_5000 SNR=50
 \newcommand{\numConfKwwHighFiveSFiftyCRLBWid}{0.101}  % kww clipped 90% CRLB width highb_5000 SNR=50
+\newcommand{\numInvivoSliceZ}{9}  % In-vivo CFIN axial slice index z
+\newcommand{\numInvivoNShellsClin}{6}  % Clinical subsample shell count
+\newcommand{\numInvivoNShellsFull}{16}  % Full high-b shell count
+\newcommand{\numInvivoBmaxClin}{1000}  % In-vivo clinical b_max (s/mm^2)
+\newcommand{\numInvivoBmaxFull}{3000}  % In-vivo full b_max (s/mm^2)
+\newcommand{\numInvivoSigmaBg}{3.02}  % Peripheral air Rayleigh noise floor sigma_bg
+\newcommand{\numInvivoSigmaVent}{5.65}  % Central ventricular b=3000 noise floor sigma_vent
+\newcommand{\numInvivoNVoxAll}{3,059}  % Whole-slice brain mask voxels
+\newcommand{\numInvivoNVoxWM}{810}  % White matter ROI voxels
+\newcommand{\numInvivoNVoxGM}{806}  % Cortical gray matter ROI voxels
+\newcommand{\numInvivoNVoxCSF}{164}  % Ventricular CSF ROI voxels
+\newcommand{\numInvivoSNRVentWM}{27.1}  % WM median central-coil b=0 SNR
+\newcommand{\numInvivoSNRVentGM}{28.0}  % GM median central-coil b=0 SNR
+\newcommand{\numInvivoSNRVentCSF}{43.2}  % CSF median central-coil b=0 SNR
+\newcommand{\numInvivoSNRBgWM}{50.7}  % WM median peripheral-air b=0 SNR
+\newcommand{\numInvivoSNRBgGM}{52.5}  % GM median peripheral-air b=0 SNR
+\newcommand{\numInvivoSNRBgCSF}{80.8}  % CSF median peripheral-air b=0 SNR
+\newcommand{\numInvivoNCQRCal}{3,000}  % In-vivo CQR calibration sample count
+\newcommand{\numInvivoPowFourClinRailPct}{47.1}  % 33-dir powder-avg clinical railing % (ctrw_4p)
+\newcommand{\numInvivoPowFourHighRailPct}{11.8}  % 33-dir powder-avg high-b railing % (ctrw_4p)
+\newcommand{\numInvivoFourClinAllAlphaMed}{0.981}  % ctrw_4p clinical_1000 all_brain median alpha_hat
+\newcommand{\numInvivoFourClinAllAlphaIQR}{0.376}  % ctrw_4p clinical_1000 all_brain IQR alpha_hat
+\newcommand{\numInvivoFourClinAllDMed}{0.83}  % ctrw_4p clinical_1000 all_brain median D (x1e-3)
+\newcommand{\numInvivoFourClinAllRailPct}{52.3}  % ctrw_4p clinical_1000 all_brain railing %
+\newcommand{\numInvivoFourClinAllRailUpPct}{48.6}  % ctrw_4p clinical_1000 all_brain upper railing %
+\newcommand{\numInvivoFourClinAllRailLoPct}{3.7}  % ctrw_4p clinical_1000 all_brain lower railing %
+\newcommand{\numInvivoFourClinAllCRLBMed}{1.346}  % ctrw_4p clinical_1000 all_brain median CRLB(alpha)
+\newcommand{\numInvivoFourClinAllExceedPct}{73.1}  % ctrw_4p clinical_1000 all_brain CRLB > 0.90 %
+\newcommand{\numInvivoFourClinAllCQRWidMed}{0.759}  % ctrw_4p clinical_1000 all_brain median 90% CQR width
+\newcommand{\numInvivoFourClinAllCQRWidMean}{0.754}  % ctrw_4p clinical_1000 all_brain mean 90% CQR width
+\newcommand{\numInvivoFourClinWMAlphaMed}{0.887}  % ctrw_4p clinical_1000 wm median alpha_hat
+\newcommand{\numInvivoFourClinWMAlphaIQR}{0.616}  % ctrw_4p clinical_1000 wm IQR alpha_hat
+\newcommand{\numInvivoFourClinWMDMed}{0.74}  % ctrw_4p clinical_1000 wm median D (x1e-3)
+\newcommand{\numInvivoFourClinWMRailPct}{50.7}  % ctrw_4p clinical_1000 wm railing %
+\newcommand{\numInvivoFourClinWMRailUpPct}{43.5}  % ctrw_4p clinical_1000 wm upper railing %
+\newcommand{\numInvivoFourClinWMRailLoPct}{7.3}  % ctrw_4p clinical_1000 wm lower railing %
+\newcommand{\numInvivoFourClinWMCRLBMed}{1.948}  % ctrw_4p clinical_1000 wm median CRLB(alpha)
+\newcommand{\numInvivoFourClinWMExceedPct}{96.7}  % ctrw_4p clinical_1000 wm CRLB > 0.90 %
+\newcommand{\numInvivoFourClinWMCQRWidMed}{0.766}  % ctrw_4p clinical_1000 wm median 90% CQR width
+\newcommand{\numInvivoFourClinWMCQRWidMean}{0.764}  % ctrw_4p clinical_1000 wm mean 90% CQR width
+\newcommand{\numInvivoFourClinGMAlphaMed}{1.000}  % ctrw_4p clinical_1000 gm median alpha_hat
+\newcommand{\numInvivoFourClinGMAlphaIQR}{0.329}  % ctrw_4p clinical_1000 gm IQR alpha_hat
+\newcommand{\numInvivoFourClinGMDMed}{0.84}  % ctrw_4p clinical_1000 gm median D (x1e-3)
+\newcommand{\numInvivoFourClinGMRailPct}{56.9}  % ctrw_4p clinical_1000 gm railing %
+\newcommand{\numInvivoFourClinGMRailUpPct}{54.0}  % ctrw_4p clinical_1000 gm upper railing %
+\newcommand{\numInvivoFourClinGMRailLoPct}{3.0}  % ctrw_4p clinical_1000 gm lower railing %
+\newcommand{\numInvivoFourClinGMCRLBMed}{1.108}  % ctrw_4p clinical_1000 gm median CRLB(alpha)
+\newcommand{\numInvivoFourClinGMExceedPct}{72.3}  % ctrw_4p clinical_1000 gm CRLB > 0.90 %
+\newcommand{\numInvivoFourClinGMCQRWidMed}{0.764}  % ctrw_4p clinical_1000 gm median 90% CQR width
+\newcommand{\numInvivoFourClinGMCQRWidMean}{0.763}  % ctrw_4p clinical_1000 gm mean 90% CQR width
+\newcommand{\numInvivoFourClinCSFAlphaMed}{0.973}  % ctrw_4p clinical_1000 csf median alpha_hat
+\newcommand{\numInvivoFourClinCSFAlphaIQR}{0.104}  % ctrw_4p clinical_1000 csf IQR alpha_hat
+\newcommand{\numInvivoFourClinCSFDMed}{3.07}  % ctrw_4p clinical_1000 csf median D (x1e-3)
+\newcommand{\numInvivoFourClinCSFRailPct}{37.8}  % ctrw_4p clinical_1000 csf railing %
+\newcommand{\numInvivoFourClinCSFRailUpPct}{37.8}  % ctrw_4p clinical_1000 csf upper railing %
+\newcommand{\numInvivoFourClinCSFRailLoPct}{0.0}  % ctrw_4p clinical_1000 csf lower railing %
+\newcommand{\numInvivoFourClinCSFCRLBMed}{0.162}  % ctrw_4p clinical_1000 csf median CRLB(alpha)
+\newcommand{\numInvivoFourClinCSFExceedPct}{4.3}  % ctrw_4p clinical_1000 csf CRLB > 0.90 %
+\newcommand{\numInvivoFourClinCSFCQRWidMed}{0.690}  % ctrw_4p clinical_1000 csf median 90% CQR width
+\newcommand{\numInvivoFourClinCSFCQRWidMean}{0.688}  % ctrw_4p clinical_1000 csf mean 90% CQR width
+\newcommand{\numInvivoFourHighAllAlphaMed}{0.810}  % ctrw_4p highb_3000 all_brain median alpha_hat
+\newcommand{\numInvivoFourHighAllAlphaIQR}{0.348}  % ctrw_4p highb_3000 all_brain IQR alpha_hat
+\newcommand{\numInvivoFourHighAllDMed}{0.85}  % ctrw_4p highb_3000 all_brain median D (x1e-3)
+\newcommand{\numInvivoFourHighAllRailPct}{17.9}  % ctrw_4p highb_3000 all_brain railing %
+\newcommand{\numInvivoFourHighAllRailUpPct}{14.9}  % ctrw_4p highb_3000 all_brain upper railing %
+\newcommand{\numInvivoFourHighAllRailLoPct}{3.0}  % ctrw_4p highb_3000 all_brain lower railing %
+\newcommand{\numInvivoFourHighAllCRLBMed}{0.198}  % ctrw_4p highb_3000 all_brain median CRLB(alpha)
+\newcommand{\numInvivoFourHighAllExceedPct}{13.3}  % ctrw_4p highb_3000 all_brain CRLB > 0.90 %
+\newcommand{\numInvivoFourHighAllCQRWidMed}{0.705}  % ctrw_4p highb_3000 all_brain median 90% CQR width
+\newcommand{\numInvivoFourHighAllCQRWidMean}{0.697}  % ctrw_4p highb_3000 all_brain mean 90% CQR width
+\newcommand{\numInvivoFourHighWMAlphaMed}{0.515}  % ctrw_4p highb_3000 wm median alpha_hat
+\newcommand{\numInvivoFourHighWMAlphaIQR}{0.588}  % ctrw_4p highb_3000 wm IQR alpha_hat
+\newcommand{\numInvivoFourHighWMDMed}{0.79}  % ctrw_4p highb_3000 wm median D (x1e-3)
+\newcommand{\numInvivoFourHighWMRailPct}{16.2}  % ctrw_4p highb_3000 wm railing %
+\newcommand{\numInvivoFourHighWMRailUpPct}{6.5}  % ctrw_4p highb_3000 wm upper railing %
+\newcommand{\numInvivoFourHighWMRailLoPct}{9.6}  % ctrw_4p highb_3000 wm lower railing %
+\newcommand{\numInvivoFourHighWMCRLBMed}{0.510}  % ctrw_4p highb_3000 wm median CRLB(alpha)
+\newcommand{\numInvivoFourHighWMExceedPct}{31.6}  % ctrw_4p highb_3000 wm CRLB > 0.90 %
+\newcommand{\numInvivoFourHighWMCQRWidMed}{0.699}  % ctrw_4p highb_3000 wm median 90% CQR width
+\newcommand{\numInvivoFourHighWMCQRWidMean}{0.703}  % ctrw_4p highb_3000 wm mean 90% CQR width
+\newcommand{\numInvivoFourHighGMAlphaMed}{0.894}  % ctrw_4p highb_3000 gm median alpha_hat
+\newcommand{\numInvivoFourHighGMAlphaIQR}{0.212}  % ctrw_4p highb_3000 gm IQR alpha_hat
+\newcommand{\numInvivoFourHighGMDMed}{0.84}  % ctrw_4p highb_3000 gm median D (x1e-3)
+\newcommand{\numInvivoFourHighGMRailPct}{25.4}  % ctrw_4p highb_3000 gm railing %
+\newcommand{\numInvivoFourHighGMRailUpPct}{25.3}  % ctrw_4p highb_3000 gm upper railing %
+\newcommand{\numInvivoFourHighGMRailLoPct}{0.1}  % ctrw_4p highb_3000 gm lower railing %
+\newcommand{\numInvivoFourHighGMCRLBMed}{0.146}  % ctrw_4p highb_3000 gm median CRLB(alpha)
+\newcommand{\numInvivoFourHighGMExceedPct}{3.0}  % ctrw_4p highb_3000 gm CRLB > 0.90 %
+\newcommand{\numInvivoFourHighGMCQRWidMed}{0.715}  % ctrw_4p highb_3000 gm median 90% CQR width
+\newcommand{\numInvivoFourHighGMCQRWidMean}{0.715}  % ctrw_4p highb_3000 gm mean 90% CQR width
+\newcommand{\numInvivoFourHighCSFAlphaMed}{0.882}  % ctrw_4p highb_3000 csf median alpha_hat
+\newcommand{\numInvivoFourHighCSFAlphaIQR}{0.096}  % ctrw_4p highb_3000 csf IQR alpha_hat
+\newcommand{\numInvivoFourHighCSFDMed}{3.16}  % ctrw_4p highb_3000 csf median D (x1e-3)
+\newcommand{\numInvivoFourHighCSFRailPct}{0.0}  % ctrw_4p highb_3000 csf railing %
+\newcommand{\numInvivoFourHighCSFRailUpPct}{0.0}  % ctrw_4p highb_3000 csf upper railing %
+\newcommand{\numInvivoFourHighCSFRailLoPct}{0.0}  % ctrw_4p highb_3000 csf lower railing %
+\newcommand{\numInvivoFourHighCSFCRLBMed}{0.072}  % ctrw_4p highb_3000 csf median CRLB(alpha)
+\newcommand{\numInvivoFourHighCSFExceedPct}{3.7}  % ctrw_4p highb_3000 csf CRLB > 0.90 %
+\newcommand{\numInvivoFourHighCSFCQRWidMed}{0.585}  % ctrw_4p highb_3000 csf median 90% CQR width
+\newcommand{\numInvivoFourHighCSFCQRWidMean}{0.587}  % ctrw_4p highb_3000 csf mean 90% CQR width
+\newcommand{\numInvivoPowThreeClinRailPct}{32.0}  % 33-dir powder-avg clinical railing % (ctrw_3p)
+\newcommand{\numInvivoPowThreeHighRailPct}{8.0}  % 33-dir powder-avg high-b railing % (ctrw_3p)
+\newcommand{\numInvivoThreeClinAllAlphaMed}{0.605}  % ctrw_3p clinical_1000 all_brain median alpha_hat
+\newcommand{\numInvivoThreeClinAllAlphaIQR}{0.705}  % ctrw_3p clinical_1000 all_brain IQR alpha_hat
+\newcommand{\numInvivoThreeClinAllDMed}{0.93}  % ctrw_3p clinical_1000 all_brain median D (x1e-3)
+\newcommand{\numInvivoThreeClinAllRailPct}{34.2}  % ctrw_3p clinical_1000 all_brain railing %
+\newcommand{\numInvivoThreeClinAllRailUpPct}{15.1}  % ctrw_3p clinical_1000 all_brain upper railing %
+\newcommand{\numInvivoThreeClinAllRailLoPct}{19.0}  % ctrw_3p clinical_1000 all_brain lower railing %
+\newcommand{\numInvivoThreeClinAllCRLBMed}{0.402}  % ctrw_3p clinical_1000 all_brain median CRLB(alpha)
+\newcommand{\numInvivoThreeClinAllExceedPct}{9.6}  % ctrw_3p clinical_1000 all_brain CRLB > 0.90 %
+\newcommand{\numInvivoThreeClinAllCQRWidMed}{0.694}  % ctrw_3p clinical_1000 all_brain median 90% CQR width
+\newcommand{\numInvivoThreeClinAllCQRWidMean}{0.652}  % ctrw_3p clinical_1000 all_brain mean 90% CQR width
+\newcommand{\numInvivoThreeClinWMAlphaMed}{0.446}  % ctrw_3p clinical_1000 wm median alpha_hat
+\newcommand{\numInvivoThreeClinWMAlphaIQR}{0.702}  % ctrw_3p clinical_1000 wm IQR alpha_hat
+\newcommand{\numInvivoThreeClinWMDMed}{0.83}  % ctrw_3p clinical_1000 wm median D (x1e-3)
+\newcommand{\numInvivoThreeClinWMRailPct}{39.0}  % ctrw_3p clinical_1000 wm railing %
+\newcommand{\numInvivoThreeClinWMRailUpPct}{12.6}  % ctrw_3p clinical_1000 wm upper railing %
+\newcommand{\numInvivoThreeClinWMRailLoPct}{26.4}  % ctrw_3p clinical_1000 wm lower railing %
+\newcommand{\numInvivoThreeClinWMCRLBMed}{0.607}  % ctrw_3p clinical_1000 wm median CRLB(alpha)
+\newcommand{\numInvivoThreeClinWMExceedPct}{28.0}  % ctrw_3p clinical_1000 wm CRLB > 0.90 %
+\newcommand{\numInvivoThreeClinWMCQRWidMed}{0.716}  % ctrw_3p clinical_1000 wm median 90% CQR width
+\newcommand{\numInvivoThreeClinWMCQRWidMean}{0.717}  % ctrw_3p clinical_1000 wm mean 90% CQR width
+\newcommand{\numInvivoThreeClinGMAlphaMed}{0.578}  % ctrw_3p clinical_1000 gm median alpha_hat
+\newcommand{\numInvivoThreeClinGMAlphaIQR}{0.651}  % ctrw_3p clinical_1000 gm IQR alpha_hat
+\newcommand{\numInvivoThreeClinGMDMed}{0.95}  % ctrw_3p clinical_1000 gm median D (x1e-3)
+\newcommand{\numInvivoThreeClinGMRailPct}{33.9}  % ctrw_3p clinical_1000 gm railing %
+\newcommand{\numInvivoThreeClinGMRailUpPct}{15.5}  % ctrw_3p clinical_1000 gm upper railing %
+\newcommand{\numInvivoThreeClinGMRailLoPct}{18.4}  % ctrw_3p clinical_1000 gm lower railing %
+\newcommand{\numInvivoThreeClinGMCRLBMed}{0.336}  % ctrw_3p clinical_1000 gm median CRLB(alpha)
+\newcommand{\numInvivoThreeClinGMExceedPct}{0.5}  % ctrw_3p clinical_1000 gm CRLB > 0.90 %
+\newcommand{\numInvivoThreeClinGMCQRWidMed}{0.690}  % ctrw_3p clinical_1000 gm median 90% CQR width
+\newcommand{\numInvivoThreeClinGMCQRWidMean}{0.679}  % ctrw_3p clinical_1000 gm mean 90% CQR width
+\newcommand{\numInvivoThreeClinCSFAlphaMed}{0.921}  % ctrw_3p clinical_1000 csf median alpha_hat
+\newcommand{\numInvivoThreeClinCSFAlphaIQR}{0.144}  % ctrw_3p clinical_1000 csf IQR alpha_hat
+\newcommand{\numInvivoThreeClinCSFDMed}{3.09}  % ctrw_3p clinical_1000 csf median D (x1e-3)
+\newcommand{\numInvivoThreeClinCSFRailPct}{14.0}  % ctrw_3p clinical_1000 csf railing %
+\newcommand{\numInvivoThreeClinCSFRailUpPct}{14.0}  % ctrw_3p clinical_1000 csf upper railing %
+\newcommand{\numInvivoThreeClinCSFRailLoPct}{0.0}  % ctrw_3p clinical_1000 csf lower railing %
+\newcommand{\numInvivoThreeClinCSFCRLBMed}{0.050}  % ctrw_3p clinical_1000 csf median CRLB(alpha)
+\newcommand{\numInvivoThreeClinCSFExceedPct}{0.6}  % ctrw_3p clinical_1000 csf CRLB > 0.90 %
+\newcommand{\numInvivoThreeClinCSFCQRWidMed}{0.271}  % ctrw_3p clinical_1000 csf median 90% CQR width
+\newcommand{\numInvivoThreeClinCSFCQRWidMean}{0.272}  % ctrw_3p clinical_1000 csf mean 90% CQR width
+\newcommand{\numInvivoThreeHighAllAlphaMed}{0.681}  % ctrw_3p highb_3000 all_brain median alpha_hat
+\newcommand{\numInvivoThreeHighAllAlphaIQR}{0.329}  % ctrw_3p highb_3000 all_brain IQR alpha_hat
+\newcommand{\numInvivoThreeHighAllDMed}{0.88}  % ctrw_3p highb_3000 all_brain median D (x1e-3)
+\newcommand{\numInvivoThreeHighAllRailPct}{11.3}  % ctrw_3p highb_3000 all_brain railing %
+\newcommand{\numInvivoThreeHighAllRailUpPct}{1.5}  % ctrw_3p highb_3000 all_brain upper railing %
+\newcommand{\numInvivoThreeHighAllRailLoPct}{9.8}  % ctrw_3p highb_3000 all_brain lower railing %
+\newcommand{\numInvivoThreeHighAllCRLBMed}{0.079}  % ctrw_3p highb_3000 all_brain median CRLB(alpha)
+\newcommand{\numInvivoThreeHighAllExceedPct}{0.4}  % ctrw_3p highb_3000 all_brain CRLB > 0.90 %
+\newcommand{\numInvivoThreeHighAllCQRWidMed}{0.305}  % ctrw_3p highb_3000 all_brain median 90% CQR width
+\newcommand{\numInvivoThreeHighAllCQRWidMean}{0.312}  % ctrw_3p highb_3000 all_brain mean 90% CQR width
+\newcommand{\numInvivoThreeHighWMAlphaMed}{0.421}  % ctrw_3p highb_3000 wm median alpha_hat
+\newcommand{\numInvivoThreeHighWMAlphaIQR}{0.499}  % ctrw_3p highb_3000 wm IQR alpha_hat
+\newcommand{\numInvivoThreeHighWMDMed}{0.82}  % ctrw_3p highb_3000 wm median D (x1e-3)
+\newcommand{\numInvivoThreeHighWMRailPct}{25.9}  % ctrw_3p highb_3000 wm railing %
+\newcommand{\numInvivoThreeHighWMRailUpPct}{0.6}  % ctrw_3p highb_3000 wm upper railing %
+\newcommand{\numInvivoThreeHighWMRailLoPct}{25.3}  % ctrw_3p highb_3000 wm lower railing %
+\newcommand{\numInvivoThreeHighWMCRLBMed}{0.159}  % ctrw_3p highb_3000 wm median CRLB(alpha)
+\newcommand{\numInvivoThreeHighWMExceedPct}{0.5}  % ctrw_3p highb_3000 wm CRLB > 0.90 %
+\newcommand{\numInvivoThreeHighWMCQRWidMed}{0.384}  % ctrw_3p highb_3000 wm median 90% CQR width
+\newcommand{\numInvivoThreeHighWMCQRWidMean}{0.384}  % ctrw_3p highb_3000 wm mean 90% CQR width
+\newcommand{\numInvivoThreeHighGMAlphaMed}{0.767}  % ctrw_3p highb_3000 gm median alpha_hat
+\newcommand{\numInvivoThreeHighGMAlphaIQR}{0.185}  % ctrw_3p highb_3000 gm IQR alpha_hat
+\newcommand{\numInvivoThreeHighGMDMed}{0.87}  % ctrw_3p highb_3000 gm median D (x1e-3)
+\newcommand{\numInvivoThreeHighGMRailPct}{3.7}  % ctrw_3p highb_3000 gm railing %
+\newcommand{\numInvivoThreeHighGMRailUpPct}{1.0}  % ctrw_3p highb_3000 gm upper railing %
+\newcommand{\numInvivoThreeHighGMRailLoPct}{2.7}  % ctrw_3p highb_3000 gm lower railing %
+\newcommand{\numInvivoThreeHighGMCRLBMed}{0.064}  % ctrw_3p highb_3000 gm median CRLB(alpha)
+\newcommand{\numInvivoThreeHighGMExceedPct}{0.0}  % ctrw_3p highb_3000 gm CRLB > 0.90 %
+\newcommand{\numInvivoThreeHighGMCQRWidMed}{0.267}  % ctrw_3p highb_3000 gm median 90% CQR width
+\newcommand{\numInvivoThreeHighGMCQRWidMean}{0.282}  % ctrw_3p highb_3000 gm mean 90% CQR width
+\newcommand{\numInvivoThreeHighCSFAlphaMed}{0.869}  % ctrw_3p highb_3000 csf median alpha_hat
+\newcommand{\numInvivoThreeHighCSFAlphaIQR}{0.120}  % ctrw_3p highb_3000 csf IQR alpha_hat
+\newcommand{\numInvivoThreeHighCSFDMed}{3.18}  % ctrw_3p highb_3000 csf median D (x1e-3)
+\newcommand{\numInvivoThreeHighCSFRailPct}{0.0}  % ctrw_3p highb_3000 csf railing %
+\newcommand{\numInvivoThreeHighCSFRailUpPct}{0.0}  % ctrw_3p highb_3000 csf upper railing %
+\newcommand{\numInvivoThreeHighCSFRailLoPct}{0.0}  % ctrw_3p highb_3000 csf lower railing %
+\newcommand{\numInvivoThreeHighCSFCRLBMed}{0.031}  % ctrw_3p highb_3000 csf median CRLB(alpha)
+\newcommand{\numInvivoThreeHighCSFExceedPct}{0.0}  % ctrw_3p highb_3000 csf CRLB > 0.90 %
+\newcommand{\numInvivoThreeHighCSFCQRWidMed}{0.090}  % ctrw_3p highb_3000 csf median 90% CQR width
+\newcommand{\numInvivoThreeHighCSFCQRWidMean}{0.113}  % ctrw_3p highb_3000 csf mean 90% CQR width
+\newcommand{\numInvivoPowKwwClinRailPct}{14.0}  % 33-dir powder-avg clinical railing % (kww)
+\newcommand{\numInvivoPowKwwHighRailPct}{1.9}  % 33-dir powder-avg high-b railing % (kww)
+\newcommand{\numInvivoKwwClinAllAlphaMed}{0.863}  % kww clinical_1000 all_brain median alpha_hat
+\newcommand{\numInvivoKwwClinAllAlphaIQR}{0.179}  % kww clinical_1000 all_brain IQR alpha_hat
+\newcommand{\numInvivoKwwClinAllDMed}{0.77}  % kww clinical_1000 all_brain median D (x1e-3)
+\newcommand{\numInvivoKwwClinAllRailPct}{16.7}  % kww clinical_1000 all_brain railing %
+\newcommand{\numInvivoKwwClinAllRailUpPct}{16.7}  % kww clinical_1000 all_brain upper railing %
+\newcommand{\numInvivoKwwClinAllRailLoPct}{0.0}  % kww clinical_1000 all_brain lower railing %
+\newcommand{\numInvivoKwwClinAllCRLBMed}{0.093}  % kww clinical_1000 all_brain median CRLB(alpha)
+\newcommand{\numInvivoKwwClinAllExceedPct}{0.0}  % kww clinical_1000 all_brain CRLB > 0.90 %
+\newcommand{\numInvivoKwwClinAllCQRWidMed}{0.245}  % kww clinical_1000 all_brain median 90% CQR width
+\newcommand{\numInvivoKwwClinAllCQRWidMean}{0.243}  % kww clinical_1000 all_brain mean 90% CQR width
+\newcommand{\numInvivoKwwClinWMAlphaMed}{0.861}  % kww clinical_1000 wm median alpha_hat
+\newcommand{\numInvivoKwwClinWMAlphaIQR}{0.172}  % kww clinical_1000 wm IQR alpha_hat
+\newcommand{\numInvivoKwwClinWMDMed}{0.68}  % kww clinical_1000 wm median D (x1e-3)
+\newcommand{\numInvivoKwwClinWMRailPct}{14.8}  % kww clinical_1000 wm railing %
+\newcommand{\numInvivoKwwClinWMRailUpPct}{14.8}  % kww clinical_1000 wm upper railing %
+\newcommand{\numInvivoKwwClinWMRailLoPct}{0.0}  % kww clinical_1000 wm lower railing %
+\newcommand{\numInvivoKwwClinWMCRLBMed}{0.099}  % kww clinical_1000 wm median CRLB(alpha)
+\newcommand{\numInvivoKwwClinWMExceedPct}{0.0}  % kww clinical_1000 wm CRLB > 0.90 %
+\newcommand{\numInvivoKwwClinWMCQRWidMed}{0.261}  % kww clinical_1000 wm median 90% CQR width
+\newcommand{\numInvivoKwwClinWMCQRWidMean}{0.263}  % kww clinical_1000 wm mean 90% CQR width
+\newcommand{\numInvivoKwwClinGMAlphaMed}{0.868}  % kww clinical_1000 gm median alpha_hat
+\newcommand{\numInvivoKwwClinGMAlphaIQR}{0.167}  % kww clinical_1000 gm IQR alpha_hat
+\newcommand{\numInvivoKwwClinGMDMed}{0.81}  % kww clinical_1000 gm median D (x1e-3)
+\newcommand{\numInvivoKwwClinGMRailPct}{16.1}  % kww clinical_1000 gm railing %
+\newcommand{\numInvivoKwwClinGMRailUpPct}{16.1}  % kww clinical_1000 gm upper railing %
+\newcommand{\numInvivoKwwClinGMRailLoPct}{0.0}  % kww clinical_1000 gm lower railing %
+\newcommand{\numInvivoKwwClinGMCRLBMed}{0.094}  % kww clinical_1000 gm median CRLB(alpha)
+\newcommand{\numInvivoKwwClinGMExceedPct}{0.0}  % kww clinical_1000 gm CRLB > 0.90 %
+\newcommand{\numInvivoKwwClinGMCQRWidMed}{0.244}  % kww clinical_1000 gm median 90% CQR width
+\newcommand{\numInvivoKwwClinGMCQRWidMean}{0.244}  % kww clinical_1000 gm mean 90% CQR width
+\newcommand{\numInvivoKwwClinCSFAlphaMed}{0.908}  % kww clinical_1000 csf median alpha_hat
+\newcommand{\numInvivoKwwClinCSFAlphaIQR}{0.169}  % kww clinical_1000 csf IQR alpha_hat
+\newcommand{\numInvivoKwwClinCSFDMed}{3.00}  % kww clinical_1000 csf median D (x1e-3)
+\newcommand{\numInvivoKwwClinCSFRailPct}{22.6}  % kww clinical_1000 csf railing %
+\newcommand{\numInvivoKwwClinCSFRailUpPct}{22.6}  % kww clinical_1000 csf upper railing %
+\newcommand{\numInvivoKwwClinCSFRailLoPct}{0.0}  % kww clinical_1000 csf lower railing %
+\newcommand{\numInvivoKwwClinCSFCRLBMed}{0.040}  % kww clinical_1000 csf median CRLB(alpha)
+\newcommand{\numInvivoKwwClinCSFExceedPct}{0.0}  % kww clinical_1000 csf CRLB > 0.90 %
+\newcommand{\numInvivoKwwClinCSFCQRWidMed}{0.158}  % kww clinical_1000 csf median 90% CQR width
+\newcommand{\numInvivoKwwClinCSFCQRWidMean}{0.161}  % kww clinical_1000 csf mean 90% CQR width
+\newcommand{\numInvivoKwwHighAllAlphaMed}{0.774}  % kww highb_3000 all_brain median alpha_hat
+\newcommand{\numInvivoKwwHighAllAlphaIQR}{0.141}  % kww highb_3000 all_brain IQR alpha_hat
+\newcommand{\numInvivoKwwHighAllDMed}{0.73}  % kww highb_3000 all_brain median D (x1e-3)
+\newcommand{\numInvivoKwwHighAllRailPct}{2.7}  % kww highb_3000 all_brain railing %
+\newcommand{\numInvivoKwwHighAllRailUpPct}{2.7}  % kww highb_3000 all_brain upper railing %
+\newcommand{\numInvivoKwwHighAllRailLoPct}{0.0}  % kww highb_3000 all_brain lower railing %
+\newcommand{\numInvivoKwwHighAllCRLBMed}{0.045}  % kww highb_3000 all_brain median CRLB(alpha)
+\newcommand{\numInvivoKwwHighAllExceedPct}{0.0}  % kww highb_3000 all_brain CRLB > 0.90 %
+\newcommand{\numInvivoKwwHighAllCQRWidMed}{0.148}  % kww highb_3000 all_brain median 90% CQR width
+\newcommand{\numInvivoKwwHighAllCQRWidMean}{0.154}  % kww highb_3000 all_brain mean 90% CQR width
+\newcommand{\numInvivoKwwHighWMAlphaMed}{0.730}  % kww highb_3000 wm median alpha_hat
+\newcommand{\numInvivoKwwHighWMAlphaIQR}{0.100}  % kww highb_3000 wm IQR alpha_hat
+\newcommand{\numInvivoKwwHighWMDMed}{0.62}  % kww highb_3000 wm median D (x1e-3)
+\newcommand{\numInvivoKwwHighWMRailPct}{0.9}  % kww highb_3000 wm railing %
+\newcommand{\numInvivoKwwHighWMRailUpPct}{0.9}  % kww highb_3000 wm upper railing %
+\newcommand{\numInvivoKwwHighWMRailLoPct}{0.0}  % kww highb_3000 wm lower railing %
+\newcommand{\numInvivoKwwHighWMCRLBMed}{0.046}  % kww highb_3000 wm median CRLB(alpha)
+\newcommand{\numInvivoKwwHighWMExceedPct}{0.0}  % kww highb_3000 wm CRLB > 0.90 %
+\newcommand{\numInvivoKwwHighWMCQRWidMed}{0.161}  % kww highb_3000 wm median 90% CQR width
+\newcommand{\numInvivoKwwHighWMCQRWidMean}{0.164}  % kww highb_3000 wm mean 90% CQR width
+\newcommand{\numInvivoKwwHighGMAlphaMed}{0.821}  % kww highb_3000 gm median alpha_hat
+\newcommand{\numInvivoKwwHighGMAlphaIQR}{0.115}  % kww highb_3000 gm IQR alpha_hat
+\newcommand{\numInvivoKwwHighGMDMed}{0.79}  % kww highb_3000 gm median D (x1e-3)
+\newcommand{\numInvivoKwwHighGMRailPct}{2.1}  % kww highb_3000 gm railing %
+\newcommand{\numInvivoKwwHighGMRailUpPct}{2.1}  % kww highb_3000 gm upper railing %
+\newcommand{\numInvivoKwwHighGMRailLoPct}{0.0}  % kww highb_3000 gm lower railing %
+\newcommand{\numInvivoKwwHighGMCRLBMed}{0.044}  % kww highb_3000 gm median CRLB(alpha)
+\newcommand{\numInvivoKwwHighGMExceedPct}{0.0}  % kww highb_3000 gm CRLB > 0.90 %
+\newcommand{\numInvivoKwwHighGMCQRWidMed}{0.135}  % kww highb_3000 gm median 90% CQR width
+\newcommand{\numInvivoKwwHighGMCQRWidMean}{0.139}  % kww highb_3000 gm mean 90% CQR width
+\newcommand{\numInvivoKwwHighCSFAlphaMed}{0.805}  % kww highb_3000 csf median alpha_hat
+\newcommand{\numInvivoKwwHighCSFAlphaIQR}{0.178}  % kww highb_3000 csf IQR alpha_hat
+\newcommand{\numInvivoKwwHighCSFDMed}{3.03}  % kww highb_3000 csf median D (x1e-3)
+\newcommand{\numInvivoKwwHighCSFRailPct}{6.1}  % kww highb_3000 csf railing %
+\newcommand{\numInvivoKwwHighCSFRailUpPct}{6.1}  % kww highb_3000 csf upper railing %
+\newcommand{\numInvivoKwwHighCSFRailLoPct}{0.0}  % kww highb_3000 csf lower railing %
+\newcommand{\numInvivoKwwHighCSFCRLBMed}{0.034}  % kww highb_3000 csf median CRLB(alpha)
+\newcommand{\numInvivoKwwHighCSFExceedPct}{0.0}  % kww highb_3000 csf CRLB > 0.90 %
+\newcommand{\numInvivoKwwHighCSFCQRWidMed}{0.190}  % kww highb_3000 csf median 90% CQR width
+\newcommand{\numInvivoKwwHighCSFCQRWidMean}{0.174}  % kww highb_3000 csf mean 90% CQR width

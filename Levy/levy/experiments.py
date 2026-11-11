@@ -21,13 +21,22 @@ Executes all three core scientific experiments with deterministic explicit seedi
   benchmarking marginal and conditional coverage and interval sharpness against the
   theoretical Cramér-Rao lower bound across clinical and high-``b`` schedules.
 
+- **Experiment 4 (Real In-Vivo Multi-Shell Human Brain Subsampling Audit)**:
+  Empirical comparison of clinical low-``b`` subsampling (``b <= 1000 s/mm^2``) vs. full
+  high-``b`` acquisition (``b <= 3000 s/mm^2``) on open human brain multi-shell DWI data
+  (Hansen & Jespersen, *Sci. Data* 2016; ``dipy.data.cfin_multib``) across White Matter,
+  Cortical Gray Matter, and Ventricular CSF ROIs for 4-parameter CTRW, 3-parameter CTRW
+  (``beta = 1``), and KWW stretched-exponential models.
+
 Also generates publication-quality vector PDFs in ``Levy/figures/``:
   - ``fig1_fim_collinearity.pdf``
   - ``fig2_alpha_railing.pdf``
   - ``fig3_conformal_recovery.pdf``
+  - ``fig4_invivo_highb_transition.pdf``
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import time
@@ -41,7 +50,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
-from . import estimators, fim, forward
+from . import estimators, fim, forward, invivo
 
 SEED: int = 20261111
 N_REALIZATIONS: int = 5000
@@ -753,35 +762,38 @@ def generate_all_figures(metrics: dict[str, Any], figures_dir: Path) -> list[str
     written.append(str(f1_path))
 
     # ==================== FIGURE 2: Boundary Railing & Estimator Bias ====================
-    fig2, axes = plt.subplots(1, 3, figsize=(13.2, 4.0), constrained_layout=True)
+    fig2, axes = plt.subplots(1, 3, figsize=(13.2, 4.1), constrained_layout=True)
     alpha_rows = exp1["mc_alpha_railing_sweep"]
     sched_palette = {
-        "clinical_800": ("#DC2626", "o-", "$b_{\\max}=800$ (Clinical)"),
-        "clinical_1000": ("#EA580C", "s--", "$b_{\\max}=1000$ (Clinical)"),
-        "highb_3000": ("#2563EB", "^-", "$b_{\\max}=3000$ (High-$b$)"),
-        "highb_5000": ("#059669", "d-", "$b_{\\max}=5000$ (High-$b$)"),
+        "clinical_800": ("#DC2626", "o-", 800, "$b_{\\max}=800$ (Clinical)"),
+        "clinical_1000": ("#EA580C", "s--", 1000, "$b_{\\max}=1000$ (Clinical)"),
+        "highb_3000": ("#2563EB", "^-", 3000, "$b_{\\max}=3000$ (High-$b$)"),
+        "highb_5000": ("#059669", "d-", 5000, "$b_{\\max}=5000$ (High-$b$)"),
     }
 
-    # Panel A: Total Boundary-Railing Rate vs True alpha (CTRW 4p solid + CTRW 3p open/dashed)
+    # Panel A: Total Boundary-Railing Rate vs True alpha (explicit 4p & 3p legend labels)
     ax = axes[0]
-    for skey, (col, fmt, lbl) in sched_palette.items():
+    for skey, (col, fmt, bm_val, _) in sched_palette.items():
         sub = sorted([r for r in alpha_rows if r["schedule"] == skey], key=lambda x: x["alpha_true"])
         xs = [r["alpha_true"] for r in sub]
         ys_4p = [100.0 * r["ctrw_4p"]["railing_total_rate"] for r in sub]
+        ax.plot(xs, ys_4p, fmt, color=col, lw=1.85, ms=4.6, label=f"$b_{{\\max}} = {bm_val}$ (4p)")
+    for skey, (col, _, bm_val, _) in sched_palette.items():
+        sub = sorted([r for r in alpha_rows if r["schedule"] == skey], key=lambda x: x["alpha_true"])
+        xs = [r["alpha_true"] for r in sub]
         ys_3p = [100.0 * r["ctrw_3p"]["railing_total_rate"] for r in sub]
-        ax.plot(xs, ys_4p, fmt, color=col, lw=1.9, ms=4.8, label=f"{lbl} [4p]")
-        ax.plot(xs, ys_3p, ":", color=col, lw=1.4, alpha=0.8)
+        ax.plot(xs, ys_3p, ":", color=col, lw=1.6, alpha=0.88, label=f"$b_{{\\max}} = {bm_val}$ (3p)")
     ax.set_xlabel("True Fractional Order $\\alpha$")
     ax.set_ylabel("Boundary-Railing Rate (%) on $[0.1, 1.0]$")
     ax.set_title("A. Boundary Railing vs. True $\\alpha$ (SNR=30)")
-    ax.set_ylim(-2, 102)
+    ax.set_ylim(-2, 108)
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="lower right", fontsize=7.3, frameon=True)
+    ax.legend(loc="upper center", ncol=2, fontsize=6.7, frameon=True, framealpha=0.93, columnspacing=0.9)
 
-    # Panel B: Bias E[alpha_hat - alpha] vs True alpha (CTRW 3p & 4p)
+    # Panel B: Bias E[alpha_hat - alpha] vs True alpha (CTRW 3p)
     ax = axes[1]
     ax.axhline(0.0, color="black", lw=1.0, ls=":")
-    for skey, (col, fmt, lbl) in sched_palette.items():
+    for skey, (col, fmt, _, lbl) in sched_palette.items():
         sub = sorted([r for r in alpha_rows if r["schedule"] == skey], key=lambda x: x["alpha_true"])
         xs = np.array([r["alpha_true"] for r in sub])
         bias_3p = np.array([r["ctrw_3p"]["alpha_bias"] for r in sub])
@@ -792,8 +804,9 @@ def generate_all_figures(metrics: dict[str, Any], figures_dir: Path) -> list[str
     ax.set_xlabel("True Fractional Order $\\alpha$")
     ax.set_ylabel("Estimation Bias $\\mathbb{E}[\\hat{\\alpha} - \\alpha]$")
     ax.set_title("B. Railing-Induced Bias ($\\pm 0.5\\,\\mathrm{SD}$ Shaded)")
+    ax.set_ylim(-0.34, 0.22)
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="lower left", fontsize=7.6, frameon=True)
+    ax.legend(loc="lower left", fontsize=7.4, frameon=True, framealpha=0.93)
 
     # Panel C: Empirical Histogram at alpha = 0.70 (b_max = 800 vs b_max = 3000)
     ax = axes[2]
@@ -810,9 +823,10 @@ def generate_all_figures(metrics: dict[str, Any], figures_dir: Path) -> list[str
     ax.axvline(0.70, color="black", lw=1.8, ls="--", label="True $\\alpha = 0.70$")
     ax.set_xlabel("Estimated Fractional Order $\\hat{\\alpha}$")
     ax.set_ylabel("Percentage of Realizations (%)")
-    ax.set_title("C. Boundary Pile-Up at $\\alpha=0.70$ (N = 5,000)")
+    ax.set_title("C. Boundary Pile-Up at $\\alpha=0.70$ ($N = 5{,}000$)")
+    ax.set_ylim(0, 40)
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="upper left", frameon=True)
+    ax.legend(loc="upper left", fontsize=7.4, frameon=True, framealpha=0.93)
 
     f2_path = figures_dir / "fig2_alpha_railing.pdf"
     fig2.savefig(f2_path, format="pdf")
@@ -820,12 +834,12 @@ def generate_all_figures(metrics: dict[str, Any], figures_dir: Path) -> list[str
     written.append(str(f2_path))
 
     # ==================== FIGURE 3: Conformal & CQR Recovery vs CRLB ====================
-    fig3, axes = plt.subplots(1, 3, figsize=(13.2, 4.0), constrained_layout=True)
+    fig3, axes = plt.subplots(1, 3, figsize=(13.2, 4.1), constrained_layout=True)
     c_cells = exp3["cells"]
     c_1000 = next(c for c in c_cells if c["schedule"] == "clinical_1000" and c["snr"] == 30)
     c_3000 = next(c for c in c_cells if c["schedule"] == "highb_3000" and c["snr"] == 30)
 
-    # Panel A: Conditional Coverage across True alpha in [0.3, 1.0] (KWW & CTRW at SNR=30)
+    # Panel A: Conditional Coverage across True alpha in [0.3, 1.0] (KWW at SNR=30)
     ax = axes[0]
     g1000 = c_1000["kww"]["per_alpha_grid"]
     g3000 = c_3000["kww"]["per_alpha_grid"]
@@ -836,28 +850,37 @@ def generate_all_figures(metrics: dict[str, Any], figures_dir: Path) -> list[str
     ax.plot(xa, [r["split_conformal"]["coverage"] for r in g1000], "s-", color="#D97706", lw=1.8, ms=4.5, label="Split-Conformal ($b_{\\max}=1000$)")
     ax.plot(xa, [r["cqr"]["coverage"] for r in g1000], "^-", color="#7C3AED", lw=1.9, ms=4.8, label="CQR ($b_{\\max}=1000$)")
     ax.plot(xa, [r["cqr"]["coverage"] for r in g3000], "d-", color="#059669", lw=2.0, ms=4.8, label="CQR ($b_{\\max}=3000$)")
-    ax.set_ylim(0.45, 1.02)
+    ax.set_ylim(0.20, 1.04)
     ax.set_xlabel("True Fractional Order $\\alpha$")
     ax.set_ylabel("Empirical Coverage Probability")
     ax.set_title("A. Conditional Coverage Across $\\alpha \\in [0.3, 1.0]$")
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="lower left", fontsize=7.3, frameon=True)
+    ax.legend(loc="lower left", fontsize=7.0, frameon=True, framealpha=0.93)
 
     # Panel B: Calibrated Interval Width vs Theoretical CRLB across True alpha
     ax = axes[1]
-    ax.axhline(0.90, color="#6B7280", lw=1.2, ls=":", label="Physical Support Width (0.90)")
+    ax.axhline(0.90, color="#6B7280", lw=1.2, ls=":", label="Support Width (0.90)")
     ax.plot(xa, [r["split_conformal"]["mean_width"] for r in g1000], "s--", color="#DC2626", lw=1.7, ms=4.3, label="Split-Conf ($b_{\\max}=1000$)")
     ax.plot(xa, [r["cqr"]["mean_width"] for r in g1000], "^-", color="#EA580C", lw=1.9, ms=4.5, label="CQR ($b_{\\max}=1000$)")
-    ax.plot(xa, [r["crlb_width_90_clipped"] for r in g1000], ":", color="#991B1B", lw=1.5, label="90% CRLB Tube ($b_{\\max}=1000$)")
+    ax.plot(xa, [r["crlb_width_90_clipped"] for r in g1000], ":", color="#991B1B", lw=1.5, label="90% CRLB ($b_{\\max}=1000$)")
 
     ax.plot(xa, [r["split_conformal"]["mean_width"] for r in g3000], "s--", color="#2563EB", lw=1.7, ms=4.3, label="Split-Conf ($b_{\\max}=3000$)")
     ax.plot(xa, [r["cqr"]["mean_width"] for r in g3000], "d-", color="#059669", lw=2.1, ms=4.8, label="CQR ($b_{\\max}=3000$)")
-    ax.plot(xa, [r["crlb_width_90_clipped"] for r in g3000], ":", color="#065F46", lw=1.8, label="90% CRLB Tube ($b_{\\max}=3000$)")
+    ax.plot(xa, [r["crlb_width_90_clipped"] for r in g3000], ":", color="#065F46", lw=1.8, label="90% CRLB ($b_{\\max}=3000$)")
+    ax.set_ylim(0.04, 0.99)
     ax.set_xlabel("True Fractional Order $\\alpha$")
     ax.set_ylabel("Mean 90% Interval Width")
     ax.set_title("B. Interval Sharpness vs. CRLB Across $\\alpha$")
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="upper right", fontsize=6.9, ncol=1, frameon=True)
+    ax.legend(
+        loc="upper left",
+        bbox_to_anchor=(0.01, 0.88),
+        ncol=2,
+        fontsize=6.4,
+        frameon=True,
+        framealpha=0.93,
+        columnspacing=0.7,
+    )
 
     # Panel C: Schedule Comparison (CTRW & KWW Calibrated Widths vs CRLB at SNR=30)
     ax = axes[2]
@@ -879,15 +902,182 @@ def generate_all_figures(metrics: dict[str, Any], figures_dir: Path) -> list[str
     ax.set_xticklabels(["$b_{\\max}=800$\n(Clin.)", "$b_{\\max}=1000$\n(Clin.)", "$b_{\\max}=3000$\n(High-$b$)", "$b_{\\max}=5000$\n(High-$b$)"])
     ax.set_ylabel("Marginal Mean 90% Width")
     ax.set_title("C. Width Contraction Across Schedules (SNR=30)")
-    ax.set_ylim(0, 0.98)
+    ax.set_ylim(0, 1.18)
     ax.grid(True, axis="y", alpha=0.22)
-    ax.legend(loc="upper right", fontsize=7.2, frameon=True)
+    ax.legend(loc="upper center", ncol=2, fontsize=6.8, frameon=True, framealpha=0.93, columnspacing=0.8)
 
     f3_path = figures_dir / "fig3_conformal_recovery.pdf"
     fig3.savefig(f3_path, format="pdf")
     plt.close(fig3)
     written.append(str(f3_path))
+
+    # ==================== FIGURE 4: Real In-Vivo High-b vs Clinical-b Transition ====================
+    if "experiment4" in metrics:
+        f4_path = _plot_figure4_invivo(metrics["experiment4"], figures_dir)
+        written.append(str(f4_path))
+
     return written
+
+
+def _plot_figure4_invivo(exp4: dict[str, Any], figures_dir: Path) -> Path:
+    """Render 4-panel spatial + distribution + uncertainty figure ``fig4_invivo_highb_transition.pdf``."""
+    fig4, axes = plt.subplots(2, 2, figsize=(11.8, 8.0), constrained_layout=True)
+    smaps = exp4["spatial_maps"]
+    models = exp4["models"]
+
+    brain_mask = np.asarray(smaps["brain_mask"], dtype=bool)
+    xs_nz, ys_nz = np.nonzero(brain_mask)
+    pad = 3
+    x0, x1 = max(int(xs_nz.min()) - pad, 0), min(int(xs_nz.max()) + pad + 1, brain_mask.shape[0])
+    y0, y1 = max(int(ys_nz.min()) - pad, 0), min(int(ys_nz.max()) + pad + 1, brain_mask.shape[1])
+
+    def _crop_masked(key: str) -> np.ma.MaskedArray:
+        raw = np.asarray(smaps[key], dtype=float)[x0:x1, y0:y1].T
+        m = ~brain_mask[x0:x1, y0:y1].T
+        raw_pad = np.pad(raw, ((11, 2), (12, 12)), constant_values=-1.0)
+        m_pad = np.pad(m, ((11, 2), (12, 12)), constant_values=True)
+        return np.ma.masked_where(m_pad, raw_pad)
+
+    cmap_alpha = plt.get_cmap("Spectral_r").copy()
+    cmap_alpha.set_bad(color="#111827")
+
+    map_clin = _crop_masked("ctrw_4p_alpha_clin")
+    map_highb = _crop_masked("ctrw_4p_alpha_highb")
+    rail_c4 = 100.0 * models["ctrw_4p"]["clinical_1000"]["all_brain"]["railing_total_rate"]
+    rail_h4 = 100.0 * models["ctrw_4p"]["highb_3000"]["all_brain"]["railing_total_rate"]
+    rail_c3 = 100.0 * models["ctrw_3p"]["clinical_1000"]["all_brain"]["railing_total_rate"]
+    rail_h3 = 100.0 * models["ctrw_3p"]["highb_3000"]["all_brain"]["railing_total_rate"]
+
+    # Panel A: Spatial alpha_hat on clinical b <= 1000 s/mm^2
+    ax = axes[0, 0]
+    im_a = ax.imshow(map_clin, origin="lower", cmap=cmap_alpha, vmin=0.1, vmax=1.0, interpolation="nearest")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_title("A. In-Vivo Clinical Subsample ($b \\leq 1000\\,\\mathrm{s/mm^2}$): CTRW $\\hat{\\alpha}$")
+    ax.text(
+        0.50,
+        0.025,
+        f"Boundary-railed: 4p CTRW {rail_c4:.1f}%  |  3p CTRW {rail_c3:.1f}%",
+        transform=ax.transAxes,
+        ha="center",
+        va="bottom",
+        fontsize=7.9,
+        color="white",
+        bbox={"boxstyle": "round,pad=0.28", "facecolor": "#1F2937", "edgecolor": "#FCA5A5", "alpha": 0.94},
+    )
+    cbar_a = fig4.colorbar(im_a, ax=ax, fraction=0.046, pad=0.02)
+    cbar_a.set_label("Estimated $\\hat{\\alpha} \\in [0.1, 1.0]$")
+
+    # Panel B: Spatial alpha_hat on full high-b <= 3000 s/mm^2
+    ax = axes[0, 1]
+    im_b = ax.imshow(map_highb, origin="lower", cmap=cmap_alpha, vmin=0.1, vmax=1.0, interpolation="nearest")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    wm_med = models["ctrw_4p"]["highb_3000"]["wm"]["alpha_median"]
+    gm_med = models["ctrw_4p"]["highb_3000"]["gm"]["alpha_median"]
+    ax.set_title("B. Full Multi-Shell Schedule ($b \\leq 3000\\,\\mathrm{s/mm^2}$): CTRW $\\hat{\\alpha}$")
+    ax.text(
+        0.50,
+        0.025,
+        f"Railed: 4p {rail_h4:.1f}% | 3p {rail_h3:.1f}%  (WM $\\hat{{\\alpha}}={wm_med:.2f}$, GM $\\hat{{\\alpha}}={gm_med:.2f}$)",
+        transform=ax.transAxes,
+        ha="center",
+        va="bottom",
+        fontsize=7.9,
+        color="white",
+        bbox={"boxstyle": "round,pad=0.28", "facecolor": "#1F2937", "edgecolor": "#93C5FD", "alpha": 0.94},
+    )
+    cbar_b = fig4.colorbar(im_b, ax=ax, fraction=0.046, pad=0.02)
+    cbar_b.set_label("Estimated $\\hat{\\alpha} \\in [0.1, 1.0]$")
+
+    # Panel C: Voxel-wise Histogram on [0.1, 1.0] (Parenchymal WM & GM: b<=1000 vs b<=3000)
+    ax = axes[1, 0]
+    edges = np.asarray(exp4["hist_edges"], dtype=float)
+    centers = 0.5 * (edges[:-1] + edges[1:])
+    bw = float(edges[1] - edges[0])
+
+    c4_clin_all = np.asarray(models["ctrw_4p"]["clinical_1000"]["all_brain"]["hist_counts"], dtype=float)
+    c4_clin_pct = 100.0 * c4_clin_all / np.maximum(c4_clin_all.sum(), 1.0)
+    c4_wm_hi = np.asarray(models["ctrw_4p"]["highb_3000"]["wm"]["hist_counts"], dtype=float)
+    c4_wm_pct = 100.0 * c4_wm_hi / np.maximum(c4_wm_hi.sum(), 1.0)
+    c4_gm_hi = np.asarray(models["ctrw_4p"]["highb_3000"]["gm"]["hist_counts"], dtype=float)
+    c4_gm_pct = 100.0 * c4_gm_hi / np.maximum(c4_gm_hi.sum(), 1.0)
+
+    ax.bar(
+        centers,
+        c4_clin_pct,
+        width=bw * 0.90,
+        color="#DC2626",
+        alpha=0.38,
+        edgecolor="#991B1B",
+        lw=0.7,
+        label="Clinical $b \\leq 1000$ (Whole Slice)",
+    )
+    ax.step(
+        centers,
+        c4_wm_pct,
+        where="mid",
+        color="#1D4ED8",
+        lw=2.2,
+        label="High-$b \\leq 3000$: White Matter ($N=810$)",
+    )
+    ax.fill_between(centers, 0, c4_wm_pct, step="mid", color="#2563EB", alpha=0.18)
+    ax.step(
+        centers,
+        c4_gm_pct,
+        where="mid",
+        color="#059669",
+        lw=2.2,
+        ls="--",
+        label="High-$b \\leq 3000$: Cortical GM ($N=806$)",
+    )
+    max_bar = float(max(c4_clin_pct.max(), c4_wm_pct.max(), c4_gm_pct.max()))
+    ax.set_ylim(0, max_bar * 1.38)
+    ax.set_xlim(0.08, 1.02)
+    ax.set_xlabel("Voxel-Wise Estimated Fractional Order $\\hat{\\alpha}$")
+    ax.set_ylabel("Percentage of ROI Voxels (%)")
+    ax.set_title("C. Collapse of Boundary Pile-Up & WM/GM Separation")
+    ax.grid(True, alpha=0.22)
+    ax.legend(loc="upper left", fontsize=7.5, frameon=True, framealpha=0.93)
+
+    # Panel D: ROI-Stratified Empirical CRLB(alpha) & 90% CQR Widths (b<=1000 vs b<=3000)
+    ax = axes[1, 1]
+    roi_keys = ["wm", "gm", "csf"]
+    roi_labels = ["White Matter\n($\\mathrm{SNR}_0=27.1$)", "Cortical GM\n($\\mathrm{SNR}_0=28.0$)", "Ventricular CSF\n($\\mathrm{SNR}_0=43.2$)"]
+    xp = np.arange(len(roi_keys))
+    w_bar = 0.135
+
+    crlb3_clin = [min(models["ctrw_3p"]["clinical_1000"][rk]["crlb_alpha_median"], 0.95) for rk in roi_keys]
+    crlb3_high = [min(models["ctrw_3p"]["highb_3000"][rk]["crlb_alpha_median"], 0.95) for rk in roi_keys]
+    cqr3_clin = [models["ctrw_3p"]["clinical_1000"][rk]["cqr_width_median"] for rk in roi_keys]
+    cqr3_high = [models["ctrw_3p"]["highb_3000"][rk]["cqr_width_median"] for rk in roi_keys]
+    cqrk_clin = [models["kww"]["clinical_1000"][rk]["cqr_width_median"] for rk in roi_keys]
+    cqrk_high = [models["kww"]["highb_3000"][rk]["cqr_width_median"] for rk in roi_keys]
+
+    ax.bar(xp - 2.5 * w_bar, crlb3_clin, width=w_bar, color="#FCA5A5", edgecolor="#991B1B", hatch="//", label="3p CTRW $\\mathrm{CRLB}$ ($b\\leq 1000$)")
+    ax.bar(xp - 1.5 * w_bar, crlb3_high, width=w_bar, color="#93C5FD", edgecolor="#1E3A8A", hatch="//", label="3p CTRW $\\mathrm{CRLB}$ ($b\\leq 3000$)")
+    ax.bar(xp - 0.5 * w_bar, cqr3_clin, width=w_bar, color="#DC2626", edgecolor="#7F1D1D", label="3p CTRW 90% CQR ($b\\leq 1000$)")
+    ax.bar(xp + 0.5 * w_bar, cqr3_high, width=w_bar, color="#2563EB", edgecolor="#1E3A8A", label="3p CTRW 90% CQR ($b\\leq 3000$)")
+    ax.bar(xp + 1.5 * w_bar, cqrk_clin, width=w_bar, color="#F59E0B", edgecolor="#92400E", label="KWW 90% CQR ($b\\leq 1000$)")
+    ax.bar(xp + 2.5 * w_bar, cqrk_high, width=w_bar, color="#10B981", edgecolor="#065F46", label="KWW 90% CQR ($b\\leq 3000$)")
+
+    ax.axhline(0.90, color="#6B7280", lw=1.1, ls=":", label="Support Width (0.90)")
+    ax.set_xticks(xp)
+    ax.set_xticklabels(roi_labels)
+    ax.set_ylim(0, 1.18)
+    ax.set_ylabel("Median $\\mathrm{CRLB}(\\alpha)$ or 90% CQR Width")
+    ax.set_title("D. ROI Empirical $\\mathrm{CRLB}(\\alpha)$ & CQR Sharpness")
+    ax.grid(True, axis="y", alpha=0.22)
+    ax.legend(loc="upper right", ncol=2, fontsize=6.5, frameon=True, framealpha=0.93, columnspacing=0.7)
+
+    f4_path = figures_dir / "fig4_invivo_highb_transition.pdf"
+    fig4.savefig(f4_path, format="pdf")
+    plt.close(fig4)
+    return f4_path
 
 
 def run_all_experiments(
@@ -910,10 +1100,14 @@ def run_all_experiments(
 
     master_ss = np.random.SeedSequence(seed)
     ss_e1, ss_e2, ss_e3 = master_ss.spawn(3)
+    # Dedicated deterministic SeedSequence for Experiment 4 so Experiments 1-3 remain bit-identical
+    ss_e4 = np.random.SeedSequence([int(seed), 4])
+    n_cqr_e4 = 3000 if int(n_realizations) >= 1000 else max(200, int(n_realizations) * 4)
 
     exp1 = run_experiment1(ss_e1, n_mc=n_realizations, max_workers=max_workers)
     exp2 = run_experiment2(ss_e2, n_mc=n_realizations, max_workers=max_workers)
     exp3 = run_experiment3(ss_e3, n_mc=n_realizations, delta=CONFORMAL_DELTA, max_workers=max_workers)
+    exp4 = invivo.run_experiment4(ss_e4, n_cqr_samples=n_cqr_e4, delta=CONFORMAL_DELTA)
 
     elapsed = time.perf_counter() - t_start
     payload: dict[str, Any] = {
@@ -937,6 +1131,7 @@ def run_all_experiments(
         "experiment1": exp1,
         "experiment2": exp2,
         "experiment3": exp3,
+        "experiment4": exp4,
     }
 
     output_json.parent.mkdir(parents=True, exist_ok=True)
@@ -947,9 +1142,49 @@ def run_all_experiments(
     return payload
 
 
+def update_experiment4_and_figures(
+    seed: int = SEED,
+    output_json: Path | None = None,
+    figures_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Run deterministic Experiment 4, merge into existing ``levy_metrics.json``, and render all 4 PDFs."""
+    levy_root = Path(__file__).resolve().parents[1]
+    if output_json is None:
+        output_json = levy_root / "results" / "levy_metrics.json"
+    if figures_dir is None:
+        figures_dir = levy_root / "figures"
+
+    if not output_json.exists():
+        return run_all_experiments(seed=seed, output_json=output_json, figures_dir=figures_dir)
+
+    t0 = time.perf_counter()
+    payload = json.loads(output_json.read_text())
+    ss_e4 = np.random.SeedSequence([int(seed), 4])
+    payload["experiment4"] = invivo.run_experiment4(ss_e4, n_cqr_samples=3000, delta=CONFORMAL_DELTA)
+    figure_paths = generate_all_figures(payload, figures_dir)
+    payload["metadata"]["generated_figures"] = [Path(p).name for p in figure_paths]
+    payload["metadata"]["experiment4_runtime_seconds"] = round(time.perf_counter() - t0, 2)
+    output_json.write_text(json.dumps(payload, indent=2) + "\n")
+    return payload
+
+
 if __name__ == "__main__":
-    res = run_all_experiments()
-    print(
-        f"Completed Project Levy (seed={res['metadata']['seed']}, "
-        f"N={res['metadata']['n_realizations']}) in {res['metadata']['runtime_seconds']:.1f}s"
+    parser = argparse.ArgumentParser(description="Execute Project Levy experiments and figure generation.")
+    parser.add_argument(
+        "--update-exp4",
+        action="store_true",
+        help="Run Experiment 4 and regenerate all 4 figures using cached Experiments 1-3 if present.",
     )
+    args = parser.parse_args()
+    if args.update_exp4:
+        res = update_experiment4_and_figures()
+        print(
+            f"Updated Experiment 4 & regenerated {len(res['metadata']['generated_figures'])} figures "
+            f"in {res['metadata'].get('experiment4_runtime_seconds', 0.0):.1f}s"
+        )
+    else:
+        res = run_all_experiments()
+        print(
+            f"Completed Project Levy (seed={res['metadata']['seed']}, "
+            f"N={res['metadata']['n_realizations']}) in {res['metadata']['runtime_seconds']:.1f}s"
+        )

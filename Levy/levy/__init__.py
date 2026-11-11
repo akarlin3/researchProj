@@ -18,11 +18,12 @@ __all__ = [
     "forward",
     "fim",
     "estimators",
+    "invivo",
     "experiments",
 ]
 
 
 def __getattr__(name: str):
-    if name == "experiments":
-        return importlib.import_module(".experiments", __name__)
+    if name in ("experiments", "invivo"):
+        return importlib.import_module(f".{name}", __name__)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

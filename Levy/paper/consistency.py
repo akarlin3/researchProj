@@ -8,11 +8,11 @@ directly against ``Levy/results/levy_metrics.json``:
 2. Builds all ``\\num*`` macros into ``Levy/paper/numbers.tex`` and verifies on-disk parity.
 3. Parses ``Levy/paper/levy.tex`` to confirm:
    - Every ``\\num*`` macro used in ``levy.tex`` is defined and matches ``levy_metrics.json``;
-   - Every ``\\begin{tabular}...\\end{tabular}`` data row uses ``\\num*`` macros rather than
-     unverified hand-typed floating-point metrics;
-   - Zero references or imports to ``Sextant`` or ``Gauge`` appear in ``levy.tex``;
-   - All three vector PDF figures exist in ``Levy/figures/``.
-4. Executes strict scientific invariant assertions across Experiments 1, 2, and 3.
+   - Every ``\\begin{tabular}...\\end{tabular}`` data row across all 4 tables uses ``\\num*`` macros
+     rather than unverified hand-typed floating-point metrics;
+   - Zero references or imports to ``Sextant``, ``Gauge``, or ``Ouroboros`` appear in ``levy.tex``;
+   - All four vector PDF figures exist in ``Levy/figures/``.
+4. Executes strict scientific invariant assertions across Experiments 1, 2, 3, and 4.
 """
 from __future__ import annotations
 
@@ -29,6 +29,13 @@ METRICS_PATH = LEVY_ROOT / "results" / "levy_metrics.json"
 FIGURES_DIR = LEVY_ROOT / "figures"
 TEX_PATH = HERE / "levy.tex"
 NUMBERS_PATH = HERE / "numbers.tex"
+
+REQUIRED_FIGURES = (
+    "fig1_fim_collinearity.pdf",
+    "fig2_alpha_railing.pdf",
+    "fig3_conformal_recovery.pdf",
+    "fig4_invivo_highb_transition.pdf",
+)
 
 
 def _sci_latex(val: float, decimals: int = 2) -> str:
@@ -60,6 +67,7 @@ def build_macros(metrics: dict[str, Any]) -> dict[str, tuple[str, str]]:
     e1 = metrics["experiment1"]
     e2 = metrics["experiment2"]
     e3 = metrics["experiment3"]
+    e4 = metrics["experiment4"]
 
     snr_rows = e1["mc_snr_schedule_sweep"]
     alpha_rows = e1["mc_alpha_railing_sweep"]
@@ -204,6 +212,60 @@ def build_macros(metrics: dict[str, Any]) -> dict[str, tuple[str, str]]:
                 macros[f"{pfx}CQRWid"] = (f"{md['cqr']['mean_width']:.3f}", f"{mkey} CQR width {skey} SNR={snr_v}")
                 macros[f"{pfx}CRLBWid"] = (f"{md['oracle_crlb_width_clipped']:.3f}", f"{mkey} clipped 90% CRLB width {skey} SNR={snr_v}")
 
+    # Experiment 4: Real In-Vivo Multi-Shell Human Brain Subsampling Audit (Table 4)
+    ds4 = e4["dataset"]
+    rois4 = ds4["rois"]
+    models4 = e4["models"]
+    pow4 = e4["powder_avg_33dir_sensitivity"]
+
+    macros.update({
+        "InvivoSliceZ": (f"{int(ds4['slice_z'])}", "In-vivo CFIN axial slice index z"),
+        "InvivoNShellsClin": (f"{int(ds4['n_shells_clinical'])}", "Clinical subsample shell count"),
+        "InvivoNShellsFull": (f"{int(ds4['n_shells_full'])}", "Full high-b shell count"),
+        "InvivoBmaxClin": (f"{int(max(ds4['clinical_shells_s_mm2']))}", "In-vivo clinical b_max (s/mm^2)"),
+        "InvivoBmaxFull": (f"{int(max(ds4['full_shells_s_mm2']))}", "In-vivo full b_max (s/mm^2)"),
+        "InvivoSigmaBg": (f"{ds4['sigma_bg']:.2f}", "Peripheral air Rayleigh noise floor sigma_bg"),
+        "InvivoSigmaVent": (f"{ds4['sigma_vent']:.2f}", "Central ventricular b=3000 noise floor sigma_vent"),
+        "InvivoNVoxAll": (f"{int(rois4['all_brain']['n_voxels']):,}", "Whole-slice brain mask voxels"),
+        "InvivoNVoxWM": (f"{int(rois4['wm']['n_voxels']):,}", "White matter ROI voxels"),
+        "InvivoNVoxGM": (f"{int(rois4['gm']['n_voxels']):,}", "Cortical gray matter ROI voxels"),
+        "InvivoNVoxCSF": (f"{int(rois4['csf']['n_voxels']):,}", "Ventricular CSF ROI voxels"),
+        "InvivoSNRVentWM": (f"{rois4['wm']['snr_vent_median']:.1f}", "WM median central-coil b=0 SNR"),
+        "InvivoSNRVentGM": (f"{rois4['gm']['snr_vent_median']:.1f}", "GM median central-coil b=0 SNR"),
+        "InvivoSNRVentCSF": (f"{rois4['csf']['snr_vent_median']:.1f}", "CSF median central-coil b=0 SNR"),
+        "InvivoSNRBgWM": (f"{rois4['wm']['snr_bg_median']:.1f}", "WM median peripheral-air b=0 SNR"),
+        "InvivoSNRBgGM": (f"{rois4['gm']['snr_bg_median']:.1f}", "GM median peripheral-air b=0 SNR"),
+        "InvivoSNRBgCSF": (f"{rois4['csf']['snr_bg_median']:.1f}", "CSF median peripheral-air b=0 SNR"),
+        "InvivoNCQRCal": (f"{int(e4['n_cqr_calibration_samples']):,}", "In-vivo CQR calibration sample count"),
+    })
+
+    for mkey, mtag in [("ctrw_4p", "Four"), ("ctrw_3p", "Three"), ("kww", "Kww")]:
+        macros[f"InvivoPow{mtag}ClinRailPct"] = (
+            f"{100.0 * pow4[mkey]['clinical_railing_rate']:.1f}",
+            f"33-dir powder-avg clinical railing % ({mkey})",
+        )
+        macros[f"InvivoPow{mtag}HighRailPct"] = (
+            f"{100.0 * pow4[mkey]['highb_railing_rate']:.1f}",
+            f"33-dir powder-avg high-b railing % ({mkey})",
+        )
+        for skey, stag in [("clinical_1000", "Clin"), ("highb_3000", "High")]:
+            for rkey, rtag in [("all_brain", "All"), ("wm", "WM"), ("gm", "GM"), ("csf", "CSF")]:
+                rm = models4[mkey][skey][rkey]
+                pfx = f"Invivo{mtag}{stag}{rtag}"
+                macros[f"{pfx}AlphaMed"] = (f"{rm['alpha_median']:.3f}", f"{mkey} {skey} {rkey} median alpha_hat")
+                macros[f"{pfx}AlphaIQR"] = (f"{rm['alpha_iqr']:.3f}", f"{mkey} {skey} {rkey} IQR alpha_hat")
+                macros[f"{pfx}DMed"] = (f"{rm['D_median_x1e3']:.2f}", f"{mkey} {skey} {rkey} median D (x1e-3)")
+                macros[f"{pfx}RailPct"] = (f"{100.0 * rm['railing_total_rate']:.1f}", f"{mkey} {skey} {rkey} railing %")
+                macros[f"{pfx}RailUpPct"] = (f"{100.0 * rm['railing_upper_rate']:.1f}", f"{mkey} {skey} {rkey} upper railing %")
+                macros[f"{pfx}RailLoPct"] = (f"{100.0 * rm['railing_lower_rate']:.1f}", f"{mkey} {skey} {rkey} lower railing %")
+                macros[f"{pfx}CRLBMed"] = (f"{rm['crlb_alpha_median']:.3f}", f"{mkey} {skey} {rkey} median CRLB(alpha)")
+                macros[f"{pfx}ExceedPct"] = (
+                    f"{100.0 * rm['crlb_exceed_support_rate']:.1f}",
+                    f"{mkey} {skey} {rkey} CRLB > 0.90 %",
+                )
+                macros[f"{pfx}CQRWidMed"] = (f"{rm['cqr_width_median']:.3f}", f"{mkey} {skey} {rkey} median 90% CQR width")
+                macros[f"{pfx}CQRWidMean"] = (f"{rm['cqr_width_mean']:.3f}", f"{mkey} {skey} {rkey} mean 90% CQR width")
+
     return macros
 
 
@@ -233,7 +295,6 @@ def verify_all(metrics: dict[str, Any], macros: dict[str, tuple[str, str]], writ
         return False
 
     tex_src = TEX_PATH.read_text()
-    # Strip LaTeX comments before checking macros and independence
     tex_uncommented = "\n".join(
         re.sub(r"(?<!\\)%.*$", "", line) for line in tex_src.splitlines()
     )
@@ -244,18 +305,17 @@ def verify_all(metrics: dict[str, Any], macros: dict[str, tuple[str, str]], writ
     if undefined:
         ok = False
 
-    # Ensure zero mentions of bi-exponential IVIM manuscripts Sextant or Gauge
-    forbidden_refs = re.findall(r"\b(sextant|gauge)\b", tex_uncommented, flags=re.IGNORECASE)
+    forbidden_refs = re.findall(r"\b(sextant|gauge|ouroboros)\b", tex_uncommented, flags=re.IGNORECASE)
     if forbidden_refs:
-        print(f"  FAIL: levy.tex contains forbidden IVIM manuscript references: {forbidden_refs}")
+        print(f"  FAIL: levy.tex contains forbidden sibling manuscript references: {forbidden_refs}")
         ok = False
     else:
-        print("  assert Manuscript clean-room independence (no Sextant/Gauge refs): PASS")
+        print("  assert Manuscript clean-room independence (no Sextant/Gauge/Ouroboros refs): PASS")
 
-    # Verify every tabular body uses \num* macros for empirical metrics (no unverified floats in data rows)
+    # Verify every tabular body across all 4 tables uses \num* macros for empirical metrics
     tabulars = re.findall(r"\\begin\{tabular\}\{[^}]*\}(.*?)\\end\{tabular\}", tex_uncommented, flags=re.DOTALL)
-    if len(tabulars) < 3:
-        print(f"  FAIL: expected at least 3 data tables in levy.tex; found {len(tabulars)}")
+    if len(tabulars) < 4:
+        print(f"  FAIL: expected at least 4 data tables in levy.tex; found {len(tabulars)}")
         ok = False
     for idx, tab in enumerate(tabulars, start=1):
         macro_count = len(re.findall(r"\\num[A-Za-z]+", tab))
@@ -265,8 +325,8 @@ def verify_all(metrics: dict[str, Any], macros: dict[str, tuple[str, str]], writ
         else:
             print(f"  assert Table {idx} macro verification ({macro_count} traced cells): PASS")
 
-    # 2. Verify all 3 required PDF figures exist
-    for fname in ("fig1_fim_collinearity.pdf", "fig2_alpha_railing.pdf", "fig3_conformal_recovery.pdf"):
+    # 2. Verify all 4 required PDF figures exist
+    for fname in REQUIRED_FIGURES:
         fpath = FIGURES_DIR / fname
         exists_ok = fpath.exists() and fpath.stat().st_size > 1000 and fpath.read_bytes()[:4] == b"%PDF"
         print(f"  assert Figure {fname} present & valid PDF: {'PASS' if exists_ok else 'FAIL'}")
@@ -277,6 +337,7 @@ def verify_all(metrics: dict[str, Any], macros: dict[str, tuple[str, str]], writ
     e1 = metrics["experiment1"]
     e2 = metrics["experiment2"]
     e3 = metrics["experiment3"]
+    e4 = metrics["experiment4"]
 
     c_800_30 = _find_snr_cell(e1["mc_snr_schedule_sweep"], "clinical_800", 30)
     c_1000_30 = _find_snr_cell(e1["mc_snr_schedule_sweep"], "clinical_1000", 30)
@@ -288,6 +349,9 @@ def verify_all(metrics: dict[str, Any], macros: dict[str, tuple[str, str]], writ
 
     cf_1000_30 = _find_snr_cell(e3["cells"], "clinical_1000", 30)
     cf_3000_30 = _find_snr_cell(e3["cells"], "highb_3000", 30)
+
+    m4 = e4["models"]
+    rois4 = e4["dataset"]["rois"]
 
     checks = [
         ("Deterministic seed == 20261111", meta["seed"] == 20261111),
@@ -330,6 +394,42 @@ def verify_all(metrics: dict[str, Any], macros: dict[str, tuple[str, str]], writ
             "Exp 3: Calibrated CQR intervals contract sharply from clinical b=1000 to high-b=3000",
             cf_3000_30["ctrw_3p"]["cqr"]["mean_width"] < 0.65 * cf_1000_30["ctrw_3p"]["cqr"]["mean_width"]
             and cf_5000_30_ok(c_5000_30),
+        ),
+        (
+            "Exp 4: In-vivo slice covers >=2,500 brain voxels across WM, GM, and CSF ROIs",
+            rois4["all_brain"]["n_voxels"] >= 2500
+            and rois4["wm"]["n_voxels"] >= 500
+            and rois4["gm"]["n_voxels"] >= 500
+            and rois4["csf"]["n_voxels"] >= 100,
+        ),
+        (
+            "Exp 4: In-vivo high-b (b<=3000) slashes whole-slice boundary railing across 4p CTRW, 3p CTRW & KWW",
+            m4["ctrw_4p"]["highb_3000"]["all_brain"]["railing_total_rate"]
+            < 0.5 * m4["ctrw_4p"]["clinical_1000"]["all_brain"]["railing_total_rate"]
+            and m4["ctrw_3p"]["highb_3000"]["all_brain"]["railing_total_rate"]
+            < 0.5 * m4["ctrw_3p"]["clinical_1000"]["all_brain"]["railing_total_rate"]
+            and m4["kww"]["highb_3000"]["all_brain"]["railing_total_rate"]
+            < 0.5 * m4["kww"]["clinical_1000"]["all_brain"]["railing_total_rate"],
+        ),
+        (
+            "Exp 4: In-vivo high-b resolves parenchymal subdiffusion contrast (alpha_WM < alpha_GM)",
+            m4["ctrw_4p"]["highb_3000"]["wm"]["alpha_median"] + 0.20
+            < m4["ctrw_4p"]["highb_3000"]["gm"]["alpha_median"]
+            and m4["ctrw_3p"]["highb_3000"]["wm"]["alpha_median"] + 0.20
+            < m4["ctrw_3p"]["highb_3000"]["gm"]["alpha_median"]
+            and m4["kww"]["highb_3000"]["wm"]["alpha_median"] + 0.05
+            < m4["kww"]["highb_3000"]["gm"]["alpha_median"],
+        ),
+        (
+            "Exp 4: In-vivo high-b contracts empirical CRLB(alpha) and 90% CQR interval width in WM & GM",
+            m4["ctrw_3p"]["highb_3000"]["wm"]["crlb_alpha_median"]
+            < 0.4 * m4["ctrw_3p"]["clinical_1000"]["wm"]["crlb_alpha_median"]
+            and m4["ctrw_3p"]["highb_3000"]["gm"]["crlb_alpha_median"]
+            < 0.4 * m4["ctrw_3p"]["clinical_1000"]["gm"]["crlb_alpha_median"]
+            and m4["ctrw_3p"]["highb_3000"]["wm"]["cqr_width_median"]
+            < 0.65 * m4["ctrw_3p"]["clinical_1000"]["wm"]["cqr_width_median"]
+            and m4["ctrw_3p"]["highb_3000"]["gm"]["cqr_width_median"]
+            < 0.65 * m4["ctrw_3p"]["clinical_1000"]["gm"]["cqr_width_median"],
         ),
     ]
 

@@ -34,9 +34,10 @@
 \emph{in-silico} benchmark for uncertainty propagation, hot-spot instability, and
 penumbra regularization in quantitative-MRI dose painting}
 
-\author{A~Karlin}
-% Institutional affiliation to be supplied at submission -- not fabricated here.
-\address{\textit{Affiliation to be confirmed} \texttt{[TODO-AUTHORS]}}
+\author{Avery~Karlin}
+\address{Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY 10027, USA\\
+ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}}
+\ead{ak5232@columbia.edu}
 
 \submitto{\textit{Phys. Med. Biol.}}
 
@@ -52,12 +53,14 @@ degrade true tumor control probability (TCP) and normal tissue complication prob
 (NTCP), and when does physical beam penumbra blurring passively regularize voxel-wise
 imaging noise versus requiring explicit uncertainty propagation?
 \textbf{Approach.} We construct \textbf{Forge}, a self-contained \emph{in-silico}
-radiotherapy benchmark coupling 2D and 3D synthetic tumor Digital Reference Objects
-(DROs) with spatially varying hypoxia, cellularity, and microvascular perfusion to
-analytical pencil-beam and Monte Carlo dose-deposition kernels, oxygen-modified
+radiotherapy benchmark coupling 2D, 3D, and non-circular concave anatomical tumor Digital
+Reference Objects (DROs) with spatially varying hypoxia, cellularity, and microvascular
+perfusion to analytical pencil-beam, stochastic Monte Carlo, and $\numAnatNBeams$-beam
+coplanar intensity-modulated radiation therapy (IMRT) dose-deposition models (including
+$1.5\,\mathrm{T}$ luminal Lorentz electron-return-effect enhancement), oxygen-modified
 Linear-Quadratic (LQ) TCP, and Lyman--Kutcher--Burman (LKB) serial Organ-at-Risk (OAR)
-NTCP. Across $\numNmc$ Monte Carlo realizations per condition (master seed $\numSeed$) at
-fixed $\numDoseRefGy\,\mathrm{Gy}$ integral tumor dose, we compare Uniform
+NTCP. Across $\numNmc$ Monte Carlo realizations per primary condition (master seed
+$\numSeed$) at fixed $\numDoseRefGy\,\mathrm{Gy}$ integral tumor dose, we compare Uniform
 Standard-of-Care (SOC) boost, Naive Point-Estimate DPBN, and Split-Conformal Robust
 Minimax/$\mathrm{CVaR}_{0.90}$ DPBN across $\mathrm{SNR} \in [12, 50]$ and lateral dose
 penumbra widths $\sigdose \in [1.5, 6.0]\,\mathrm{mm}$ ($\dximg = \numDxImgMm\,\mathrm{mm}$).
@@ -83,7 +86,12 @@ at $\Piblur = \sigdose/\dximg \approx 1$: for $\sigdose \ge \numDxImgMm\,\mathrm
 physical penumbra averaging damps Naive spurious $V_{107}$ to $\numSpurNaiveSSix\%$ at
 $\sigdose = 6.0\,\mathrm{mm}$ and narrows the Robust-minus-Naive TCP gap to
 $\numGapPtsSSix$ percentage points, but lowers peak achievable Oracle TCP from
-$\numOraTcp$ to $\numOraTcpSigmaSix$.
+$\numOraTcp$ to $\numOraTcpSigmaSix$. Both the $\Piblur$ regime transition and
+$\mathrm{CVaR}_{0.90}$ rescue hold on a concave clinical-contour GTV wrapping around a
+gas-filled luminal OAR under $\numAnatNBeams$-beam coplanar IMRT at $1.5\,\mathrm{T}$
+($\numAnatNmc$ MC realizations, $\numAnatGapPtsOneFive$ percentage points TCP rescue with
+$\numAnatRobBreachOneFive\%$ OAR breaches versus $\numAnatNaiveBreachOneFive\%$ Naive
+breaches at $\sigdose = 1.5\,\mathrm{mm}$).
 \textbf{Significance.} Explicit split-conformal uncertainty propagation is mandatory
 whenever treatment delivery resolves individual qMRI voxels ($\sigdose < \dximg$),
 whereas wide physical dose blur regularizes zero-mean estimation noise only by sacrificing
@@ -113,27 +121,36 @@ Solid tumors exhibit pronounced spatial heterogeneity in microvascular perfusion
 cellularity, and oxygenation ($\pOtwo$), creating chronic and diffusion-limited hypoxic
 subvolumes whose radioresistance requires substantially higher radiation doses to achieve
 local clonogen sterilization than well-oxygenated rims \cite{wouters1997,bentzen2005}.
-Biological \emph{dose painting by numbers} (DPBN) proposes to redistribute a fixed
-integral tumor dose away from radiosensitive normoxic regions and into resistant hypoxic
-niches as a continuous function of quantitative functional imaging biomarkers
-\cite{ling2000,alber2003,thorwarth2007}. Whereas early DPBN studies relied on hypoxia
-positron emission tomography (PET) tracers such as $^{18}$F-FMISO, the clinical adoption
-of hybrid magnetic-resonance-guided linear accelerators (MR-Linacs) has motivated intense
+Randomized phase~III clinical evidence from the FLAME trial has confirmed that focal
+intraprostatic dose escalation improves biochemical disease-free survival without
+increasing late gastrointestinal or genitourinary toxicity when nearby organs at risk are
+rigorously spared \cite{kerkmeijer2021}. Biological \emph{dose painting by numbers}
+(DPBN) generalizes focal boosting by redistributing a fixed integral tumor dose away from
+radiosensitive normoxic regions and into resistant hypoxic niches as a continuous function
+of quantitative functional imaging biomarkers \cite{ling2000,alber2003,thorwarth2007}.
+Whereas early DPBN studies relied on hypoxia positron emission tomography (PET) tracers
+such as $^{18}$F-FMISO, the clinical adoption of hybrid magnetic-resonance-guided linear
+accelerators (MR-Linacs) \cite{raaymakers2009,raaymakers2017} has motivated intense
 interest in online biological adaptation driven by quantitative diffusion-weighted MRI,
 particularly intravoxel incoherent motion (IVIM) modeling of tissue water diffusivity $D$
-and microvascular perfusion fraction $f$ \cite{lebihan1988,raaymakers2009,gurney2020}.
+and microvascular perfusion fraction $f$
+\cite{lebihan1988,kooreman2019,gurney2020,vanhoudt2021,kooreman2021}.
 
 Translating online IVIM-DWI maps directly into voxel-level dose prescriptions, however,
 confronts an acute inverse-problem instability. Within the acquisition time constraints
 of an MR-Linac treatment slot, echo-planar multi-$b$ DWI operates at coarse spatial
 resolution ($\dximg \approx 2.5\mbox{--}3.5\,\mathrm{mm}$) and modest signal-to-noise
-ratio ($\mathrm{SNR}_{b=0} \approx 12\mbox{--}25$) \cite{gurney2020}. Under Rician
-magnitude noise, nonlinear or segmented bi-exponential IVIM fitting produces heavy-tailed,
-spatially uncorrelated errors in $(\hat{f}, \hat{D})$. Because integral-dose-conserving
-Linear-Quadratic (LQ) optimization is asymmetric with respect to cold spots---a single
-underdosed hypoxic voxel can dominate Poisson survival $\exp(-\sum_i N_i S_i)$, whereas
-overdosing a normoxic voxel yields saturating returns \cite{webb1993,alber2003}---plugging
-noisy point estimates directly into a DPBN optimizer risks three coupled failure modes:
+ratio ($\mathrm{SNR}_{b=0} \approx 12\mbox{--}25$) \cite{kooreman2019,gurney2020,kooreman2021}.
+Under Rician magnitude noise \cite{gudbjartsson1995}, nonlinear or segmented
+bi-exponential IVIM fitting produces heavy-tailed, spatially uncorrelated errors in
+$(\hat{f}, \hat{D})$. Although robust radiotherapy optimization is well established for
+geometric setup and proton range uncertainties \cite{fredriksson2011,unkelbach2018},
+functional DPBN studies frequently treat voxel-wise qMRI parameter maps as deterministic
+point inputs. Because integral-dose-conserving Linear-Quadratic (LQ) optimization is
+asymmetric with respect to cold spots---a single underdosed hypoxic voxel can dominate
+Poisson survival $\exp(-\sum_i N_i S_i)$, whereas overdosing a normoxic voxel yields
+saturating returns \cite{webb1993,alber2003}---plugging noisy point estimates directly into
+a DPBN optimizer risks three coupled failure modes:
 \begin{enumerate}
 \item \emph{Spurious normoxic hot-spots}: upward noise fluctuations in cellularity or
 downward fluctuations in $\hat{f}$ divert integral dose budget into well-oxygenated rim
@@ -141,37 +158,41 @@ voxels, inflating $V_{107}$ without biological benefit;
 \item \emph{Hypoxic-core cold-spot erosion}: upward noise spikes in $\hat{f}$ inside true
 hypoxic niches masquerade as normoxia, triggering inappropriate local dose
 de-escalation that collapses $D_{95}$ and whole-tumor TCP; and
-\item \emph{Serial Organ-at-Risk (OAR) spillover}: peripheral hot-spots near a
-tumor--OAR interface spill across the physical beam penumbra into adjacent serial mucosa
-or bowel walls, driving catastrophic tail excursions in Normal Tissue Complication
-Probability (NTCP).
+\item \emph{Serial Organ-at-Risk (OAR) spillover and luminal magnetic-field hazards}:
+peripheral hot-spots near a concave tumor--OAR interface spill across the physical beam
+penumbra into adjacent serial mucosa or bowel walls, where transverse $1.5\,\mathrm{T}$
+magnetic fields further amplify mucosal exit dose via the Lorentz electron return effect
+(ERE) at tissue--air cavities \cite{raaijmakers2005,raaijmakers2008}, driving
+catastrophic tail excursions in Normal Tissue Complication Probability (NTCP).
 \end{enumerate}
 
 At the same time, radiation delivery cannot modulate dose at arbitrary spatial
 frequencies: secondary electron range and multi-leaf collimator penumbra convolve
 prescribed fluence with a physical blur kernel of characteristic lateral width
-$\sigdose \in [1.5, 6.0]\,\mathrm{mm}$ \cite{raaymakers2009}. Whether physical dose
-blurring naturally regularizes noisy qMRI voxel prescriptions---or whether explicit
-voxel-wise uncertainty quantification (UQ) propagation is mandatory---depends on the
-dimensionless blur-to-voxel ratio
+$\sigdose \in [1.5, 6.0]\,\mathrm{mm}$ \cite{raaymakers2009,raaijmakers2008}. Whether
+physical dose blurring naturally regularizes noisy qMRI voxel prescriptions---or whether
+explicit voxel-wise uncertainty quantification (UQ) propagation is mandatory---depends on
+the dimensionless blur-to-voxel ratio
 \begin{equation}\label{eq:piblur}
 \Piblur = \frac{\sigdose}{\dximg}.
 \end{equation}
 Establishing quantitative regime boundaries across $(\mathrm{SNR}, \sigdose)$ cannot be
 done safely in patients and cannot rely on unverified clinical ground truth where true
-clonogen oxygenation is unknown.
+clonogen oxygenation is unknown \cite{vanhoudt2021}.
 
 In this work, we develop and execute \textbf{Forge}, an end-to-end \emph{in-silico}
 dose-painting feasibility and uncertainty propagation benchmark. Forge couples synthetic
-2D and 3D tumor Digital Reference Objects (DROs) with known ground-truth hypoxia,
-cellularity, and multi-$b$ IVIM physics to analytical pencil-beam and Monte Carlo
-particle-history dose engines, oxygen-modified LQ TCP, and Lyman--Kutcher--Burman (LKB)
-NTCP. Using distribution-free split-conformal calibration \cite{vovk2005,angelopoulos2023}
+2D, 3D, and non-circular concave anatomical tumor Digital Reference Objects (DROs) with
+known ground-truth hypoxia, cellularity, and multi-$b$ IVIM physics to analytical
+pencil-beam, stochastic Monte Carlo, and $\numAnatNBeams$-beam coplanar IMRT dose engines,
+oxygen-modified LQ TCP, and Lyman--Kutcher--Burman (LKB) NTCP. Using distribution-free
+split-conformal regression calibration \cite{vovk2005,lei2018,romano2019,angelopoulos2023}
 paired with a worst-case Conditional Value-at-Risk ($\mathrm{CVaR}_{0.90}$) concave LQ
-prescription optimizer \cite{rockafellar2000}, we quantify hot-spot instability, rescue
-of hypoxic-core TCP under strict $\numNtcpCapPct\%$ NTCP constraints, and the complete
-$(\sigdose, \mathrm{SNR})$ phase diagram over $\numNmc$ Monte Carlo realizations per grid
-point.
+prescription optimizer \cite{rockafellar2000,unkelbach2018}, we quantify hot-spot
+instability, rescue of hypoxic-core TCP under strict $\numNtcpCapPct\%$ NTCP constraints,
+the complete $(\sigdose, \mathrm{SNR})$ phase diagram over $\numNmc$ Monte Carlo
+realizations per grid point, and non-circular concave IMRT generalization under
+$1.5\,\mathrm{T}$ luminal ERE physics.
 
 % ===========================================================================
 \section{Methods}\label{sec:methods}
@@ -237,9 +258,10 @@ extracted via vectorized two-step segmented log-linear regression ($b_{\mathrm{s
 paired with local fit-residual scale features $(\hat{s}_{f}, \hat{s}_{D})$ propagated from
 low-$b$ empirical root-mean-square error.
 
-Because Rician bias and boundary clamping violate Gaussian asymptotic confidence
+Because Rician bias \cite{gudbjartsson1995} and boundary clamping violate Gaussian asymptotic confidence
 intervals at low $\mathrm{SNR}$, we construct distribution-free $(1 - \alpha) = 90\%$
-marginal prediction intervals via split-conformal calibration \cite{vovk2005,angelopoulos2023}.
+marginal prediction intervals via locally studentized split-conformal regression
+\cite{vovk2005,lei2018,romano2019,angelopoulos2023}.
 On an independent held-out calibration ensemble of synthetic scans at matching
 $\mathrm{SNR}$ (strictly disjoint RNG stream from all $\numNmc$ evaluation realizations),
 we evaluate normalized nonconformity scores across tumor voxels,
@@ -335,16 +357,58 @@ reliability $\lambda_{f,u} = \sigma_{\mathrm{bio}}^{2}/(\sigma_{\mathrm{bio}}^{2
 $N_{\mathrm{blur}} = 1 + c_{\mathrm{blur}}(\sigdose/\dximg)^{d}$ effective voxels. Five
 worst-case-weighted quadrature scenarios across the posterior 90\% conformal rectangle
 approximate the tail Conditional Value-at-Risk ($\mathrm{CVaR}_{0.90}$) of surviving
-clonogens \cite{rockafellar2000}, paired with an uncertainty-proportional lower dose
-floor protecting ambiguous voxels from cold-spot de-escalation and an outer bisection
-gate capping peripheral tumor boost weights adjacent to $\Omega_{\mathrm{OAR}}$ whenever
-forward LKB $\mathrm{NTCP}$ exceeds $0.94 \times \numNtcpCapPct\% = 4.70\%$.
+clonogens \cite{rockafellar2000,fredriksson2011,unkelbach2018}, paired with an
+uncertainty-proportional lower dose floor protecting ambiguous voxels from cold-spot
+de-escalation and an outer bisection gate capping peripheral tumor boost weights adjacent
+to $\Omega_{\mathrm{OAR}}$ whenever forward LKB $\mathrm{NTCP}$ exceeds
+$0.94 \times \numNtcpCapPct\% = 4.70\%$.
 \item \textbf{Post-Blur Deconvolved Oracle Ceiling}: Optimizes $w_{u} \in [\numDoseMinGy,
 \numDoseMaxGy]\,\mathrm{Gy}$ directly on noiseless ground truth $(f_{\mathrm{true}},
 D_{\mathrm{true}})$ through the forward delivery operator (\texttt{L-BFGS-B}) subject to
 $\mathrm{NTCP} < \numNtcpCapPct\%$, establishing the exact upper bound on achievable TCP
 at each $\sigdose$.
 \end{enumerate}
+
+\subsection{Concave Anatomical Target--OAR Geometry, Coplanar IMRT Fluence Optimization, and \texorpdfstring{$1.5\,\mathrm{T}$}{1.5 T} Luminal ERE}\label{sec:anat_methods}
+To test whether our conclusions generalize beyond quasi-circular targets and shift-invariant
+convolution, we construct a non-circular concave clinical-contour DRO
+(\texttt{generate\_anatomical\_concave\_dro}) modeling a horseshoe pelvic/abdominal target
+(such as a prostate peripheral zone wrapping posteriorly around the anterior rectal wall,
+or a pancreatic head target abutting the duodenal C-loop; figure~\ref{fig:anat}(a)). On the
+$\numDoseGridNx \times \numDoseGridNx$ dose grid ($\numImgGridNx \times \numImgGridNx$
+DWI grid), an anterior tumor body and bilateral posterolateral horns ($\numAnatNTumVox$
+dose voxels, $\numAnatNTumImgVox$ DWI voxels) wrap around an annular serial mucosal OAR
+wall ($\numAnatNOarVox$ dose voxels, $3.6\,\mathrm{mm}$ wall thickness) enclosing an
+internal gas-filled luminal cavity ($\Omega_{\mathrm{lumen}}$, $\numAnatNLumenVox$ voxels)
+across a $\numAnatGapMm\,\mathrm{mm}$ rectoprostatic/periduodenal tissue interface, with
+bilateral chronic hypoxic cores ($\numAnatNHypVox$ voxels, $\pOtwo < 6\,\mathrm{mmHg}$)
+embedded in the posterolateral horns.
+
+Dose delivery is modeled via an explicit $\numAnatNBeams$-beam equispaced coplanar IMRT
+pencil-beam dose-influence matrix $D_{\mathrm{dep}} \in
+\mathbb{R}_{+}^{|\Omega_{\mathrm{dose}}| \times \numAnatNBixels}$ (gantry angles
+$\theta_{b} \in \{0^{\circ}, 40^{\circ}, \dots, 320^{\circ}\}$, bixel width
+$\Delta u = \numAnatBixelMm\,\mathrm{mm}$, $\numAnatNBixels$ total bixels). For beam
+direction $\hat{\mathbf{k}}_{b}$ and transverse coordinate $u_{b}(\mathbf{x})$ in a
+cranial--caudal $B_{0} = 1.5\,\mathrm{T}$ MR-Linac field, each bixel column combines
+depth attenuation (accounting for reduced radiological path length across
+$\Omega_{\mathrm{lumen}}$), error-function lateral penumbra $\sigdose$ with transverse
+Lorentz Compton drift $\Delta u_{B}$, and luminal tissue--air Lorentz electron-return-effect
+(ERE) boundary modulation \cite{raaijmakers2005,raaijmakers2008}:
+\begin{eqnarray}\label{eq:ddep}
+\big[D_{\mathrm{dep}}\big]_{i,j} &=& \mathbb{I}_{\mathrm{tissue}}(\mathbf{x}_{i})\,\rme^{-\mu_{\mathrm{eff}}(d_{\mathrm{rad},i,b} - d_{\mathrm{iso},b})}\,E_{\mathrm{ERE}}(\mathbf{x}_{i}, \hat{\mathbf{k}}_{b}; B_{0}) \nonumber\\
+&& \times\,\frac{1}{2}\!\left[\mathrm{erf}\!\left(\frac{u'_{i,b} - u_{j}^{-}}{\sqrt{2}\,\sigdose}\right) - \mathrm{erf}\!\left(\frac{u'_{i,b} - u_{j}^{+}}{\sqrt{2}\,\sigdose}\right)\right],
+\end{eqnarray}
+where $E_{\mathrm{ERE}}(\mathbf{x}, \hat{\mathbf{k}}_{b}; B_{0}) = 1 +
+\tanh(|B_{0}|/1\,\mathrm{T})\,[\gamma_{\mathrm{exit}}(\hat{\mathbf{n}}_{\mathrm{air}}\cdot\hat{\mathbf{k}}_{b})_{+}\mathcal{A}_{B}
+- \gamma_{\mathrm{re}}(-\hat{\mathbf{n}}_{\mathrm{air}}\cdot\hat{\mathbf{k}}_{b})_{+}]\exp(-d_{\mathrm{lumen}}(\mathbf{x})/\lambda_{\mathrm{ERE}})$
+models secondary electrons exiting mucosa into the gas lumen, gyrating in $B_{0}$, and
+re-depositing energy within $\lambda_{\mathrm{ERE}} = 2.2\,\mathrm{mm}$ of the luminal
+wall. Non-negative bixel fluences $\boldsymbol{\psi} \ge \mathbf{0}$ ($\mathbf{d} =
+D_{\mathrm{dep}}\boldsymbol{\psi}$) are solved via accelerated projected Nesterov gradient
+descent minimizing GTV prescription tracking error plus PTV shell support, normal-tissue
+ring conformity, and a one-sided quadratic OAR overdose hinge, rescaled to exact integral
+GTV dose $\numDoseRefGy\,\mathrm{Gy}$ (\ref{eq:integral}).
 
 % ===========================================================================
 \section{Results}\label{sec:results}
@@ -607,36 +671,128 @@ $\numThreeDSocTcp$), whereas Split-Conformal Robust $\mathrm{CVaR}_{0.90}$ DPBN 
 3D TCP to $\numThreeDRobTcp$ (noiseless 3D Oracle $\numThreeDOraTcp$) while holding
 worst-case 3D OAR NTCP at $\numThreeDRobMaxNtcpPct\% < \numNtcpCapPct\%$.
 
+\subsection{Realistic Anatomical Target--OAR Concavity Benchmark}\label{sec:exp4}
+To verify that the $\Piblur$ regime transition and Split-Conformal $\mathrm{CVaR}_{0.90}$
+rescue persist on non-circular clinical contour topologies with explicit multi-beam fluence
+optimization, figure~\ref{fig:anat} and table~\ref{tab:anat} report the $\numAnatNmc$-realization
+Monte Carlo benchmark at $\mathrm{SNR}=15$ on the concave horseshoe GTV wrapping around the
+gas-filled luminal OAR under $\numAnatNBeams$-beam coplanar IMRT at $B_{0} = 1.5\,\mathrm{T}$.
+
+Evaluating a fixed $\numAnatNBeams$-beam $0\,\mathrm{T}$ SOC fluence map inside the
+$1.5\,\mathrm{T}$ magnetic field confirms the expected luminal Lorentz electron return
+effect \cite{raaijmakers2005,raaijmakers2008}: returning Compton electrons exiting into
+$\Omega_{\mathrm{lumen}}$ elevate peak inner-mucosal wall dose by $+\numAnatErePeakPct\%$
+(90th-percentile mucosal enhancement $+\numAnatErePNinetyPct\%$), driving uncompensated
+luminal OAR LKB NTCP from $\numAnatEreNtcpZeroTPct\%$ at $0\,\mathrm{T}$ to
+$\numAnatEreNtcpOneFiveTPct\%$ at $1.5\,\mathrm{T}$ (eroding the normal-tissue safety
+margin prior to any noisy boost modulation). Split-conformal
+intervals calibrated on the concave DRO preserve nominal 90\% finite-sample coverage across
+the $\numAnatNmc$ test scans ($\numAnatCovF$ for $f$ and $\numAnatCovD$ for $D$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{../figures/fig4_anatomical_imrt_benchmark.pdf}
+\caption{Section~3.5 realistic anatomical concavity benchmark: horseshoe GTV wrapping
+posteriorly around a serial luminal OAR and gas-filled cavity under $\numAnatNBeams$-beam
+coplanar IMRT fluence optimization ($\boldsymbol{\psi} \ge \mathbf{0}$) with $1.5\,\mathrm{T}$
+Lorentz electron-return-effect (ERE) mucosal enhancement ($\mathrm{SNR}=15$, $\numAnatNmc$
+Monte Carlo realizations, exact $\numDoseRefGy\,\mathrm{Gy}$ integral GTV dose).
+(a)~Ground-truth $\pOtwo$ map showing bilateral posterolateral hypoxic horns (white dashed),
+concave GTV contour (black), luminal mucosal wall (cyan), gas cavity (yellow dotted), and
+$\numAnatNBeams$ equispaced coplanar beam directions. (b)~Naive Point-Estimate DPBN
+($\sigdose = 1.5\,\mathrm{mm}$) creates anterior rim hot-spots, posterolateral horn
+cold-spots, and $1.5\,\mathrm{T}$ ERE mucosal spillover. (c)~Split-Conformal Robust
+$\mathrm{CVaR}_{0.90}$ DPBN sculpts focal boost into the posterolateral hypoxic horns while
+gating concave luminal OAR NTCP strictly below $\numNtcpCapPct\%$. (d)~Ensemble expected
+TCP ($\pm 95\%$ CI) and Naive NTCP breach rates across $\sigdose \in \{1.5, 3.0,
+5.0\}\,\mathrm{mm}$ ($\Piblur \in \{0.50, 1.00, 1.67\}$).}
+\label{fig:anat}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Section~3.5 anatomical concave GTV--OAR $\numAnatNBeams$-beam IMRT benchmark at
+$\mathrm{SNR}=15$ and $B_{0} = 1.5\,\mathrm{T}$ ($\numAnatNmc$ Monte Carlo realizations per
+penumbra width $\sigdose \in \{1.5, 3.0, 5.0\}\,\mathrm{mm}$, $\dximg =
+\numDxImgMm\,\mathrm{mm}$, integral GTV dose $\numDoseRefGy\,\mathrm{Gy}$).}
+\label{tab:anat}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric ($\mathrm{SNR}=15,\;\numAnatNBeams\mbox{-beam IMRT},\;1.5\,\mathrm{T}\;\mathrm{ERE}$) &
+$\sigdose = 1.5\,\mathrm{mm}$ ($\Piblur = 0.50$) &
+$\sigdose = 3.0\,\mathrm{mm}$ ($\Piblur = 1.00$) &
+$\sigdose = 5.0\,\mathrm{mm}$ ($\Piblur = 1.67$) \\
+\midrule
+Post-Blur IMRT Oracle Ceiling TCP & $\numAnatOraTcpOneFive$ & $\numAnatOraTcpThree$ & $\numAnatOraTcpFive$ \\
+Uniform SOC IMRT TCP & $\numAnatSocTcpOneFive$ & $\numAnatSocTcpThree$ & $\numAnatSocTcpFive$ \\
+Naive Point-Estimate IMRT TCP & $\numAnatNaiveTcpOneFive$ [$\numAnatNaiveTcpOneFiveLo, \numAnatNaiveTcpOneFiveHi$] & $\numAnatNaiveTcpThree$ & $\numAnatNaiveTcpFive$ \\
+Split-Conformal Robust $\mathrm{CVaR}_{0.90}$ IMRT TCP & $\numAnatRobTcpOneFive$ [$\numAnatRobTcpOneFiveLo, \numAnatRobTcpOneFiveHi$] & $\numAnatRobTcpThree$ & $\numAnatRobTcpFive$ \\
+$\Delta\mathrm{TCP}$ (Robust $-$ Naive, \% pts) & $\numAnatGapPtsOneFive$ & $\numAnatGapPtsThree$ & $\numAnatGapPtsFive$ \\
+Hypoxic-Horn $D_{95,\mathrm{hyp}}$: Naive / Robust (Gy) & $\numAnatNaiveDHypOneFive\;/\;\numAnatRobDHypOneFive$ & $\numAnatNaiveDHypThree\;/\;\numAnatRobDHypThree$ & $\numAnatNaiveDHypFive\;/\;\numAnatRobDHypFive$ \\
+Spurious Normoxic $V_{107}$: Naive / Robust (\%) & $\numAnatNaiveSpurOneFive\;/\;\numAnatRobSpurOneFive$ & $\numAnatNaiveSpurThree\;/\;\numAnatRobSpurThree$ & $\numAnatNaiveSpurFive\;/\;\numAnatRobSpurFive$ \\
+Luminal OAR NTCP $>\numNtcpCapPct\%$ Rate: Naive / Robust & $\numAnatNaiveBreachOneFive\%\;/\;\numAnatRobBreachOneFive\%$ & $\numAnatNaiveBreachThree\%\;/\;\numAnatRobBreachThree\%$ & $\numAnatNaiveBreachFive\%\;/\;\numAnatRobBreachFive\%$ \\
+Robust Worst-Case Max OAR NTCP (\%) & $\numAnatRobMaxNtcpOneFive$ & $\numAnatRobMaxNtcpThree$ & $\numAnatRobMaxNtcpFive$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+At sharp MR-Linac IMRT penumbra ($\sigdose = 1.5\,\mathrm{mm}$, $\Piblur = 0.50$), Naive
+Point-Estimate DPBN degrades expected TCP below Uniform SOC ($\numAnatNaiveTcpOneFive$
+versus $\numAnatSocTcpOneFive$), erodes hypoxic-horn $D_{95,\mathrm{hyp}}$ to
+$\numAnatNaiveDHypOneFive\,\mathrm{Gy}$, inflates spurious normoxic $V_{107}$ to
+$\numAnatNaiveSpurOneFive\%$, and triggers $\numAnatNaiveBreachOneFive\%$ luminal OAR
+$\mathrm{NTCP} > \numNtcpCapPct\%$ violations as peripheral noise spikes interact with
+$1.5\,\mathrm{T}$ mucosal ERE (figure~\ref{fig:anat}(b)). Propagating split-conformal
+intervals through Robust $\mathrm{CVaR}_{0.90}$ IMRT rescues expected TCP to
+$\numAnatRobTcpOneFive$ ($\numAnatGapPtsOneFive$ percentage points over Naive, paired 95\%
+CI $[\numAnatRobGainOneFiveLo, \numAnatRobGainOneFiveHi]$; $+\numAnatRobVsSocPtsOneFive$
+percentage points over Uniform SOC), lifts hypoxic-horn $D_{95,\mathrm{hyp}}$ to
+$\numAnatRobDHypOneFive\,\mathrm{Gy}$, cuts spurious normoxic $V_{107}$ to
+$\numAnatRobSpurOneFive\%$, and achieves $\numAnatRobBreachOneFive\%$ OAR safety breaches
+across all $\numAnatNmc$ realizations ($\max = \numAnatRobMaxNtcpOneFive\%$;
+figure~\ref{fig:anat}(c)). Widening beamlet penumbra to $\sigdose = 3.0\,\mathrm{mm}$
+($\Piblur = 1.00$) and $5.0\,\mathrm{mm}$ ($\Piblur = 1.67$) reproduces the Experiment~3
+trade-off on concave IMRT: physical beamlet overlap damps Naive spurious $V_{107}$
+($\numAnatNaiveSpurOneFive\% \rightarrow \numAnatNaiveSpurThree\% \rightarrow
+\numAnatNaiveSpurFive\%$) and contracts $\Delta\mathrm{TCP}$ ($\numAnatGapPtsOneFive
+\rightarrow \numAnatGapPtsThree \rightarrow \numAnatGapPtsFive$ percentage points), but
+reduces the noiseless IMRT Oracle ceiling from $\numAnatOraTcpOneFive$ to
+$\numAnatOraTcpThree$ and $\numAnatOraTcpFive$ because broad beamlets cannot carve a steep
+concave boost gradient around the luminal mucosa (figure~\ref{fig:anat}(d)).
+
 % ===========================================================================
 \section{Discussion}\label{sec:discussion}
 % ===========================================================================
 \paragraph{Why plug-in DPBN fails below $\mathrm{SNR} \approx 25$ under sharp delivery.}
 Classical DPBN derivations \cite{alber2003,thorwarth2007} prove that under known voxel
 radiosensitivity $\alpha_{i}$, logarithmic dose redistribution maximizes TCP at fixed
-integral dose. Our Experiment~1 results show that this optimality is fragile under realistic
-online DWI noise whenever $\Piblur < 1$. Because survival $\exp(-\alpha_{i} d_{i} -
+integral dose. Our Experiment~1 and Section~3.5 results show that this optimality is
+fragile under realistic online MR-Linac DWI noise \cite{kooreman2019,gurney2020,kooreman2021}
+whenever $\Piblur < 1$. Because survival $\exp(-\alpha_{i} d_{i} -
 \beta_{i} d_{i}^{2}/n_{\mathrm{frac}})$ is exponentially convex in dose deficits, a
-handful of false-normoxic voxels inside a hypoxic core create survival bottlenecks that
-cannot be compensated by overdosing adjacent voxels. Simultaneously, mean OAR NTCP
-($\numNaiveNtcpMeanPct\%$ at $\mathrm{SNR}=15$) masks severe ensemble tail risk: serial
-organs ($n = \numLkbN$) respond to near-maximum wall dose, so even single-voxel peripheral
-noise spikes trigger $\numNaiveNtcpBreachPct\%$ constraint violations.
+handful of false-normoxic voxels inside a hypoxic core or posterolateral horn create
+survival bottlenecks that cannot be compensated by overdosing adjacent voxels.
+Simultaneously, mean OAR NTCP ($\numNaiveNtcpMeanPct\%$ at $\mathrm{SNR}=15$) masks severe
+ensemble tail risk: serial organs ($n = \numLkbN$) respond to near-maximum wall dose, which
+is further amplified at luminal gas--tissue interfaces by the $1.5\,\mathrm{T}$ Lorentz
+electron return effect \cite{raaijmakers2005,raaijmakers2008}.
 
 \paragraph{Resolution versus regularization: implications for MR-Linac hardware.}
-Experiment~3 reconciles seemingly contradictory observations in the biological treatment
-planning literature. Studies employing coarse PET kernels or broad photon penumbras
-($\sigdose \gtrsim 4\mbox{--}6\,\mathrm{mm}$) often report modest sensitivity to voxel-level
-imaging noise \cite{bentzen2005}: in that $\Piblur > 1$ regime, physical dose transport
-acts as a spatial low-pass filter that averages out uncorrelated voxel variance prior to
-biological absorption. Conversely, modern high-precision MR-Linac IMRT/SBRT and proton
-pencil-beam scanning strive for steep dose gradients ($\sigdose \approx 1.5\mbox{--}2.5\,\mathrm{mm}$)
-precisely to sculpt focal boosts next to critical serial organs \cite{raaymakers2009}.
-Figure~\ref{fig:phase} demonstrates that sharpening $\sigdose$ below $\dximg$ unlocks
-higher biological boost ceilings ($\numOraTcp$ versus $\numOraTcpSigmaSix$) \emph{only}
-when paired with calibrated UQ propagation; without explicit UQ, sharpening physical
-delivery amplifies noise-induced cold spots and degrades Naive TCP by $>12$ percentage
-points relative to $\sigdose = 4.0\,\mathrm{mm}$ ($\numNaiveTcpSOneFive$ versus
-$\numNaiveTcpSFour$).
+Experiment~3 and Section~3.5 reconcile seemingly contradictory observations in the
+biological treatment planning literature. Studies employing coarse PET kernels or broad
+photon penumbras ($\sigdose \gtrsim 4\mbox{--}6\,\mathrm{mm}$) often report modest
+sensitivity to voxel-level imaging noise \cite{bentzen2005}: in that $\Piblur > 1$ regime,
+physical dose transport acts as a spatial low-pass filter that averages out uncorrelated
+voxel variance prior to biological absorption. Conversely, modern high-precision
+$1.5\,\mathrm{T}$ MR-Linac IMRT/SBRT \cite{raaymakers2009,raaymakers2017} and proton
+pencil-beam scanning \cite{fredriksson2011,unkelbach2018} strive for steep dose gradients
+($\sigdose \approx 1.5\mbox{--}2.5\,\mathrm{mm}$) precisely to sculpt focal boosts next to
+concave serial organs \cite{kerkmeijer2021}. Figures~\ref{fig:phase} and~\ref{fig:anat}
+demonstrate that sharpening $\sigdose$ below $\dximg$ unlocks higher biological boost
+ceilings ($\numOraTcp$ versus $\numOraTcpSigmaSix$ on the primary DRO; $\numAnatOraTcpOneFive$
+versus $\numAnatOraTcpFive$ on concave IMRT) \emph{only} when paired with calibrated
+distribution-free UQ propagation \cite{lei2018,romano2019}.
 
 % ===========================================================================
 \section{Scope ceiling and limitations}\label{sec:scope}
@@ -647,15 +803,18 @@ We state the methodological boundaries explicitly:
 maps, IVIM signals, and radiobiological parameters $(\alpha_{\max}, \mathrm{OER}_{\max},
 \mathrm{TD}_{50})$ are synthetic literature-anchored models. No clinical trial data or
 patient scans are analyzed, and no clinical treatment recommendation is made.
-\item \emph{Static single-plan vs.\ inter-fraction geometric drift.} Experiments~1--3
-isolate imaging estimation uncertainty and physical penumbra blur on a stationary DRO;
-respiratory motion, luminal OAR filling, and inter-fraction tumor regression require
-coupling \texttt{ForgeDoseEngine} into a closed-loop longitudinal harness.
-\item \emph{Analytical/fast-MC transport vs.\ full condensed-history Geant4.} While our
-Monte Carlo kernel verifies stochastic convergence and first-order $1.5\,\mathrm{T}$
-Lorentz skew in soft tissue, air--tissue interface electron return effects (ERE) in
-thoracic or luminal cavities require full condensed-history transport (documented in
-\texttt{Forge/RESULTS\_mc\_floor\_photon.md}).
+\item \emph{Static single-plan vs.\ inter-fraction geometric drift.} Experiments~1--3 and
+Section~3.5 isolate imaging estimation uncertainty, physical penumbra blur, and concave
+IMRT delivery on stationary DROs; respiratory motion, inter-fraction luminal gas migration,
+and longitudinal tumor regression require coupling \texttt{ForgeDoseEngine} into a
+closed-loop adaptive harness.
+\item \emph{Analytical/fast-MC transport vs.\ full condensed-history Monte Carlo.} While
+our stochastic kernel verifies $\mathcal{O}(N_{\mathrm{hist}}^{-1/2})$ convergence and
+Section~3.5 models first-order $1.5\,\mathrm{T}$ luminal tissue--air electron-return
+dose enhancement, full three-dimensional secondary-electron transport across complex
+heterogeneous thoracic or gastrointestinal air cavities with lateral electronic
+disequilibrium and bremsstrahlung scatter requires full condensed-history Monte Carlo
+simulation (such as Geant4 or EGSnrc) \cite{raaijmakers2005,raaijmakers2008}.
 \end{enumerate}
 
 % ===========================================================================
@@ -663,37 +822,41 @@ thoracic or luminal cavities require full condensed-history transport (documente
 % ===========================================================================
 Project \textbf{Forge} establishes a reproducible, zero-clinical-dependency benchmark for
 evaluating biological dose painting under realistic qMRI uncertainty. Across $\numNmc$
-Monte Carlo realizations (seed $\numSeed$), plug-in point-estimate DPBN suffers severe
-spurious hot-spots, hypoxic cold-spot underdosing, and serial OAR NTCP tail violations as
-IVIM-DWI $\mathrm{SNR}$ drops from $50$ to $15$ in the voxel-resolved delivery regime
-($\sigdose < \dximg$). Propagating calibrated 90\% split-conformal parameter intervals
-into a Robust $\mathrm{CVaR}_{0.90}$ LQ objective rescues $+\numRobGainVsNaivePts$
-percentage points of expected TCP at $\mathrm{SNR}=15$ while bounding worst-case OAR NTCP
-strictly below $\numNtcpCapPct\%$. Finally, our $(\sigdose, \mathrm{SNR})$ phase diagram
-identifies $\Piblur = \sigdose/\dximg \approx 1$ as the fundamental physical threshold
-separating passive penumbra noise regularization from mandatory explicit UQ propagation.
+Monte Carlo realizations (seed $\numSeed$) on 2D/3D DROs and $\numAnatNmc$ realizations on
+a concave clinical-contour $\numAnatNBeams$-beam IMRT + $1.5\,\mathrm{T}$ luminal ERE
+geometry, plug-in point-estimate DPBN suffers severe spurious hot-spots, hypoxic cold-spot
+underdosing, and serial OAR NTCP tail violations at $\mathrm{SNR}=15$ in the voxel-resolved
+delivery regime ($\sigdose < \dximg$). Propagating calibrated 90\% split-conformal
+parameter intervals into a Robust $\mathrm{CVaR}_{0.90}$ LQ objective rescues
+$+\numRobGainVsNaivePts$ percentage points of expected TCP on the primary DRO and
+$\numAnatGapPtsOneFive$ percentage points on concave $\numAnatNBeams$-beam IMRT while
+bounding worst-case OAR NTCP strictly below $\numNtcpCapPct\%$. Finally, our
+$(\sigdose, \mathrm{SNR})$ phase diagram identifies $\Piblur = \sigdose/\dximg \approx 1$
+as the fundamental physical threshold separating passive penumbra noise regularization from
+mandatory explicit UQ propagation.
 
 % ===========================================================================
 \section*{Reproducibility and data availability}\label{sec:repro}
 % ===========================================================================
-All simulation code, unit tests, figure generators, and the traceability gate reside in
-\texttt{Forge/}. Executing \texttt{python -m forge.experiments} regenerates
-\texttt{results/\allowbreak forge\_benchmark.json} offline from master seed $\numSeed$
-($\numNmc$ Monte Carlo realizations); executing \texttt{bash paper/build.sh} runs
-\texttt{paper/consistency.py} (writing \texttt{paper/numbers.tex} and checking all 16
-assertions), regenerates the three vector figures in \texttt{figures/}
-(\texttt{fig1\_dro\_dose\_maps.pdf}, \texttt{fig2\_dvh\_tcp\_bands.pdf}, and
-\texttt{fig3\_penumbra\_phase\_diagram.pdf}), and compiles \texttt{paper/forge.pdf}. No
+All simulation code, unit tests, figure generators, and the traceability gate are
+self-contained within the software package. Executing \texttt{python -m forge.experiments}
+regenerates \texttt{results/\allowbreak forge\_benchmark.json} offline from master seed
+$\numSeed$ ($\numNmc$ primary Monte Carlo realizations and $\numAnatNmc$ concave IMRT
+realizations); executing \texttt{bash paper/build.sh} runs \texttt{paper/consistency.py}
+(writing \texttt{paper/numbers.tex} and verifying all programmatic invariants), regenerates
+the four vector figures in \texttt{figures/} (\texttt{fig1\_dro\_dose\_maps.pdf},
+\texttt{fig2\_dvh\_tcp\_bands.pdf}, \texttt{fig3\_penumbra\_phase\_diagram.pdf}, and
+\texttt{fig4\_anatomical\_imrt\_benchmark.pdf}), and compiles \texttt{paper/forge.pdf}. No
 patient or clinical data is used anywhere.
 
 % ===========================================================================
 \section*{References}
-\begin{thebibliography}{16}
+\begin{thebibliography}{28}
 % ===========================================================================
 \bibitem{ling2000}
-C.~C.~Ling \emph{et al.}, ``Towards multidimensional radiotherapy (MD-CRT): biological
-imaging and biological conformality,'' \emph{Int.\ J.\ Radiat.\ Oncol.\ Biol.\ Phys.}
-47(3):551--560, 2000.
+C.~C.~Ling, J.~Humm, S.~Larson, H.~Amols, Z.~Fuks, S.~Leibel, and J.~A.~Koutcher,
+``Towards multidimensional radiotherapy (MD-CRT): biological imaging and biological
+conformality,'' \emph{Int.\ J.\ Radiat.\ Oncol.\ Biol.\ Phys.} 47(3):551--560, 2000.
 
 \bibitem{bentzen2005}
 S.~M.~Bentzen, ``Theragnostic imaging for radiation oncology: dose-painting by numbers,''
@@ -708,19 +871,64 @@ D.~Thorwarth, S.~M.~Eschmann, F.~Paulsen, and M.~Alber, ``Hypoxia dose painting 
 numbers: a planning study,'' \emph{Int.\ J.\ Radiat.\ Oncol.\ Biol.\ Phys.}
 68(1):291--300, 2007.
 
+\bibitem{kerkmeijer2021}
+L.~G.~W.~Kerkmeijer, V.~H.~Groen, F.~J.~Pos, K.~Haustermans, E.~M.~Monninkhof,
+R.~J.~Smeenk \emph{et al.}, ``Focal boost to the intraprostatic tumor in external beam
+radiotherapy for patients with localized prostate cancer: results from the FLAME randomized
+phase~III trial,'' \emph{J.\ Clin.\ Oncol.} 39(7):787--796, 2021.
+
 \bibitem{lebihan1988}
 D.~Le~Bihan, E.~Breton, D.~Lallemand, M.~L.~Aubin, J.~Vignaud, and M.~Laval-Jeantet,
 ``Separation of diffusion and perfusion in intravoxel incoherent motion MR imaging,''
 \emph{Radiology} 168(2):497--505, 1988.
 
+\bibitem{gudbjartsson1995}
+H.~Gudbjartsson and S.~Patz, ``The Rician distribution of noisy MRI data,'' \emph{Magn.\
+Reson.\ Med.} 34(6):910--914, 1995.
+
 \bibitem{raaymakers2009}
-B.~W.~Raaymakers \emph{et al.}, ``Integrating a 1.5~T MRI scanner with a 6~MV accelerator:
+B.~W.~Raaymakers, J.~J.~W.~Lagendijk, J.~Overweg, J.~G.~M.~Kok, A.~J.~E.~Raaijmakers,
+E.~M.~Kerkhof \emph{et al.}, ``Integrating a 1.5~T MRI scanner with a 6~MV accelerator:
 proof of concept,'' \emph{Phys.\ Med.\ Biol.} 54(12):N229--N237, 2009.
 
+\bibitem{raaymakers2017}
+B.~W.~Raaymakers, I.~M.~J{\"u}rgenliemk-Schulz, G.~H.~Bol, M.~Glitzner,
+A.~N.~T.~J.~Kotte, B.~van~Asselen \emph{et al.}, ``First patients treated with a 1.5~T
+MRI-Linac: clinical proof of concept of a high-precision, high-field MRI guided
+radiotherapy treatment,'' \emph{Phys.\ Med.\ Biol.} 62(23):L41--L50, 2017.
+
+\bibitem{raaijmakers2005}
+A.~J.~E.~Raaijmakers, B.~W.~Raaymakers, and J.~J.~W.~Lagendijk, ``Integrating a MRI
+scanner with a 6~MV radiotherapy accelerator: dose increase at tissue--air interfaces in a
+lateral magnetic field due to returning electrons,'' \emph{Phys.\ Med.\ Biol.}
+50(7):1363--1376, 2005.
+
+\bibitem{raaijmakers2008}
+A.~J.~E.~Raaijmakers, B.~W.~Raaymakers, and J.~J.~W.~Lagendijk, ``Magnetic-field-induced
+dose effects in MR-guided radiotherapy systems: dependence on the magnetic field
+strength,'' \emph{Phys.\ Med.\ Biol.} 53(4):909--923, 2008.
+
+\bibitem{kooreman2019}
+E.~S.~Kooreman, P.~J.~van~Houdt, M.~E.~Nowee, V.~W.~J.~van~Pelt, R.~Keesman, F.~J.~Pos
+\emph{et al.}, ``Feasibility and accuracy of quantitative imaging on a 1.5~T MR-linear
+accelerator,'' \emph{Radiother.\ Oncol.} 133:156--162, 2019.
+
 \bibitem{gurney2020}
-O.~J.~Gurney-Champion \emph{et al.}, `` Quantitative diffusion-weighted MRI on an
-MR-Linac: multicenter repeatability and consensus recommendations,'' \emph{Radiother.\
-Oncol.} 146:198--206, 2020.
+O.~J.~Gurney-Champion, F.~Mahmood, M.~van~Schie, R.~Julian, B.~George,
+M.~E.~P.~Philippens \emph{et al.}, ``Quantitative diffusion-weighted MRI on an MR-Linac:
+multicenter repeatability and consensus recommendations,'' \emph{Radiother.\ Oncol.}
+146:198--206, 2020.
+
+\bibitem{vanhoudt2021}
+P.~J.~van~Houdt, Y.~Yang, and U.~A.~van~der~Heide, ``Quantitative magnetic resonance
+imaging for biological image-guided adaptive radiotherapy,'' \emph{Front.\ Oncol.}
+10:615643, 2021.
+
+\bibitem{kooreman2021}
+E.~S.~Kooreman, P.~J.~van~Houdt, R.~Keesman, V.~W.~J.~van~Pelt, M.~E.~Nowee, F.~Pos
+\emph{et al.}, ``Daily intravoxel incoherent motion (IVIM) in prostate cancer patients
+during MR-guided radiotherapy---an explorative study,'' \emph{Front.\ Oncol.} 11:705964,
+2021.
 
 \bibitem{wouters1997}
 B.~G.~Wouters and J.~M.~Brown, ``Cells at intermediate oxygen levels can be more
@@ -745,9 +953,29 @@ Radiat.\ Oncol.\ Biol.\ Phys.} 16(6):1623--1630, 1989.
 A.~Niemierko, ``A generalized concept of equivalent uniform dose (EUD),'' \emph{Med.\
 Phys.} 26(6):1100, 1999.
 
+\bibitem{unkelbach2018}
+J.~Unkelbach, M.~Alber, M.~Bangert, R.~Bokrantz, T.~C.~Y.~Chan, J.~O.~Deasy,
+A.~Fredriksson, B.~L.~Gorissen, M.~van~Herk, W.~Liu, H.~Mahmoudzadeh, O.~Nohadani,
+J.~V.~Siebers, M.~Witte, and H.~Xu, ``Robust radiotherapy planning,'' \emph{Phys.\ Med.\
+Biol.} 63(22):22TR02, 2018.
+
+\bibitem{fredriksson2011}
+A.~Fredriksson, A.~Forsgren, and B.~H{\aa}rdemark, ``Minimax optimization for handling
+range and setup uncertainties in proton therapy,'' \emph{Med.\ Phys.} 38(3):1672--1684,
+2011.
+
 \bibitem{vovk2005}
 V.~Vovk, A.~Gammerman, and G.~Shafer, \emph{Algorithmic Learning in a Random World}.
 New York: Springer, 2005.
+
+\bibitem{lei2018}
+J.~Lei, M.~G'Sell, A.~Rinaldo, R.~J.~Tibshirani, and L.~Wasserman, ``Distribution-free
+predictive inference for regression,'' \emph{J.\ Am.\ Stat.\ Assoc.}
+113(523):1094--1111, 2018.
+
+\bibitem{romano2019}
+Y.~Romano, E.~Patterson, and E.~J.~Cand{\`e}s, ``Conformalized quantile regression,'' in
+\emph{Advances in Neural Information Processing Systems (NeurIPS)} 32:3538--3548, 2019.
 
 \bibitem{angelopoulos2023}
 A.~N.~Angelopoulos and S.~Bates, ``Conformal prediction: a gentle introduction,''

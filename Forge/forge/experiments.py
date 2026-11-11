@@ -28,10 +28,15 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 
+from scipy.ndimage import distance_transform_edt
+
 from .dose_engine import (
     DoseEngineConfig,
+    IMRTBeamConfig,
+    IMRTFluenceOptimizer,
     analytical_pencil_beam_dose,
     build_baseline_soc_field,
+    build_imrt_dose_influence_matrix,
     compute_dvh,
     compute_dvh_metrics,
     compute_lkb_ntcp,
@@ -43,11 +48,16 @@ from .phantom import (
     PhantomConfig,
     SplitConformalCalibrator,
     fit_ivim_parameters,
+    generate_anatomical_concave_dro,
     generate_tumor_dro,
     simulate_ivim_acquisition,
 )
 from .prescriptions import (
     PrescriptionConfig,
+    imrt_naive_point_estimate_dpbn,
+    imrt_oracle_dpbn,
+    imrt_robust_minimax_cvar_dpbn,
+    imrt_uniform_soc_boost,
     naive_point_estimate_dpbn,
     oracle_dpbn,
     robust_minimax_cvar_dpbn,
@@ -56,9 +66,11 @@ from .prescriptions import (
 
 MASTER_SEED: int = 20261111
 N_MC_DEFAULT: int = 1000
+N_MC_ANAT_DEFAULT: int = 500
 EXP12_SNRS: Tuple[float, ...] = (50.0, 35.0, 25.0, 20.0, 15.0)
 EXP3_SNRS: Tuple[float, ...] = (50.0, 35.0, 25.0, 20.0, 15.0, 12.0)
 EXP3_SIGMAS_MM: Tuple[float, ...] = (1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0)
+ANAT_SIGMAS_MM: Tuple[float, ...] = (1.5, 3.0, 5.0)
 DVH_BINS_GY: np.ndarray = np.linspace(36.0, 88.0, 105)
 
 
@@ -315,8 +327,185 @@ def run_3d_volumetric_check(n_mc_3d: int = 100) -> Dict[str, object]:
     }
 
 
-def run_all_experiments(n_mc: int = N_MC_DEFAULT, max_workers: int | None = None) -> Dict[str, object]:
-    """Execute Experiments 1, 2, and 3 plus kernel and 3D checks, returning full benchmark dict."""
+def _run_anat_chunk(args: Tuple) -> Dict[str, object]:
+    """Worker evaluating a deterministic batch of anatomical concave IMRT realizations at SNR=15."""
+    snr, child_seeds, sigmas_mm, soc_hinges = args
+    dro = generate_anatomical_concave_dro(PhantomConfig(seed=MASTER_SEED))
+    dcfg = DoseEngineConfig(sigma_dose_mm=1.5, b_field_tesla=1.5)
+    pcfg = PrescriptionConfig(boost_gain=1.24)
+    calibrator = SplitConformalCalibrator.fit(dro, snr=snr, alpha=0.10, n_cal_scans=150, cal_seed=995000)
+
+    imrt_opts = {}
+    for sd in sigmas_mm:
+        d_dep, _ = build_imrt_dose_influence_matrix(dro, sigma_dose_mm=sd, b_field_tesla=1.5)
+        imrt_opts[sd] = IMRTFluenceOptimizer(dro, d_dep, dose_ref_gy=dcfg.dose_ref_gy)
+
+    n_chunk = len(child_seeds)
+    cov_f = np.empty(n_chunk)
+    cov_D = np.empty(n_chunk)
+    metric_keys = (
+        "tcp",
+        "tcp_hypoxic",
+        "ntcp",
+        "d95_gy",
+        "d95_hypoxic_gy",
+        "v107_pct",
+        "v107_spurious_normoxic_pct",
+        "integral_mean_gy",
+    )
+    per_sigma = {
+        sd: {
+            "naive": {k: np.empty(n_chunk) for k in metric_keys},
+            "robust": {k: np.empty(n_chunk) for k in metric_keys},
+        }
+        for sd in sigmas_mm
+    }
+
+    tum_img = dro.tumor_mask_img
+    f_true_tum = dro.f_img_true[tum_img]
+    D_true_tum = dro.D_img_true[tum_img]
+
+    for idx, c_seed in enumerate(child_seeds):
+        rng = np.random.default_rng(c_seed)
+        sig = simulate_ivim_acquisition(dro, snr=snr, rng=rng, family="biexp")
+        fd = fit_ivim_parameters(sig, bvals=dro.cfg.bvals, b_split=dro.cfg.b_split)
+        iv = calibrator.predict_intervals(fd)
+
+        cov_f[idx] = float(np.mean((f_true_tum >= iv["f_lo"][tum_img]) & (f_true_tum <= iv["f_hi"][tum_img])))
+        cov_D[idx] = float(np.mean((D_true_tum >= iv["D_lo"][tum_img]) & (D_true_tum <= iv["D_hi"][tum_img])))
+
+        for sd in sigmas_mm:
+            h_soc, w_soc_wt = soc_hinges[sd]
+            d_naive = imrt_naive_point_estimate_dpbn(
+                fd, dro, imrt_opts[sd], dose_cfg=dcfg, presc_cfg=pcfg, oar_hinge_gy=h_soc, oar_weight=w_soc_wt
+            )["dose"]
+            d_robust = imrt_robust_minimax_cvar_dpbn(
+                fd, iv, dro, imrt_opts[sd], dose_cfg=dcfg, presc_cfg=pcfg, sigma_dose_mm=sd
+            )["dose"]
+            m_n = _evaluate_plan(d_naive, dro, dcfg)
+            m_r = _evaluate_plan(d_robust, dro, dcfg)
+            for k in metric_keys:
+                per_sigma[sd]["naive"][k][idx] = m_n[k]
+                per_sigma[sd]["robust"][k][idx] = m_r[k]
+
+    return {"cov_f": cov_f, "cov_D": cov_D, "per_sigma": per_sigma}
+
+
+def run_anatomical_imrt_benchmark(
+    n_mc_anat: int = N_MC_ANAT_DEFAULT,
+    max_workers: int | None = None,
+) -> Dict[str, object]:
+    """Section 3.5 benchmark: Non-circular concave GTV-OAR geometry with 9-beam IMRT & 1.5 T ERE."""
+    dro = generate_anatomical_concave_dro(PhantomConfig(seed=MASTER_SEED))
+    dcfg = DoseEngineConfig(sigma_dose_mm=1.5, b_field_tesla=1.5)
+    pcfg = PrescriptionConfig(boost_gain=1.24)
+    beam_cfg = IMRTBeamConfig()
+    snr = 15.0
+
+    # Quantify 1.5 T luminal ERE mucosal enhancement vs 0 T on fixed 9-beam fluence
+    d_dep_0t, meta_0t = build_imrt_dose_influence_matrix(dro, sigma_dose_mm=1.5, b_field_tesla=0.0, beam_cfg=beam_cfg)
+    d_dep_15t, _ = build_imrt_dose_influence_matrix(dro, sigma_dose_mm=1.5, b_field_tesla=1.5, beam_cfg=beam_cfg)
+    opt_0t = IMRTFluenceOptimizer(dro, d_dep_0t, dose_ref_gy=dcfg.dose_ref_gy)
+    soc_0t = imrt_uniform_soc_boost(dro, opt_0t, dose_cfg=dcfg, presc_cfg=pcfg)
+    d_fixed_0t = soc_0t["dose"]
+    d_fixed_15t = (d_dep_15t @ soc_0t["fluence"]).reshape(dro.cfg.shape_dose)
+    d_fixed_15t = d_fixed_15t * (dcfg.dose_ref_gy / float(np.mean(d_fixed_15t[dro.tumor_mask])))
+
+    mucosa_mask = dro.oar_mask & (distance_transform_edt(~dro.lumen_mask) * dro.cfg.dx_dose_mm <= 2.0)
+    ere_ratio = d_fixed_15t[mucosa_mask] / np.maximum(d_fixed_0t[mucosa_mask], 1e-6)
+    ere_summary = {
+        "b_field_tesla": 1.5,
+        "peak_mucosal_enhancement_pct": float(100.0 * (np.max(ere_ratio) - 1.0)),
+        "p90_mucosal_enhancement_pct": float(100.0 * (np.percentile(ere_ratio, 90.0) - 1.0)),
+        "ntcp_0t_pct": float(100.0 * compute_lkb_ntcp(d_fixed_0t, dro.oar_mask, dcfg)["ntcp"]),
+        "ntcp_1p5t_uncompensated_pct": float(100.0 * compute_lkb_ntcp(d_fixed_15t, dro.oar_mask, dcfg)["ntcp"]),
+    }
+
+    soc_by_sigma = {}
+    oracle_by_sigma = {}
+    soc_hinges = {}
+    for sd in ANAT_SIGMAS_MM:
+        d_dep, _ = build_imrt_dose_influence_matrix(dro, sigma_dose_mm=sd, b_field_tesla=1.5, beam_cfg=beam_cfg)
+        opt = IMRTFluenceOptimizer(dro, d_dep, dose_ref_gy=dcfg.dose_ref_gy)
+        soc_plan = imrt_uniform_soc_boost(dro, opt, dose_cfg=dcfg, presc_cfg=pcfg)
+        ora_plan = imrt_oracle_dpbn(dro, opt, dose_cfg=dcfg, presc_cfg=pcfg, sigma_dose_mm=sd)
+        soc_by_sigma[f"{sd:.1f}"] = _evaluate_plan(soc_plan["dose"], dro, dcfg)
+        oracle_by_sigma[f"{sd:.1f}"] = _evaluate_plan(ora_plan["dose"], dro, dcfg)
+        soc_hinges[sd] = (soc_plan["oar_hinge_gy"], soc_plan["oar_weight"])
+
+    if max_workers is None:
+        max_workers = min(os.cpu_count() or 4, 8)
+    ss_anat = np.random.SeedSequence(MASTER_SEED + 5000)
+    realization_seeds = ss_anat.spawn(n_mc_anat)
+    n_chunks = min(max_workers, max(1, n_mc_anat // 25))
+    seed_chunks = np.array_split(np.array(realization_seeds, dtype=object), n_chunks)
+    tasks = [(snr, list(ch), ANAT_SIGMAS_MM, soc_hinges) for ch in seed_chunks if len(ch) > 0]
+
+    if len(tasks) > 1 and max_workers > 1:
+        with ProcessPoolExecutor(max_workers=max_workers) as pool:
+            chunk_outputs = list(pool.map(_run_anat_chunk, tasks))
+    else:
+        chunk_outputs = [_run_anat_chunk(t) for t in tasks]
+
+    cov_f = np.concatenate([c["cov_f"] for c in chunk_outputs])
+    cov_D = np.concatenate([c["cov_D"] for c in chunk_outputs])
+
+    by_sigma = {}
+    for sd in ANAT_SIGMAS_MM:
+        sd_key = f"{sd:.1f}"
+        raw = {}
+        merged = {}
+        for strat in ("naive", "robust"):
+            keys = chunk_outputs[0]["per_sigma"][sd][strat].keys()
+            raw[strat] = {k: np.concatenate([c["per_sigma"][sd][strat][k] for c in chunk_outputs]) for k in keys}
+            merged[strat] = {
+                k: _summary_stats(raw[strat][k], seed=MASTER_SEED + 500 + int(sd * 10)) for k in keys
+            }
+            merged[strat]["ntcp_exceed_5pct_rate"] = float(np.mean(raw[strat]["ntcp"] > dcfg.ntcp_cap))
+
+        diff_tcp = raw["robust"]["tcp"] - raw["naive"]["tcp"]
+        by_sigma[sd_key] = {
+            "sigma_dose_mm": float(sd),
+            "blur_to_voxel_ratio": float(sd / dro.cfg.dx_img_mm),
+            "uniform_soc": soc_by_sigma[sd_key],
+            "oracle_dpbn": oracle_by_sigma[sd_key],
+            "naive": merged["naive"],
+            "robust": merged["robust"],
+            "delta_tcp_robust_minus_naive": _summary_stats(diff_tcp, seed=MASTER_SEED + 600 + int(sd * 10)),
+        }
+
+    return {
+        "n_mc": int(n_mc_anat),
+        "snr": snr,
+        "b_field_tesla": 1.5,
+        "n_beams": int(meta_0t["n_beams"]),
+        "gantry_angles_deg": meta_0t["gantry_angles_deg"],
+        "bixel_width_mm": float(meta_0t["bixel_width_mm"]),
+        "n_bixels": int(meta_0t["n_bixels"]),
+        "sigmas_dose_mm": list(ANAT_SIGMAS_MM),
+        "anatomy_summary": {
+            "n_tumor_voxels_dose": int(np.sum(dro.tumor_mask)),
+            "n_hypoxic_core_voxels_dose": int(np.sum(dro.hypoxic_core_mask)),
+            "n_oar_voxels_dose": int(np.sum(dro.oar_mask)),
+            "n_lumen_voxels_dose": int(np.sum(dro.lumen_mask)),
+            "n_tumor_voxels_img": int(np.sum(dro.tumor_mask_img)),
+            "min_tum_oar_gap_mm": float(np.min(dro.dist_to_oar_mm[dro.tumor_mask])),
+        },
+        "conformal_calibration": {
+            "empirical_coverage_f": _summary_stats(cov_f, seed=MASTER_SEED + 511),
+            "empirical_coverage_D": _summary_stats(cov_D, seed=MASTER_SEED + 512),
+        },
+        "ere_luminal_effect": ere_summary,
+        "by_sigma_mm": by_sigma,
+    }
+
+
+def run_all_experiments(
+    n_mc: int = N_MC_DEFAULT,
+    n_mc_anat: int = N_MC_ANAT_DEFAULT,
+    max_workers: int | None = None,
+) -> Dict[str, object]:
+    """Execute Experiments 1--4 plus kernel and 3D checks, returning full benchmark dict."""
     t_start = time.time()
     dro = generate_tumor_dro(PhantomConfig(seed=MASTER_SEED))
     dose_cfg = DoseEngineConfig(sigma_dose_mm=1.5)
@@ -519,6 +708,10 @@ def run_all_experiments(n_mc: int = N_MC_DEFAULT, max_workers: int | None = None
     kernel_check = run_mc_kernel_verification(dro, dose_cfg)
     print("  [Forge] Running 3D volumetric DRO verification...")
     vol3d_check = run_3d_volumetric_check(n_mc_3d=100)
+    print(f"  [Forge] Running Section 3.5 anatomical concave 9-beam IMRT benchmark (N={n_mc_anat} MC)...")
+    t_anat = time.time()
+    anat_imrt = run_anatomical_imrt_benchmark(n_mc_anat=n_mc_anat, max_workers=max_workers)
+    print(f"  [Forge] Completed anatomical concave IMRT benchmark in {time.time() - t_anat:.2f}s")
 
     elapsed = time.time() - t_start
     return {
@@ -531,6 +724,7 @@ def run_all_experiments(n_mc: int = N_MC_DEFAULT, max_workers: int | None = None
             "clinical_data_used": False,
             "seed": MASTER_SEED,
             "n_mc": int(n_mc),
+            "n_mc_anatomical_imrt": int(n_mc_anat),
             "elapsed_seconds": round(elapsed, 2),
         },
         "dro_summary": {
@@ -591,6 +785,7 @@ def run_all_experiments(n_mc: int = N_MC_DEFAULT, max_workers: int | None = None
             "dx_img_mm": dro.cfg.dx_img_mm,
             "grid": phase_grid,
         },
+        "experiment_4_anatomical_concave_imrt": anat_imrt,
         "kernel_mc_verification": kernel_check,
         "volumetric_3d_verification": vol3d_check,
     }

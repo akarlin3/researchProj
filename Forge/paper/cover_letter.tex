@@ -1,0 +1,56 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[parfill]{parskip}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
+
+\input{numbers.tex}
+
+\pagestyle{empty}
+
+\begin{document}
+
+\noindent
+\textbf{Avery Karlin}\\
+Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY 10027, USA\\
+Email: \href{mailto:ak5232@columbia.edu}{\texttt{ak5232@columbia.edu}} \quad$\vert$\quad ORCID: \href{https://orcid.org/0000-0003-3848-6782}{\texttt{0000-0003-3848-6782}} \quad$\vert$\quad \today
+
+\vspace{0.4em}
+\noindent
+Editor-in-Chief, \textit{Physics in Medicine \& Biology} (IOP Publishing)
+
+\vspace{0.4em}
+\noindent
+\textbf{Re: Manuscript Submission --- ``Forge: an \emph{in-silico} benchmark for uncertainty propagation, hot-spot instability, and penumbra regularization in quantitative-MRI dose painting''}
+
+\vspace{0.3em}
+\noindent
+Dear Editor-in-Chief,
+
+Please find enclosed our manuscript, \textit{``Forge: an in-silico benchmark for uncertainty propagation, hot-spot instability, and penumbra regularization in quantitative-MRI dose painting,''} which we submit for consideration as an Original Research Article in \textit{Physics in Medicine \& Biology}.
+
+Hybrid $1.5\,\mathrm{T}$ MR-Linac platforms have spurred widespread interest in biological dose painting by numbers (DPBN) guided by online quantitative diffusion-weighted MRI, particularly intravoxel incoherent motion (IVIM) biomarkers of perfusion ($f$) and tissue diffusivity ($D$). Yet rapid treatment-slot echo-planar acquisitions operate at coarse voxel sizes ($\Delta x_{\mathrm{img}} \approx 3.0\,\mathrm{mm}$) and low signal-to-noise ratios ($\mathrm{SNR}_{b=0} \approx 12\mbox{--}25$). Because true clonogen oxygenation cannot be directly measured in patients, two foundational medical physics questions have remained unresolved: (1)~how severely does plug-in point-estimate DPBN degrade true Tumor Control Probability (TCP) and adjacent serial Organ-at-Risk (OAR) Normal Tissue Complication Probability (NTCP) under Rician noise, and (2)~under what physical delivery conditions does beam penumbra blurring passively regularize voxel estimation noise versus requiring explicit uncertainty propagation?
+
+To answer both questions rigorously, we developed \textbf{Forge}, a self-contained, fully reproducible \emph{in-silico} benchmark coupling 2D, 3D, and non-circular concave anatomical Digital Reference Objects (DROs) to analytical pencil-beam, stochastic Monte Carlo, and $\numAnatNBeams$-beam coplanar IMRT dose-deposition models (including $1.5\,\mathrm{T}$ Lorentz electron-return-effect mucosal enhancement), oxygen-modified Linear-Quadratic TCP, and Lyman--Kutcher--Burman OAR NTCP. Across $\numNmc$ Monte Carlo realizations per primary condition (master seed $\numSeed$) at conserved $\numDoseRefGy\,\mathrm{Gy}$ integral tumor dose, we establish three principal findings:
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em,topsep=0.2em]
+\item \textbf{Severe plug-in DPBN instability under sharp delivery:} At $\sigma_{\mathrm{dose}} = 1.5\,\mathrm{mm}$ ($\Pi_{\mathrm{blur}} = \sigma_{\mathrm{dose}}/\Delta x_{\mathrm{img}} = 0.50$), dropping $\mathrm{SNR}_{b=0}$ from $50$ to $15$ causes Naive DPBN spurious normoxic $V_{107}$ to surge from $\numNaiveSpurFifty\%$ to $\numNaiveSpurFifteen\%$, erodes hypoxic-core $D_{95}$ by $\numNaiveDHypDropGy\,\mathrm{Gy}$, collapses expected TCP from $\numNaiveTcpFifty$ to $\numNaiveTcpFifteen$, and violates the $\numNtcpCapPct\%$ serial OAR NTCP cap in $\numNaiveNtcpBreachPct\%$ of realizations.
+\item \textbf{Split-conformal $\mathrm{CVaR}_{0.90}$ rescue:} Propagating finite-sample-calibrated 90\% split-conformal intervals into a worst-case $\mathrm{CVaR}_{0.90}$ LQ optimizer rescues expected TCP at $\mathrm{SNR}=15$ by $+\numRobGainVsNaivePts$ percentage points ($\numRobTcpFifteen$ vs.\ $\numNaiveTcpFifteen$) with $\numRobNtcpBreachPct\%$ OAR NTCP breaches ($\max = \numRobNtcpMaxPct\%$).
+\item \textbf{Physical $\Pi_{\mathrm{blur}} \approx 1$ regime boundary and concave $1.5\,\mathrm{T}$ IMRT generalization:} Mapping the $42$-cell $(\sigma_{\mathrm{dose}}, \mathrm{SNR})$ phase diagram shows that $\Pi_{\mathrm{blur}} = \sigma_{\mathrm{dose}}/\Delta x_{\mathrm{img}} \approx 1$ separates mandatory explicit UQ propagation ($\Pi_{\mathrm{blur}} < 1$) from passive penumbra regularization ($\Pi_{\mathrm{blur}} \ge 1$), where broad penumbra damps noise only by depressing the noiseless Oracle TCP ceiling ($\numOraTcp \rightarrow \numOraTcpSigmaSix$). Section~3.5 confirms that both findings hold on a concave clinical-contour GTV wrapping around a gas-filled luminal OAR under $\numAnatNBeams$-beam coplanar IMRT and $1.5\,\mathrm{T}$ luminal electron return ($\numAnatNmc$ MC realizations: $\numAnatGapPtsOneFive$ percentage points TCP rescue and $\numAnatRobBreachOneFive\%$ vs.\ $\numAnatNaiveBreachOneFive\%$ OAR breaches at $\sigma_{\mathrm{dose}} = 1.5\,\mathrm{mm}$).
+\end{enumerate}
+
+\textbf{Statements and declarations:} This study is a purely \emph{in-silico} computational physics and optimization benchmark using zero human subjects, patient images, or clinical trial datasets (no IRB approval required), and makes no clinical efficacy claims. Every numerical result in the manuscript and this letter is programmatically verified from \texttt{results/forge\_benchmark.json} via \texttt{paper/consistency.py}. This manuscript is original, has not been published previously, and is not under consideration elsewhere. The author declares no competing financial or non-financial interests.
+
+Thank you for considering our manuscript for publication in \textit{Physics in Medicine \& Biology}.
+
+\vspace{0.3em}
+\noindent
+Sincerely,\\[0.5em]
+\textbf{Avery Karlin}\\
+Department of Applied Physics and Applied Mathematics, Columbia University (\texttt{ak5232@columbia.edu})
+
+\end{document}

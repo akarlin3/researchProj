@@ -150,3 +150,65 @@
 \newcommand{\numThreeDSocTcp}{0.090}  % 3D DRO SOC TCP
 \newcommand{\numThreeDOraTcp}{0.249}  % 3D DRO Oracle TCP
 \newcommand{\numThreeDRobMaxNtcpPct}{2.22}  % 3D DRO Robust max NTCP (%)
+\newcommand{\numAnatNmc}{500}  % Section 3.5 Monte Carlo realizations
+\newcommand{\numAnatNBeams}{9}  % coplanar IMRT beam count
+\newcommand{\numAnatBixelMm}{1.5}  % IMRT bixel width (mm)
+\newcommand{\numAnatNBixels}{337}  % total IMRT bixels across 9 beams
+\newcommand{\numAnatNTumVox}{950}  % concave GTV dose voxels
+\newcommand{\numAnatNHypVox}{81}  % concave hypoxic horn dose voxels
+\newcommand{\numAnatNOarVox}{188}  % luminal OAR wall dose voxels
+\newcommand{\numAnatNLumenVox}{136}  % luminal gas cavity dose voxels
+\newcommand{\numAnatNTumImgVox}{110}  % concave GTV DWI voxels
+\newcommand{\numAnatGapMm}{2.0}  % minimum GTV-to-OAR interface gap (mm)
+\newcommand{\numAnatCovF}{0.903}  % concave 90% cov f
+\newcommand{\numAnatCovD}{0.900}  % concave 90% cov D
+\newcommand{\numAnatErePeakPct}{12.4}  % 1.5T ERE peak mucosal dose rise (%)
+\newcommand{\numAnatErePNinetyPct}{8.1}  % 1.5T ERE p90 mucosal dose rise (%)
+\newcommand{\numAnatEreNtcpZeroTPct}{2.39}  % 0T fixed-fluence OAR NTCP (%)
+\newcommand{\numAnatEreNtcpOneFiveTPct}{4.14}  % 1.5T uncompensated OAR NTCP (%)
+\newcommand{\numAnatSocTcpOneFive}{0.378}  % Anat SOC TCP sigma=1.5
+\newcommand{\numAnatSocNtcpOneFive}{2.64}  % Anat SOC NTCP sigma=1.5 (%)
+\newcommand{\numAnatOraTcpOneFive}{0.761}  % Anat Oracle TCP sigma=1.5
+\newcommand{\numAnatOraNtcpOneFive}{2.63}  % Anat Oracle NTCP sigma=1.5 (%)
+\newcommand{\numAnatNaiveTcpOneFive}{0.310}  % Anat Naive TCP sigma=1.5
+\newcommand{\numAnatNaiveTcpOneFiveLo}{0.303}  % Anat Naive TCP CI lo 1.5
+\newcommand{\numAnatNaiveTcpOneFiveHi}{0.318}  % Anat Naive TCP CI hi 1.5
+\newcommand{\numAnatRobTcpOneFive}{0.566}  % Anat Robust TCP sigma=1.5
+\newcommand{\numAnatRobTcpOneFiveLo}{0.561}  % Anat Robust TCP CI lo 1.5
+\newcommand{\numAnatRobTcpOneFiveHi}{0.572}  % Anat Robust TCP CI hi 1.5
+\newcommand{\numAnatGapPtsOneFive}{+25.6}  % Anat dTCP (% pts) sigma=1.5
+\newcommand{\numAnatGapAbsPtsOneFive}{25.6}  % Anat dTCP abs (% pts) sigma=1.5
+\newcommand{\numAnatRobGainOneFiveLo}{0.249}  % Anat dTCP CI lo sigma=1.5
+\newcommand{\numAnatRobGainOneFiveHi}{0.263}  % Anat dTCP CI hi sigma=1.5
+\newcommand{\numAnatRobVsSocPtsOneFive}{18.8}  % Anat Robust - SOC (% pts) sigma=1.5
+\newcommand{\numAnatNaiveDHypOneFive}{63.4}  % Anat Naive D95_hyp 1.5
+\newcommand{\numAnatRobDHypOneFive}{66.5}  % Anat Robust D95_hyp 1.5
+\newcommand{\numAnatNaiveSpurOneFive}{20.8}  % Anat Naive spur V107 1.5 (%)
+\newcommand{\numAnatRobSpurOneFive}{2.6}  % Anat Robust spur V107 1.5 (%)
+\newcommand{\numAnatNaiveBreachOneFive}{91.4}  % Anat Naive NTCP >5% rate 1.5 (%)
+\newcommand{\numAnatRobBreachOneFive}{0.0}  % Anat Robust NTCP >5% rate 1.5 (%)
+\newcommand{\numAnatRobMaxNtcpOneFive}{4.69}  % Anat Robust max NTCP 1.5 (%)
+\newcommand{\numAnatSocTcpThree}{0.347}  % Anat SOC TCP sigma=3.0
+\newcommand{\numAnatOraTcpThree}{0.745}  % Anat Oracle TCP sigma=3.0
+\newcommand{\numAnatNaiveTcpThree}{0.488}  % Anat Naive TCP sigma=3.0
+\newcommand{\numAnatRobTcpThree}{0.601}  % Anat Robust TCP sigma=3.0
+\newcommand{\numAnatGapPtsThree}{+11.3}  % Anat dTCP (% pts) sigma=3.0
+\newcommand{\numAnatNaiveDHypThree}{66.2}  % Anat Naive D95_hyp 3.0
+\newcommand{\numAnatRobDHypThree}{67.5}  % Anat Robust D95_hyp 3.0
+\newcommand{\numAnatNaiveSpurThree}{14.2}  % Anat Naive spur V107 3.0 (%)
+\newcommand{\numAnatRobSpurThree}{3.3}  % Anat Robust spur V107 3.0 (%)
+\newcommand{\numAnatNaiveBreachThree}{58.4}  % Anat Naive NTCP >5% rate 3.0 (%)
+\newcommand{\numAnatRobBreachThree}{0.0}  % Anat Robust NTCP >5% rate 3.0 (%)
+\newcommand{\numAnatRobMaxNtcpThree}{4.30}  % Anat Robust max NTCP 3.0 (%)
+\newcommand{\numAnatSocTcpFive}{0.426}  % Anat SOC TCP sigma=5.0
+\newcommand{\numAnatOraTcpFive}{0.685}  % Anat Oracle TCP sigma=5.0
+\newcommand{\numAnatNaiveTcpFive}{0.574}  % Anat Naive TCP sigma=5.0
+\newcommand{\numAnatRobTcpFive}{0.631}  % Anat Robust TCP sigma=5.0
+\newcommand{\numAnatGapPtsFive}{+5.7}  % Anat dTCP (% pts) sigma=5.0
+\newcommand{\numAnatNaiveDHypFive}{67.9}  % Anat Naive D95_hyp 5.0
+\newcommand{\numAnatRobDHypFive}{68.7}  % Anat Robust D95_hyp 5.0
+\newcommand{\numAnatNaiveSpurFive}{9.4}  % Anat Naive spur V107 5.0 (%)
+\newcommand{\numAnatRobSpurFive}{4.4}  % Anat Robust spur V107 5.0 (%)
+\newcommand{\numAnatNaiveBreachFive}{73.6}  % Anat Naive NTCP >5% rate 5.0 (%)
+\newcommand{\numAnatRobBreachFive}{0.0}  % Anat Robust NTCP >5% rate 5.0 (%)
+\newcommand{\numAnatRobMaxNtcpFive}{4.70}  % Anat Robust max NTCP 5.0 (%)

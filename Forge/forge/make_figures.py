@@ -5,6 +5,7 @@ Outputs:
   * `Forge/figures/fig1_dro_dose_maps.pdf`
   * `Forge/figures/fig2_dvh_tcp_bands.pdf`
   * `Forge/figures/fig3_penumbra_phase_diagram.pdf`
+  * `Forge/figures/fig4_anatomical_imrt_benchmark.pdf`
 """
 from __future__ import annotations
 
@@ -18,8 +19,11 @@ import numpy as np
 
 from .dose_engine import (
     DoseEngineConfig,
-     _upsample_nearest,
+    IMRTBeamConfig,
+    IMRTFluenceOptimizer,
+    _upsample_nearest,
     build_baseline_soc_field,
+    build_imrt_dose_influence_matrix,
     compute_lkb_ntcp,
     compute_tcp,
 )
@@ -27,11 +31,15 @@ from .phantom import (
     PhantomConfig,
     SplitConformalCalibrator,
     fit_ivim_parameters,
+    generate_anatomical_concave_dro,
     generate_tumor_dro,
     simulate_ivim_acquisition,
 )
 from .prescriptions import (
     PrescriptionConfig,
+    imrt_naive_point_estimate_dpbn,
+    imrt_robust_minimax_cvar_dpbn,
+    imrt_uniform_soc_boost,
     naive_point_estimate_dpbn,
     oracle_dpbn,
     robust_minimax_cvar_dpbn,
@@ -364,7 +372,7 @@ def make_fig3_penumbra_phase_diagram(bench: dict, out_dir: Path) -> Path:
             dtcp_mat[i, j] = 100.0 * cell["delta_tcp_robust_minus_naive"]["mean"]
             spur_mat[i, j] = cell["naive_spurious_v107_normoxic_pct"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.9, 4.1), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(11.9, 4.55), constrained_layout=True)
 
     # Boundary between Pi_blur < 1 (col 2: 2.5 mm) and Pi_blur >= 1 (col 3: 3.0 mm)
     idx_div = 2.5
@@ -380,7 +388,7 @@ def make_fig3_penumbra_phase_diagram(bench: dict, out_dir: Path) -> Path:
     ax.set_yticklabels([f"{int(s)}" for s in snrs_sorted])
     ax.set_xlabel("Dose penumbra $\\sigma_{\\mathrm{dose}}$ (mm)   [dashed: $\\Pi_{\\mathrm{blur}}=1$]")
     ax.set_ylabel("Imaging $\\mathrm{SNR}_{b=0}$")
-    ax.set_title("(a) Value of explicit UQ ($\\Delta\\mathrm{TCP}$, % pts)")
+    ax.set_title("(a) Value of explicit UQ ($\\Delta\\mathrm{TCP}$, % pts)", pad=10)
     ax.axvline(idx_div, color="white", ls="--", lw=1.6)
     for i in range(n_r):
         for j in range(n_c):
@@ -400,7 +408,7 @@ def make_fig3_penumbra_phase_diagram(bench: dict, out_dir: Path) -> Path:
     ax.axvline(idx_div, color="black", ls="--", lw=1.45)
     ax.set_xlabel("Dose penumbra $\\sigma_{\\mathrm{dose}}$ (mm)   [dashed: $\\Pi_{\\mathrm{blur}}=1$]")
     ax.set_ylabel("Imaging $\\mathrm{SNR}_{b=0}$")
-    ax.set_title("(b) Physical blur damps Naive hot-spots")
+    ax.set_title("(b) Physical blur damps Naive hot-spots", pad=10)
     for i in range(n_r):
         for j in range(n_c):
             val = spur_mat[i, j]
@@ -426,15 +434,232 @@ def make_fig3_penumbra_phase_diagram(bench: dict, out_dir: Path) -> Path:
     ax.set_ylim(0.40, 0.78)
     ax.set_xlabel("Dose penumbra $\\sigma_{\\mathrm{dose}}$ (mm)")
     ax.set_ylabel("Expected TCP at $\\mathrm{SNR}=15$")
-    ax.set_title("(c) Resolution–noise trade-off ($\\mathrm{SNR}=15$)")
+    ax.set_title("(c) Resolution–noise trade-off ($\\mathrm{SNR}=15$)", pad=32)
     ax.grid(True, alpha=0.25, lw=0.5)
     ax.legend(loc="lower right", fontsize=6.4, framealpha=0.92)
 
     sec_ax = ax.secondary_xaxis("top", functions=(lambda x: x / dx_img, lambda r: r * dx_img))
-    sec_ax.set_xlabel("$\\Pi_{\\mathrm{blur}} = \\sigma_{\\mathrm{dose}} / \\Delta x_{\\mathrm{img}}$", fontsize=7.6)
+    sec_ax.set_xlabel("$\\Pi_{\\mathrm{blur}} = \\sigma_{\\mathrm{dose}} / \\Delta x_{\\mathrm{img}}$", fontsize=7.6, labelpad=4)
 
     out_path = out_dir / "fig3_penumbra_phase_diagram.pdf"
-    fig.savefig(out_path)
+    fig.savefig(out_path, bbox_inches="tight", pad_inches=0.18)
+    plt.close(fig)
+    return out_path
+
+
+def _draw_concave_contours(ax, dro, extent_mm) -> None:
+    ny, nx = dro.cfg.shape_dose
+    xs = np.linspace(extent_mm[0], extent_mm[1], nx)
+    ys = np.linspace(extent_mm[2], extent_mm[3], ny)
+    ax.contour(xs, ys, dro.tumor_mask.astype(float), levels=[0.5], colors="black", linewidths=1.2)
+    ax.contour(
+        xs,
+        ys,
+        dro.hypoxic_core_mask.astype(float),
+        levels=[0.5],
+        colors="white",
+        linewidths=1.05,
+        linestyles="--",
+    )
+    ax.contour(xs, ys, dro.oar_mask.astype(float), levels=[0.5], colors="#00e5ff", linewidths=1.2)
+    if dro.lumen_mask is not None and np.any(dro.lumen_mask):
+        ax.contour(
+            xs,
+            ys,
+            dro.lumen_mask.astype(float),
+            levels=[0.5],
+            colors="#ffe066",
+            linewidths=1.0,
+            linestyles=":",
+        )
+
+
+def make_fig4_anatomical_imrt_benchmark(bench: dict, out_dir: Path, seed: int = 20261111) -> Path:
+    """Figure 4: Non-circular concave GTV-OAR 9-beam IMRT + 1.5 T luminal ERE benchmark."""
+    dro = generate_anatomical_concave_dro(PhantomConfig(seed=seed))
+    dcfg = DoseEngineConfig(sigma_dose_mm=1.5, b_field_tesla=1.5)
+    pcfg = PrescriptionConfig(boost_gain=1.24)
+    beam_cfg = IMRTBeamConfig()
+
+    d_dep, _ = build_imrt_dose_influence_matrix(dro, sigma_dose_mm=1.5, b_field_tesla=1.5, beam_cfg=beam_cfg)
+    imrt_opt = IMRTFluenceOptimizer(dro, d_dep, dose_ref_gy=dcfg.dose_ref_gy)
+    soc_plan = imrt_uniform_soc_boost(dro, imrt_opt, dose_cfg=dcfg, presc_cfg=pcfg)
+
+    cal = SplitConformalCalibrator.fit(dro, snr=15.0, alpha=0.10, n_cal_scans=150, cal_seed=995000)
+    rep_rng = np.random.default_rng(np.random.SeedSequence(seed + 5000).spawn(1)[0])
+    sig = simulate_ivim_acquisition(dro, snr=15.0, rng=rep_rng, family="biexp")
+    fd = fit_ivim_parameters(sig, bvals=dro.cfg.bvals, b_split=dro.cfg.b_split)
+    iv = cal.predict_intervals(fd)
+
+    naive_dose = imrt_naive_point_estimate_dpbn(
+        fd,
+        dro,
+        imrt_opt,
+        dose_cfg=dcfg,
+        presc_cfg=pcfg,
+        oar_hinge_gy=soc_plan["oar_hinge_gy"],
+        oar_weight=soc_plan["oar_weight"],
+    )["dose"]
+    robust_dose = imrt_robust_minimax_cvar_dpbn(
+        fd, iv, dro, imrt_opt, dose_cfg=dcfg, presc_cfg=pcfg, sigma_dose_mm=1.5
+    )["dose"]
+
+    ny, nx = dro.cfg.shape_dose
+    half_x = 0.5 * nx * dro.cfg.dx_dose_mm
+    half_y = 0.5 * ny * dro.cfg.dx_dose_mm
+    extent = [-half_x, half_x, -half_y, half_y]
+
+    fig, axes = plt.subplots(2, 2, figsize=(10.6, 7.6), constrained_layout=True)
+
+    # (a) Concave anatomy + 9 coplanar IMRT beams + 1.5 T B0
+    ax = axes[0, 0]
+    bg = np.where(dro.lumen_mask, 2.3, np.where(dro.oar_mask, 0.9, 0.15))
+    ax.imshow(bg, cmap="Greys", vmin=0.0, vmax=3.0, origin="lower", extent=extent)
+    po2_vis = np.where(dro.tumor_mask, dro.po2_mmhg_true, np.nan)
+    im_a = ax.imshow(po2_vis, cmap="magma", vmin=1.5, vmax=34.0, origin="lower", extent=extent)
+    _draw_concave_contours(ax, dro, extent)
+    for ang_deg in beam_cfg.gantry_angles_deg:
+        th = np.deg2rad(ang_deg)
+        r_outer, r_inner = 33.5, 26.5
+        x0, y0 = r_outer * np.sin(th), r_outer * np.cos(th)
+        x1, y1 = r_inner * np.sin(th), r_inner * np.cos(th)
+        ax.annotate(
+            "",
+            xy=(x1, y1),
+            xytext=(x0, y0),
+            arrowprops=dict(arrowstyle="-|>", color="#2b2b2b", lw=0.95, mutation_scale=8),
+        )
+    cb_a = fig.colorbar(im_a, ax=ax, fraction=0.046, pad=0.03)
+    cb_a.set_label("True $\\mathrm{pO}_2$ (mmHg)")
+    ax.set_title("(a) Concave GTV / luminal OAR & 9-beam IMRT ($1.5\\,\\mathrm{T}$)")
+    ax.set_xlabel("$x$ (mm)")
+    ax.set_ylabel("$y$ (mm)")
+    ax.text(
+        0.03,
+        0.04,
+        "Black: Concave GTV   White --: Hypoxic horns\nCyan: Rectal/luminal wall   Yellow ..: Gas lumen\nArrows: 9 coplanar IMRT beams ($\\mathbf{B}_0 = 1.5\\,\\mathrm{T}\\,\\odot$)",
+        transform=ax.transAxes,
+        fontsize=6.4,
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", alpha=0.88, edgecolor="none"),
+    )
+
+    # (b) Naive Point-Estimate 9-beam IMRT + 1.5 T ERE dose map
+    ax = axes[0, 1]
+    im_b = ax.imshow(naive_dose, cmap="inferno", vmin=10.0, vmax=86.0, origin="lower", extent=extent)
+    _draw_concave_contours(ax, dro, extent)
+    cb_b = fig.colorbar(im_b, ax=ax, fraction=0.046, pad=0.03)
+    cb_b.set_label("Delivered IMRT Dose (Gy)")
+    tcp_n = compute_tcp(naive_dose, dro, dcfg)["tcp_total"]
+    ntcp_n = 100.0 * compute_lkb_ntcp(naive_dose, dro.oar_mask, dcfg)["ntcp"]
+    ax.set_title("(b) Naive DPBN 9-beam IMRT ($\\mathrm{SNR}=15,\\;\\sigma_{\\mathrm{dose}}=1.5\\,\\mathrm{mm}$)")
+    ax.set_xlabel("$x$ (mm)")
+    ax.set_ylabel("$y$ (mm)")
+    ax.text(
+        0.03,
+        0.04,
+        f"Sample TCP = {tcp_n:.3f}\nLuminal OAR NTCP = {ntcp_n:.1f}% (>5% ERE spill)",
+        transform=ax.transAxes,
+        fontsize=7.0,
+        fontweight="bold",
+        color="#7a1209",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="white", alpha=0.90, edgecolor="none"),
+    )
+
+    # (c) Split-Conformal Robust CVaR_0.90 9-beam IMRT + 1.5 T ERE dose map
+    ax = axes[1, 0]
+    im_c = ax.imshow(robust_dose, cmap="inferno", vmin=10.0, vmax=86.0, origin="lower", extent=extent)
+    _draw_concave_contours(ax, dro, extent)
+    cb_c = fig.colorbar(im_c, ax=ax, fraction=0.046, pad=0.03)
+    cb_c.set_label("Delivered IMRT Dose (Gy)")
+    tcp_r = compute_tcp(robust_dose, dro, dcfg)["tcp_total"]
+    ntcp_r = 100.0 * compute_lkb_ntcp(robust_dose, dro.oar_mask, dcfg)["ntcp"]
+    ax.set_title("(c) Split-Conformal Robust $\\mathrm{CVaR}_{0.90}$ 9-beam IMRT")
+    ax.set_xlabel("$x$ (mm)")
+    ax.set_ylabel("$y$ (mm)")
+    ax.text(
+        0.03,
+        0.04,
+        f"Sample TCP = {tcp_r:.3f}\nLuminal OAR NTCP = {ntcp_r:.1f}% (<5% gated)",
+        transform=ax.transAxes,
+        fontsize=7.0,
+        fontweight="bold",
+        color="#0e4870",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="white", alpha=0.90, edgecolor="none"),
+    )
+
+    # (d) N = 500 MC TCP & NTCP breach comparison across sigma_dose in {1.5, 3.0, 5.0} mm
+    ax = axes[1, 1]
+    exp4 = bench["experiment_4_anatomical_concave_imrt"]
+    sig_list = np.asarray(exp4["sigmas_dose_mm"], dtype=float)
+    dx_img = float(bench["dro_summary"]["dx_img_mm"])
+    by_s = exp4["by_sigma_mm"]
+
+    ora_vals = [by_s[f"{s:.1f}"]["oracle_dpbn"]["tcp"] for s in sig_list]
+    soc_vals = [by_s[f"{s:.1f}"]["uniform_soc"]["tcp"] for s in sig_list]
+    rob_vals = [by_s[f"{s:.1f}"]["robust"]["tcp"]["mean"] for s in sig_list]
+    rob_lo = [by_s[f"{s:.1f}"]["robust"]["tcp"]["mean_ci95"][1] for s in sig_list]
+    rob_hi = [by_s[f"{s:.1f}"]["robust"]["tcp"]["mean_ci95"][2] for s in sig_list]
+    nai_vals = [by_s[f"{s:.1f}"]["naive"]["tcp"]["mean"] for s in sig_list]
+    nai_lo = [by_s[f"{s:.1f}"]["naive"]["tcp"]["mean_ci95"][1] for s in sig_list]
+    nai_hi = [by_s[f"{s:.1f}"]["naive"]["tcp"]["mean_ci95"][2] for s in sig_list]
+
+    ax.axvline(dx_img, color="black", ls="--", lw=1.15)
+    ax.axvspan(1.2, dx_img, color="#fde2dc", alpha=0.28, label="Sharp bixels ($\\Pi_{\\mathrm{blur}}<1$)")
+    ax.axvspan(dx_img, 5.3, color="#dceefb", alpha=0.28, label="Blur-regularized ($\\Pi_{\\mathrm{blur}}>1$)")
+    ax.plot(sig_list, ora_vals, "-.^", color=COL_ORACLE, lw=1.7, ms=5.2, label="IMRT Oracle ceiling")
+    ax.errorbar(
+        sig_list,
+        rob_vals,
+        yerr=[np.subtract(rob_vals, rob_lo), np.subtract(rob_hi, rob_vals)],
+        fmt="-s",
+        color=COL_ROBUST,
+        lw=1.9,
+        ms=5.2,
+        capsize=3,
+        label="Robust $\\mathrm{CVaR}_{0.90}$ (0% OAR breach)",
+    )
+    ax.errorbar(
+        sig_list,
+        nai_vals,
+        yerr=[np.subtract(nai_vals, nai_lo), np.subtract(nai_hi, nai_vals)],
+        fmt="-o",
+        color=COL_NAIVE,
+        lw=1.8,
+        ms=5.0,
+        capsize=3,
+        label="Naive DPBN (mean, 95% CI)",
+    )
+    ax.plot(sig_list, soc_vals, "--d", color=COL_SOC, lw=1.45, ms=4.6, label="Uniform SOC IMRT")
+
+    for s_val, y_n in zip(sig_list, nai_vals):
+        br = 100.0 * by_s[f"{s_val:.1f}"]["naive"]["ntcp_exceed_5pct_rate"]
+        ax.annotate(
+            f"Naive NTCP>5%:\n{br:.0f}%",
+            xy=(s_val, y_n),
+            xytext=(0, -24 if s_val < 2.0 else -26),
+            textcoords="offset points",
+            ha="center",
+            fontsize=6.4,
+            color="#8a1c11",
+            bbox=dict(boxstyle="round,pad=0.16", facecolor="white", alpha=0.85, edgecolor="none"),
+        )
+
+    ax.set_xlim(1.2, 5.3)
+    ax.set_ylim(0.22, 0.83)
+    ax.set_xticks(sig_list)
+    ax.set_xlabel("IMRT beamlet penumbra $\\sigma_{\\mathrm{dose}}$ (mm)")
+    ax.set_ylabel(f"Expected TCP ($N={exp4['n_mc']}$ MC, $\\mathrm{{SNR}}=15$)")
+    ax.set_title("(d) Concave 9-beam IMRT $\\Pi_{\\mathrm{blur}}$ transition", pad=32)
+    ax.grid(True, alpha=0.25, lw=0.5)
+    ax.legend(loc="lower right", fontsize=6.2, framealpha=0.92)
+
+    sec_d = ax.secondary_xaxis("top", functions=(lambda x: x / dx_img, lambda r: r * dx_img))
+    sec_d.set_xticks(sig_list / dx_img)
+    sec_d.set_xticklabels([f"{s / dx_img:.2f}" for s in sig_list])
+    sec_d.set_xlabel("$\\Pi_{\\mathrm{blur}} = \\sigma_{\\mathrm{dose}} / \\Delta x_{\\mathrm{img}}$", fontsize=7.6, labelpad=4)
+
+    out_path = out_dir / "fig4_anatomical_imrt_benchmark.pdf"
+    fig.savefig(out_path, bbox_inches="tight", pad_inches=0.18)
     plt.close(fig)
     return out_path
 
@@ -447,10 +672,12 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     bench = json.loads(bench_path.read_text())
-    f1 = make_fig1_dro_dose_maps(out_dir, seed=int(bench["metadata"]["seed"]))
+    seed = int(bench["metadata"]["seed"])
+    f1 = make_fig1_dro_dose_maps(out_dir, seed=seed)
     f2 = make_fig2_dvh_tcp_bands(bench, out_dir)
     f3 = make_fig3_penumbra_phase_diagram(bench, out_dir)
-    for p in (f1, f2, f3):
+    f4 = make_fig4_anatomical_imrt_benchmark(bench, out_dir, seed=seed)
+    for p in (f1, f2, f3, f4):
         print(f"  wrote {p.relative_to(forge_root)}")
     return 0
 

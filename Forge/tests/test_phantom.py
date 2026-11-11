@@ -5,12 +5,14 @@ import numpy as np
 
 from forge.phantom import (
     HYPOXIC_CORE,
+    LUMEN_AIR,
     NORMOXIC_TUMOR,
     OAR,
     PhantomConfig,
     SplitConformalCalibrator,
     add_rician_noise,
     fit_ivim_parameters,
+    generate_anatomical_concave_dro,
     generate_tumor_dro,
     ivim_biexp,
     ivim_dispersion_gamma,
@@ -100,3 +102,28 @@ def test_rician_noise_and_split_conformal_coverage():
     noisy_zero = add_rician_noise(zero_sig, snr=20.0, rng=np.random.default_rng(7), s0=1.0)
     expected_rayleigh_mean = 0.05 * np.sqrt(np.pi / 2.0)
     assert abs(float(np.mean(noisy_zero)) - expected_rayleigh_mean) < 0.004
+
+
+def test_anatomical_concave_dro_topology_and_lumen():
+    cfg = PhantomConfig(seed=20261111)
+    dro = generate_anatomical_concave_dro(cfg)
+    dro_dup = generate_anatomical_concave_dro(cfg)
+
+    assert np.array_equal(dro.labels, dro_dup.labels)
+    assert dro.lumen_mask is not None and np.any(dro.lumen_mask)
+    assert np.array_equal(dro.labels == LUMEN_AIR, dro.lumen_mask)
+    assert not np.any(dro.tumor_mask & dro.oar_mask)
+    assert not np.any(dro.tumor_mask & dro.lumen_mask)
+    assert not np.any(dro.oar_mask & dro.lumen_mask)
+    assert np.all(dro.cellularity_true[dro.lumen_mask] == 0.0)
+    pure_lum_img = np.mean(dro.lumen_mask.reshape(24, 3, 24, 3), axis=(1, 3)) > 0.99
+    assert np.all(dro.clean_signal_img[pure_lum_img] <= 0.025)
+
+    # Verify non-convexity: midpoint between bilateral posterolateral GTV horns lies inside OAR/lumen
+    ty, tx = np.nonzero(dro.tumor_mask)
+    y_low = int(np.percentile(ty, 12))
+    xs_at_low = tx[ty == y_low]
+    assert xs_at_low.size >= 4
+    x_mid = int(round(0.5 * (xs_at_low.min() + xs_at_low.max())))
+    assert not dro.tumor_mask[y_low, x_mid]
+    assert dro.oar_mask[y_low, x_mid] or dro.lumen_mask[y_low, x_mid]

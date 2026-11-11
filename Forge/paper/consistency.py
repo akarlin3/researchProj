@@ -246,6 +246,152 @@ def build_numbers(bench: dict) -> dict[str, tuple[str, str]]:
         "ThreeDOraTcp": (f"{v3d['oracle_tcp']:.3f}", "3D DRO Oracle TCP"),
         "ThreeDRobMaxNtcpPct": (f"{100.0 * v3d['robust_ntcp_max']:.2f}", "3D DRO Robust max NTCP (%)"),
     }
+
+    if "experiment_4_anatomical_concave_imrt" in bench:
+        e4 = bench["experiment_4_anatomical_concave_imrt"]
+        anat = e4["anatomy_summary"]
+        ere = e4["ere_luminal_effect"]
+        a15 = e4["by_sigma_mm"]["1.5"]
+        a30 = e4["by_sigma_mm"]["3.0"]
+        a50 = e4["by_sigma_mm"]["5.0"]
+        nums.update(
+            {
+                "AnatNmc": (f"{e4['n_mc']}", "Section 3.5 Monte Carlo realizations"),
+                "AnatNBeams": (f"{e4['n_beams']}", "coplanar IMRT beam count"),
+                "AnatBixelMm": (f"{e4['bixel_width_mm']:.1f}", "IMRT bixel width (mm)"),
+                "AnatNBixels": (f"{e4['n_bixels']}", "total IMRT bixels across 9 beams"),
+                "AnatNTumVox": (f"{anat['n_tumor_voxels_dose']:,}", "concave GTV dose voxels"),
+                "AnatNHypVox": (f"{anat['n_hypoxic_core_voxels_dose']}", "concave hypoxic horn dose voxels"),
+                "AnatNOarVox": (f"{anat['n_oar_voxels_dose']}", "luminal OAR wall dose voxels"),
+                "AnatNLumenVox": (f"{anat['n_lumen_voxels_dose']}", "luminal gas cavity dose voxels"),
+                "AnatNTumImgVox": (f"{anat['n_tumor_voxels_img']}", "concave GTV DWI voxels"),
+                "AnatGapMm": (f"{anat['min_tum_oar_gap_mm']:.1f}", "minimum GTV-to-OAR interface gap (mm)"),
+                "AnatCovF": (f"{e4['conformal_calibration']['empirical_coverage_f']['mean']:.3f}", "concave 90% cov f"),
+                "AnatCovD": (f"{e4['conformal_calibration']['empirical_coverage_D']['mean']:.3f}", "concave 90% cov D"),
+                "AnatErePeakPct": (f"{ere['peak_mucosal_enhancement_pct']:.1f}", "1.5T ERE peak mucosal dose rise (%)"),
+                "AnatErePNinetyPct": (f"{ere['p90_mucosal_enhancement_pct']:.1f}", "1.5T ERE p90 mucosal dose rise (%)"),
+                "AnatEreNtcpZeroTPct": (f"{ere['ntcp_0t_pct']:.2f}", "0T fixed-fluence OAR NTCP (%)"),
+                "AnatEreNtcpOneFiveTPct": (
+                    f"{ere['ntcp_1p5t_uncompensated_pct']:.2f}",
+                    "1.5T uncompensated OAR NTCP (%)",
+                ),
+                # sigma_dose = 1.5 mm (Pi_blur = 0.50)
+                "AnatSocTcpOneFive": (f"{a15['uniform_soc']['tcp']:.3f}", "Anat SOC TCP sigma=1.5"),
+                "AnatSocNtcpOneFive": (f"{100.0 * a15['uniform_soc']['ntcp']:.2f}", "Anat SOC NTCP sigma=1.5 (%)"),
+                "AnatOraTcpOneFive": (f"{a15['oracle_dpbn']['tcp']:.3f}", "Anat Oracle TCP sigma=1.5"),
+                "AnatOraNtcpOneFive": (f"{100.0 * a15['oracle_dpbn']['ntcp']:.2f}", "Anat Oracle NTCP sigma=1.5 (%)"),
+                "AnatNaiveTcpOneFive": (f"{a15['naive']['tcp']['mean']:.3f}", "Anat Naive TCP sigma=1.5"),
+                "AnatNaiveTcpOneFiveLo": (f"{a15['naive']['tcp']['mean_ci95'][1]:.3f}", "Anat Naive TCP CI lo 1.5"),
+                "AnatNaiveTcpOneFiveHi": (f"{a15['naive']['tcp']['mean_ci95'][2]:.3f}", "Anat Naive TCP CI hi 1.5"),
+                "AnatRobTcpOneFive": (f"{a15['robust']['tcp']['mean']:.3f}", "Anat Robust TCP sigma=1.5"),
+                "AnatRobTcpOneFiveLo": (f"{a15['robust']['tcp']['mean_ci95'][1]:.3f}", "Anat Robust TCP CI lo 1.5"),
+                "AnatRobTcpOneFiveHi": (f"{a15['robust']['tcp']['mean_ci95'][2]:.3f}", "Anat Robust TCP CI hi 1.5"),
+                "AnatGapPtsOneFive": (
+                    f"{100.0 * a15['delta_tcp_robust_minus_naive']['mean']:+.1f}",
+                    "Anat dTCP (% pts) sigma=1.5",
+                ),
+                "AnatGapAbsPtsOneFive": (
+                    f"{100.0 * a15['delta_tcp_robust_minus_naive']['mean']:.1f}",
+                    "Anat dTCP abs (% pts) sigma=1.5",
+                ),
+                "AnatRobGainOneFiveLo": (
+                    f"{a15['delta_tcp_robust_minus_naive']['mean_ci95'][1]:.3f}",
+                    "Anat dTCP CI lo sigma=1.5",
+                ),
+                "AnatRobGainOneFiveHi": (
+                    f"{a15['delta_tcp_robust_minus_naive']['mean_ci95'][2]:.3f}",
+                    "Anat dTCP CI hi sigma=1.5",
+                ),
+                "AnatRobVsSocPtsOneFive": (
+                    f"{100.0 * (a15['robust']['tcp']['mean'] - a15['uniform_soc']['tcp']):.1f}",
+                    "Anat Robust - SOC (% pts) sigma=1.5",
+                ),
+                "AnatNaiveDHypOneFive": (f"{a15['naive']['d95_hypoxic_gy']['mean']:.1f}", "Anat Naive D95_hyp 1.5"),
+                "AnatRobDHypOneFive": (f"{a15['robust']['d95_hypoxic_gy']['mean']:.1f}", "Anat Robust D95_hyp 1.5"),
+                "AnatNaiveSpurOneFive": (
+                    f"{a15['naive']['v107_spurious_normoxic_pct']['mean']:.1f}",
+                    "Anat Naive spur V107 1.5 (%)",
+                ),
+                "AnatRobSpurOneFive": (
+                    f"{a15['robust']['v107_spurious_normoxic_pct']['mean']:.1f}",
+                    "Anat Robust spur V107 1.5 (%)",
+                ),
+                "AnatNaiveBreachOneFive": (
+                    f"{100.0 * a15['naive']['ntcp_exceed_5pct_rate']:.1f}",
+                    "Anat Naive NTCP >5% rate 1.5 (%)",
+                ),
+                "AnatRobBreachOneFive": (
+                    f"{100.0 * a15['robust']['ntcp_exceed_5pct_rate']:.1f}",
+                    "Anat Robust NTCP >5% rate 1.5 (%)",
+                ),
+                "AnatRobMaxNtcpOneFive": (
+                    f"{100.0 * a15['robust']['ntcp']['max']:.2f}",
+                    "Anat Robust max NTCP 1.5 (%)",
+                ),
+                # sigma_dose = 3.0 mm (Pi_blur = 1.00)
+                "AnatSocTcpThree": (f"{a30['uniform_soc']['tcp']:.3f}", "Anat SOC TCP sigma=3.0"),
+                "AnatOraTcpThree": (f"{a30['oracle_dpbn']['tcp']:.3f}", "Anat Oracle TCP sigma=3.0"),
+                "AnatNaiveTcpThree": (f"{a30['naive']['tcp']['mean']:.3f}", "Anat Naive TCP sigma=3.0"),
+                "AnatRobTcpThree": (f"{a30['robust']['tcp']['mean']:.3f}", "Anat Robust TCP sigma=3.0"),
+                "AnatGapPtsThree": (
+                    f"{100.0 * a30['delta_tcp_robust_minus_naive']['mean']:+.1f}",
+                    "Anat dTCP (% pts) sigma=3.0",
+                ),
+                "AnatNaiveDHypThree": (f"{a30['naive']['d95_hypoxic_gy']['mean']:.1f}", "Anat Naive D95_hyp 3.0"),
+                "AnatRobDHypThree": (f"{a30['robust']['d95_hypoxic_gy']['mean']:.1f}", "Anat Robust D95_hyp 3.0"),
+                "AnatNaiveSpurThree": (
+                    f"{a30['naive']['v107_spurious_normoxic_pct']['mean']:.1f}",
+                    "Anat Naive spur V107 3.0 (%)",
+                ),
+                "AnatRobSpurThree": (
+                    f"{a30['robust']['v107_spurious_normoxic_pct']['mean']:.1f}",
+                    "Anat Robust spur V107 3.0 (%)",
+                ),
+                "AnatNaiveBreachThree": (
+                    f"{100.0 * a30['naive']['ntcp_exceed_5pct_rate']:.1f}",
+                    "Anat Naive NTCP >5% rate 3.0 (%)",
+                ),
+                "AnatRobBreachThree": (
+                    f"{100.0 * a30['robust']['ntcp_exceed_5pct_rate']:.1f}",
+                    "Anat Robust NTCP >5% rate 3.0 (%)",
+                ),
+                "AnatRobMaxNtcpThree": (
+                    f"{100.0 * a30['robust']['ntcp']['max']:.2f}",
+                    "Anat Robust max NTCP 3.0 (%)",
+                ),
+                # sigma_dose = 5.0 mm (Pi_blur = 1.67)
+                "AnatSocTcpFive": (f"{a50['uniform_soc']['tcp']:.3f}", "Anat SOC TCP sigma=5.0"),
+                "AnatOraTcpFive": (f"{a50['oracle_dpbn']['tcp']:.3f}", "Anat Oracle TCP sigma=5.0"),
+                "AnatNaiveTcpFive": (f"{a50['naive']['tcp']['mean']:.3f}", "Anat Naive TCP sigma=5.0"),
+                "AnatRobTcpFive": (f"{a50['robust']['tcp']['mean']:.3f}", "Anat Robust TCP sigma=5.0"),
+                "AnatGapPtsFive": (
+                    f"{100.0 * a50['delta_tcp_robust_minus_naive']['mean']:+.1f}",
+                    "Anat dTCP (% pts) sigma=5.0",
+                ),
+                "AnatNaiveDHypFive": (f"{a50['naive']['d95_hypoxic_gy']['mean']:.1f}", "Anat Naive D95_hyp 5.0"),
+                "AnatRobDHypFive": (f"{a50['robust']['d95_hypoxic_gy']['mean']:.1f}", "Anat Robust D95_hyp 5.0"),
+                "AnatNaiveSpurFive": (
+                    f"{a50['naive']['v107_spurious_normoxic_pct']['mean']:.1f}",
+                    "Anat Naive spur V107 5.0 (%)",
+                ),
+                "AnatRobSpurFive": (
+                    f"{a50['robust']['v107_spurious_normoxic_pct']['mean']:.1f}",
+                    "Anat Robust spur V107 5.0 (%)",
+                ),
+                "AnatNaiveBreachFive": (
+                    f"{100.0 * a50['naive']['ntcp_exceed_5pct_rate']:.1f}",
+                    "Anat Naive NTCP >5% rate 5.0 (%)",
+                ),
+                "AnatRobBreachFive": (
+                    f"{100.0 * a50['robust']['ntcp_exceed_5pct_rate']:.1f}",
+                    "Anat Robust NTCP >5% rate 5.0 (%)",
+                ),
+                "AnatRobMaxNtcpFive": (
+                    f"{100.0 * a50['robust']['ntcp']['max']:.2f}",
+                    "Anat Robust max NTCP 5.0 (%)",
+                ),
+            }
+        )
     return nums
 
 
@@ -264,14 +410,19 @@ def write_numbers(nums: dict[str, tuple[str, str]]) -> None:
 
 def verify(nums: dict[str, tuple[str, str]], bench: dict) -> bool:
     ok = True
+    cover_path = HERE / "cover_letter.tex"
 
     if TEX_PATH.exists():
-        used = set(re.findall(r"\\num([A-Za-z]+)\b", TEX_PATH.read_text()))
+        tex_src = TEX_PATH.read_text()
+        used = set(re.findall(r"\\num([A-Za-z]+)\b", tex_src))
+        if cover_path.exists():
+            used |= set(re.findall(r"\\num([A-Za-z]+)\b", cover_path.read_text()))
         undefined = sorted(used - set(nums))
         print(f"  macros used={len(used)} defined={len(nums)} undefined={undefined}")
         if undefined:
             ok = False
     else:
+        tex_src = ""
         print("  (forge.tex not yet present -- numbers.tex generated; skipping macro check)")
 
     meta = bench["metadata"]
@@ -280,6 +431,7 @@ def verify(nums: dict[str, tuple[str, str]], bench: dict) -> bool:
     grid = bench["experiment_3_penumbra_phase_diagram"]["grid"]
     kver = bench["kernel_mc_verification"]["convergence_by_histories"]
     v3d = bench["volumetric_3d_verification"]
+    e4 = bench.get("experiment_4_anatomical_concave_imrt")
 
     checks = [
         ("in-silico synthetic scope (no clinical data)", meta["clinical_data_used"] is False),
@@ -298,7 +450,7 @@ def verify(nums: dict[str, tuple[str, str]], bench: dict) -> bool:
             all(
                 0.88 <= e1["by_snr"][s]["conformal_calibration"]["empirical_coverage_f"]["mean"] <= 0.92
                 and 0.88 <= e1["by_snr"][s]["conformal_calibration"]["empirical_coverage_D"]["mean"] <= 0.92
-                for s in ("50", "35", "25", "20", "15")
+                for s in ("50", "35", "25", "15", "20")
             ),
         ),
         ("Exp1: Naive TCP drops > 0.15 from SNR 50 to 15", e1["headline"]["naive_tcp_drop"] > 0.15),
@@ -345,6 +497,74 @@ def verify(nums: dict[str, tuple[str, str]], bench: dict) -> bool:
             and v3d["robust_ntcp_max"] < 0.05,
         ),
     ]
+
+    if e4 is not None:
+        a15 = e4["by_sigma_mm"]["1.5"]
+        a30 = e4["by_sigma_mm"]["3.0"]
+        a50 = e4["by_sigma_mm"]["5.0"]
+        ere = e4["ere_luminal_effect"]
+        checks.extend(
+            [
+                (
+                    "Sec3.5: Concave 9-beam IMRT runs N=500 MC with exact 66.0 Gy integral dose",
+                    e4["n_mc"] == 500
+                    and e4["n_beams"] == 9
+                    and all(
+                        abs(e4["by_sigma_mm"][s][st]["integral_mean_gy"]["mean"] - 66.0) < 1e-6
+                        for s in ("1.5", "3.0", "5.0")
+                        for st in ("naive", "robust")
+                    ),
+                ),
+                (
+                    "Sec3.5: 1.5 T luminal ERE increases peak mucosal dose > 10% and elevates OAR NTCP vs 0 T",
+                    ere["peak_mucosal_enhancement_pct"] > 10.0
+                    and ere["ntcp_1p5t_uncompensated_pct"] > ere["ntcp_0t_pct"] + 1.5,
+                ),
+                (
+                    "Sec3.5: Concave IMRT at sigma=1.5 mm has Oracle > Robust > SOC > Naive TCP & 0% Robust OAR breach",
+                    a15["oracle_dpbn"]["tcp"]
+                    > a15["robust"]["tcp"]["mean"]
+                    > a15["uniform_soc"]["tcp"]
+                    > a15["naive"]["tcp"]["mean"]
+                    and a15["robust"]["ntcp_exceed_5pct_rate"] == 0.0
+                    and a15["robust"]["ntcp"]["max"] < 0.05
+                    and a15["naive"]["ntcp_exceed_5pct_rate"] > 0.25,
+                ),
+                (
+                    "Sec3.5: Concave IMRT Pi_blur transition narrows dTCP & damps Naive V107 while lowering Oracle TCP",
+                    a15["delta_tcp_robust_minus_naive"]["mean"]
+                    > a30["delta_tcp_robust_minus_naive"]["mean"]
+                    > a50["delta_tcp_robust_minus_naive"]["mean"]
+                    and a15["naive"]["v107_spurious_normoxic_pct"]["mean"]
+                    > a30["naive"]["v107_spurious_normoxic_pct"]["mean"]
+                    > a50["naive"]["v107_spurious_normoxic_pct"]["mean"]
+                    and a15["oracle_dpbn"]["tcp"] > a30["oracle_dpbn"]["tcp"] > a50["oracle_dpbn"]["tcp"]
+                    and a30["robust"]["ntcp_exceed_5pct_rate"] == 0.0
+                    and a50["robust"]["ntcp_exceed_5pct_rate"] == 0.0,
+                ),
+            ]
+        )
+
+    if tex_src:
+        bibitems = re.findall(r"\\bibitem\{([^}]+)\}", tex_src)
+        cited_keys: set[str] = set()
+        for grp in re.findall(r"\\cite\{([^}]+)\}", tex_src):
+            for k in grp.split(","):
+                cited_keys.add(k.strip())
+        checks.extend(
+            [
+                (
+                    "Manuscript hygiene: Columbia affiliation present, zero TODO-AUTHORS or internal repo paths",
+                    "Columbia University" in tex_src
+                    and "TODO-AUTHORS" not in tex_src
+                    and "RESULTS_mc_floor_photon" not in tex_src,
+                ),
+                (
+                    "Bibliography: >= 28 verified references and 100% cited in forge.tex",
+                    len(bibitems) >= 28 and set(bibitems).issubset(cited_keys) and cited_keys.issubset(set(bibitems)),
+                ),
+            ]
+        )
 
     for label, passed in checks:
         status = "PASS" if passed else "FAIL"

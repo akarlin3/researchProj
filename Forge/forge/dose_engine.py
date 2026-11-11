@@ -19,8 +19,8 @@ from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, shift
-from scipy.special import ndtr
+from scipy.ndimage import distance_transform_edt, gaussian_filter, shift
+from scipy.special import erf, ndtr
 
 from .phantom import SyntheticTumorDRO, compute_cellularity_and_po2
 
@@ -344,3 +344,213 @@ class ForgeDoseEngine:
         else:
             new_dose = np.clip(target, cfg.dose_min, cfg.dose_max)
         return {"dose": new_dose, "delta": new_dose - cur}
+
+
+@dataclass(frozen=True)
+class IMRTBeamConfig:
+    """Coplanar multi-beam IMRT pencil-beam & 1.5 T luminal ERE configuration."""
+
+    gantry_angles_deg: Tuple[float, ...] = (0.0, 40.0, 80.0, 120.0, 160.0, 200.0, 240.0, 280.0, 320.0)
+    bixel_width_mm: float = 1.5
+    mu_eff_mm_inv: float = 0.0045
+    pelvis_axes_mm: Tuple[float, float] = (135.0, 95.0)
+    ere_lambda_mm: float = 2.2
+    ere_exit_gain: float = 0.40
+    ere_reentry_deficit: float = 0.10
+    lorentz_lateral_drift_mm_per_t: float = 0.35
+
+
+def build_imrt_dose_influence_matrix(
+    dro: SyntheticTumorDRO,
+    sigma_dose_mm: float = 1.5,
+    b_field_tesla: float = 1.5,
+    beam_cfg: Optional[IMRTBeamConfig] = None,
+) -> Tuple[np.ndarray, Dict[str, object]]:
+    """Build a multi-beam coplanar IMRT pencil-beam dose-influence matrix `D_dep` (`(N_vox, N_bixels)`).
+
+    Includes depth-dependent exponential photon attenuation with reduced radiological path
+    length through luminal gas cavities, error-function (`erf`) lateral beamlet penumbra
+    `sigma_dose_mm`, transverse Lorentz secondary-electron lateral drift, and 1.5 T Lorentz
+    electron-return-effect (ERE) exit enhancement / re-entry build-down at the luminal
+    tissue-to-air interface.
+    """
+    if beam_cfg is None:
+        beam_cfg = IMRTBeamConfig()
+    if dro.cfg.ndim != 2:
+        raise ValueError("build_imrt_dose_influence_matrix requires a 2D axial DRO")
+
+    lumen_mask = dro.lumen_mask if dro.lumen_mask is not None else np.zeros(dro.cfg.shape_dose, dtype=bool)
+    ny, nx = dro.cfg.shape_dose
+    dx = dro.cfg.dx_dose_mm
+    yy, xx = np.mgrid[0:ny, 0:nx] * dx
+    cy, cx = (ny - 1) * dx / 2.0, (nx - 1) * dx / 2.0
+    rx = (xx - cx).ravel()
+    ry = (yy - cy).ravel()
+
+    has_lumen = bool(np.any(lumen_mask))
+    if has_lumen:
+        dist_lumen = distance_transform_edt(~lumen_mask) * dx
+        gy_d, gx_d = np.gradient(dist_lumen, dx)
+        gnorm = np.maximum(np.hypot(gx_d, gy_d), 1e-6)
+        nx_into_air = (-gx_d / gnorm).ravel()
+        ny_into_air = (-gy_d / gnorm).ravel()
+        d_lum_flat = dist_lumen.ravel()
+        rx_lum = (xx - cx)[lumen_mask]
+        ry_lum = (yy - cy)[lumen_mask]
+    else:
+        nx_into_air = np.zeros_like(rx)
+        ny_into_air = np.zeros_like(ry)
+        d_lum_flat = np.full_like(rx, 1e6)
+        rx_lum = np.empty(0)
+        ry_lum = np.empty(0)
+
+    tissue_flat = (~lumen_mask).ravel().astype(float)
+    ptv_mask = dro.dist_from_tumor_mm <= 4.5
+    rx_ptv = (xx - cx)[ptv_mask]
+    ry_ptv = (yy - cy)[ptv_mask]
+
+    cols = []
+    beam_ids = []
+    a_pelvis, b_pelvis = beam_cfg.pelvis_axes_mm
+    bw = float(beam_cfg.bixel_width_mm)
+    ere_scale = float(np.tanh(abs(b_field_tesla) / 1.0)) if (abs(b_field_tesla) > 1e-6 and has_lumen) else 0.0
+
+    for b_idx, ang_deg in enumerate(beam_cfg.gantry_angles_deg):
+        th = np.deg2rad(float(ang_deg))
+        kx, ky = -np.sin(th), -np.cos(th)
+        ux, uy = np.cos(th), -np.sin(th)
+
+        s_coord = rx * kx + ry * ky
+        u_coord = rx * ux + ry * uy
+
+        denom_ell = np.sqrt((kx / a_pelvis) ** 2 + (ky / b_pelvis) ** 2)
+        d_iso = 1.0 / denom_ell
+        if has_lumen:
+            u_lum_min = float(np.min(rx_lum * ux + ry_lum * uy))
+            u_lum_max = float(np.max(rx_lum * ux + ry_lum * uy))
+            s_lum_center = float(np.mean(rx_lum * kx + ry_lum * ky))
+            in_lum_shadow = (u_coord >= u_lum_min - 1.0) & (u_coord <= u_lum_max + 1.0) & (s_coord > s_lum_center)
+            air_chord = np.where(in_lum_shadow, 11.0, 0.0)
+        else:
+            air_chord = 0.0
+
+        d_rad = np.maximum(d_iso + s_coord - air_chord, 0.0)
+        atten = np.exp(-beam_cfg.mu_eff_mm_inv * (d_rad - d_iso))
+
+        if ere_scale > 0.0:
+            cos_exit = np.maximum(0.0, nx_into_air * kx + ny_into_air * ky)
+            cos_reent = np.maximum(0.0, -(nx_into_air * kx + ny_into_air * ky))
+            lorentz_asym = 1.0 - 0.25 * np.sign(b_field_tesla) * (nx_into_air * ux + ny_into_air * uy)
+            decay = np.exp(-d_lum_flat / beam_cfg.ere_lambda_mm)
+            ere_factor = 1.0 + ere_scale * (
+                beam_cfg.ere_exit_gain * cos_exit * lorentz_asym - beam_cfg.ere_reentry_deficit * cos_reent
+            ) * decay
+        else:
+            ere_factor = np.ones_like(atten)
+
+        delta_u_lorentz = -beam_cfg.lorentz_lateral_drift_mm_per_t * float(b_field_tesla)
+
+        u_ptv = rx_ptv * ux + ry_ptv * uy
+        u_min = np.floor(float(np.min(u_ptv)) / bw) * bw - bw
+        u_max = np.ceil(float(np.max(u_ptv)) / bw) * bw + bw
+        centers = np.arange(u_min, u_max + 0.5 * bw, bw)
+
+        sig = max(float(sigma_dose_mm), 0.4)
+        denom_erf = np.sqrt(2.0) * sig
+        u_eff = (u_coord - delta_u_lorentz)[:, None]
+        arg_lo = (u_eff - (centers[None, :] - 0.5 * bw)) / denom_erf
+        arg_hi = (u_eff - (centers[None, :] + 0.5 * bw)) / denom_erf
+        prof = 0.5 * (erf(arg_lo) - erf(arg_hi))
+
+        beam_block = (atten * ere_factor * tissue_flat)[:, None] * prof
+        cols.append(beam_block)
+        beam_ids.extend([b_idx] * centers.size)
+
+    d_dep = np.hstack(cols)
+    meta = {
+        "n_beams": len(beam_cfg.gantry_angles_deg),
+        "gantry_angles_deg": list(beam_cfg.gantry_angles_deg),
+        "bixel_width_mm": bw,
+        "n_bixels": int(d_dep.shape[1]),
+        "beam_ids": np.asarray(beam_ids, dtype=int),
+        "sigma_dose_mm": float(sigma_dose_mm),
+        "b_field_tesla": float(b_field_tesla),
+    }
+    return d_dep, meta
+
+
+class IMRTFluenceOptimizer:
+    """Projected Nesterov/FISTA fluence optimizer (`psi >= 0`) for coplanar multi-beam IMRT."""
+
+    def __init__(self, dro: SyntheticTumorDRO, d_dep: np.ndarray, dose_ref_gy: float = 66.0):
+        self.dro = dro
+        self.shape = dro.cfg.shape_dose
+        self.d_dep = d_dep
+        self.dose_ref_gy = float(dose_ref_gy)
+        lumen_mask = dro.lumen_mask if dro.lumen_mask is not None else np.zeros(self.shape, dtype=bool)
+
+        tum_flat = dro.tumor_mask.ravel()
+        ptv_shell = (dro.dist_from_tumor_mm > 0.0) & (dro.dist_from_tumor_mm <= 3.5) & (~dro.oar_mask) & (~lumen_mask)
+        oar_flat = dro.oar_mask.ravel()
+        ring_mask = (dro.dist_from_tumor_mm > 3.5) & (dro.dist_from_tumor_mm <= 16.0) & (~dro.oar_mask) & (~lumen_mask)
+        ext_mask = (dro.dist_from_tumor_mm > 16.0) & (~dro.oar_mask) & (~lumen_mask)
+
+        self.d_tum = d_dep[tum_flat]
+        self.d_ptv_shell = d_dep[ptv_shell.ravel()]
+        self.d_oar = d_dep[oar_flat]
+
+        n_tum = float(self.d_tum.shape[0])
+        n_shell = float(self.d_ptv_shell.shape[0])
+        n_ring = float(np.sum(ring_mask))
+        n_ext = float(np.sum(ext_mask))
+
+        d_ring = d_dep[ring_mask.ravel()]
+        d_ext = d_dep[ext_mask.ravel()]
+        self.h_base = (
+            (self.d_tum.T @ self.d_tum) / n_tum
+            + 0.25 * (self.d_ptv_shell.T @ self.d_ptv_shell) / n_shell
+            + 0.045 * (d_ring.T @ d_ring) / n_ring
+            + 0.025 * (d_ext.T @ d_ext) / n_ext
+            + 2.5e-4 * np.eye(d_dep.shape[1])
+        )
+        self.rhs_shell = 0.25 * (self.d_ptv_shell.T @ np.full(self.d_ptv_shell.shape[0], self.dose_ref_gy)) / n_shell
+        self.g_oar = (self.d_oar.T @ self.d_oar) / float(self.d_oar.shape[0])
+        self.lip_base = float(np.linalg.eigvalsh(self.h_base)[-1])
+        self.norm_oar = float(np.linalg.eigvalsh(self.g_oar)[-1])
+
+    def optimize_fluence(
+        self,
+        w_img: np.ndarray,
+        oar_hinge_gy: float = 54.8,
+        oar_weight: float = 0.20,
+        n_iter: int = 45,
+    ) -> Tuple[np.ndarray, np.ndarray]:
+        """Solve for non-negative bixel fluences `psi >= 0` with exact GTV integral dose `dose_ref_gy`."""
+        tum_img = self.dro.tumor_mask_img
+        w_centered = np.where(tum_img, w_img - float(np.mean(w_img[tum_img])) + self.dose_ref_gy, self.dose_ref_gy)
+        d_des_fine = _upsample_nearest(w_centered, self.dro.cfg.upsample_factor)
+        d_des_tum = d_des_fine[self.dro.tumor_mask]
+        d_des_tum = d_des_tum * (self.dose_ref_gy / float(np.mean(d_des_tum)))
+
+        rhs = (self.d_tum.T @ d_des_tum) / float(self.d_tum.shape[0]) + self.rhs_shell
+        lip = self.lip_base + float(oar_weight) * self.norm_oar
+        inv_l = 1.0 / lip
+        n_oar = float(self.d_oar.shape[0])
+
+        x = np.maximum(np.linalg.solve(self.h_base + 0.12 * float(oar_weight) * self.g_oar, rhs), 0.0)
+        y = x.copy()
+        t = 1.0
+        for _ in range(n_iter):
+            y_pos = np.maximum(y, 0.0)
+            oar_over = np.maximum(self.d_oar @ y_pos - float(oar_hinge_gy), 0.0)
+            grad = (self.h_base @ y_pos - rhs) + (float(oar_weight) / n_oar) * (self.d_oar.T @ oar_over)
+            x_next = np.maximum(y_pos - inv_l * grad, 0.0)
+            t_next = 0.5 * (1.0 + np.sqrt(1.0 + 4.0 * t * t))
+            y = x_next + ((t - 1.0) / t_next) * (x_next - x)
+            x = x_next
+            t = t_next
+
+        dose_grid = (self.d_dep @ x).reshape(self.shape)
+        scale = self.dose_ref_gy / float(np.mean(dose_grid[self.dro.tumor_mask]))
+        return dose_grid * scale, x * scale
+

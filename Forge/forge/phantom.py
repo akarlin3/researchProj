@@ -19,6 +19,7 @@ NORMOXIC_TUMOR: int = 1
 HYPOXIC_SHELL: int = 2
 HYPOXIC_CORE: int = 3
 OAR: int = 4
+LUMEN_AIR: int = 5
 
 
 @dataclass(frozen=True)
@@ -108,6 +109,7 @@ class SyntheticTumorDRO:
     D_img_true: np.ndarray
     Dstar_img_true: np.ndarray
     clean_signal_img: np.ndarray
+    lumen_mask: Optional[np.ndarray] = None
 
 
 def compute_cellularity_and_po2(
@@ -332,6 +334,116 @@ def generate_tumor_dro(cfg: Optional[PhantomConfig] = None) -> SyntheticTumorDRO
         D_img_true=D_img_true,
         Dstar_img_true=Dstar_img_true,
         clean_signal_img=clean_signal_img,
+    )
+
+
+def generate_anatomical_concave_dro(cfg: Optional[PhantomConfig] = None) -> SyntheticTumorDRO:
+    """Generate a non-circular concave clinical-contour DRO wrapping around a luminal serial OAR.
+
+    Models an axial pelvic/abdominal anatomy (e.g., a horseshoe prostate peripheral-zone
+    GTV wrapping posteriorly around the anterior and anterolateral rectal wall, or a
+    pancreatic head GTV abutting the duodenal C-loop) with an internal gas-filled luminal
+    air cavity (`lumen_mask`) that induces 1.5 T Lorentz electron-return-effect (ERE)
+    mucosal dose enhancement during MR-Linac IMRT delivery.
+    """
+    if cfg is None:
+        cfg = PhantomConfig()
+    if cfg.ndim != 2:
+        raise ValueError(f"Anatomical concave IMRT DRO requires 2D axial shape_dose, got {cfg.shape_dose}")
+
+    rng = np.random.default_rng(cfg.seed + 404)
+    dx = cfg.dx_dose_mm
+    ny, nx = cfg.shape_dose
+    yy, xx = np.mgrid[0:ny, 0:nx] * dx
+    cy, cx = (ny - 1) * dx / 2.0, (nx - 1) * dx / 2.0
+
+    # Gas-filled luminal cavity + concentric 3.6 mm serial mucosal OAR wall
+    cx_r, cy_r = cx, cy - 9.0
+    r_lumen = np.sqrt(((xx - cx_r) / 7.0) ** 2 + ((yy - cy_r) / 6.0) ** 2)
+    lumen_mask = r_lumen <= 1.0
+    r_oar_out = np.sqrt(((xx - cx_r) / 10.6) ** 2 + ((yy - cy_r) / 9.6) ** 2)
+    oar_mask = (r_oar_out <= 1.0) & (~lumen_mask)
+    dist_from_lumen_organ = distance_transform_edt(~(oar_mask | lumen_mask)) * dx
+
+    # Concave horseshoe GTV: anterior body + bilateral posterolateral horns wrapping the OAR
+    r_ant = ((xx - cx) / 20.5) ** 2 + ((yy - (cy + 5.5)) / 14.5) ** 2 <= 1.0
+    r_horn_l = ((xx - (cx - 13.8)) / 7.2) ** 2 + ((yy - (cy - 4.2)) / 10.2) ** 2 <= 1.0
+    r_horn_r = ((xx - (cx + 13.8)) / 7.2) ** 2 + ((yy - (cy - 4.2)) / 10.2) ** 2 <= 1.0
+    raw_gtv = gaussian_filter((r_ant | r_horn_l | r_horn_r).astype(float), sigma=1.6 / dx) >= 0.42
+    tumor_mask = raw_gtv & (dist_from_lumen_organ >= 1.5) & (~oar_mask) & (~lumen_mask)
+
+    # Bilateral posterolateral peripheral-zone chronic hypoxic cores (~20% of GTV volume)
+    r_hyp_l = np.sqrt(((xx - (cx - 12.2)) / 6.6) ** 2 + ((yy - (cy + 1.2)) / 7.4) ** 2)
+    r_hyp_r = np.sqrt(((xx - (cx + 11.8)) / 5.8) ** 2 + ((yy - (cy + 2.2)) / 6.5) ** 2)
+    s_l = 1.0 / (1.0 + np.exp(-(r_hyp_l - 0.95) / 0.20))
+    s_r = 1.0 / (1.0 + np.exp(-(r_hyp_r - 0.90) / 0.22))
+    s_curve = np.clip(s_l * s_r, 0.0, 1.0)
+
+    f_base = np.where(tumor_mask, cfg.f_core_min + cfg.f_rim_span * s_curve, cfg.f_normal)
+    D_base = np.where(tumor_mask, cfg.D_core_min + cfg.D_rim_span * s_curve, cfg.D_normal)
+    Ds_base = np.where(tumor_mask, cfg.Dstar_core_min + cfg.Dstar_rim_span * s_curve, cfg.Dstar_normal)
+
+    sigma_het_vox = max(2.0 / dx, 0.8)
+    het_f = gaussian_filter(rng.normal(0.0, 1.0, size=cfg.shape_dose), sigma=sigma_het_vox)
+    het_f = het_f / max(float(np.std(het_f)), 1e-8) * 0.010
+    het_D = gaussian_filter(rng.normal(0.0, 1.0, size=cfg.shape_dose), sigma=sigma_het_vox)
+    het_D = het_D / max(float(np.std(het_D)), 1e-8) * 0.075e-3
+
+    f_true = np.where(lumen_mask, 0.005, np.clip(f_base + het_f, 0.018, 0.35))
+    D_true = np.where(lumen_mask, 2.40e-3, np.clip(D_base + het_D, 0.60e-3, 1.65e-3))
+    Dstar_true = np.clip(Ds_base, 4.0e-3, 50.0e-3)
+
+    cellularity_true, po2_mmhg_true = compute_cellularity_and_po2(f_true, D_true)
+    cellularity_true = np.where(lumen_mask, 0.0, cellularity_true)
+
+    hypoxic_core_mask = tumor_mask & (po2_mmhg_true < 6.0)
+    hypoxic_shell_mask = tumor_mask & (po2_mmhg_true >= 6.0) & (po2_mmhg_true < 10.0)
+    normoxic_rim_mask = tumor_mask & (po2_mmhg_true >= 10.0)
+
+    dist_from_tumor_mm = distance_transform_edt(~tumor_mask) * dx
+    dist_to_oar_mm = distance_transform_edt(~oar_mask) * dx
+
+    labels = np.full(cfg.shape_dose, NORMAL, dtype=np.int16)
+    labels[normoxic_rim_mask] = NORMOXIC_TUMOR
+    labels[hypoxic_shell_mask] = HYPOXIC_SHELL
+    labels[hypoxic_core_mask] = HYPOXIC_CORE
+    labels[oar_mask] = OAR
+    labels[lumen_mask] = LUMEN_AIR
+
+    uf = cfg.upsample_factor
+    tumor_mask_img = _block_reduce_mean(tumor_mask.astype(float), uf, cfg.ndim) >= 0.5
+    dist_to_oar_img_mm = _block_reduce_min(dist_to_oar_mm, uf, cfg.ndim)
+    f_img_true = _block_reduce_mean(f_true, uf, cfg.ndim)
+    D_img_true = _block_reduce_mean(D_true, uf, cfg.ndim)
+    Dstar_img_true = _block_reduce_mean(Dstar_true, uf, cfg.ndim)
+
+    bvals = np.asarray(cfg.bvals, dtype=float)
+    clean_fine = ivim_biexp(bvals, D_true, Dstar_true, f_true, s0=1.0)
+    clean_fine[lumen_mask] = 0.02  # signal void inside luminal air cavity
+    clean_signal_img = _block_reduce_mean(clean_fine, uf, cfg.ndim)
+
+    return SyntheticTumorDRO(
+        cfg=cfg,
+        labels=labels,
+        tumor_mask=tumor_mask,
+        hypoxic_core_mask=hypoxic_core_mask,
+        hypoxic_shell_mask=hypoxic_shell_mask,
+        normoxic_rim_mask=normoxic_rim_mask,
+        oar_mask=oar_mask,
+        dist_from_tumor_mm=dist_from_tumor_mm,
+        dist_to_oar_mm=dist_to_oar_mm,
+        f_true=f_true,
+        D_true=D_true,
+        Dstar_true=Dstar_true,
+        cellularity_true=cellularity_true,
+        po2_mmhg_true=po2_mmhg_true,
+        tumor_mask_img=tumor_mask_img,
+        dist_to_oar_img_mm=dist_to_oar_img_mm,
+        f_img_true=f_img_true,
+        D_img_true=D_img_true,
+        Dstar_img_true=Dstar_img_true,
+        clean_signal_img=clean_signal_img,
+        lumen_mask=lumen_mask,
     )
 
 

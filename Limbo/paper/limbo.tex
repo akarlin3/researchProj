@@ -45,19 +45,35 @@
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
+% Clean submission/preprint headers overriding iopjournal.cls template placeholders
+\fancyhead[L]{{\small\sffamily Physics in Medicine and Biology (Topical Review)}}
+\fancyhead[C]{}
+\fancyhead[R]{{\small A. Karlin}}
+
+\renewcommand{\articletype}[1]{%
+  {\vspace*{-8mm}\noindent\Large\sffamily Physics in Medicine and Biology\par}%
+  \vspace*{6mm}\noindent\reversemarginpar
+  \marginpar{%
+    \vspace{-2mm}{\color{gray}\hrule}\vspace{4pt}%
+    {\scriptsize\sffamily\raggedright Preprint submitted to\\{\itshape Phys.\ Med.\ Biol.}\par}%
+    \vspace{4pt}{\color{gray}\hrule}%
+  }%
+  {\scriptsize\sffamily\bfseries\MakeUppercase{#1}}%
+}
+
 \begin{document}
 
 \articletype{Topical Review}
 
 \title{Trustworthy Uncertainty Quantification for Quantitative Body MRI in Biologically Adaptive Radiotherapy: From Inverse-Problem Identifiability to Clinical Decision Gates}
 
-\author{Avery Karlin\orcid{0000-0003-3848-6782}}
+\author{Avery Karlin$^{1,2,3}$\,\orcid{0000-0003-3848-6782}}
 
-\affil{Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA}
-\affil{Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA}
-\affil{The Annealing Signet Institute}
+\affil{$^1$Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA}\par
+\affil{$^2$Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA}\par
+\affil{$^3$The Annealing Signet Institute}
 
-\email{averykarlin3@gmail.com}
+\email{\href{mailto:ak5232@columbia.edu}{ak5232@columbia.edu} \quad $\cdot$ \quad \textbf{ORCID:} \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}}
 
 \keywords{quantitative MRI, diffusion-weighted MRI, intravoxel incoherent motion, uncertainty quantification, inverse problems, conformal prediction, out-of-distribution detection, MR-guided adaptive radiotherapy, dose painting}
 
@@ -287,43 +303,44 @@ Crucially, Simulation-Based Calibration (SBC) \cite{talts2018}---checking unifor
 \caption{\textbf{Cross-paradigm comparative taxonomy of uncertainty quantification (UQ) frameworks for quantitative body MRI.} $M$: number of signal contrasts/$b$-values per voxel; $P$: number of biophysical parameters; $B$: bootstrap resamples; $S$: MCMC posterior samples; $E$: ensemble members. Finite-sample guarantees hold only within the stated validity assumptions.}
 \label{tab:paradigms}
 \centering
+\footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.20}
-\begin{tabular}{@{}L{2.35cm} L{2.80cm} L{1.95cm} L{2.30cm} L{4.85cm}@{}}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.90cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}p{4.30cm}@{}}
 \toprule
 \textbf{UQ Paradigm \& Key Methods} & \textbf{Core Mathematical Assumptions} & \textbf{Online Compute Cost (per 3D vol.)} & \textbf{Finite-Sample Coverage Guarantee} & \textbf{Primary Failure Modes in Body qMRI (Motion, Low SNR, Misspecification)} \\
 \midrule
 \textbf{(a) Frequentist \& Fisher} \newline
-NLLS + CRLB \cite{alexander2008,zhang2013}, Profile $L_p$ \cite{raue2009}, Bootstrap \cite{efron1979} &
+NLLS + CRLB~\mbox{\cite{alexander2008,zhang2013}}, Profile~$L_p$~\mbox{\cite{raue2009}}, Bootstrap~\mbox{\cite{efron1979}} &
 Well-specified parametric likelihood (Gaussian or exact Rician); interior $\hat{\boldsymbol{\theta}} \in \mathrm{int}(\Theta)$; asymptotic $M \cdot \mathrm{SNR}^2 \gg 1$ for CRLB. &
 \textbf{CRLB:} $1\text{--}15\,\mathrm{s}$ \newline
-\textbf{Profile $L_p$:} $2\text{--}15\,\mathrm{min}$ \newline
+\textbf{Profile~$L_p$:} $2\text{--}15\,\mathrm{min}$ \newline
 \textbf{Bootstrap:} $20\text{--}180\,\mathrm{min}$ ($\mathcal{O}(B)$ fits) &
 \textbf{None} (asymptotic only; biased CRLB shifts under regularization or segmented clamping). &
 \textbf{Optimizer boundary railing:} Active box bounds ($\hat{f}\in\{0,1\}$, $\hat{D}^*=\Dstar_{\max}$) collapse bootstrap SD to $0$ and invalidate inverse-Hessian bounds; severe under-coverage under motion spikes or unmodeled compartments. \\
-\addlinespace[2pt]
+\addlinespace
 \textbf{(b) Bayesian Inference} \newline
-MCMC \cite{while2017,gustafsson2018}, Hierarchical \cite{orton2014}, Spatial GMRF \cite{schmid2006,spinner2021}, VI \cite{blei2017} &
+MCMC~\mbox{\cite{while2017,gustafsson2018}}, Hierarchical~\mbox{\cite{orton2014}}, Spatial GMRF~\mbox{\cite{schmid2006,spinner2021}}, VI~\mbox{\cite{blei2017}} &
 Exact forward likelihood $p(\mathbf{y}\mid\boldsymbol{\theta})$ + informative prior $\pi(\boldsymbol{\theta})$ reflecting true target pathology. &
 \textbf{MCMC:} $1\text{--}10\,\mathrm{h}$ ($\mathcal{O}(S)$ evals) \newline
 \textbf{VI / Laplace:} $5\text{--}60\,\mathrm{s}$ &
-\textbf{Bayes-optimal only under true prior \& model}; no frequentist guarantee under misspecification \cite{frazier2020}. &
-\textbf{Shrinkage bias \& VI under-dispersion:} Population/spatial priors pull focal hypoxic or hyperperfused subvolumes toward parenchymal means \cite{gustafsson2018}; mean-field VI ($\KL(q\parallel p)$) underestimates collinear $f\text{--}\Dstar$ variance \cite{blei2017}. \\
-\addlinespace[2pt]
+\textbf{Bayes-optimal only under true prior \& model}; no frequentist guarantee under misspecification~\mbox{\cite{frazier2020}}. &
+\textbf{Shrinkage bias \& VI under-dispersion:} Population/spatial priors pull focal hypoxic or hyperperfused subvolumes toward parenchymal means~\mbox{\cite{gustafsson2018}}; mean-field VI ($\KL(q\parallel p)$) underestimates collinear $f\text{--}\Dstar$ variance~\mbox{\cite{blei2017}}. \\
+\addlinespace
 \textbf{(c) Amortized Deep UQ} \newline
-MDN \cite{bishop1994,papamakarios2016}, Evidential \cite{amini2020}, MC Dropout \cite{gal2016}, Ensembles \cite{lakshminarayanan2017}, Flows / SBI \cite{cranmer2020,jallais2024} &
+MDN~\mbox{\cite{bishop1994,papamakarios2016}}, Evidential~\mbox{\cite{amini2020}}, MC~Dropout~\mbox{\cite{gal2016}}, Ensembles~\mbox{\cite{lakshminarayanan2017}}, Flows/SBI~\mbox{\cite{cranmer2020,jallais2024}} &
 Test \emph{in vivo} signals $\mathbf{y}_{\mathrm{test}}$ are drawn from the exact synthetic/training joint law $\pi(\boldsymbol{\theta})p_{\mathrm{sim}}(\mathbf{y}\mid\boldsymbol{\theta})$. &
 \textbf{Single pass / Flow:} $0.05\text{--}1.5\,\mathrm{s}$ \newline
 \textbf{Ensemble ($E$):} $0.3\text{--}5\,\mathrm{s}$ (amortized) &
-\textbf{None} (amortized SBI frequently produces overconfident credible sets even in-distribution \cite{hermans2022}). &
-\textbf{Sim-to-in-vivo extrapolation:} Silent, sharp overconfidence when confronted with $B_1^+$ shading, $L$-coil non-central $\chi$ tails, $b$-value protocol shifts, or peristaltic phase dispersion outside synthetic training support \cite{ovadia2019,cannon2022}. \\
-\addlinespace[2pt]
+\textbf{None} (amortized SBI frequently produces overconfident credible sets even in-distribution~\mbox{\cite{hermans2022}}). &
+\textbf{Sim-to-in-vivo extrapolation:} Silent, sharp overconfidence when confronted with $B_1^+$ shading, $L$-coil non-central $\chi$ tails, $b$-value protocol shifts, or peristaltic phase dispersion outside synthetic training support~\mbox{\cite{ovadia2019,cannon2022}}. \\
+\addlinespace
 \textbf{(d) Conformal + OOD Gates} \newline
-Split Conformal \cite{vovk2005,lei2018}, CQR \cite{romano2019}, Weighted CP \cite{tibshirani2019,barber2023} + Physics Residual Gate &
+Split Conformal~\mbox{\cite{vovk2005,lei2018}}, CQR~\mbox{\cite{romano2019}}, Weighted CP~\mbox{\cite{tibshirani2019,barber2023}} + Physics Residual Gate &
 Exchangeability (or bounded density ratio / total-variation shift) between calibration set $\mathcal{D}_{\mathrm{cal}}$ and test voxels; paired reference targets on $\mathcal{D}_{\mathrm{cal}}$. &
 \textbf{Online wrapper:} $< 0.2\,\mathrm{s}$ overhead atop base solver + residual check &
-\textbf{Exact finite-sample marginal validity} $\Prob(\theta\in\mathcal{C}_{1-\alpha})\ge 1-\alpha$; group-conditional via Mondrian strata \cite{lu2022}. &
-\textbf{Lack of exact \emph{in vivo} ground truth \& conditional gap:} Exact continuous conditional coverage is impossible distribution-free \cite{barber2021}; calibrating purely on synthetic $\mathcal{D}_{\mathrm{cal}}$ still breaks \emph{in vivo} unless paired with covariate-shift weighting and OOD abstention gates. \\
+\textbf{Exact finite-sample marginal validity} $\Prob(\theta\in\mathcal{C}_{1-\alpha})\ge 1-\alpha$; group-conditional via Mondrian strata~\mbox{\cite{lu2022}}. &
+\textbf{Lack of exact \emph{in vivo} ground truth \& conditional gap:} Exact continuous conditional coverage is impossible distribution-free~\mbox{\cite{barber2021}}; calibrating purely on synthetic $\mathcal{D}_{\mathrm{cal}}$ still breaks \emph{in vivo} unless paired with covariate-shift weighting and OOD abstention gates. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -477,52 +494,53 @@ Reproducible evaluation of qMRI-UQ algorithms requires standardized physical pha
 \caption{\textbf{Summary of open-source phantoms, reference software collections, and public body qMRI validation benchmarks.} Resources are grouped by metrological tier (physical calibration phantoms, community code/digital twins, and \emph{in vivo} clinical/repeatability cohorts).}
 \label{tab:benchmarks}
 \centering
+\footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.20}
-\begin{tabular}{@{}L{2.40cm} L{2.25cm} L{2.20cm} L{2.70cm} L{4.70cm}@{}}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.35cm} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{2.70cm} >{\raggedright\arraybackslash}p{3.90cm}@{}}
 \toprule
 \textbf{Resource / Benchmark} & \textbf{Modality \& Organ Scope} & \textbf{Ground Truth / Validation Anchor} & \textbf{Access \& Identifier} & \textbf{Primary Role \& Limitations for qMRI-UQ Evaluation} \\
 \midrule
-\textbf{NIST / ISMRM System \& QIBA Diffusion Phantoms} \cite{keenan2018,shukladave2019} &
+\textbf{NIST / ISMRM System \& QIBA Diffusion Phantoms}~\mbox{\cite{keenan2018,shukladave2019}} &
 $T_1, T_2$, proton density; ice-water / PVP multi-$b$ DWI &
 NIST-traceable NMR relaxation \& temperature-calibrated $D$ &
-Commercial / open specs; QIBA Profiles \cite{sullivan2015,shukladave2019} &
+Commercial / open specs; QIBA Profiles~\mbox{\cite{sullivan2015,shukladave2019}} &
 Establishes static cross-vendor linearity, $B_1^+$ / gradient-offset bias, and thermal-noise CRLB baseline; lacks perfusion ($f,\Dstar$), respiratory motion, and tissue susceptibility interfaces. \\
-\addlinespace[2pt]
-\textbf{ISMRM OSIPI TF2.4 IVIM Code \& Data Collection} \cite{osipidata2025} &
+\addlinespace
+\textbf{ISMRM OSIPI TF2.4 IVIM Code \& Data Collection}~\mbox{\cite{osipidata2025}} &
 Multi-$b$ IVIM ($D, f, \Dstar$); numerical + \emph{in vivo} brain / abdomen &
 Known synthetic digital-twin parameters + multi-algorithm reference suite &
 Open-source Python + Zenodo (\nolinkurl{doi:10.5281/zenodo.14605039}) &
 Standardized unit-tested implementations of NLLS, segmented, Bayesian, and deep-learning IVIM solvers for reproducible head-to-head UQ benchmarking. \\
-\addlinespace[2pt]
-\textbf{ISMRM OSIPI DCE Code Repo \& Challenge} \cite{vanhoudt2024osipi,shalom2024osipi} &
+\addlinespace
+\textbf{ISMRM OSIPI DCE Code Repo \& Challenge}~\mbox{\cite{vanhoudt2024osipi,shalom2024osipi}} &
 DCE-MRI ($\Ktrans$, $v_e$, $v_p$); digital reference objects + clinical tumors &
 Synthetic DRO ground truth + paired clinical test--retest repeatability &
-Open-source OSIPI GitHub \& challenge archive \cite{vanhoudt2024osipi,shalom2024osipi} &
+Open-source OSIPI GitHub \& challenge archive~\mbox{\cite{vanhoudt2024osipi,shalom2024osipi}} &
 Benchmarks pharmacokinetic solver accuracy, AIF sensitivity, and inter-software reproducibility ($\RC$) under realistic temporal sampling and SNR. \\
-\addlinespace[2pt]
-\textbf{TCIA QIN-PROSTATE-Repeatability} \cite{clark2013tcia,qinprostate2018} &
+\addlinespace
+\textbf{TCIA QIN-PROSTATE-Repeatability}~\mbox{\cite{clark2013tcia,qinprostate2018}} &
 Multi-parametric prostate MRI ($T_2\text{w}$, DWI/ADC, DCE) &
 Short-interval coffee-break test--retest + expert 3D zone/tumor contours &
 Public TCIA (\nolinkurl{doi:10.7937/K9/TCIA.2018.MR1CKGND}) &
 Gold-standard pelvic test--retest cohort for validating \emph{in vivo} UQ interval scaling against empirical Bland--Altman repeatability ($\RC$) in peripheral/transition zones and tumors. \\
-\addlinespace[2pt]
-\textbf{TCIA ACRIN 6698 / I-SPY2 Multi-$b$ DWI} \cite{acrin6698} &
+\addlinespace
+\textbf{TCIA ACRIN 6698 / I-SPY2 Multi-$b$ DWI}~\mbox{\cite{acrin6698}} &
 Multicenter longitudinal 4-$b$ breast DWI + QIBA phantom QA &
 Test--retest subset + longitudinal neoadjuvant pathologic complete response &
 Public TCIA (\nolinkurl{doi:10.7937/TCIA.KK02-6D95}) &
 Enables joint evaluation of multicenter protocol harmonization, longitudinal $\Delta\mathrm{ADC}$ repeatability, and downstream clinical decision net benefit ($\mathrm{NB}, \EVPI$). \\
-\addlinespace[2pt]
-\textbf{TCIA TCGA-LIHC Abdominal MRI} \cite{tcgalihc2016} &
+\addlinespace
+\textbf{TCIA TCGA-LIHC Abdominal MRI}~\mbox{\cite{tcgalihc2016}} &
 Clinical abdominal liver MRI (DWI, dynamic $T_1\text{w}$, $T_2\text{w}$) &
 Multi-institutional free-breathing / breath-hold OOD stress-test + outcomes &
 Public TCIA (\nolinkurl{doi:10.7937/K9/TCIA.2016.IMMQW8UQ}) &
 Tests domain-shift resilience and signal-space OOD abstention gates under real hepatic respiratory/cardiac motion and vendor heterogeneity. \\
-\addlinespace[2pt]
-\textbf{MR-Linac Consortium Multicenter QA Studies} \cite{kooreman2019,kooreman2021,vanhoudt2021qib} &
+\addlinespace
+\textbf{MR-Linac Consortium Multicenter QA Studies}~\mbox{\cite{kooreman2019,kooreman2021,vanhoudt2021qib}} &
 $1.5\,\mathrm{T}$ MR-Linac $T_1, T_2$, ADC, daily prostate IVIM, DCE &
 Phantom cross-site reproducibility + daily longitudinal \emph{in vivo} $\RC$ &
-Published protocols \& summary $\RC$ benchmarks \cite{kooreman2019,kooreman2021} &
+Published protocols \& summary $\RC$ benchmarks~\mbox{\cite{kooreman2019,kooreman2021}} &
 Provides split-gradient MR-Linac hardware noise/eddy-current parameters and daily fraction-to-fraction prostate IVIM repeatability thresholds; raw multicenter k-space remains largely unshared. \\
 \bottomrule
 \end{tabular}

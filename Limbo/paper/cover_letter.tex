@@ -1,0 +1,71 @@
+% cover_letter.tex -- Submission Cover Letter for Physics in Medicine & Biology (IOP Publishing)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\emergencystretch=1.5em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\pagestyle{empty}
+
+\begin{document}
+
+{\large\bfseries Avery Karlin}\\[2pt]
+{\small
+Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY, USA\\
+Department of Computer Science, University of Colorado Boulder, Boulder, CO, USA\\
+The Annealing Signet Institute\\
+\textbf{E-mail:} \href{mailto:ak5232@columbia.edu}{ak5232@columbia.edu} \quad $\cdot$ \quad \textbf{ORCID:} \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}%
+}
+
+\vspace{0.4em}
+\today
+
+\vspace{0.4em}
+Prof.\ Katia Parodi, Editor-in-Chief\\
+\emph{Physics in Medicine \& Biology}\\
+IOP Publishing / Institute of Physics and Engineering in Medicine (IPEM)
+
+\vspace{0.4em}
+\textbf{Re:} Topical Review Submission --- \emph{``Trustworthy Uncertainty Quantification for Quantitative Body MRI in Biologically Adaptive Radiotherapy: From Inverse-Problem Identifiability to Clinical Decision Gates''}
+
+\vspace{0.4em}
+Dear Prof.\ Parodi,
+
+Please consider the enclosed manuscript, \emph{``Trustworthy Uncertainty Quantification for Quantitative Body MRI in Biologically Adaptive Radiotherapy: From Inverse-Problem Identifiability to Clinical Decision Gates,''} for publication as a Topical Review in \emph{Physics in Medicine \& Biology}.
+
+Integrated magnetic resonance--linear accelerators (MR-Linacs) and online adaptive radiotherapy workflows have transformed quantitative body MRI (qMRI)---spanning multi-$b$-value diffusion-weighted imaging (DWI) and intravoxel incoherent motion (IVIM), longitudinal and transverse relaxometry ($T_1$, $T_2$) and MR Fingerprinting, and dynamic contrast-enhanced (DCE) pharmacokinetic modeling---from a diagnostic staging adjunct into a candidate control signal for Biological Target Volume (BTV) delineation, continuous dose painting by numbers (DPBN), and mid-treatment prescription adaptation. Despite widespread hardware deployment, clinical translation of biomarker-driven dose escalation in thoracic, upper-abdominal, and pelvic malignancies has stalled at a fundamental metrological bottleneck: standard pipelines pass noisy voxel-wise inverse-problem point estimates directly into treatment planning as if they were exact physical measurements. Under severe multi-compartmental collinearity, non-Gaussian Rician and non-central $\chi$ magnitude noise floors, respiratory and peristaltic motion, transmit $B_1^+$ shading, and echo-planar $\Delta B_0$ geometric distortion, uncalibrated point estimates trigger spurious high-dose penumbra spillover into abutting serial organs at risk (OARs), induce systematic tumor-control optimism via Jensen's inequality, and conflate test--retest physiological jitter with mid-treatment biological response.
+
+While inverse-problem identifiability, amortized neural posterior estimation, distribution-free conformal prediction, QIBA repeatability metrology, and stochastic radiotherapy optimization have each matured rapidly in isolation, no unified synthesis currently bridges upstream qMRI uncertainty calibration with downstream radiation oncology decision-making. Directly addressing both the quantitative biomedical imaging and therapy physics communities of \emph{Physics in Medicine \& Biology}, this Topical Review establishes an end-to-end mathematical taxonomy organized along a \emph{trust $\to$ value-of-information $\to$ action} spine across six sections, 35 analytical formulations, three self-contained pedagogical vector figures, two synthesis tables, and 112 verified primary references:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.35em,topsep=0.2em]
+\item \textbf{Analytical Sources of Ill-Posedness in Torso qMRI (Section~2):} Derives local Fisher-information conditioning and structural/practical non-identifiability across biexponential/kurtosis diffusion (IVIM/DKI low-$f$ singularities and collinearity), variable-flip-angle and Look--Locker relaxometry ($B_1^+$ manifold degeneracy), and Extended Tofts DCE-MRI (arterial input scaling, temporal undersampling, and washout truncation), compounded by Rician/$\chi_{2L}$ information loss, bulk/inter-volume organ motion, and phase-encode $\Delta B_0$ distortion.
+
+\item \textbf{Head-to-Head UQ Taxonomy \& the Simulation-to-\emph{In-Vivo} Transfer Gap (Sections~3--4, Figure~2, Table~1):} Compares classical frequentist/Cram\'er--Rao/profile-likelihood/bootstrap methods (exposing active box-constraint boundary-railing variance collapse), Bayesian MCMC, hierarchical empirical Bayes, spatial Markov random fields, and variational inference (reverse-KL under-dispersion and focal hotspot shrinkage bias), amortized deep learning and simulation-based inference (neural posterior overconfidence and silent out-of-support extrapolation), and distribution-free conformal prediction (Mondrian strata, covariate-shift reweighting, and conditional coverage impossibility bounds). To bridge Kullback--Leibler pseudo-true concentration under \emph{in vivo} forward-model misspecification and split-gradient MR-Linac domain shift, we formulate label-free physics-residual out-of-distribution (OOD) abstention gates paired with a three-tier NIST/QIBA phantom and coffee-break test--retest ($\mathrm{RC} = 2.77\,s_w$) calibration hierarchy.
+
+\item \textbf{Dosimetric Propagation, Stochastic/$\mathrm{CVaR}$ Optimization \& VoI Triggers (Section~5, Figure~3):} Propagates calibrated voxel-wise posteriors and geometric $\Delta B_0$ uncertainty into probabilistic BTV excursion sets, second-order cumulant and spatial-covariance expansions of Webb--Nahum Poisson Linear--Quadratic TCP (separating voxel thermal noise from spatially coherent $B_1^+$/motion slabs), probabilistic Dose--Volume Histograms and Lyman--Kutcher--Burman/gEUD OAR chance constraints, tractable $\mathrm{CVaR}_\beta$ fluence optimization, and Expected Value of Perfect Information ($\mathrm{EVPI}$) / Decision Curve Net Benefit replanning gates.
+
+\item \textbf{Open Benchmarks \& Consensus 8-Point Reporting Checklist C1--C8 (Section~6, Table~2):} Synthesizes open physical phantoms, ISMRM OSIPI IVIM/DCE reference repositories, and public TCIA repeatability cohorts, culminating in an operational \textbf{8-point consensus reporting checklist (C1--C8)} for qMRI-UQ studies in radiation oncology: (\textbf{C1})~forward signal, magnitude noise law, and $B_1^+/\Delta B_0$ nuisance specification; (\textbf{C2})~local Fisher conditioning and active boundary-railing fraction; (\textbf{C3})~stratified conditional calibration alongside sharpness and proper scoring rules; (\textbf{C4})~focal hotspot prior-shrinkage disclosure; (\textbf{C5})~\emph{in vivo} test--retest repeatability alignment ($\mathrm{RC}$ and normalized $z$-scores); (\textbf{C6})~OOD stress testing and explicit clinical abstention fallback prescriptions; (\textbf{C7})~end-to-end spatial-covariance dosimetric propagation ($\mathbb{E}[\mathrm{TCP}]$, $\mathrm{CVaR}_\beta$, OAR pDVH/NTCP); and (\textbf{C8})~decision-theoretic net benefit / $\mathrm{EVPI}$, online MR-Linac latency, and open benchmark reproducibility.
+\end{enumerate}
+
+In accordance with IOP Publishing transparency and reproducibility standards, this review introduces no unvalidated patient data and makes no clinical efficacy claims for uncalibrated perfusion-driven dose painting; all quantitative demonstrations are generated deterministically from self-contained analytical and Monte Carlo models (\texttt{scripts/make\_review\_figures.py}), and every bibliography entry is mechanically verified against primary identifiers and a per-claim ledger via \texttt{verify\_citations.py}. Suggested independent referees with complementary expertise across quantitative MRI biomarker metrology, MR-Linac physics, and robust radiotherapy optimization include \textbf{Dr.\ Petra J.\ van Houdt} (Netherlands Cancer Institute), \textbf{Dr.\ Oliver J.\ Gurney-Champion} (Amsterdam UMC), \textbf{Prof.\ Jan Unkelbach} (University Hospital Zurich), \textbf{Prof.\ Daniela Thorwarth} (University Hospital T\"ubingen), and \textbf{Dr.\ Amita Shukla-Dave} (Memorial Sloan Kettering Cancer Center).
+
+This manuscript is original work, has not been published previously, and is not under consideration for publication elsewhere. The sole author approves the submission, declares no competing financial or non-financial interests, and includes an explicit generative-AI disclosure in the Acknowledgments. Thank you for considering this Topical Review for \emph{Physics in Medicine \& Biology}.
+
+\vspace{0.6em}
+Sincerely,
+
+\vspace{0.8em}
+\textbf{Avery Karlin}\\
+Department of Applied Physics and Applied Mathematics, Columbia University\\
+Department of Computer Science, University of Colorado Boulder\\
+The Annealing Signet Institute\\
+\href{mailto:ak5232@columbia.edu}{ak5232@columbia.edu} $\cdot$ ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}
+
+\end{document}

@@ -10,6 +10,11 @@ Executes and serializes:
     pseudo-labels, quantifying global width inflation and latent conditional coverage collapse.
   - Experiment 3 (Residual-Space Orthogonality Diagnostic): Evaluates studentized Ljung-Box and
     Kernel MMD pre-screening tests across all DGPs plus white-noise variance stress controls.
+  - Experiment 4 (Residual-Stratified Mondrian Oracle Calibration): Stratifies held-out oracle
+    conformal calibration across K = 3 terciles of single-curve Q_LB(tilde{r}_i), quantifying
+    clean-stratum width recovery and conditional coverage gap reduction.
+  - Experiment 5 (Laboratory 1H NMR CPMG T2 Physical Benchmark): Audits 1-compartment vs.
+    2-compartment model reduction across 33 porous-rock and surface-scanner CPMG echo trains.
 """
 
 from __future__ import annotations
@@ -41,9 +46,11 @@ from procrustes.methods import (
     CQRMethod,
     IntervalPrediction,
     LaplaceCRLBMethod,
+    MondrianOracleConformal,
     SplitConformalMethod,
     fit_two_compartment_nlls,
 )
+from procrustes.physical import run_physical_cpmg_benchmark
 from procrustes.theory import (
     analytical_error_decomposition,
     pseudo_true_projection,
@@ -222,12 +229,15 @@ def run_procrustes_suite(
     exp1_results: dict[str, dict[str, Any]] = {}
     exp2_results: dict[str, dict[str, Any]] = {}
     exp3_results: dict[str, dict[str, Any]] = {}
+    exp4_results: dict[str, dict[str, Any]] = {}
+    rng_exp4 = np.random.default_rng(seed + 40000)
 
     for fam in FAMILIES:
         theory_results[fam] = {}
         exp1_results[fam] = {}
         exp2_results[fam] = {}
         exp3_results[fam] = {}
+        exp4_results[fam] = {}
 
         baseline_oracle_width_scp: float | None = None
         baseline_oracle_width_cqr: float | None = None
@@ -306,8 +316,16 @@ def run_procrustes_suite(
                 baseline_oracle_width_cqr = sum_or_cqr["median_width"]
 
             sum_or_scp["width_inflation_factor"] = sum_or_scp["median_width"] / max(baseline_oracle_width_scp, 1e-12)
+            sum_or_scp["t1_width_inflation_factor"] = sum_or_scp["tercile_median_width"][0] / max(
+                baseline_oracle_width_scp, 1e-12
+            )
+            sum_or_scp["abs_tercile_gap"] = abs(sum_or_scp["tercile_gap"])
             assert baseline_oracle_width_cqr is not None
             sum_or_cqr["width_inflation_factor"] = sum_or_cqr["median_width"] / max(baseline_oracle_width_cqr, 1e-12)
+            sum_or_cqr["t1_width_inflation_factor"] = sum_or_cqr["tercile_median_width"][0] / max(
+                baseline_oracle_width_cqr, 1e-12
+            )
+            sum_or_cqr["abs_tercile_gap"] = abs(sum_or_cqr["tercile_gap"])
 
             # Fine-grained conditional coverage profile across 5 quintiles of latent z
             q_cuts = np.quantile(test_ds.z, [0.2, 0.4, 0.6, 0.8])
@@ -405,6 +423,59 @@ def run_procrustes_suite(
                 "cohort_mmd_power_n120": float(mmd_rejects / n_batches),
             }
 
+            # --- Experiment 4: Residual-Stratified (Mondrian) Oracle Calibration ---
+            cal_or_res = analyze_residuals(
+                cal_oracle_ds.y,
+                cal_oracle_ds.t,
+                precomputed_fit=fit_cal_or,
+            )
+            mond_scp = MondrianOracleConformal(
+                name="mondrian_oracle_conformal",
+                param_index=PRIMARY_PARAM_INDEX,
+                n_bins=3,
+            ).calibrate(
+                cal_oracle_ds,
+                labels=pseudo_labels,
+                precomputed_fit=fit_cal_or,
+                diagnostic_stat=cal_or_res.ljung_box_q,
+            )
+            p_mond_scp = mond_scp.predict(
+                test_ds.y,
+                test_ds.t,
+                alpha=alpha,
+                precomputed_fit=fit_test,
+                diagnostic_stat=test_res.ljung_box_q,
+            )
+            sum_mond_scp = _summarize_interval(p_mond_scp, truth_r1, test_ds.z, rng_exp4)
+            z_cuts = np.quantile(test_ds.z, [1.0 / 3.0, 2.0 / 3.0])
+            z_bins = np.digitize(test_ds.z, z_cuts)
+            sum_mond_scp["tercile_mean_width"] = [float(np.mean(p_mond_scp.width[z_bins == b])) for b in (0, 1, 2)]
+            sum_mond_scp["abs_tercile_gap"] = abs(sum_mond_scp["tercile_gap"])
+            sum_mond_scp["width_inflation_factor"] = sum_mond_scp["median_width"] / max(baseline_oracle_width_scp, 1e-12)
+            sum_mond_scp["t1_width_inflation_factor"] = sum_mond_scp["tercile_median_width"][0] / max(
+                baseline_oracle_width_scp, 1e-12
+            )
+            sum_mond_scp["t1_mean_width_inflation_factor"] = sum_mond_scp["tercile_mean_width"][0] / max(
+                baseline_oracle_width_scp, 1e-12
+            )
+            sum_mond_scp["t1_wif_reduction_factor"] = sum_or_scp["width_inflation_factor"] / max(
+                sum_mond_scp["t1_width_inflation_factor"], 1e-12
+            )
+            sum_mond_scp["stratum_cutpoints"] = mond_scp.cutpoints.tolist()
+            sum_mond_scp["stratum_widths"] = (2.0 * mond_scp.stratum_quantiles(alpha=alpha)).tolist()
+            q_strata_test = mond_scp.assign_strata(test_res.ljung_box_q)
+            mask_mond = p_mond_scp.covered_mask(truth_r1)
+            sum_mond_scp["stratum_coverage"] = [float(np.mean(mask_mond[q_strata_test == b])) for b in range(3)]
+            quintile_cov_mond = [float(np.mean(mask_mond[q_bins == b])) for b in range(5)]
+
+            exp4_results[fam][eps_key] = {
+                "epsilon": eps,
+                "n_bins": 3,
+                "mondrian_oracle_conformal": sum_mond_scp,
+                "quintile_z_center": quintile_z_means,
+                "quintile_coverage_mondrian": quintile_cov_mond,
+            }
+
     # --- Experiment 3 Control: Aleatoric White-Noise Inflation Stress Test (epsilon = 0) ---
     white_noise_controls: dict[str, Any] = {}
     for mult in (1.0, 2.0, 3.0):
@@ -454,8 +525,13 @@ def run_procrustes_suite(
             "cohort_mmd_fpr_n120": float(wn_mmd_rejects / 25.0),
         }
 
-    # --- Pre-deployment Screening Demonstration (Experiment 3 gating Experiment 1) ---
-    # Pool 10 clean batches (epsilon=0, 1x and 2x white noise) + 15 misspecified batches (epsilon=0.20 across DGPs a,b,c)
+    # --- Experiment 5: Experimental Physical 1H NMR CPMG T2 Relaxometry Benchmark ---
+    phys_results = run_physical_cpmg_benchmark(
+        alpha=alpha,
+        diagnostic_alpha=alpha_diag,
+        seed=seed,
+    )
+
     elapsed = time.time() - t_start
 
     return {
@@ -491,4 +567,6 @@ def run_procrustes_suite(
             "by_family": exp3_results,
             "white_noise_stress_test": white_noise_controls,
         },
+        "experiment4_mondrian_conformal": exp4_results,
+        "experiment5_physical_benchmark": phys_results,
     }

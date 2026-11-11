@@ -1,11 +1,13 @@
 """Uncertainty quantification paradigms for nonlinear exponential inverse problems.
 
-Implements the four uncertainty quantification paradigms compared in Project Procrustes:
+Implements the uncertainty quantification paradigms compared in Project Procrustes:
   (1) Parametric Laplace / Fisher Information (CRLB) intervals around NLLS estimates.
   (2) Amortized Variational / Mixture Density Network (MDN) posteriors trained on synthetic data.
   (3) Synthetic-calibrated Split Conformal Prediction & Conformalized Quantile Regression (CQR).
   (4) Oracle-calibrated Split Conformal (and CQR) calibrated on held-out observations from the
       true generating process using pseudo-labels from high-SNR broadband oracle projection.
+  (5) Residual-stratified (Mondrian) Oracle Conformal Prediction conditioned on per-curve
+      studentized Ljung-Box autocorrelation strata Q_LB(tilde{r}_i).
 """
 
 from __future__ import annotations
@@ -592,3 +594,181 @@ class CQRMethod:
             lower=lo,
             upper=hi,
         )
+
+
+class MondrianOracleConformal:
+    """Paradigm (5): Residual-Stratified (Mondrian) Oracle Conformal Prediction.
+
+    Partitions held-out calibration and test observations into K = n_bins empirical quantile
+    strata of the label-free studentized Ljung-Box residual statistic Q_LB(tilde{r}_i), and
+    computes exact finite-sample split-conformal quantiles separately within each stratum
+    (Vovk et al., 2005; Romano et al., 2020). Prevents clean low-misfit specimens from
+    absorbing the pooled tangent-projection bias of strongly misspecified curves.
+    """
+
+    def __init__(
+        self,
+        name: str = "mondrian_oracle_conformal",
+        param_index: int = PRIMARY_PARAM_INDEX,
+        n_bins: int = 3,
+        max_lag: int = 8,
+        studentized: bool = False,
+    ) -> None:
+        if n_bins < 1:
+            raise ValueError(f"n_bins must be >= 1, got {n_bins}")
+        self.name = name
+        self.param_index = param_index
+        self.n_bins = n_bins
+        self.max_lag = max_lag
+        self.studentized = studentized
+        self._cutpoints: np.ndarray | None = None
+        self._stratum_scores: list[np.ndarray] | None = None
+        self._pooled_scores: np.ndarray | None = None
+
+    @property
+    def cutpoints(self) -> np.ndarray:
+        assert self._cutpoints is not None, "Call calibrate() before accessing cutpoints."
+        return self._cutpoints.copy()
+
+    def assign_strata(self, diagnostic_stat: np.ndarray) -> np.ndarray:
+        assert self._cutpoints is not None, "Call calibrate() before assign_strata()."
+        stat = np.asarray(diagnostic_stat, dtype=float).ravel()
+        if self._cutpoints.size == 0:
+            return np.zeros(stat.shape[0], dtype=int)
+        return np.digitize(stat, self._cutpoints).astype(int)
+
+    def stratum_quantiles(self, alpha: float) -> np.ndarray:
+        assert self._stratum_scores is not None and self._pooled_scores is not None, (
+            "Call calibrate() before stratum_quantiles()."
+        )
+        fallback = conformal_quantile(self._pooled_scores, alpha=alpha)
+        return np.array(
+            [conformal_quantile(s_k, alpha=alpha) if s_k.size > 0 else fallback for s_k in self._stratum_scores],
+            dtype=float,
+        )
+
+    def _default_diagnostic_stat(
+        self,
+        y: np.ndarray,
+        t: np.ndarray,
+        fit: NLLSFitResult,
+    ) -> np.ndarray:
+        from procrustes.diagnostics import analyze_residuals
+
+        res = analyze_residuals(y, t, precomputed_fit=fit, max_lag=self.max_lag)
+        return np.asarray(res.ljung_box_q, dtype=float)
+
+    def calibrate_from_arrays(
+        self,
+        point_cal: np.ndarray,
+        target_cal: np.ndarray,
+        diagnostic_stat: np.ndarray,
+        scale_cal: np.ndarray | None = None,
+    ) -> MondrianOracleConformal:
+        pt = np.asarray(point_cal, dtype=float).ravel()
+        tgt = np.asarray(target_cal, dtype=float).ravel()
+        stat = np.asarray(diagnostic_stat, dtype=float).ravel()
+        abs_err = np.abs(pt - tgt)
+        if self.studentized:
+            assert scale_cal is not None, "scale_cal required when studentized=True."
+            scores = abs_err / np.maximum(np.asarray(scale_cal, dtype=float).ravel(), 1e-8)
+        else:
+            scores = abs_err
+
+        if self.n_bins == 1:
+            self._cutpoints = np.array([], dtype=float)
+            self._stratum_scores = [scores]
+        else:
+            probs = np.linspace(0.0, 1.0, self.n_bins + 1)[1:-1]
+            self._cutpoints = np.quantile(stat, probs).astype(float)
+            strata = np.digitize(stat, self._cutpoints)
+            self._stratum_scores = [scores[strata == b] for b in range(self.n_bins)]
+        self._pooled_scores = scores
+        return self
+
+    def calibrate(
+        self,
+        cal_sample: DGPSample,
+        labels: np.ndarray | None = None,
+        precomputed_fit: NLLSFitResult | None = None,
+        diagnostic_stat: np.ndarray | None = None,
+    ) -> MondrianOracleConformal:
+        fit = precomputed_fit if precomputed_fit is not None else fit_two_compartment_nlls(cal_sample.y, cal_sample.t)
+        target = cal_sample.theta_true[:, self.param_index] if labels is None else labels[:, self.param_index]
+        q_stat = (
+            self._default_diagnostic_stat(cal_sample.y, cal_sample.t, fit)
+            if diagnostic_stat is None
+            else np.asarray(diagnostic_stat, dtype=float)
+        )
+        scale = fit.laplace_std[:, self.param_index] if self.studentized else None
+        return self.calibrate_from_arrays(
+            point_cal=fit.theta_hat[:, self.param_index],
+            target_cal=target,
+            diagnostic_stat=q_stat,
+            scale_cal=scale,
+        )
+
+    def calibrate_with_oracle(
+        self,
+        cal_sample: DGPSample,
+        rng: np.random.Generator,
+        precomputed_fit: NLLSFitResult | None = None,
+        diagnostic_stat: np.ndarray | None = None,
+    ) -> np.ndarray:
+        """Generate high-SNR oracle pseudo-labels and calibrate Mondrian Q_LB strata."""
+        pseudo_theta = generate_oracle_pseudo_labels(cal_sample, rng)
+        self.calibrate(
+            cal_sample,
+            labels=pseudo_theta,
+            precomputed_fit=precomputed_fit,
+            diagnostic_stat=diagnostic_stat,
+        )
+        return pseudo_theta
+
+    def predict_from_arrays(
+        self,
+        point_test: np.ndarray,
+        diagnostic_stat: np.ndarray,
+        alpha: float = 0.10,
+        scale_test: np.ndarray | None = None,
+    ) -> IntervalPrediction:
+        assert self._stratum_scores is not None, "Call calibrate() before predict()."
+        pt = np.asarray(point_test, dtype=float).ravel()
+        q_bins = self.stratum_quantiles(alpha=alpha)
+        strata = self.assign_strata(diagnostic_stat)
+        half_w = q_bins[strata]
+        if self.studentized:
+            assert scale_test is not None, "scale_test required when studentized=True."
+            half_w = half_w * np.asarray(scale_test, dtype=float).ravel()
+        return IntervalPrediction(
+            method=self.name,
+            alpha=alpha,
+            param_index=self.param_index,
+            point=pt,
+            lower=pt - half_w,
+            upper=pt + half_w,
+        )
+
+    def predict(
+        self,
+        y: np.ndarray,
+        t: np.ndarray,
+        alpha: float = 0.10,
+        precomputed_fit: NLLSFitResult | None = None,
+        diagnostic_stat: np.ndarray | None = None,
+    ) -> IntervalPrediction:
+        assert self._stratum_scores is not None, "Call calibrate() before predict()."
+        fit = precomputed_fit if precomputed_fit is not None else fit_two_compartment_nlls(y, t)
+        q_stat = (
+            self._default_diagnostic_stat(y, t, fit)
+            if diagnostic_stat is None
+            else np.asarray(diagnostic_stat, dtype=float)
+        )
+        scale = fit.laplace_std[:, self.param_index] if self.studentized else None
+        return self.predict_from_arrays(
+            point_test=fit.theta_hat[:, self.param_index],
+            diagnostic_stat=q_stat,
+            alpha=alpha,
+            scale_test=scale,
+        )
+

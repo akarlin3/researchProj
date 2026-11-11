@@ -30,10 +30,16 @@ from procrustes.methods import (
     CQRMethod,
     IntervalPrediction,
     LaplaceCRLBMethod,
+    MondrianOracleConformal,
     NLLSFitResult,
     SplitConformalMethod,
     conformal_quantile,
     fit_two_compartment_nlls,
+)
+from procrustes.physical import (
+    PhysicalCPMGCohort,
+    load_physical_cpmg_cohort,
+    run_physical_cpmg_benchmark,
 )
 from procrustes.experiments import (
     EPSILON_GRID,
@@ -77,6 +83,10 @@ __all__ = [
     "AmortizedMDNMethod",
     "SplitConformalMethod",
     "CQRMethod",
+    "MondrianOracleConformal",
+    "PhysicalCPMGCohort",
+    "load_physical_cpmg_cohort",
+    "run_physical_cpmg_benchmark",
     "TangentResidualDecomposition",
     "TheoreticalAliasingSummary",
     "pseudo_true_projection",

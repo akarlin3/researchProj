@@ -16,7 +16,7 @@
 \newcommand{\numNCalOracle}{600}  % Held-out oracle calibration sample size
 \newcommand{\numNTest}{1,000}  % Out-of-sample evaluation test size per cell
 \newcommand{\numNQuad}{500}  % Monte Carlo quadrature nodes for analytical expectations
-\newcommand{\numRuntimeSec}{287.3}  % End-to-end benchmark runtime (s)
+\newcommand{\numRuntimeSec}{290.1}  % End-to-end benchmark runtime (s)
 \newcommand{\numIllusFOne}{0.58}  % Illustrative specimen slow weight f_1
 \newcommand{\numIllusROne}{0.360}  % Illustrative specimen slow rate r_1 (s^-1)
 \newcommand{\numIllusRTwo}{4.80}  % Illustrative specimen fast rate r_2 (s^-1)
@@ -57,6 +57,7 @@
 \newcommand{\numTercMidOraScpFamAEpsZero}{0.910}  % Exp2 oracle_split_conformal three_compartment eps=0.00: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamAEpsZero}{0.898}  % Exp2 oracle_split_conformal three_compartment eps=0.00: high-z tercile coverage
 \newcommand{\numGapOraScpFamAEpsZero}{0.015}  % Exp2 oracle_split_conformal three_compartment eps=0.00: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamAEpsZero}{0.015}  % Exp2 oracle_split_conformal three_compartment eps=0.00: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamAEpsZero}{0.885}  % Exp2 oracle_cqr three_compartment eps=0.00: marginal coverage
 \newcommand{\numWidOraCqrFamAEpsZero}{0.0121}  % Exp2 oracle_cqr three_compartment eps=0.00: median width (s^-1)
 \newcommand{\numWifOraCqrFamAEpsZero}{1.00}  % Exp2 oracle_cqr three_compartment eps=0.00: width inflation factor vs eps=0
@@ -64,6 +65,22 @@
 \newcommand{\numTercMidOraCqrFamAEpsZero}{0.907}  % Exp2 oracle_cqr three_compartment eps=0.00: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamAEpsZero}{0.844}  % Exp2 oracle_cqr three_compartment eps=0.00: high-z tercile coverage
 \newcommand{\numGapOraCqrFamAEpsZero}{0.060}  % Exp2 oracle_cqr three_compartment eps=0.00: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamAEpsZero}{0.060}  % Exp2 oracle_cqr three_compartment eps=0.00: absolute z tercile coverage gap
+\newcommand{\numCovMondFamAEpsZero}{0.909}  % Exp4 Mondrian three_compartment eps=0.00: marginal coverage
+\newcommand{\numWidMondFamAEpsZero}{0.0148}  % Exp4 Mondrian three_compartment eps=0.00: global median width (s^-1)
+\newcommand{\numWifMondFamAEpsZero}{0.98}  % Exp4 Mondrian three_compartment eps=0.00: global median width inflation factor
+\newcommand{\numWidLoMondFamAEpsZero}{0.0148}  % Exp4 Mondrian three_compartment eps=0.00: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamAEpsZero}{0.98}  % Exp4 Mondrian three_compartment eps=0.00: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamAEpsZero}{1.00}  % Exp4 Mondrian three_compartment eps=0.00: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamAEpsZero}{1.0}  % Exp4 Mondrian three_compartment eps=0.00: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamAEpsZero}{0.919}  % Exp4 Mondrian three_compartment eps=0.00: low-z tercile coverage
+\newcommand{\numTercMidMondFamAEpsZero}{0.916}  % Exp4 Mondrian three_compartment eps=0.00: mid-z tercile coverage
+\newcommand{\numTercHiMondFamAEpsZero}{0.892}  % Exp4 Mondrian three_compartment eps=0.00: high-z tercile coverage
+\newcommand{\numGapMondFamAEpsZero}{0.027}  % Exp4 Mondrian three_compartment eps=0.00: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamAEpsZero}{0.027}  % Exp4 Mondrian three_compartment eps=0.00: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamAEpsZero}{0.0146}  % Exp4 Mondrian three_compartment eps=0.00: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamAEpsZero}{0.0156}  % Exp4 Mondrian three_compartment eps=0.00: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamAEpsZero}{0.0148}  % Exp4 Mondrian three_compartment eps=0.00: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamAEpsZero}{0.500}  % Exp3 three_compartment eps=0.00: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamAEpsZero}{0.500}  % Exp3 three_compartment eps=0.00: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamAEpsZero}{0.500}  % Exp3 three_compartment eps=0.00: single-curve low-frequency spectral ratio ROC-AUC
@@ -102,6 +119,7 @@
 \newcommand{\numTercMidOraScpFamAEpsZeroFive}{0.991}  % Exp2 oracle_split_conformal three_compartment eps=0.05: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamAEpsZeroFive}{0.656}  % Exp2 oracle_split_conformal three_compartment eps=0.05: high-z tercile coverage
 \newcommand{\numGapOraScpFamAEpsZeroFive}{0.344}  % Exp2 oracle_split_conformal three_compartment eps=0.05: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamAEpsZeroFive}{0.344}  % Exp2 oracle_split_conformal three_compartment eps=0.05: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamAEpsZeroFive}{0.877}  % Exp2 oracle_cqr three_compartment eps=0.05: marginal coverage
 \newcommand{\numWidOraCqrFamAEpsZeroFive}{0.0698}  % Exp2 oracle_cqr three_compartment eps=0.05: median width (s^-1)
 \newcommand{\numWifOraCqrFamAEpsZeroFive}{5.75}  % Exp2 oracle_cqr three_compartment eps=0.05: width inflation factor vs eps=0
@@ -109,6 +127,22 @@
 \newcommand{\numTercMidOraCqrFamAEpsZeroFive}{0.997}  % Exp2 oracle_cqr three_compartment eps=0.05: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamAEpsZeroFive}{0.635}  % Exp2 oracle_cqr three_compartment eps=0.05: high-z tercile coverage
 \newcommand{\numGapOraCqrFamAEpsZeroFive}{0.365}  % Exp2 oracle_cqr three_compartment eps=0.05: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamAEpsZeroFive}{0.365}  % Exp2 oracle_cqr three_compartment eps=0.05: absolute z tercile coverage gap
+\newcommand{\numCovMondFamAEpsZeroFive}{0.907}  % Exp4 Mondrian three_compartment eps=0.05: marginal coverage
+\newcommand{\numWidMondFamAEpsZeroFive}{0.0453}  % Exp4 Mondrian three_compartment eps=0.05: global median width (s^-1)
+\newcommand{\numWifMondFamAEpsZeroFive}{3.02}  % Exp4 Mondrian three_compartment eps=0.05: global median width inflation factor
+\newcommand{\numWidLoMondFamAEpsZeroFive}{0.0273}  % Exp4 Mondrian three_compartment eps=0.05: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamAEpsZeroFive}{1.82}  % Exp4 Mondrian three_compartment eps=0.05: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamAEpsZeroFive}{2.28}  % Exp4 Mondrian three_compartment eps=0.05: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamAEpsZeroFive}{2.8}  % Exp4 Mondrian three_compartment eps=0.05: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamAEpsZeroFive}{0.988}  % Exp4 Mondrian three_compartment eps=0.05: low-z tercile coverage
+\newcommand{\numTercMidMondFamAEpsZeroFive}{0.904}  % Exp4 Mondrian three_compartment eps=0.05: mid-z tercile coverage
+\newcommand{\numTercHiMondFamAEpsZeroFive}{0.829}  % Exp4 Mondrian three_compartment eps=0.05: high-z tercile coverage
+\newcommand{\numGapMondFamAEpsZeroFive}{0.159}  % Exp4 Mondrian three_compartment eps=0.05: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamAEpsZeroFive}{0.159}  % Exp4 Mondrian three_compartment eps=0.05: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamAEpsZeroFive}{0.0273}  % Exp4 Mondrian three_compartment eps=0.05: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamAEpsZeroFive}{0.0453}  % Exp4 Mondrian three_compartment eps=0.05: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamAEpsZeroFive}{0.1064}  % Exp4 Mondrian three_compartment eps=0.05: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamAEpsZeroFive}{0.695}  % Exp3 three_compartment eps=0.05: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamAEpsZeroFive}{0.926}  % Exp3 three_compartment eps=0.05: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamAEpsZeroFive}{0.802}  % Exp3 three_compartment eps=0.05: single-curve low-frequency spectral ratio ROC-AUC
@@ -147,6 +181,7 @@
 \newcommand{\numTercMidOraScpFamAEpsTen}{1.000}  % Exp2 oracle_split_conformal three_compartment eps=0.10: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamAEpsTen}{0.734}  % Exp2 oracle_split_conformal three_compartment eps=0.10: high-z tercile coverage
 \newcommand{\numGapOraScpFamAEpsTen}{0.266}  % Exp2 oracle_split_conformal three_compartment eps=0.10: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamAEpsTen}{0.266}  % Exp2 oracle_split_conformal three_compartment eps=0.10: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamAEpsTen}{0.916}  % Exp2 oracle_cqr three_compartment eps=0.10: marginal coverage
 \newcommand{\numWidOraCqrFamAEpsTen}{0.1719}  % Exp2 oracle_cqr three_compartment eps=0.10: median width (s^-1)
 \newcommand{\numWifOraCqrFamAEpsTen}{14.17}  % Exp2 oracle_cqr three_compartment eps=0.10: width inflation factor vs eps=0
@@ -154,6 +189,22 @@
 \newcommand{\numTercMidOraCqrFamAEpsTen}{1.000}  % Exp2 oracle_cqr three_compartment eps=0.10: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamAEpsTen}{0.749}  % Exp2 oracle_cqr three_compartment eps=0.10: high-z tercile coverage
 \newcommand{\numGapOraCqrFamAEpsTen}{0.251}  % Exp2 oracle_cqr three_compartment eps=0.10: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamAEpsTen}{0.251}  % Exp2 oracle_cqr three_compartment eps=0.10: absolute z tercile coverage gap
+\newcommand{\numCovMondFamAEpsTen}{0.895}  % Exp4 Mondrian three_compartment eps=0.10: marginal coverage
+\newcommand{\numWidMondFamAEpsTen}{0.0956}  % Exp4 Mondrian three_compartment eps=0.10: global median width (s^-1)
+\newcommand{\numWifMondFamAEpsTen}{6.38}  % Exp4 Mondrian three_compartment eps=0.10: global median width inflation factor
+\newcommand{\numWidLoMondFamAEpsTen}{0.0256}  % Exp4 Mondrian three_compartment eps=0.10: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamAEpsTen}{1.71}  % Exp4 Mondrian three_compartment eps=0.10: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamAEpsTen}{2.32}  % Exp4 Mondrian three_compartment eps=0.10: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamAEpsTen}{7.0}  % Exp4 Mondrian three_compartment eps=0.10: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamAEpsTen}{0.961}  % Exp4 Mondrian three_compartment eps=0.10: low-z tercile coverage
+\newcommand{\numTercMidMondFamAEpsTen}{0.871}  % Exp4 Mondrian three_compartment eps=0.10: mid-z tercile coverage
+\newcommand{\numTercHiMondFamAEpsTen}{0.853}  % Exp4 Mondrian three_compartment eps=0.10: high-z tercile coverage
+\newcommand{\numGapMondFamAEpsTen}{0.108}  % Exp4 Mondrian three_compartment eps=0.10: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamAEpsTen}{0.108}  % Exp4 Mondrian three_compartment eps=0.10: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamAEpsTen}{0.0256}  % Exp4 Mondrian three_compartment eps=0.10: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamAEpsTen}{0.0956}  % Exp4 Mondrian three_compartment eps=0.10: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamAEpsTen}{0.2681}  % Exp4 Mondrian three_compartment eps=0.10: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamAEpsTen}{0.790}  % Exp3 three_compartment eps=0.10: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamAEpsTen}{0.997}  % Exp3 three_compartment eps=0.10: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamAEpsTen}{0.865}  % Exp3 three_compartment eps=0.10: single-curve low-frequency spectral ratio ROC-AUC
@@ -192,6 +243,7 @@
 \newcommand{\numTercMidOraScpFamAEpsFifteen}{0.997}  % Exp2 oracle_split_conformal three_compartment eps=0.15: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamAEpsFifteen}{0.608}  % Exp2 oracle_split_conformal three_compartment eps=0.15: high-z tercile coverage
 \newcommand{\numGapOraScpFamAEpsFifteen}{0.392}  % Exp2 oracle_split_conformal three_compartment eps=0.15: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamAEpsFifteen}{0.392}  % Exp2 oracle_split_conformal three_compartment eps=0.15: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamAEpsFifteen}{0.862}  % Exp2 oracle_cqr three_compartment eps=0.15: marginal coverage
 \newcommand{\numWidOraCqrFamAEpsFifteen}{0.2670}  % Exp2 oracle_cqr three_compartment eps=0.15: median width (s^-1)
 \newcommand{\numWifOraCqrFamAEpsFifteen}{22.01}  % Exp2 oracle_cqr three_compartment eps=0.15: width inflation factor vs eps=0
@@ -199,6 +251,22 @@
 \newcommand{\numTercMidOraCqrFamAEpsFifteen}{1.000}  % Exp2 oracle_cqr three_compartment eps=0.15: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamAEpsFifteen}{0.587}  % Exp2 oracle_cqr three_compartment eps=0.15: high-z tercile coverage
 \newcommand{\numGapOraCqrFamAEpsFifteen}{0.413}  % Exp2 oracle_cqr three_compartment eps=0.15: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamAEpsFifteen}{0.413}  % Exp2 oracle_cqr three_compartment eps=0.15: absolute z tercile coverage gap
+\newcommand{\numCovMondFamAEpsFifteen}{0.916}  % Exp4 Mondrian three_compartment eps=0.15: marginal coverage
+\newcommand{\numWidMondFamAEpsFifteen}{0.2086}  % Exp4 Mondrian three_compartment eps=0.15: global median width (s^-1)
+\newcommand{\numWifMondFamAEpsFifteen}{13.91}  % Exp4 Mondrian three_compartment eps=0.15: global median width inflation factor
+\newcommand{\numWidLoMondFamAEpsFifteen}{0.0274}  % Exp4 Mondrian three_compartment eps=0.15: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamAEpsFifteen}{1.83}  % Exp4 Mondrian three_compartment eps=0.15: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamAEpsFifteen}{2.66}  % Exp4 Mondrian three_compartment eps=0.15: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamAEpsFifteen}{10.1}  % Exp4 Mondrian three_compartment eps=0.15: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamAEpsFifteen}{0.913}  % Exp4 Mondrian three_compartment eps=0.15: low-z tercile coverage
+\newcommand{\numTercMidMondFamAEpsFifteen}{0.940}  % Exp4 Mondrian three_compartment eps=0.15: mid-z tercile coverage
+\newcommand{\numTercHiMondFamAEpsFifteen}{0.895}  % Exp4 Mondrian three_compartment eps=0.15: high-z tercile coverage
+\newcommand{\numGapMondFamAEpsFifteen}{0.018}  % Exp4 Mondrian three_compartment eps=0.15: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamAEpsFifteen}{0.018}  % Exp4 Mondrian three_compartment eps=0.15: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamAEpsFifteen}{0.0274}  % Exp4 Mondrian three_compartment eps=0.15: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamAEpsFifteen}{0.2086}  % Exp4 Mondrian three_compartment eps=0.15: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamAEpsFifteen}{0.4359}  % Exp4 Mondrian three_compartment eps=0.15: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamAEpsFifteen}{0.835}  % Exp3 three_compartment eps=0.15: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamAEpsFifteen}{1.000}  % Exp3 three_compartment eps=0.15: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamAEpsFifteen}{0.883}  % Exp3 three_compartment eps=0.15: single-curve low-frequency spectral ratio ROC-AUC
@@ -237,6 +305,7 @@
 \newcommand{\numTercMidOraScpFamAEpsTwenty}{1.000}  % Exp2 oracle_split_conformal three_compartment eps=0.20: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamAEpsTwenty}{0.677}  % Exp2 oracle_split_conformal three_compartment eps=0.20: high-z tercile coverage
 \newcommand{\numGapOraScpFamAEpsTwenty}{0.323}  % Exp2 oracle_split_conformal three_compartment eps=0.20: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamAEpsTwenty}{0.323}  % Exp2 oracle_split_conformal three_compartment eps=0.20: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamAEpsTwenty}{0.894}  % Exp2 oracle_cqr three_compartment eps=0.20: marginal coverage
 \newcommand{\numWidOraCqrFamAEpsTwenty}{0.4262}  % Exp2 oracle_cqr three_compartment eps=0.20: median width (s^-1)
 \newcommand{\numWifOraCqrFamAEpsTwenty}{35.13}  % Exp2 oracle_cqr three_compartment eps=0.20: width inflation factor vs eps=0
@@ -244,6 +313,22 @@
 \newcommand{\numTercMidOraCqrFamAEpsTwenty}{1.000}  % Exp2 oracle_cqr three_compartment eps=0.20: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamAEpsTwenty}{0.683}  % Exp2 oracle_cqr three_compartment eps=0.20: high-z tercile coverage
 \newcommand{\numGapOraCqrFamAEpsTwenty}{0.317}  % Exp2 oracle_cqr three_compartment eps=0.20: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamAEpsTwenty}{0.317}  % Exp2 oracle_cqr three_compartment eps=0.20: absolute z tercile coverage gap
+\newcommand{\numCovMondFamAEpsTwenty}{0.919}  % Exp4 Mondrian three_compartment eps=0.20: marginal coverage
+\newcommand{\numWidMondFamAEpsTwenty}{0.3690}  % Exp4 Mondrian three_compartment eps=0.20: global median width (s^-1)
+\newcommand{\numWifMondFamAEpsTwenty}{24.62}  % Exp4 Mondrian three_compartment eps=0.20: global median width inflation factor
+\newcommand{\numWidLoMondFamAEpsTwenty}{0.0410}  % Exp4 Mondrian three_compartment eps=0.20: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamAEpsTwenty}{2.74}  % Exp4 Mondrian three_compartment eps=0.20: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamAEpsTwenty}{4.51}  % Exp4 Mondrian three_compartment eps=0.20: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamAEpsTwenty}{10.6}  % Exp4 Mondrian three_compartment eps=0.20: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamAEpsTwenty}{0.958}  % Exp4 Mondrian three_compartment eps=0.20: low-z tercile coverage
+\newcommand{\numTercMidMondFamAEpsTwenty}{0.964}  % Exp4 Mondrian three_compartment eps=0.20: mid-z tercile coverage
+\newcommand{\numTercHiMondFamAEpsTwenty}{0.835}  % Exp4 Mondrian three_compartment eps=0.20: high-z tercile coverage
+\newcommand{\numGapMondFamAEpsTwenty}{0.123}  % Exp4 Mondrian three_compartment eps=0.20: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamAEpsTwenty}{0.123}  % Exp4 Mondrian three_compartment eps=0.20: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamAEpsTwenty}{0.0410}  % Exp4 Mondrian three_compartment eps=0.20: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamAEpsTwenty}{0.3690}  % Exp4 Mondrian three_compartment eps=0.20: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamAEpsTwenty}{0.6019}  % Exp4 Mondrian three_compartment eps=0.20: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamAEpsTwenty}{0.857}  % Exp3 three_compartment eps=0.20: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamAEpsTwenty}{1.000}  % Exp3 three_compartment eps=0.20: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamAEpsTwenty}{0.909}  % Exp3 three_compartment eps=0.20: single-curve low-frequency spectral ratio ROC-AUC
@@ -282,6 +367,7 @@
 \newcommand{\numTercMidOraScpFamAEpsTwentyFive}{1.000}  % Exp2 oracle_split_conformal three_compartment eps=0.25: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamAEpsTwentyFive}{0.680}  % Exp2 oracle_split_conformal three_compartment eps=0.25: high-z tercile coverage
 \newcommand{\numGapOraScpFamAEpsTwentyFive}{0.320}  % Exp2 oracle_split_conformal three_compartment eps=0.25: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamAEpsTwentyFive}{0.320}  % Exp2 oracle_split_conformal three_compartment eps=0.25: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamAEpsTwentyFive}{0.893}  % Exp2 oracle_cqr three_compartment eps=0.25: marginal coverage
 \newcommand{\numWidOraCqrFamAEpsTwentyFive}{0.6483}  % Exp2 oracle_cqr three_compartment eps=0.25: median width (s^-1)
 \newcommand{\numWifOraCqrFamAEpsTwentyFive}{53.44}  % Exp2 oracle_cqr three_compartment eps=0.25: width inflation factor vs eps=0
@@ -289,6 +375,22 @@
 \newcommand{\numTercMidOraCqrFamAEpsTwentyFive}{1.000}  % Exp2 oracle_cqr three_compartment eps=0.25: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamAEpsTwentyFive}{0.680}  % Exp2 oracle_cqr three_compartment eps=0.25: high-z tercile coverage
 \newcommand{\numGapOraCqrFamAEpsTwentyFive}{0.320}  % Exp2 oracle_cqr three_compartment eps=0.25: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamAEpsTwentyFive}{0.320}  % Exp2 oracle_cqr three_compartment eps=0.25: absolute z tercile coverage gap
+\newcommand{\numCovMondFamAEpsTwentyFive}{0.899}  % Exp4 Mondrian three_compartment eps=0.25: marginal coverage
+\newcommand{\numWidMondFamAEpsTwentyFive}{0.7215}  % Exp4 Mondrian three_compartment eps=0.25: global median width (s^-1)
+\newcommand{\numWifMondFamAEpsTwentyFive}{48.13}  % Exp4 Mondrian three_compartment eps=0.25: global median width inflation factor
+\newcommand{\numWidLoMondFamAEpsTwentyFive}{0.0504}  % Exp4 Mondrian three_compartment eps=0.25: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamAEpsTwentyFive}{3.37}  % Exp4 Mondrian three_compartment eps=0.25: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamAEpsTwentyFive}{5.49}  % Exp4 Mondrian three_compartment eps=0.25: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamAEpsTwentyFive}{13.1}  % Exp4 Mondrian three_compartment eps=0.25: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamAEpsTwentyFive}{0.952}  % Exp4 Mondrian three_compartment eps=0.25: low-z tercile coverage
+\newcommand{\numTercMidMondFamAEpsTwentyFive}{0.964}  % Exp4 Mondrian three_compartment eps=0.25: mid-z tercile coverage
+\newcommand{\numTercHiMondFamAEpsTwentyFive}{0.781}  % Exp4 Mondrian three_compartment eps=0.25: high-z tercile coverage
+\newcommand{\numGapMondFamAEpsTwentyFive}{0.171}  % Exp4 Mondrian three_compartment eps=0.25: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamAEpsTwentyFive}{0.171}  % Exp4 Mondrian three_compartment eps=0.25: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamAEpsTwentyFive}{0.0504}  % Exp4 Mondrian three_compartment eps=0.25: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamAEpsTwentyFive}{0.7563}  % Exp4 Mondrian three_compartment eps=0.25: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamAEpsTwentyFive}{0.7215}  % Exp4 Mondrian three_compartment eps=0.25: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamAEpsTwentyFive}{0.877}  % Exp3 three_compartment eps=0.25: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamAEpsTwentyFive}{1.000}  % Exp3 three_compartment eps=0.25: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamAEpsTwentyFive}{0.916}  % Exp3 three_compartment eps=0.25: single-curve low-frequency spectral ratio ROC-AUC
@@ -327,6 +429,7 @@
 \newcommand{\numTercMidOraScpFamAEpsThirty}{1.000}  % Exp2 oracle_split_conformal three_compartment eps=0.30: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamAEpsThirty}{0.740}  % Exp2 oracle_split_conformal three_compartment eps=0.30: high-z tercile coverage
 \newcommand{\numGapOraScpFamAEpsThirty}{0.260}  % Exp2 oracle_split_conformal three_compartment eps=0.30: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamAEpsThirty}{0.260}  % Exp2 oracle_split_conformal three_compartment eps=0.30: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamAEpsThirty}{0.913}  % Exp2 oracle_cqr three_compartment eps=0.30: marginal coverage
 \newcommand{\numWidOraCqrFamAEpsThirty}{0.8700}  % Exp2 oracle_cqr three_compartment eps=0.30: median width (s^-1)
 \newcommand{\numWifOraCqrFamAEpsThirty}{71.72}  % Exp2 oracle_cqr three_compartment eps=0.30: width inflation factor vs eps=0
@@ -334,6 +437,22 @@
 \newcommand{\numTercMidOraCqrFamAEpsThirty}{1.000}  % Exp2 oracle_cqr three_compartment eps=0.30: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamAEpsThirty}{0.740}  % Exp2 oracle_cqr three_compartment eps=0.30: high-z tercile coverage
 \newcommand{\numGapOraCqrFamAEpsThirty}{0.260}  % Exp2 oracle_cqr three_compartment eps=0.30: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamAEpsThirty}{0.260}  % Exp2 oracle_cqr three_compartment eps=0.30: absolute z tercile coverage gap
+\newcommand{\numCovMondFamAEpsThirty}{0.897}  % Exp4 Mondrian three_compartment eps=0.30: marginal coverage
+\newcommand{\numWidMondFamAEpsThirty}{0.8767}  % Exp4 Mondrian three_compartment eps=0.30: global median width (s^-1)
+\newcommand{\numWifMondFamAEpsThirty}{58.48}  % Exp4 Mondrian three_compartment eps=0.30: global median width inflation factor
+\newcommand{\numWidLoMondFamAEpsThirty}{0.0474}  % Exp4 Mondrian three_compartment eps=0.30: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamAEpsThirty}{3.16}  % Exp4 Mondrian three_compartment eps=0.30: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamAEpsThirty}{9.92}  % Exp4 Mondrian three_compartment eps=0.30: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamAEpsThirty}{18.6}  % Exp4 Mondrian three_compartment eps=0.30: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamAEpsThirty}{0.907}  % Exp4 Mondrian three_compartment eps=0.30: low-z tercile coverage
+\newcommand{\numTercMidMondFamAEpsThirty}{0.964}  % Exp4 Mondrian three_compartment eps=0.30: mid-z tercile coverage
+\newcommand{\numTercHiMondFamAEpsThirty}{0.820}  % Exp4 Mondrian three_compartment eps=0.30: high-z tercile coverage
+\newcommand{\numGapMondFamAEpsThirty}{0.087}  % Exp4 Mondrian three_compartment eps=0.30: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamAEpsThirty}{0.087}  % Exp4 Mondrian three_compartment eps=0.30: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamAEpsThirty}{0.0474}  % Exp4 Mondrian three_compartment eps=0.30: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamAEpsThirty}{1.1018}  % Exp4 Mondrian three_compartment eps=0.30: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamAEpsThirty}{0.8767}  % Exp4 Mondrian three_compartment eps=0.30: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamAEpsThirty}{0.889}  % Exp3 three_compartment eps=0.30: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamAEpsThirty}{1.000}  % Exp3 three_compartment eps=0.30: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamAEpsThirty}{0.930}  % Exp3 three_compartment eps=0.30: single-curve low-frequency spectral ratio ROC-AUC
@@ -373,6 +492,7 @@
 \newcommand{\numTercMidOraScpFamBEpsZero}{0.898}  % Exp2 oracle_split_conformal power_law_tail eps=0.00: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamBEpsZero}{0.910}  % Exp2 oracle_split_conformal power_law_tail eps=0.00: high-z tercile coverage
 \newcommand{\numGapOraScpFamBEpsZero}{0.012}  % Exp2 oracle_split_conformal power_law_tail eps=0.00: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamBEpsZero}{0.012}  % Exp2 oracle_split_conformal power_law_tail eps=0.00: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamBEpsZero}{0.911}  % Exp2 oracle_cqr power_law_tail eps=0.00: marginal coverage
 \newcommand{\numWidOraCqrFamBEpsZero}{0.0131}  % Exp2 oracle_cqr power_law_tail eps=0.00: median width (s^-1)
 \newcommand{\numWifOraCqrFamBEpsZero}{1.00}  % Exp2 oracle_cqr power_law_tail eps=0.00: width inflation factor vs eps=0
@@ -380,6 +500,22 @@
 \newcommand{\numTercMidOraCqrFamBEpsZero}{0.898}  % Exp2 oracle_cqr power_law_tail eps=0.00: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamBEpsZero}{0.919}  % Exp2 oracle_cqr power_law_tail eps=0.00: high-z tercile coverage
 \newcommand{\numGapOraCqrFamBEpsZero}{-0.003}  % Exp2 oracle_cqr power_law_tail eps=0.00: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamBEpsZero}{0.003}  % Exp2 oracle_cqr power_law_tail eps=0.00: absolute z tercile coverage gap
+\newcommand{\numCovMondFamBEpsZero}{0.901}  % Exp4 Mondrian power_law_tail eps=0.00: marginal coverage
+\newcommand{\numWidMondFamBEpsZero}{0.0161}  % Exp4 Mondrian power_law_tail eps=0.00: global median width (s^-1)
+\newcommand{\numWifMondFamBEpsZero}{1.02}  % Exp4 Mondrian power_law_tail eps=0.00: global median width inflation factor
+\newcommand{\numWidLoMondFamBEpsZero}{0.0161}  % Exp4 Mondrian power_law_tail eps=0.00: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamBEpsZero}{1.02}  % Exp4 Mondrian power_law_tail eps=0.00: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamBEpsZero}{0.99}  % Exp4 Mondrian power_law_tail eps=0.00: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamBEpsZero}{1.0}  % Exp4 Mondrian power_law_tail eps=0.00: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamBEpsZero}{0.910}  % Exp4 Mondrian power_law_tail eps=0.00: low-z tercile coverage
+\newcommand{\numTercMidMondFamBEpsZero}{0.889}  % Exp4 Mondrian power_law_tail eps=0.00: mid-z tercile coverage
+\newcommand{\numTercHiMondFamBEpsZero}{0.904}  % Exp4 Mondrian power_law_tail eps=0.00: high-z tercile coverage
+\newcommand{\numGapMondFamBEpsZero}{0.006}  % Exp4 Mondrian power_law_tail eps=0.00: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamBEpsZero}{0.006}  % Exp4 Mondrian power_law_tail eps=0.00: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamBEpsZero}{0.0161}  % Exp4 Mondrian power_law_tail eps=0.00: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamBEpsZero}{0.0147}  % Exp4 Mondrian power_law_tail eps=0.00: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamBEpsZero}{0.0162}  % Exp4 Mondrian power_law_tail eps=0.00: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamBEpsZero}{0.500}  % Exp3 power_law_tail eps=0.00: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamBEpsZero}{0.500}  % Exp3 power_law_tail eps=0.00: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamBEpsZero}{0.500}  % Exp3 power_law_tail eps=0.00: single-curve low-frequency spectral ratio ROC-AUC
@@ -418,6 +554,7 @@
 \newcommand{\numTercMidOraScpFamBEpsZeroFive}{0.997}  % Exp2 oracle_split_conformal power_law_tail eps=0.05: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamBEpsZeroFive}{0.766}  % Exp2 oracle_split_conformal power_law_tail eps=0.05: high-z tercile coverage
 \newcommand{\numGapOraScpFamBEpsZeroFive}{0.234}  % Exp2 oracle_split_conformal power_law_tail eps=0.05: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamBEpsZeroFive}{0.234}  % Exp2 oracle_split_conformal power_law_tail eps=0.05: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamBEpsZeroFive}{0.924}  % Exp2 oracle_cqr power_law_tail eps=0.05: marginal coverage
 \newcommand{\numWidOraCqrFamBEpsZeroFive}{0.0666}  % Exp2 oracle_cqr power_law_tail eps=0.05: median width (s^-1)
 \newcommand{\numWifOraCqrFamBEpsZeroFive}{5.07}  % Exp2 oracle_cqr power_law_tail eps=0.05: width inflation factor vs eps=0
@@ -425,6 +562,22 @@
 \newcommand{\numTercMidOraCqrFamBEpsZeroFive}{1.000}  % Exp2 oracle_cqr power_law_tail eps=0.05: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamBEpsZeroFive}{0.772}  % Exp2 oracle_cqr power_law_tail eps=0.05: high-z tercile coverage
 \newcommand{\numGapOraCqrFamBEpsZeroFive}{0.228}  % Exp2 oracle_cqr power_law_tail eps=0.05: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamBEpsZeroFive}{0.228}  % Exp2 oracle_cqr power_law_tail eps=0.05: absolute z tercile coverage gap
+\newcommand{\numCovMondFamBEpsZeroFive}{0.919}  % Exp4 Mondrian power_law_tail eps=0.05: marginal coverage
+\newcommand{\numWidMondFamBEpsZeroFive}{0.0618}  % Exp4 Mondrian power_law_tail eps=0.05: global median width (s^-1)
+\newcommand{\numWifMondFamBEpsZeroFive}{3.90}  % Exp4 Mondrian power_law_tail eps=0.05: global median width inflation factor
+\newcommand{\numWidLoMondFamBEpsZeroFive}{0.0618}  % Exp4 Mondrian power_law_tail eps=0.05: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamBEpsZeroFive}{3.90}  % Exp4 Mondrian power_law_tail eps=0.05: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamBEpsZeroFive}{4.26}  % Exp4 Mondrian power_law_tail eps=0.05: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamBEpsZeroFive}{1.1}  % Exp4 Mondrian power_law_tail eps=0.05: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamBEpsZeroFive}{1.000}  % Exp4 Mondrian power_law_tail eps=0.05: low-z tercile coverage
+\newcommand{\numTercMidMondFamBEpsZeroFive}{0.985}  % Exp4 Mondrian power_law_tail eps=0.05: mid-z tercile coverage
+\newcommand{\numTercHiMondFamBEpsZeroFive}{0.772}  % Exp4 Mondrian power_law_tail eps=0.05: high-z tercile coverage
+\newcommand{\numGapMondFamBEpsZeroFive}{0.228}  % Exp4 Mondrian power_law_tail eps=0.05: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamBEpsZeroFive}{0.228}  % Exp4 Mondrian power_law_tail eps=0.05: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamBEpsZeroFive}{0.0559}  % Exp4 Mondrian power_law_tail eps=0.05: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamBEpsZeroFive}{0.0618}  % Exp4 Mondrian power_law_tail eps=0.05: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamBEpsZeroFive}{0.0886}  % Exp4 Mondrian power_law_tail eps=0.05: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamBEpsZeroFive}{0.506}  % Exp3 power_law_tail eps=0.05: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamBEpsZeroFive}{0.529}  % Exp3 power_law_tail eps=0.05: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamBEpsZeroFive}{0.667}  % Exp3 power_law_tail eps=0.05: single-curve low-frequency spectral ratio ROC-AUC
@@ -463,6 +616,7 @@
 \newcommand{\numTercMidOraScpFamBEpsTen}{1.000}  % Exp2 oracle_split_conformal power_law_tail eps=0.10: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamBEpsTen}{0.680}  % Exp2 oracle_split_conformal power_law_tail eps=0.10: high-z tercile coverage
 \newcommand{\numGapOraScpFamBEpsTen}{0.320}  % Exp2 oracle_split_conformal power_law_tail eps=0.10: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamBEpsTen}{0.320}  % Exp2 oracle_split_conformal power_law_tail eps=0.10: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamBEpsTen}{0.893}  % Exp2 oracle_cqr power_law_tail eps=0.10: marginal coverage
 \newcommand{\numWidOraCqrFamBEpsTen}{0.1207}  % Exp2 oracle_cqr power_law_tail eps=0.10: median width (s^-1)
 \newcommand{\numWifOraCqrFamBEpsTen}{9.19}  % Exp2 oracle_cqr power_law_tail eps=0.10: width inflation factor vs eps=0
@@ -470,6 +624,22 @@
 \newcommand{\numTercMidOraCqrFamBEpsTen}{1.000}  % Exp2 oracle_cqr power_law_tail eps=0.10: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamBEpsTen}{0.680}  % Exp2 oracle_cqr power_law_tail eps=0.10: high-z tercile coverage
 \newcommand{\numGapOraCqrFamBEpsTen}{0.320}  % Exp2 oracle_cqr power_law_tail eps=0.10: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamBEpsTen}{0.320}  % Exp2 oracle_cqr power_law_tail eps=0.10: absolute z tercile coverage gap
+\newcommand{\numCovMondFamBEpsTen}{0.898}  % Exp4 Mondrian power_law_tail eps=0.10: marginal coverage
+\newcommand{\numWidMondFamBEpsTen}{0.0744}  % Exp4 Mondrian power_law_tail eps=0.10: global median width (s^-1)
+\newcommand{\numWifMondFamBEpsTen}{4.69}  % Exp4 Mondrian power_law_tail eps=0.10: global median width inflation factor
+\newcommand{\numWidLoMondFamBEpsTen}{0.0744}  % Exp4 Mondrian power_law_tail eps=0.10: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamBEpsTen}{4.69}  % Exp4 Mondrian power_law_tail eps=0.10: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamBEpsTen}{5.54}  % Exp4 Mondrian power_law_tail eps=0.10: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamBEpsTen}{1.7}  % Exp4 Mondrian power_law_tail eps=0.10: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamBEpsTen}{1.000}  % Exp4 Mondrian power_law_tail eps=0.10: low-z tercile coverage
+\newcommand{\numTercMidMondFamBEpsTen}{0.910}  % Exp4 Mondrian power_law_tail eps=0.10: mid-z tercile coverage
+\newcommand{\numTercHiMondFamBEpsTen}{0.784}  % Exp4 Mondrian power_law_tail eps=0.10: high-z tercile coverage
+\newcommand{\numGapMondFamBEpsTen}{0.216}  % Exp4 Mondrian power_law_tail eps=0.10: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamBEpsTen}{0.216}  % Exp4 Mondrian power_law_tail eps=0.10: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamBEpsTen}{0.0587}  % Exp4 Mondrian power_law_tail eps=0.10: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamBEpsTen}{0.0744}  % Exp4 Mondrian power_law_tail eps=0.10: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamBEpsTen}{0.1934}  % Exp4 Mondrian power_law_tail eps=0.10: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamBEpsTen}{0.631}  % Exp3 power_law_tail eps=0.10: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamBEpsTen}{0.752}  % Exp3 power_law_tail eps=0.10: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamBEpsTen}{0.764}  % Exp3 power_law_tail eps=0.10: single-curve low-frequency spectral ratio ROC-AUC
@@ -508,6 +678,7 @@
 \newcommand{\numTercMidOraScpFamBEpsFifteen}{1.000}  % Exp2 oracle_split_conformal power_law_tail eps=0.15: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamBEpsFifteen}{0.683}  % Exp2 oracle_split_conformal power_law_tail eps=0.15: high-z tercile coverage
 \newcommand{\numGapOraScpFamBEpsFifteen}{0.317}  % Exp2 oracle_split_conformal power_law_tail eps=0.15: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamBEpsFifteen}{0.317}  % Exp2 oracle_split_conformal power_law_tail eps=0.15: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamBEpsFifteen}{0.896}  % Exp2 oracle_cqr power_law_tail eps=0.15: marginal coverage
 \newcommand{\numWidOraCqrFamBEpsFifteen}{0.1852}  % Exp2 oracle_cqr power_law_tail eps=0.15: median width (s^-1)
 \newcommand{\numWifOraCqrFamBEpsFifteen}{14.11}  % Exp2 oracle_cqr power_law_tail eps=0.15: width inflation factor vs eps=0
@@ -515,6 +686,22 @@
 \newcommand{\numTercMidOraCqrFamBEpsFifteen}{1.000}  % Exp2 oracle_cqr power_law_tail eps=0.15: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamBEpsFifteen}{0.689}  % Exp2 oracle_cqr power_law_tail eps=0.15: high-z tercile coverage
 \newcommand{\numGapOraCqrFamBEpsFifteen}{0.311}  % Exp2 oracle_cqr power_law_tail eps=0.15: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamBEpsFifteen}{0.311}  % Exp2 oracle_cqr power_law_tail eps=0.15: absolute z tercile coverage gap
+\newcommand{\numCovMondFamBEpsFifteen}{0.900}  % Exp4 Mondrian power_law_tail eps=0.15: marginal coverage
+\newcommand{\numWidMondFamBEpsFifteen}{0.1210}  % Exp4 Mondrian power_law_tail eps=0.15: global median width (s^-1)
+\newcommand{\numWifMondFamBEpsFifteen}{7.63}  % Exp4 Mondrian power_law_tail eps=0.15: global median width inflation factor
+\newcommand{\numWidLoMondFamBEpsFifteen}{0.0634}  % Exp4 Mondrian power_law_tail eps=0.15: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamBEpsFifteen}{4.00}  % Exp4 Mondrian power_law_tail eps=0.15: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamBEpsFifteen}{5.75}  % Exp4 Mondrian power_law_tail eps=0.15: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamBEpsFifteen}{3.0}  % Exp4 Mondrian power_law_tail eps=0.15: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamBEpsFifteen}{1.000}  % Exp4 Mondrian power_law_tail eps=0.15: low-z tercile coverage
+\newcommand{\numTercMidMondFamBEpsFifteen}{0.895}  % Exp4 Mondrian power_law_tail eps=0.15: mid-z tercile coverage
+\newcommand{\numTercHiMondFamBEpsFifteen}{0.805}  % Exp4 Mondrian power_law_tail eps=0.15: high-z tercile coverage
+\newcommand{\numGapMondFamBEpsFifteen}{0.195}  % Exp4 Mondrian power_law_tail eps=0.15: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamBEpsFifteen}{0.195}  % Exp4 Mondrian power_law_tail eps=0.15: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamBEpsFifteen}{0.0634}  % Exp4 Mondrian power_law_tail eps=0.15: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamBEpsFifteen}{0.1210}  % Exp4 Mondrian power_law_tail eps=0.15: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamBEpsFifteen}{0.2506}  % Exp4 Mondrian power_law_tail eps=0.15: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamBEpsFifteen}{0.684}  % Exp3 power_law_tail eps=0.15: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamBEpsFifteen}{0.881}  % Exp3 power_law_tail eps=0.15: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamBEpsFifteen}{0.814}  % Exp3 power_law_tail eps=0.15: single-curve low-frequency spectral ratio ROC-AUC
@@ -553,6 +740,7 @@
 \newcommand{\numTercMidOraScpFamBEpsTwenty}{0.997}  % Exp2 oracle_split_conformal power_law_tail eps=0.20: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamBEpsTwenty}{0.757}  % Exp2 oracle_split_conformal power_law_tail eps=0.20: high-z tercile coverage
 \newcommand{\numGapOraScpFamBEpsTwenty}{0.243}  % Exp2 oracle_split_conformal power_law_tail eps=0.20: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamBEpsTwenty}{0.243}  % Exp2 oracle_split_conformal power_law_tail eps=0.20: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamBEpsTwenty}{0.919}  % Exp2 oracle_cqr power_law_tail eps=0.20: marginal coverage
 \newcommand{\numWidOraCqrFamBEpsTwenty}{0.2507}  % Exp2 oracle_cqr power_law_tail eps=0.20: median width (s^-1)
 \newcommand{\numWifOraCqrFamBEpsTwenty}{19.10}  % Exp2 oracle_cqr power_law_tail eps=0.20: width inflation factor vs eps=0
@@ -560,6 +748,22 @@
 \newcommand{\numTercMidOraCqrFamBEpsTwenty}{1.000}  % Exp2 oracle_cqr power_law_tail eps=0.20: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamBEpsTwenty}{0.757}  % Exp2 oracle_cqr power_law_tail eps=0.20: high-z tercile coverage
 \newcommand{\numGapOraCqrFamBEpsTwenty}{0.243}  % Exp2 oracle_cqr power_law_tail eps=0.20: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamBEpsTwenty}{0.243}  % Exp2 oracle_cqr power_law_tail eps=0.20: absolute z tercile coverage gap
+\newcommand{\numCovMondFamBEpsTwenty}{0.924}  % Exp4 Mondrian power_law_tail eps=0.20: marginal coverage
+\newcommand{\numWidMondFamBEpsTwenty}{0.1576}  % Exp4 Mondrian power_law_tail eps=0.20: global median width (s^-1)
+\newcommand{\numWifMondFamBEpsTwenty}{9.94}  % Exp4 Mondrian power_law_tail eps=0.20: global median width inflation factor
+\newcommand{\numWidLoMondFamBEpsTwenty}{0.0626}  % Exp4 Mondrian power_law_tail eps=0.20: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamBEpsTwenty}{3.95}  % Exp4 Mondrian power_law_tail eps=0.20: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamBEpsTwenty}{5.93}  % Exp4 Mondrian power_law_tail eps=0.20: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamBEpsTwenty}{4.1}  % Exp4 Mondrian power_law_tail eps=0.20: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamBEpsTwenty}{0.994}  % Exp4 Mondrian power_law_tail eps=0.20: low-z tercile coverage
+\newcommand{\numTercMidMondFamBEpsTwenty}{0.868}  % Exp4 Mondrian power_law_tail eps=0.20: mid-z tercile coverage
+\newcommand{\numTercHiMondFamBEpsTwenty}{0.910}  % Exp4 Mondrian power_law_tail eps=0.20: high-z tercile coverage
+\newcommand{\numGapMondFamBEpsTwenty}{0.084}  % Exp4 Mondrian power_law_tail eps=0.20: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamBEpsTwenty}{0.084}  % Exp4 Mondrian power_law_tail eps=0.20: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamBEpsTwenty}{0.0626}  % Exp4 Mondrian power_law_tail eps=0.20: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamBEpsTwenty}{0.1576}  % Exp4 Mondrian power_law_tail eps=0.20: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamBEpsTwenty}{0.3556}  % Exp4 Mondrian power_law_tail eps=0.20: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamBEpsTwenty}{0.709}  % Exp3 power_law_tail eps=0.20: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamBEpsTwenty}{0.939}  % Exp3 power_law_tail eps=0.20: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamBEpsTwenty}{0.832}  % Exp3 power_law_tail eps=0.20: single-curve low-frequency spectral ratio ROC-AUC
@@ -598,6 +802,7 @@
 \newcommand{\numTercMidOraScpFamBEpsTwentyFive}{1.000}  % Exp2 oracle_split_conformal power_law_tail eps=0.25: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamBEpsTwentyFive}{0.746}  % Exp2 oracle_split_conformal power_law_tail eps=0.25: high-z tercile coverage
 \newcommand{\numGapOraScpFamBEpsTwentyFive}{0.254}  % Exp2 oracle_split_conformal power_law_tail eps=0.25: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamBEpsTwentyFive}{0.254}  % Exp2 oracle_split_conformal power_law_tail eps=0.25: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamBEpsTwentyFive}{0.917}  % Exp2 oracle_cqr power_law_tail eps=0.25: marginal coverage
 \newcommand{\numWidOraCqrFamBEpsTwentyFive}{0.3078}  % Exp2 oracle_cqr power_law_tail eps=0.25: median width (s^-1)
 \newcommand{\numWifOraCqrFamBEpsTwentyFive}{23.45}  % Exp2 oracle_cqr power_law_tail eps=0.25: width inflation factor vs eps=0
@@ -605,6 +810,22 @@
 \newcommand{\numTercMidOraCqrFamBEpsTwentyFive}{1.000}  % Exp2 oracle_cqr power_law_tail eps=0.25: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamBEpsTwentyFive}{0.751}  % Exp2 oracle_cqr power_law_tail eps=0.25: high-z tercile coverage
 \newcommand{\numGapOraCqrFamBEpsTwentyFive}{0.249}  % Exp2 oracle_cqr power_law_tail eps=0.25: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamBEpsTwentyFive}{0.249}  % Exp2 oracle_cqr power_law_tail eps=0.25: absolute z tercile coverage gap
+\newcommand{\numCovMondFamBEpsTwentyFive}{0.898}  % Exp4 Mondrian power_law_tail eps=0.25: marginal coverage
+\newcommand{\numWidMondFamBEpsTwentyFive}{0.1692}  % Exp4 Mondrian power_law_tail eps=0.25: global median width (s^-1)
+\newcommand{\numWifMondFamBEpsTwentyFive}{10.67}  % Exp4 Mondrian power_law_tail eps=0.25: global median width inflation factor
+\newcommand{\numWidLoMondFamBEpsTwentyFive}{0.0657}  % Exp4 Mondrian power_law_tail eps=0.25: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamBEpsTwentyFive}{4.14}  % Exp4 Mondrian power_law_tail eps=0.25: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamBEpsTwentyFive}{5.91}  % Exp4 Mondrian power_law_tail eps=0.25: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamBEpsTwentyFive}{4.8}  % Exp4 Mondrian power_law_tail eps=0.25: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamBEpsTwentyFive}{0.997}  % Exp4 Mondrian power_law_tail eps=0.25: low-z tercile coverage
+\newcommand{\numTercMidMondFamBEpsTwentyFive}{0.865}  % Exp4 Mondrian power_law_tail eps=0.25: mid-z tercile coverage
+\newcommand{\numTercHiMondFamBEpsTwentyFive}{0.832}  % Exp4 Mondrian power_law_tail eps=0.25: high-z tercile coverage
+\newcommand{\numGapMondFamBEpsTwentyFive}{0.165}  % Exp4 Mondrian power_law_tail eps=0.25: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamBEpsTwentyFive}{0.165}  % Exp4 Mondrian power_law_tail eps=0.25: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamBEpsTwentyFive}{0.0657}  % Exp4 Mondrian power_law_tail eps=0.25: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamBEpsTwentyFive}{0.1692}  % Exp4 Mondrian power_law_tail eps=0.25: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamBEpsTwentyFive}{0.4083}  % Exp4 Mondrian power_law_tail eps=0.25: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamBEpsTwentyFive}{0.746}  % Exp3 power_law_tail eps=0.25: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamBEpsTwentyFive}{0.966}  % Exp3 power_law_tail eps=0.25: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamBEpsTwentyFive}{0.846}  % Exp3 power_law_tail eps=0.25: single-curve low-frequency spectral ratio ROC-AUC
@@ -643,6 +864,7 @@
 \newcommand{\numTercMidOraScpFamBEpsThirty}{1.000}  % Exp2 oracle_split_conformal power_law_tail eps=0.30: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamBEpsThirty}{0.656}  % Exp2 oracle_split_conformal power_law_tail eps=0.30: high-z tercile coverage
 \newcommand{\numGapOraScpFamBEpsThirty}{0.344}  % Exp2 oracle_split_conformal power_law_tail eps=0.30: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamBEpsThirty}{0.344}  % Exp2 oracle_split_conformal power_law_tail eps=0.30: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamBEpsThirty}{0.887}  % Exp2 oracle_cqr power_law_tail eps=0.30: marginal coverage
 \newcommand{\numWidOraCqrFamBEpsThirty}{0.3344}  % Exp2 oracle_cqr power_law_tail eps=0.30: median width (s^-1)
 \newcommand{\numWifOraCqrFamBEpsThirty}{25.47}  % Exp2 oracle_cqr power_law_tail eps=0.30: width inflation factor vs eps=0
@@ -650,6 +872,22 @@
 \newcommand{\numTercMidOraCqrFamBEpsThirty}{1.000}  % Exp2 oracle_cqr power_law_tail eps=0.30: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamBEpsThirty}{0.662}  % Exp2 oracle_cqr power_law_tail eps=0.30: high-z tercile coverage
 \newcommand{\numGapOraCqrFamBEpsThirty}{0.338}  % Exp2 oracle_cqr power_law_tail eps=0.30: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamBEpsThirty}{0.338}  % Exp2 oracle_cqr power_law_tail eps=0.30: absolute z tercile coverage gap
+\newcommand{\numCovMondFamBEpsThirty}{0.889}  % Exp4 Mondrian power_law_tail eps=0.30: marginal coverage
+\newcommand{\numWidMondFamBEpsThirty}{0.2032}  % Exp4 Mondrian power_law_tail eps=0.30: global median width (s^-1)
+\newcommand{\numWifMondFamBEpsThirty}{12.82}  % Exp4 Mondrian power_law_tail eps=0.30: global median width inflation factor
+\newcommand{\numWidLoMondFamBEpsThirty}{0.0740}  % Exp4 Mondrian power_law_tail eps=0.30: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamBEpsThirty}{4.67}  % Exp4 Mondrian power_law_tail eps=0.30: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamBEpsThirty}{6.72}  % Exp4 Mondrian power_law_tail eps=0.30: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamBEpsThirty}{4.6}  % Exp4 Mondrian power_law_tail eps=0.30: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamBEpsThirty}{0.988}  % Exp4 Mondrian power_law_tail eps=0.30: low-z tercile coverage
+\newcommand{\numTercMidMondFamBEpsThirty}{0.880}  % Exp4 Mondrian power_law_tail eps=0.30: mid-z tercile coverage
+\newcommand{\numTercHiMondFamBEpsThirty}{0.799}  % Exp4 Mondrian power_law_tail eps=0.30: high-z tercile coverage
+\newcommand{\numGapMondFamBEpsThirty}{0.189}  % Exp4 Mondrian power_law_tail eps=0.30: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamBEpsThirty}{0.189}  % Exp4 Mondrian power_law_tail eps=0.30: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamBEpsThirty}{0.0740}  % Exp4 Mondrian power_law_tail eps=0.30: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamBEpsThirty}{0.2032}  % Exp4 Mondrian power_law_tail eps=0.30: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamBEpsThirty}{0.4386}  % Exp4 Mondrian power_law_tail eps=0.30: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamBEpsThirty}{0.782}  % Exp3 power_law_tail eps=0.30: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamBEpsThirty}{0.981}  % Exp3 power_law_tail eps=0.30: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamBEpsThirty}{0.872}  % Exp3 power_law_tail eps=0.30: single-curve low-frequency spectral ratio ROC-AUC
@@ -689,6 +927,7 @@
 \newcommand{\numTercMidOraScpFamCEpsZero}{0.910}  % Exp2 oracle_split_conformal correlated_noise eps=0.00: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamCEpsZero}{0.916}  % Exp2 oracle_split_conformal correlated_noise eps=0.00: high-z tercile coverage
 \newcommand{\numGapOraScpFamCEpsZero}{-0.024}  % Exp2 oracle_split_conformal correlated_noise eps=0.00: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamCEpsZero}{0.024}  % Exp2 oracle_split_conformal correlated_noise eps=0.00: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamCEpsZero}{0.915}  % Exp2 oracle_cqr correlated_noise eps=0.00: marginal coverage
 \newcommand{\numWidOraCqrFamCEpsZero}{0.0121}  % Exp2 oracle_cqr correlated_noise eps=0.00: median width (s^-1)
 \newcommand{\numWifOraCqrFamCEpsZero}{1.00}  % Exp2 oracle_cqr correlated_noise eps=0.00: width inflation factor vs eps=0
@@ -696,6 +935,22 @@
 \newcommand{\numTercMidOraCqrFamCEpsZero}{0.919}  % Exp2 oracle_cqr correlated_noise eps=0.00: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamCEpsZero}{0.919}  % Exp2 oracle_cqr correlated_noise eps=0.00: high-z tercile coverage
 \newcommand{\numGapOraCqrFamCEpsZero}{-0.012}  % Exp2 oracle_cqr correlated_noise eps=0.00: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamCEpsZero}{0.012}  % Exp2 oracle_cqr correlated_noise eps=0.00: absolute z tercile coverage gap
+\newcommand{\numCovMondFamCEpsZero}{0.909}  % Exp4 Mondrian correlated_noise eps=0.00: marginal coverage
+\newcommand{\numWidMondFamCEpsZero}{0.0146}  % Exp4 Mondrian correlated_noise eps=0.00: global median width (s^-1)
+\newcommand{\numWifMondFamCEpsZero}{1.00}  % Exp4 Mondrian correlated_noise eps=0.00: global median width inflation factor
+\newcommand{\numWidLoMondFamCEpsZero}{0.0146}  % Exp4 Mondrian correlated_noise eps=0.00: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamCEpsZero}{1.00}  % Exp4 Mondrian correlated_noise eps=0.00: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamCEpsZero}{1.00}  % Exp4 Mondrian correlated_noise eps=0.00: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamCEpsZero}{1.0}  % Exp4 Mondrian correlated_noise eps=0.00: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamCEpsZero}{0.901}  % Exp4 Mondrian correlated_noise eps=0.00: low-z tercile coverage
+\newcommand{\numTercMidMondFamCEpsZero}{0.910}  % Exp4 Mondrian correlated_noise eps=0.00: mid-z tercile coverage
+\newcommand{\numTercHiMondFamCEpsZero}{0.916}  % Exp4 Mondrian correlated_noise eps=0.00: high-z tercile coverage
+\newcommand{\numGapMondFamCEpsZero}{-0.015}  % Exp4 Mondrian correlated_noise eps=0.00: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamCEpsZero}{0.015}  % Exp4 Mondrian correlated_noise eps=0.00: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamCEpsZero}{0.0146}  % Exp4 Mondrian correlated_noise eps=0.00: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamCEpsZero}{0.0142}  % Exp4 Mondrian correlated_noise eps=0.00: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamCEpsZero}{0.0148}  % Exp4 Mondrian correlated_noise eps=0.00: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamCEpsZero}{0.500}  % Exp3 correlated_noise eps=0.00: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamCEpsZero}{0.500}  % Exp3 correlated_noise eps=0.00: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamCEpsZero}{0.500}  % Exp3 correlated_noise eps=0.00: single-curve low-frequency spectral ratio ROC-AUC
@@ -734,6 +989,7 @@
 \newcommand{\numTercMidOraScpFamCEpsZeroFive}{0.916}  % Exp2 oracle_split_conformal correlated_noise eps=0.05: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamCEpsZeroFive}{0.859}  % Exp2 oracle_split_conformal correlated_noise eps=0.05: high-z tercile coverage
 \newcommand{\numGapOraScpFamCEpsZeroFive}{0.063}  % Exp2 oracle_split_conformal correlated_noise eps=0.05: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamCEpsZeroFive}{0.063}  % Exp2 oracle_split_conformal correlated_noise eps=0.05: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamCEpsZeroFive}{0.904}  % Exp2 oracle_cqr correlated_noise eps=0.05: marginal coverage
 \newcommand{\numWidOraCqrFamCEpsZeroFive}{0.0152}  % Exp2 oracle_cqr correlated_noise eps=0.05: median width (s^-1)
 \newcommand{\numWifOraCqrFamCEpsZeroFive}{1.26}  % Exp2 oracle_cqr correlated_noise eps=0.05: width inflation factor vs eps=0
@@ -741,6 +997,22 @@
 \newcommand{\numTercMidOraCqrFamCEpsZeroFive}{0.907}  % Exp2 oracle_cqr correlated_noise eps=0.05: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamCEpsZeroFive}{0.856}  % Exp2 oracle_cqr correlated_noise eps=0.05: high-z tercile coverage
 \newcommand{\numGapOraCqrFamCEpsZeroFive}{0.093}  % Exp2 oracle_cqr correlated_noise eps=0.05: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamCEpsZeroFive}{0.093}  % Exp2 oracle_cqr correlated_noise eps=0.05: absolute z tercile coverage gap
+\newcommand{\numCovMondFamCEpsZeroFive}{0.899}  % Exp4 Mondrian correlated_noise eps=0.05: marginal coverage
+\newcommand{\numWidMondFamCEpsZeroFive}{0.0197}  % Exp4 Mondrian correlated_noise eps=0.05: global median width (s^-1)
+\newcommand{\numWifMondFamCEpsZeroFive}{1.36}  % Exp4 Mondrian correlated_noise eps=0.05: global median width inflation factor
+\newcommand{\numWidLoMondFamCEpsZeroFive}{0.0197}  % Exp4 Mondrian correlated_noise eps=0.05: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamCEpsZeroFive}{1.36}  % Exp4 Mondrian correlated_noise eps=0.05: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamCEpsZeroFive}{1.30}  % Exp4 Mondrian correlated_noise eps=0.05: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamCEpsZeroFive}{1.0}  % Exp4 Mondrian correlated_noise eps=0.05: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamCEpsZeroFive}{0.919}  % Exp4 Mondrian correlated_noise eps=0.05: low-z tercile coverage
+\newcommand{\numTercMidMondFamCEpsZeroFive}{0.913}  % Exp4 Mondrian correlated_noise eps=0.05: mid-z tercile coverage
+\newcommand{\numTercHiMondFamCEpsZeroFive}{0.865}  % Exp4 Mondrian correlated_noise eps=0.05: high-z tercile coverage
+\newcommand{\numGapMondFamCEpsZeroFive}{0.054}  % Exp4 Mondrian correlated_noise eps=0.05: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamCEpsZeroFive}{0.054}  % Exp4 Mondrian correlated_noise eps=0.05: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamCEpsZeroFive}{0.0197}  % Exp4 Mondrian correlated_noise eps=0.05: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamCEpsZeroFive}{0.0170}  % Exp4 Mondrian correlated_noise eps=0.05: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamCEpsZeroFive}{0.0205}  % Exp4 Mondrian correlated_noise eps=0.05: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamCEpsZeroFive}{0.583}  % Exp3 correlated_noise eps=0.05: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamCEpsZeroFive}{0.661}  % Exp3 correlated_noise eps=0.05: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamCEpsZeroFive}{0.614}  % Exp3 correlated_noise eps=0.05: single-curve low-frequency spectral ratio ROC-AUC
@@ -779,6 +1051,7 @@
 \newcommand{\numTercMidOraScpFamCEpsTen}{0.919}  % Exp2 oracle_split_conformal correlated_noise eps=0.10: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamCEpsTen}{0.808}  % Exp2 oracle_split_conformal correlated_noise eps=0.10: high-z tercile coverage
 \newcommand{\numGapOraScpFamCEpsTen}{0.147}  % Exp2 oracle_split_conformal correlated_noise eps=0.10: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamCEpsTen}{0.147}  % Exp2 oracle_split_conformal correlated_noise eps=0.10: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamCEpsTen}{0.900}  % Exp2 oracle_cqr correlated_noise eps=0.10: marginal coverage
 \newcommand{\numWidOraCqrFamCEpsTen}{0.0189}  % Exp2 oracle_cqr correlated_noise eps=0.10: median width (s^-1)
 \newcommand{\numWifOraCqrFamCEpsTen}{1.57}  % Exp2 oracle_cqr correlated_noise eps=0.10: width inflation factor vs eps=0
@@ -786,6 +1059,22 @@
 \newcommand{\numTercMidOraCqrFamCEpsTen}{0.928}  % Exp2 oracle_cqr correlated_noise eps=0.10: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamCEpsTen}{0.817}  % Exp2 oracle_cqr correlated_noise eps=0.10: high-z tercile coverage
 \newcommand{\numGapOraCqrFamCEpsTen}{0.138}  % Exp2 oracle_cqr correlated_noise eps=0.10: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamCEpsTen}{0.138}  % Exp2 oracle_cqr correlated_noise eps=0.10: absolute z tercile coverage gap
+\newcommand{\numCovMondFamCEpsTen}{0.899}  % Exp4 Mondrian correlated_noise eps=0.10: marginal coverage
+\newcommand{\numWidMondFamCEpsTen}{0.0225}  % Exp4 Mondrian correlated_noise eps=0.10: global median width (s^-1)
+\newcommand{\numWifMondFamCEpsTen}{1.54}  % Exp4 Mondrian correlated_noise eps=0.10: global median width inflation factor
+\newcommand{\numWidLoMondFamCEpsTen}{0.0184}  % Exp4 Mondrian correlated_noise eps=0.10: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamCEpsTen}{1.26}  % Exp4 Mondrian correlated_noise eps=0.10: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamCEpsTen}{1.40}  % Exp4 Mondrian correlated_noise eps=0.10: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamCEpsTen}{1.2}  % Exp4 Mondrian correlated_noise eps=0.10: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamCEpsTen}{0.937}  % Exp4 Mondrian correlated_noise eps=0.10: low-z tercile coverage
+\newcommand{\numTercMidMondFamCEpsTen}{0.916}  % Exp4 Mondrian correlated_noise eps=0.10: mid-z tercile coverage
+\newcommand{\numTercHiMondFamCEpsTen}{0.844}  % Exp4 Mondrian correlated_noise eps=0.10: high-z tercile coverage
+\newcommand{\numGapMondFamCEpsTen}{0.093}  % Exp4 Mondrian correlated_noise eps=0.10: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamCEpsTen}{0.093}  % Exp4 Mondrian correlated_noise eps=0.10: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamCEpsTen}{0.0184}  % Exp4 Mondrian correlated_noise eps=0.10: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamCEpsTen}{0.0225}  % Exp4 Mondrian correlated_noise eps=0.10: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamCEpsTen}{0.0243}  % Exp4 Mondrian correlated_noise eps=0.10: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamCEpsTen}{0.677}  % Exp3 correlated_noise eps=0.10: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamCEpsTen}{0.842}  % Exp3 correlated_noise eps=0.10: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamCEpsTen}{0.694}  % Exp3 correlated_noise eps=0.10: single-curve low-frequency spectral ratio ROC-AUC
@@ -824,6 +1113,7 @@
 \newcommand{\numTercMidOraScpFamCEpsFifteen}{0.946}  % Exp2 oracle_split_conformal correlated_noise eps=0.15: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamCEpsFifteen}{0.772}  % Exp2 oracle_split_conformal correlated_noise eps=0.15: high-z tercile coverage
 \newcommand{\numGapOraScpFamCEpsFifteen}{0.207}  % Exp2 oracle_split_conformal correlated_noise eps=0.15: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamCEpsFifteen}{0.207}  % Exp2 oracle_split_conformal correlated_noise eps=0.15: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamCEpsFifteen}{0.903}  % Exp2 oracle_cqr correlated_noise eps=0.15: marginal coverage
 \newcommand{\numWidOraCqrFamCEpsFifteen}{0.0252}  % Exp2 oracle_cqr correlated_noise eps=0.15: median width (s^-1)
 \newcommand{\numWifOraCqrFamCEpsFifteen}{2.09}  % Exp2 oracle_cqr correlated_noise eps=0.15: width inflation factor vs eps=0
@@ -831,6 +1121,22 @@
 \newcommand{\numTercMidOraCqrFamCEpsFifteen}{0.946}  % Exp2 oracle_cqr correlated_noise eps=0.15: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamCEpsFifteen}{0.775}  % Exp2 oracle_cqr correlated_noise eps=0.15: high-z tercile coverage
 \newcommand{\numGapOraCqrFamCEpsFifteen}{0.213}  % Exp2 oracle_cqr correlated_noise eps=0.15: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamCEpsFifteen}{0.213}  % Exp2 oracle_cqr correlated_noise eps=0.15: absolute z tercile coverage gap
+\newcommand{\numCovMondFamCEpsFifteen}{0.880}  % Exp4 Mondrian correlated_noise eps=0.15: marginal coverage
+\newcommand{\numWidMondFamCEpsFifteen}{0.0214}  % Exp4 Mondrian correlated_noise eps=0.15: global median width (s^-1)
+\newcommand{\numWifMondFamCEpsFifteen}{1.47}  % Exp4 Mondrian correlated_noise eps=0.15: global median width inflation factor
+\newcommand{\numWidLoMondFamCEpsFifteen}{0.0174}  % Exp4 Mondrian correlated_noise eps=0.15: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamCEpsFifteen}{1.19}  % Exp4 Mondrian correlated_noise eps=0.15: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamCEpsFifteen}{1.32}  % Exp4 Mondrian correlated_noise eps=0.15: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamCEpsFifteen}{1.6}  % Exp4 Mondrian correlated_noise eps=0.15: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamCEpsFifteen}{0.913}  % Exp4 Mondrian correlated_noise eps=0.15: low-z tercile coverage
+\newcommand{\numTercMidMondFamCEpsFifteen}{0.898}  % Exp4 Mondrian correlated_noise eps=0.15: mid-z tercile coverage
+\newcommand{\numTercHiMondFamCEpsFifteen}{0.829}  % Exp4 Mondrian correlated_noise eps=0.15: high-z tercile coverage
+\newcommand{\numGapMondFamCEpsFifteen}{0.084}  % Exp4 Mondrian correlated_noise eps=0.15: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamCEpsFifteen}{0.084}  % Exp4 Mondrian correlated_noise eps=0.15: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamCEpsFifteen}{0.0174}  % Exp4 Mondrian correlated_noise eps=0.15: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamCEpsFifteen}{0.0214}  % Exp4 Mondrian correlated_noise eps=0.15: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamCEpsFifteen}{0.0413}  % Exp4 Mondrian correlated_noise eps=0.15: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamCEpsFifteen}{0.738}  % Exp3 correlated_noise eps=0.15: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamCEpsFifteen}{0.919}  % Exp3 correlated_noise eps=0.15: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamCEpsFifteen}{0.756}  % Exp3 correlated_noise eps=0.15: single-curve low-frequency spectral ratio ROC-AUC
@@ -869,6 +1175,7 @@
 \newcommand{\numTercMidOraScpFamCEpsTwenty}{0.910}  % Exp2 oracle_split_conformal correlated_noise eps=0.20: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamCEpsTwenty}{0.811}  % Exp2 oracle_split_conformal correlated_noise eps=0.20: high-z tercile coverage
 \newcommand{\numGapOraScpFamCEpsTwenty}{0.183}  % Exp2 oracle_split_conformal correlated_noise eps=0.20: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamCEpsTwenty}{0.183}  % Exp2 oracle_split_conformal correlated_noise eps=0.20: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamCEpsTwenty}{0.903}  % Exp2 oracle_cqr correlated_noise eps=0.20: marginal coverage
 \newcommand{\numWidOraCqrFamCEpsTwenty}{0.0311}  % Exp2 oracle_cqr correlated_noise eps=0.20: median width (s^-1)
 \newcommand{\numWifOraCqrFamCEpsTwenty}{2.58}  % Exp2 oracle_cqr correlated_noise eps=0.20: width inflation factor vs eps=0
@@ -876,6 +1183,22 @@
 \newcommand{\numTercMidOraCqrFamCEpsTwenty}{0.919}  % Exp2 oracle_cqr correlated_noise eps=0.20: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamCEpsTwenty}{0.796}  % Exp2 oracle_cqr correlated_noise eps=0.20: high-z tercile coverage
 \newcommand{\numGapOraCqrFamCEpsTwenty}{0.198}  % Exp2 oracle_cqr correlated_noise eps=0.20: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamCEpsTwenty}{0.198}  % Exp2 oracle_cqr correlated_noise eps=0.20: absolute z tercile coverage gap
+\newcommand{\numCovMondFamCEpsTwenty}{0.893}  % Exp4 Mondrian correlated_noise eps=0.20: marginal coverage
+\newcommand{\numWidMondFamCEpsTwenty}{0.0280}  % Exp4 Mondrian correlated_noise eps=0.20: global median width (s^-1)
+\newcommand{\numWifMondFamCEpsTwenty}{1.93}  % Exp4 Mondrian correlated_noise eps=0.20: global median width inflation factor
+\newcommand{\numWidLoMondFamCEpsTwenty}{0.0172}  % Exp4 Mondrian correlated_noise eps=0.20: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamCEpsTwenty}{1.18}  % Exp4 Mondrian correlated_noise eps=0.20: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamCEpsTwenty}{1.39}  % Exp4 Mondrian correlated_noise eps=0.20: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamCEpsTwenty}{2.1}  % Exp4 Mondrian correlated_noise eps=0.20: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamCEpsTwenty}{0.940}  % Exp4 Mondrian correlated_noise eps=0.20: low-z tercile coverage
+\newcommand{\numTercMidMondFamCEpsTwenty}{0.865}  % Exp4 Mondrian correlated_noise eps=0.20: mid-z tercile coverage
+\newcommand{\numTercHiMondFamCEpsTwenty}{0.874}  % Exp4 Mondrian correlated_noise eps=0.20: high-z tercile coverage
+\newcommand{\numGapMondFamCEpsTwenty}{0.066}  % Exp4 Mondrian correlated_noise eps=0.20: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamCEpsTwenty}{0.066}  % Exp4 Mondrian correlated_noise eps=0.20: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamCEpsTwenty}{0.0172}  % Exp4 Mondrian correlated_noise eps=0.20: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamCEpsTwenty}{0.0280}  % Exp4 Mondrian correlated_noise eps=0.20: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamCEpsTwenty}{0.0505}  % Exp4 Mondrian correlated_noise eps=0.20: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamCEpsTwenty}{0.764}  % Exp3 correlated_noise eps=0.20: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamCEpsTwenty}{0.970}  % Exp3 correlated_noise eps=0.20: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamCEpsTwenty}{0.795}  % Exp3 correlated_noise eps=0.20: single-curve low-frequency spectral ratio ROC-AUC
@@ -914,6 +1237,7 @@
 \newcommand{\numTercMidOraScpFamCEpsTwentyFive}{0.916}  % Exp2 oracle_split_conformal correlated_noise eps=0.25: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamCEpsTwentyFive}{0.710}  % Exp2 oracle_split_conformal correlated_noise eps=0.25: high-z tercile coverage
 \newcommand{\numGapOraScpFamCEpsTwentyFive}{0.287}  % Exp2 oracle_split_conformal correlated_noise eps=0.25: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamCEpsTwentyFive}{0.287}  % Exp2 oracle_split_conformal correlated_noise eps=0.25: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamCEpsTwentyFive}{0.886}  % Exp2 oracle_cqr correlated_noise eps=0.25: marginal coverage
 \newcommand{\numWidOraCqrFamCEpsTwentyFive}{0.0351}  % Exp2 oracle_cqr correlated_noise eps=0.25: median width (s^-1)
 \newcommand{\numWifOraCqrFamCEpsTwentyFive}{2.91}  % Exp2 oracle_cqr correlated_noise eps=0.25: width inflation factor vs eps=0
@@ -921,6 +1245,22 @@
 \newcommand{\numTercMidOraCqrFamCEpsTwentyFive}{0.928}  % Exp2 oracle_cqr correlated_noise eps=0.25: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamCEpsTwentyFive}{0.731}  % Exp2 oracle_cqr correlated_noise eps=0.25: high-z tercile coverage
 \newcommand{\numGapOraCqrFamCEpsTwentyFive}{0.269}  % Exp2 oracle_cqr correlated_noise eps=0.25: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamCEpsTwentyFive}{0.269}  % Exp2 oracle_cqr correlated_noise eps=0.25: absolute z tercile coverage gap
+\newcommand{\numCovMondFamCEpsTwentyFive}{0.888}  % Exp4 Mondrian correlated_noise eps=0.25: marginal coverage
+\newcommand{\numWidMondFamCEpsTwentyFive}{0.0299}  % Exp4 Mondrian correlated_noise eps=0.25: global median width (s^-1)
+\newcommand{\numWifMondFamCEpsTwentyFive}{2.05}  % Exp4 Mondrian correlated_noise eps=0.25: global median width inflation factor
+\newcommand{\numWidLoMondFamCEpsTwentyFive}{0.0215}  % Exp4 Mondrian correlated_noise eps=0.25: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamCEpsTwentyFive}{1.48}  % Exp4 Mondrian correlated_noise eps=0.25: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamCEpsTwentyFive}{1.64}  % Exp4 Mondrian correlated_noise eps=0.25: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamCEpsTwentyFive}{1.8}  % Exp4 Mondrian correlated_noise eps=0.25: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamCEpsTwentyFive}{0.934}  % Exp4 Mondrian correlated_noise eps=0.25: low-z tercile coverage
+\newcommand{\numTercMidMondFamCEpsTwentyFive}{0.880}  % Exp4 Mondrian correlated_noise eps=0.25: mid-z tercile coverage
+\newcommand{\numTercHiMondFamCEpsTwentyFive}{0.850}  % Exp4 Mondrian correlated_noise eps=0.25: high-z tercile coverage
+\newcommand{\numGapMondFamCEpsTwentyFive}{0.084}  % Exp4 Mondrian correlated_noise eps=0.25: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamCEpsTwentyFive}{0.084}  % Exp4 Mondrian correlated_noise eps=0.25: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamCEpsTwentyFive}{0.0215}  % Exp4 Mondrian correlated_noise eps=0.25: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamCEpsTwentyFive}{0.0299}  % Exp4 Mondrian correlated_noise eps=0.25: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamCEpsTwentyFive}{0.0609}  % Exp4 Mondrian correlated_noise eps=0.25: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamCEpsTwentyFive}{0.811}  % Exp3 correlated_noise eps=0.25: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamCEpsTwentyFive}{0.988}  % Exp3 correlated_noise eps=0.25: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamCEpsTwentyFive}{0.810}  % Exp3 correlated_noise eps=0.25: single-curve low-frequency spectral ratio ROC-AUC
@@ -959,6 +1299,7 @@
 \newcommand{\numTercMidOraScpFamCEpsThirty}{0.937}  % Exp2 oracle_split_conformal correlated_noise eps=0.30: mid-z tercile coverage
 \newcommand{\numTercHiOraScpFamCEpsThirty}{0.802}  % Exp2 oracle_split_conformal correlated_noise eps=0.30: high-z tercile coverage
 \newcommand{\numGapOraScpFamCEpsThirty}{0.195}  % Exp2 oracle_split_conformal correlated_noise eps=0.30: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraScpFamCEpsThirty}{0.195}  % Exp2 oracle_split_conformal correlated_noise eps=0.30: absolute z tercile coverage gap
 \newcommand{\numCovOraCqrFamCEpsThirty}{0.914}  % Exp2 oracle_cqr correlated_noise eps=0.30: marginal coverage
 \newcommand{\numWidOraCqrFamCEpsThirty}{0.0370}  % Exp2 oracle_cqr correlated_noise eps=0.30: median width (s^-1)
 \newcommand{\numWifOraCqrFamCEpsThirty}{3.07}  % Exp2 oracle_cqr correlated_noise eps=0.30: width inflation factor vs eps=0
@@ -966,6 +1307,22 @@
 \newcommand{\numTercMidOraCqrFamCEpsThirty}{0.940}  % Exp2 oracle_cqr correlated_noise eps=0.30: mid-z tercile coverage
 \newcommand{\numTercHiOraCqrFamCEpsThirty}{0.802}  % Exp2 oracle_cqr correlated_noise eps=0.30: high-z tercile coverage
 \newcommand{\numGapOraCqrFamCEpsThirty}{0.198}  % Exp2 oracle_cqr correlated_noise eps=0.30: low-minus-high z tercile coverage gap
+\newcommand{\numAbsGapOraCqrFamCEpsThirty}{0.198}  % Exp2 oracle_cqr correlated_noise eps=0.30: absolute z tercile coverage gap
+\newcommand{\numCovMondFamCEpsThirty}{0.925}  % Exp4 Mondrian correlated_noise eps=0.30: marginal coverage
+\newcommand{\numWidMondFamCEpsThirty}{0.0330}  % Exp4 Mondrian correlated_noise eps=0.30: global median width (s^-1)
+\newcommand{\numWifMondFamCEpsThirty}{2.27}  % Exp4 Mondrian correlated_noise eps=0.30: global median width inflation factor
+\newcommand{\numWidLoMondFamCEpsThirty}{0.0218}  % Exp4 Mondrian correlated_noise eps=0.30: clean T1 (low-z) median width (s^-1)
+\newcommand{\numWifLoMondFamCEpsThirty}{1.50}  % Exp4 Mondrian correlated_noise eps=0.30: clean T1 (low-z) median WIF
+\newcommand{\numWifLoMeanMondFamCEpsThirty}{1.69}  % Exp4 Mondrian correlated_noise eps=0.30: clean T1 (low-z) mean WIF
+\newcommand{\numWifRedLoMondFamCEpsThirty}{1.9}  % Exp4 Mondrian correlated_noise eps=0.30: clean T1 WIF reduction factor vs pooled
+\newcommand{\numTercLoMondFamCEpsThirty}{0.967}  % Exp4 Mondrian correlated_noise eps=0.30: low-z tercile coverage
+\newcommand{\numTercMidMondFamCEpsThirty}{0.907}  % Exp4 Mondrian correlated_noise eps=0.30: mid-z tercile coverage
+\newcommand{\numTercHiMondFamCEpsThirty}{0.901}  % Exp4 Mondrian correlated_noise eps=0.30: high-z tercile coverage
+\newcommand{\numGapMondFamCEpsThirty}{0.066}  % Exp4 Mondrian correlated_noise eps=0.30: signed z tercile coverage gap
+\newcommand{\numAbsGapMondFamCEpsThirty}{0.066}  % Exp4 Mondrian correlated_noise eps=0.30: absolute z tercile coverage gap
+\newcommand{\numBinWidLoMondFamCEpsThirty}{0.0218}  % Exp4 Mondrian correlated_noise eps=0.30: low-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidMidMondFamCEpsThirty}{0.0330}  % Exp4 Mondrian correlated_noise eps=0.30: mid-Q_LB stratum width (s^-1)
+\newcommand{\numBinWidHiMondFamCEpsThirty}{0.0580}  % Exp4 Mondrian correlated_noise eps=0.30: high-Q_LB stratum width (s^-1)
 \newcommand{\numAucLbFamCEpsThirty}{0.821}  % Exp3 correlated_noise eps=0.30: single-curve Ljung-Box ROC-AUC (pooled)
 \newcommand{\numAucLbHiZFamCEpsThirty}{0.994}  % Exp3 correlated_noise eps=0.30: single-curve Ljung-Box ROC-AUC (z >= 0.5)
 \newcommand{\numAucSpecFamCEpsThirty}{0.815}  % Exp3 correlated_noise eps=0.30: single-curve low-frequency spectral ratio ROC-AUC
@@ -1012,11 +1369,111 @@
 \newcommand{\numStressMmdPvalNoiseThree}{0.96}  % Exp3 stress 3.0x: Cohort MMD permutation p-value
 \newcommand{\numStressFprMmdNoiseThree}{0.04}  % Exp3 stress 3.0x: Cohort MMD false-alarm rate (n_batch=120)
 \newcommand{\numStressFprMmdPctNoiseThree}{4.0}  % Exp3 stress 3.0x: Cohort MMD false-alarm percentage (n_batch=120)
+\newcommand{\numPhysNSpec}{33}  % Physical CPMG: number of distinct specimens/scans
+\newcommand{\numPhysNWin}{261}  % Physical CPMG: number of 64-echo observation windows
+\newcommand{\numPhysNSens}{64}  % Physical CPMG: echoes per window M
+\newcommand{\numPhysNCal}{134}  % Physical CPMG: disjoint calibration windows
+\newcommand{\numPhysNTest}{127}  % Physical CPMG: disjoint test windows
+\newcommand{\numPhysNQuad}{174}  % Physical CPMG: dual-channel hardware quadrature null windows
+\newcommand{\numPhysEchoMin}{499}  % Physical CPMG: minimum raw echoes per broadband scan
+\newcommand{\numPhysEchoMax}{12,000}  % Physical CPMG: maximum raw echoes per broadband scan
+\newcommand{\numPhysWFastMin}{0.001}  % Physical CPMG: minimum active fast-water fraction
+\newcommand{\numPhysWFastMax}{0.80}  % Physical CPMG: maximum active fast-water fraction
+\newcommand{\numPhysBaseWid}{0.1896}  % Physical CPMG: matched-noise synthetic 1c width
+\newcommand{\numPhysSigRmsOnec}{0.0431}  % Physical CPMG 1-comp: mean residual RMS
+\newcommand{\numPhysSigRiceOnec}{0.0350}  % Physical CPMG 1-comp: mean Rice noise std
+\newcommand{\numPhysMedQlbOnec}{12.91}  % Physical CPMG 1-comp: median Ljung-Box Q_LB
+\newcommand{\numPhysTprQlbOnec}{0.352}  % Physical CPMG 1-comp: Q_LB positive rate vs quadrature null
+\newcommand{\numPhysTangPctOnec}{97.5}  % Physical CPMG 1-comp: mean tangent-space energy share (%)
+\newcommand{\numPhysMmdSqOnec}{0.0767}  % Physical CPMG 1-comp: cohort MMD^2 vs quadrature null
+\newcommand{\numPhysMmdPowOnec}{1.00}  % Physical CPMG 1-comp: batch MMD rejection rate (n=60)
+\newcommand{\numPhysRmseOnec}{2.001}  % Physical CPMG 1-comp: slow-rate RMSE
+\newcommand{\numPhysSigRmsTwoc}{0.0358}  % Physical CPMG 2-comp: mean residual RMS
+\newcommand{\numPhysSigRiceTwoc}{0.0350}  % Physical CPMG 2-comp: mean Rice noise std
+\newcommand{\numPhysMedQlbTwoc}{8.58}  % Physical CPMG 2-comp: median Ljung-Box Q_LB
+\newcommand{\numPhysTprQlbTwoc}{0.038}  % Physical CPMG 2-comp: Q_LB positive rate vs quadrature null
+\newcommand{\numPhysMmdSqTwoc}{0.0036}  % Physical CPMG 2-comp: cohort MMD^2 vs quadrature null
+\newcommand{\numPhysMmdPowTwoc}{0.64}  % Physical CPMG 2-comp: batch MMD rejection rate (n=60)
+\newcommand{\numPhysRmseTwoc}{0.488}  % Physical CPMG 2-comp: slow-rate RMSE
+\newcommand{\numPhysMmdRedFactor}{21.1}  % Physical CPMG: MMD^2 reduction factor (1c -> 2c)
+\newcommand{\numPhysSigQuad}{0.0322}  % Physical CPMG: hardware quadrature coil noise std
+\newcommand{\numPhysSigRiceDual}{0.0299}  % Physical CPMG: Rice std on dual-channel subset
+\newcommand{\numPhysNullMedQlbOnec}{8.21}  % Physical CPMG: hardware quadrature null median Q_LB
+\newcommand{\numPhysIllusROra}{2.20}  % Illustrative Berea sandstone broadband reference r_1
+\newcommand{\numPhysIllusROnec}{4.78}  % Illustrative Berea sandstone 1-comp NLLS r_1
+\newcommand{\numPhysIllusRTwoc}{3.19}  % Illustrative Berea sandstone 2-comp NLLS r_1
+\newcommand{\numPhysIllusWFast}{0.56}  % Illustrative Berea sandstone fast bound-water fraction
+\newcommand{\numPhysIllusQlbOnec}{198}  % Illustrative Berea sandstone 1-comp Q_LB
+\newcommand{\numPhysIllusQlbTwoc}{4.6}  % Illustrative Berea sandstone 2-comp Q_LB
+\newcommand{\numPhysMondWifRed}{5.1}  % Physical CPMG: clean-T1 WIF reduction factor from Mondrian Q_LB vs pooled 1c
+\newcommand{\numPhysExpWidthRed}{4.9}  % Physical CPMG: global median width reduction factor from 2-comp expansion vs pooled 1c
+\newcommand{\numPhysMondBinWidLo}{1.4539}  % Physical CPMG 1c Mondrian: low-Q_LB bin width
+\newcommand{\numPhysMondBinWidMid}{1.8438}  % Physical CPMG 1c Mondrian: mid-Q_LB bin width
+\newcommand{\numPhysMondBinWidHi}{15.2441}  % Physical CPMG 1c Mondrian: high-Q_LB bin width
+\newcommand{\numPhysCovLapOnec}{0.197}  % Physical CPMG laplace_1c: marginal coverage
+\newcommand{\numPhysWidLapOnec}{0.2136}  % Physical CPMG laplace_1c: global median width
+\newcommand{\numPhysWifLapOnec}{1.13}  % Physical CPMG laplace_1c: global median WIF
+\newcommand{\numPhysWidLoLapOnec}{0.1692}  % Physical CPMG laplace_1c: clean-T1 median width
+\newcommand{\numPhysWifLoLapOnec}{0.89}  % Physical CPMG laplace_1c: clean-T1 median WIF
+\newcommand{\numPhysTercLoLapOnec}{0.548}  % Physical CPMG laplace_1c: clean-T1 coverage
+\newcommand{\numPhysTercHiLapOnec}{0.000}  % Physical CPMG laplace_1c: bound-rich T3 coverage
+\newcommand{\numPhysAbsGapLapOnec}{0.548}  % Physical CPMG laplace_1c: |Cov(T1) - Cov(T3)|
+\newcommand{\numPhysRmseLapOnec}{1.732}  % Physical CPMG laplace_1c: test slow-rate RMSE
+\newcommand{\numPhysCovSynOnec}{0.118}  % Physical CPMG synthetic_scp_1c: marginal coverage
+\newcommand{\numPhysWidSynOnec}{0.1896}  % Physical CPMG synthetic_scp_1c: global median width
+\newcommand{\numPhysWifSynOnec}{1.00}  % Physical CPMG synthetic_scp_1c: global median WIF
+\newcommand{\numPhysWidLoSynOnec}{0.1896}  % Physical CPMG synthetic_scp_1c: clean-T1 median width
+\newcommand{\numPhysWifLoSynOnec}{1.00}  % Physical CPMG synthetic_scp_1c: clean-T1 median WIF
+\newcommand{\numPhysTercLoSynOnec}{0.357}  % Physical CPMG synthetic_scp_1c: clean-T1 coverage
+\newcommand{\numPhysTercHiSynOnec}{0.000}  % Physical CPMG synthetic_scp_1c: bound-rich T3 coverage
+\newcommand{\numPhysAbsGapSynOnec}{0.357}  % Physical CPMG synthetic_scp_1c: |Cov(T1) - Cov(T3)|
+\newcommand{\numPhysRmseSynOnec}{1.732}  % Physical CPMG synthetic_scp_1c: test slow-rate RMSE
+\newcommand{\numPhysCovPoolOnec}{0.929}  % Physical CPMG pooled_oracle_scp_1c: marginal coverage
+\newcommand{\numPhysWidPoolOnec}{7.4417}  % Physical CPMG pooled_oracle_scp_1c: global median width
+\newcommand{\numPhysWifPoolOnec}{39.25}  % Physical CPMG pooled_oracle_scp_1c: global median WIF
+\newcommand{\numPhysWidLoPoolOnec}{7.4417}  % Physical CPMG pooled_oracle_scp_1c: clean-T1 median width
+\newcommand{\numPhysWifLoPoolOnec}{39.25}  % Physical CPMG pooled_oracle_scp_1c: clean-T1 median WIF
+\newcommand{\numPhysTercLoPoolOnec}{1.000}  % Physical CPMG pooled_oracle_scp_1c: clean-T1 coverage
+\newcommand{\numPhysTercHiPoolOnec}{0.791}  % Physical CPMG pooled_oracle_scp_1c: bound-rich T3 coverage
+\newcommand{\numPhysAbsGapPoolOnec}{0.209}  % Physical CPMG pooled_oracle_scp_1c: |Cov(T1) - Cov(T3)|
+\newcommand{\numPhysRmsePoolOnec}{1.732}  % Physical CPMG pooled_oracle_scp_1c: test slow-rate RMSE
+\newcommand{\numPhysCovMondOnec}{0.906}  % Physical CPMG mondrian_oracle_scp_1c: marginal coverage
+\newcommand{\numPhysWidMondOnec}{1.8438}  % Physical CPMG mondrian_oracle_scp_1c: global median width
+\newcommand{\numPhysWifMondOnec}{9.72}  % Physical CPMG mondrian_oracle_scp_1c: global median WIF
+\newcommand{\numPhysWidLoMondOnec}{1.4539}  % Physical CPMG mondrian_oracle_scp_1c: clean-T1 median width
+\newcommand{\numPhysWifLoMondOnec}{7.67}  % Physical CPMG mondrian_oracle_scp_1c: clean-T1 median WIF
+\newcommand{\numPhysTercLoMondOnec}{1.000}  % Physical CPMG mondrian_oracle_scp_1c: clean-T1 coverage
+\newcommand{\numPhysTercHiMondOnec}{0.837}  % Physical CPMG mondrian_oracle_scp_1c: bound-rich T3 coverage
+\newcommand{\numPhysAbsGapMondOnec}{0.163}  % Physical CPMG mondrian_oracle_scp_1c: |Cov(T1) - Cov(T3)|
+\newcommand{\numPhysRmseMondOnec}{1.732}  % Physical CPMG mondrian_oracle_scp_1c: test slow-rate RMSE
+\newcommand{\numPhysCovExpTwoc}{0.906}  % Physical CPMG expanded_oracle_scp_2c: marginal coverage
+\newcommand{\numPhysWidExpTwoc}{1.5077}  % Physical CPMG expanded_oracle_scp_2c: global median width
+\newcommand{\numPhysWifExpTwoc}{7.95}  % Physical CPMG expanded_oracle_scp_2c: global median WIF
+\newcommand{\numPhysWidLoExpTwoc}{1.5077}  % Physical CPMG expanded_oracle_scp_2c: clean-T1 median width
+\newcommand{\numPhysWifLoExpTwoc}{7.95}  % Physical CPMG expanded_oracle_scp_2c: clean-T1 median WIF
+\newcommand{\numPhysTercLoExpTwoc}{1.000}  % Physical CPMG expanded_oracle_scp_2c: clean-T1 coverage
+\newcommand{\numPhysTercHiExpTwoc}{0.744}  % Physical CPMG expanded_oracle_scp_2c: bound-rich T3 coverage
+\newcommand{\numPhysAbsGapExpTwoc}{0.256}  % Physical CPMG expanded_oracle_scp_2c: |Cov(T1) - Cov(T3)|
+\newcommand{\numPhysRmseExpTwoc}{0.486}  % Physical CPMG expanded_oracle_scp_2c: test slow-rate RMSE
+\newcommand{\numPhysCovMondTwoc}{0.913}  % Physical CPMG expanded_mondrian_scp_2c: marginal coverage
+\newcommand{\numPhysWidMondTwoc}{1.4320}  % Physical CPMG expanded_mondrian_scp_2c: global median width
+\newcommand{\numPhysWifMondTwoc}{7.55}  % Physical CPMG expanded_mondrian_scp_2c: global median WIF
+\newcommand{\numPhysWidLoMondTwoc}{1.4320}  % Physical CPMG expanded_mondrian_scp_2c: clean-T1 median width
+\newcommand{\numPhysWifLoMondTwoc}{7.55}  % Physical CPMG expanded_mondrian_scp_2c: clean-T1 median WIF
+\newcommand{\numPhysTercLoMondTwoc}{1.000}  % Physical CPMG expanded_mondrian_scp_2c: clean-T1 coverage
+\newcommand{\numPhysTercHiMondTwoc}{0.767}  % Physical CPMG expanded_mondrian_scp_2c: bound-rich T3 coverage
+\newcommand{\numPhysAbsGapMondTwoc}{0.233}  % Physical CPMG expanded_mondrian_scp_2c: |Cov(T1) - Cov(T3)|
+\newcommand{\numPhysRmseMondTwoc}{0.486}  % Physical CPMG expanded_mondrian_scp_2c: test slow-rate RMSE
 \newcommand{\numBaseCovMin}{0.888}  % Minimum baseline coverage at eps=0 across all methods/DGPs
 \newcommand{\numBaseCovMax}{0.923}  % Maximum baseline coverage at eps=0 across all methods/DGPs
 \newcommand{\numOraCovMin}{0.868}  % Minimum Oracle Split CP marginal coverage across all 21 cells
 \newcommand{\numOraCovMax}{0.921}  % Maximum Oracle Split CP marginal coverage across all 21 cells
+\newcommand{\numMondCovMin}{0.880}  % Minimum Mondrian Oracle CP marginal coverage across all 21 cells
+\newcommand{\numMondCovMax}{0.925}  % Maximum Mondrian Oracle CP marginal coverage across all 21 cells
 \newcommand{\numOraRmseMaxSubTwenty}{0.0010}  % Maximum oracle pseudo-label RMSE across all families for eps <= 0.20
 \newcommand{\numWifMaxFamA}{58.7}  % Maximum Oracle Split CP width inflation factor on DGP (a) (1 decimal)
 \newcommand{\numWifMaxFamB}{21.4}  % Maximum Oracle Split CP width inflation factor on DGP (b) (1 decimal)
 \newcommand{\numWifMaxFamC}{2.8}  % Maximum Oracle Split CP width inflation factor on DGP (c) (1 decimal)
+\newcommand{\numMondWifLoThirtyFamA}{3.2}  % Mondrian clean-T1 WIF on DGP (a) at eps=0.30 (1 decimal)
+\newcommand{\numMondWifLoThirtyFamB}{4.7}  % Mondrian clean-T1 WIF on DGP (b) at eps=0.30 (1 decimal)
+\newcommand{\numMondWifLoThirtyFamC}{1.5}  % Mondrian clean-T1 WIF on DGP (c) at eps=0.30 (1 decimal)

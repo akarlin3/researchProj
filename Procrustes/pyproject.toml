@@ -28,6 +28,9 @@ test = [
 where = ["."]
 include = ["procrustes*"]
 
+[tool.setuptools.package-data]
+procrustes = ["data/*.npz", "data/*.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"

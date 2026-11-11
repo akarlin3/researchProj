@@ -62,6 +62,15 @@ NOISE_TAGS = {
     "3.0x": "NoiseThree",
 }
 
+PHYS_METHOD_TAGS = {
+    "laplace_1c": "LapOnec",
+    "synthetic_scp_1c": "SynOnec",
+    "pooled_oracle_scp_1c": "PoolOnec",
+    "mondrian_oracle_scp_1c": "MondOnec",
+    "expanded_oracle_scp_2c": "ExpTwoc",
+    "expanded_mondrian_scp_2c": "MondTwoc",
+}
+
 ALLOWED_TABULAR_LITERALS = {
     "0",
     "0.0",
@@ -81,6 +90,7 @@ ALLOWED_TABULAR_LITERALS = {
     "3",
     "3.0",
     "5",
+    "60",
     "90",
     "120",
 }
@@ -102,6 +112,8 @@ def build_numbers(data: dict) -> dict[str, tuple[str, str]]:
     exp1 = data["experiment1_calibration_collapse"]
     exp2 = data["experiment2_oracle_aliasing"]
     exp3 = data["experiment3_residual_diagnostic"]
+    exp4 = data["experiment4_mondrian_conformal"]
+    exp5 = data["experiment5_physical_benchmark"]
 
     # ---- Experimental configuration & metadata ----
     nums.update(
@@ -168,6 +180,7 @@ def build_numbers(data: dict) -> dict[str, tuple[str, str]]:
     # ---- Per-family, per-epsilon grid macros ----
     base_covs: list[float] = []
     ora_all_covs: list[float] = []
+    mond_all_covs: list[float] = []
     ora_rmse_sub20: list[float] = []
 
     for fam, ftag in FAM_TAGS.items():
@@ -186,6 +199,7 @@ def build_numbers(data: dict) -> dict[str, tuple[str, str]]:
             e1cell = exp1[fam][ek]
             e2cell = exp2[fam][ek]
             e3cell = exp3["by_family"][fam][ek]
+            e4cell = exp4[fam][ek]["mondrian_oracle_conformal"]
 
             nums[f"ThPar{ftag}{etag}"] = (
                 _fmt_par(tcell["par_total"]),
@@ -278,6 +292,75 @@ def build_numbers(data: dict) -> dict[str, tuple[str, str]]:
                     f"{mcell['tercile_gap']:.3f}",
                     f"Exp2 {mkey} {fam} eps={ek}: low-minus-high z tercile coverage gap",
                 )
+                nums[f"AbsGap{mtag}{ftag}{etag}"] = (
+                    f"{abs(mcell['tercile_gap']):.3f}",
+                    f"Exp2 {mkey} {fam} eps={ek}: absolute z tercile coverage gap",
+                )
+
+            # Experiment 4: Residual-Stratified (Mondrian) Oracle Conformal macros
+            mond_all_covs.append(e4cell["coverage"])
+            if ek == "0.00":
+                base_covs.append(e4cell["coverage"])
+            nums[f"CovMond{ftag}{etag}"] = (
+                f"{e4cell['coverage']:.3f}",
+                f"Exp4 Mondrian {fam} eps={ek}: marginal coverage",
+            )
+            nums[f"WidMond{ftag}{etag}"] = (
+                f"{e4cell['median_width']:.4f}",
+                f"Exp4 Mondrian {fam} eps={ek}: global median width (s^-1)",
+            )
+            nums[f"WifMond{ftag}{etag}"] = (
+                f"{e4cell['width_inflation_factor']:.2f}",
+                f"Exp4 Mondrian {fam} eps={ek}: global median width inflation factor",
+            )
+            nums[f"WidLoMond{ftag}{etag}"] = (
+                f"{e4cell['tercile_median_width'][0]:.4f}",
+                f"Exp4 Mondrian {fam} eps={ek}: clean T1 (low-z) median width (s^-1)",
+            )
+            nums[f"WifLoMond{ftag}{etag}"] = (
+                f"{e4cell['t1_width_inflation_factor']:.2f}",
+                f"Exp4 Mondrian {fam} eps={ek}: clean T1 (low-z) median WIF",
+            )
+            nums[f"WifLoMeanMond{ftag}{etag}"] = (
+                f"{e4cell['t1_mean_width_inflation_factor']:.2f}",
+                f"Exp4 Mondrian {fam} eps={ek}: clean T1 (low-z) mean WIF",
+            )
+            nums[f"WifRedLoMond{ftag}{etag}"] = (
+                f"{e4cell['t1_wif_reduction_factor']:.1f}",
+                f"Exp4 Mondrian {fam} eps={ek}: clean T1 WIF reduction factor vs pooled",
+            )
+            nums[f"TercLoMond{ftag}{etag}"] = (
+                f"{e4cell['tercile_coverage'][0]:.3f}",
+                f"Exp4 Mondrian {fam} eps={ek}: low-z tercile coverage",
+            )
+            nums[f"TercMidMond{ftag}{etag}"] = (
+                f"{e4cell['tercile_coverage'][1]:.3f}",
+                f"Exp4 Mondrian {fam} eps={ek}: mid-z tercile coverage",
+            )
+            nums[f"TercHiMond{ftag}{etag}"] = (
+                f"{e4cell['tercile_coverage'][2]:.3f}",
+                f"Exp4 Mondrian {fam} eps={ek}: high-z tercile coverage",
+            )
+            nums[f"GapMond{ftag}{etag}"] = (
+                f"{e4cell['tercile_gap']:.3f}",
+                f"Exp4 Mondrian {fam} eps={ek}: signed z tercile coverage gap",
+            )
+            nums[f"AbsGapMond{ftag}{etag}"] = (
+                f"{e4cell['abs_tercile_gap']:.3f}",
+                f"Exp4 Mondrian {fam} eps={ek}: absolute z tercile coverage gap",
+            )
+            nums[f"BinWidLoMond{ftag}{etag}"] = (
+                f"{e4cell['stratum_widths'][0]:.4f}",
+                f"Exp4 Mondrian {fam} eps={ek}: low-Q_LB stratum width (s^-1)",
+            )
+            nums[f"BinWidMidMond{ftag}{etag}"] = (
+                f"{e4cell['stratum_widths'][1]:.4f}",
+                f"Exp4 Mondrian {fam} eps={ek}: mid-Q_LB stratum width (s^-1)",
+            )
+            nums[f"BinWidHiMond{ftag}{etag}"] = (
+                f"{e4cell['stratum_widths'][2]:.4f}",
+                f"Exp4 Mondrian {fam} eps={ek}: high-Q_LB stratum width (s^-1)",
+            )
 
             nums[f"AucLb{ftag}{etag}"] = (
                 f"{e3cell['single_curve_auc_ljung_box']:.3f}",
@@ -372,6 +455,90 @@ def build_numbers(data: dict) -> dict[str, tuple[str, str]]:
             f"Exp3 stress {nkey}: Cohort MMD false-alarm percentage (n_batch=120)",
         )
 
+    # ---- Experiment 5: Physical 1H NMR CPMG T2 Benchmark macros ----
+    p_ds = exp5["dataset"]
+    p_d1 = exp5["diagnostics"]["one_compartment"]
+    p_d2 = exp5["diagnostics"]["two_compartment"]
+    p_dq = exp5["diagnostics"]["hardware_quadrature_null"]
+    p_m = exp5["methods"]
+    p_il = exp5["illustrative_specimen"]
+
+    nums.update(
+        {
+            "PhysNSpec": (f"{p_ds['n_specimens']}", "Physical CPMG: number of distinct specimens/scans"),
+            "PhysNWin": (f"{p_ds['n_windows']}", "Physical CPMG: number of 64-echo observation windows"),
+            "PhysNSens": (f"{p_ds['n_sensors']}", "Physical CPMG: echoes per window M"),
+            "PhysNCal": (f"{p_ds['n_cal']}", "Physical CPMG: disjoint calibration windows"),
+            "PhysNTest": (f"{p_ds['n_test']}", "Physical CPMG: disjoint test windows"),
+            "PhysNQuad": (f"{p_ds['n_quad_null']}", "Physical CPMG: dual-channel hardware quadrature null windows"),
+            "PhysEchoMin": (f"{p_ds['raw_echo_min']}", "Physical CPMG: minimum raw echoes per broadband scan"),
+            "PhysEchoMax": (f"{p_ds['raw_echo_max']:,}", "Physical CPMG: maximum raw echoes per broadband scan"),
+            "PhysWFastMin": (f"{p_ds['w_fast_min']:.3f}", "Physical CPMG: minimum active fast-water fraction"),
+            "PhysWFastMax": (f"{p_ds['w_fast_max']:.2f}", "Physical CPMG: maximum active fast-water fraction"),
+            "PhysBaseWid": (f"{p_m['baseline_synthetic_width']:.4f}", "Physical CPMG: matched-noise synthetic 1c width"),
+            "PhysSigRmsOnec": (f"{p_d1['mean_sigma_rms']:.4f}", "Physical CPMG 1-comp: mean residual RMS"),
+            "PhysSigRiceOnec": (f"{p_d1['mean_sigma_rice']:.4f}", "Physical CPMG 1-comp: mean Rice noise std"),
+            "PhysMedQlbOnec": (f"{p_d1['median_ljung_box_q']:.2f}", "Physical CPMG 1-comp: median Ljung-Box Q_LB"),
+            "PhysTprQlbOnec": (f"{p_d1['tpr_ljung_box_5pct']:.3f}", "Physical CPMG 1-comp: Q_LB positive rate vs quadrature null"),
+            "PhysTangPctOnec": (
+                f"{100.0 * p_d1['mean_tangent_energy_fraction']:.1f}",
+                "Physical CPMG 1-comp: mean tangent-space energy share (%)",
+            ),
+            "PhysMmdSqOnec": (f"{p_d1['cohort_mmd2']:.4f}", "Physical CPMG 1-comp: cohort MMD^2 vs quadrature null"),
+            "PhysMmdPowOnec": (f"{p_d1['cohort_mmd_power_n60']:.2f}", "Physical CPMG 1-comp: batch MMD rejection rate (n=60)"),
+            "PhysRmseOnec": (f"{p_d1['r1_rmse']:.3f}", "Physical CPMG 1-comp: slow-rate RMSE"),
+            "PhysSigRmsTwoc": (f"{p_d2['mean_sigma_rms']:.4f}", "Physical CPMG 2-comp: mean residual RMS"),
+            "PhysSigRiceTwoc": (f"{p_d2['mean_sigma_rice']:.4f}", "Physical CPMG 2-comp: mean Rice noise std"),
+            "PhysMedQlbTwoc": (f"{p_d2['median_ljung_box_q']:.2f}", "Physical CPMG 2-comp: median Ljung-Box Q_LB"),
+            "PhysTprQlbTwoc": (f"{p_d2['tpr_ljung_box_5pct']:.3f}", "Physical CPMG 2-comp: Q_LB positive rate vs quadrature null"),
+            "PhysMmdSqTwoc": (f"{p_d2['cohort_mmd2']:.4f}", "Physical CPMG 2-comp: cohort MMD^2 vs quadrature null"),
+            "PhysMmdPowTwoc": (f"{p_d2['cohort_mmd_power_n60']:.2f}", "Physical CPMG 2-comp: batch MMD rejection rate (n=60)"),
+            "PhysRmseTwoc": (f"{p_d2['r1_rmse']:.3f}", "Physical CPMG 2-comp: slow-rate RMSE"),
+            "PhysMmdRedFactor": (f"{p_d2['mmd2_reduction_factor']:.1f}", "Physical CPMG: MMD^2 reduction factor (1c -> 2c)"),
+            "PhysSigQuad": (f"{p_dq['mean_sigma_quad']:.4f}", "Physical CPMG: hardware quadrature coil noise std"),
+            "PhysSigRiceDual": (f"{p_dq['mean_sigma_rice_dual']:.4f}", "Physical CPMG: Rice std on dual-channel subset"),
+            "PhysNullMedQlbOnec": (f"{p_dq['median_ljung_box_q_1c']:.2f}", "Physical CPMG: hardware quadrature null median Q_LB"),
+            "PhysIllusROra": (f"{p_il['r1_ora']:.2f}", "Illustrative Berea sandstone broadband reference r_1"),
+            "PhysIllusROnec": (f"{p_il['r1_hat_1c']:.2f}", "Illustrative Berea sandstone 1-comp NLLS r_1"),
+            "PhysIllusRTwoc": (f"{p_il['r1_hat_2c']:.2f}", "Illustrative Berea sandstone 2-comp NLLS r_1"),
+            "PhysIllusWFast": (f"{p_il['w_fast']:.2f}", "Illustrative Berea sandstone fast bound-water fraction"),
+            "PhysIllusQlbOnec": (f"{p_il['qlb_1c']:.0f}", "Illustrative Berea sandstone 1-comp Q_LB"),
+            "PhysIllusQlbTwoc": (f"{p_il['qlb_2c']:.1f}", "Illustrative Berea sandstone 2-comp Q_LB"),
+            "PhysMondWifRed": (
+                f"{p_m['mondrian_oracle_scp_1c']['t1_wif_reduction_factor']:.1f}",
+                "Physical CPMG: clean-T1 WIF reduction factor from Mondrian Q_LB vs pooled 1c",
+            ),
+            "PhysExpWidthRed": (
+                f"{p_m['pooled_oracle_scp_1c']['median_width'] / max(p_m['expanded_oracle_scp_2c']['median_width'], 1e-12):.1f}",
+                "Physical CPMG: global median width reduction factor from 2-comp expansion vs pooled 1c",
+            ),
+            "PhysMondBinWidLo": (
+                f"{p_m['mondrian_oracle_scp_1c']['stratum_widths'][0]:.4f}",
+                "Physical CPMG 1c Mondrian: low-Q_LB bin width",
+            ),
+            "PhysMondBinWidMid": (
+                f"{p_m['mondrian_oracle_scp_1c']['stratum_widths'][1]:.4f}",
+                "Physical CPMG 1c Mondrian: mid-Q_LB bin width",
+            ),
+            "PhysMondBinWidHi": (
+                f"{p_m['mondrian_oracle_scp_1c']['stratum_widths'][2]:.4f}",
+                "Physical CPMG 1c Mondrian: high-Q_LB bin width",
+            ),
+        }
+    )
+
+    for pkey, ptag in PHYS_METHOD_TAGS.items():
+        pm = p_m[pkey]
+        nums[f"PhysCov{ptag}"] = (f"{pm['coverage']:.3f}", f"Physical CPMG {pkey}: marginal coverage")
+        nums[f"PhysWid{ptag}"] = (f"{pm['median_width']:.4f}", f"Physical CPMG {pkey}: global median width")
+        nums[f"PhysWif{ptag}"] = (f"{pm['width_inflation_factor']:.2f}", f"Physical CPMG {pkey}: global median WIF")
+        nums[f"PhysWidLo{ptag}"] = (f"{pm['t1_median_width']:.4f}", f"Physical CPMG {pkey}: clean-T1 median width")
+        nums[f"PhysWifLo{ptag}"] = (f"{pm['t1_width_inflation_factor']:.2f}", f"Physical CPMG {pkey}: clean-T1 median WIF")
+        nums[f"PhysTercLo{ptag}"] = (f"{pm['tercile_coverage'][0]:.3f}", f"Physical CPMG {pkey}: clean-T1 coverage")
+        nums[f"PhysTercHi{ptag}"] = (f"{pm['tercile_coverage'][2]:.3f}", f"Physical CPMG {pkey}: bound-rich T3 coverage")
+        nums[f"PhysAbsGap{ptag}"] = (f"{pm['abs_tercile_gap']:.3f}", f"Physical CPMG {pkey}: |Cov(T1) - Cov(T3)|")
+        nums[f"PhysRmse{ptag}"] = (f"{pm['rmse']:.3f}", f"Physical CPMG {pkey}: test slow-rate RMSE")
+
     # ---- Aggregate range macros for abstract & prose ----
     nums.update(
         {
@@ -379,6 +546,8 @@ def build_numbers(data: dict) -> dict[str, tuple[str, str]]:
             "BaseCovMax": (f"{max(base_covs):.3f}", "Maximum baseline coverage at eps=0 across all methods/DGPs"),
             "OraCovMin": (f"{min(ora_all_covs):.3f}", "Minimum Oracle Split CP marginal coverage across all 21 cells"),
             "OraCovMax": (f"{max(ora_all_covs):.3f}", "Maximum Oracle Split CP marginal coverage across all 21 cells"),
+            "MondCovMin": (f"{min(mond_all_covs):.3f}", "Minimum Mondrian Oracle CP marginal coverage across all 21 cells"),
+            "MondCovMax": (f"{max(mond_all_covs):.3f}", "Maximum Mondrian Oracle CP marginal coverage across all 21 cells"),
             "OraRmseMaxSubTwenty": (
                 f"{max(ora_rmse_sub20):.4f}",
                 "Maximum oracle pseudo-label RMSE across all families for eps <= 0.20",
@@ -394,6 +563,18 @@ def build_numbers(data: dict) -> dict[str, tuple[str, str]]:
             "WifMaxFamC": (
                 f"{exp2['correlated_noise']['0.30']['oracle_split_conformal']['width_inflation_factor']:.1f}",
                 "Maximum Oracle Split CP width inflation factor on DGP (c) (1 decimal)",
+            ),
+            "MondWifLoThirtyFamA": (
+                f"{exp4['three_compartment']['0.30']['mondrian_oracle_conformal']['t1_width_inflation_factor']:.1f}",
+                "Mondrian clean-T1 WIF on DGP (a) at eps=0.30 (1 decimal)",
+            ),
+            "MondWifLoThirtyFamB": (
+                f"{exp4['power_law_tail']['0.30']['mondrian_oracle_conformal']['t1_width_inflation_factor']:.1f}",
+                "Mondrian clean-T1 WIF on DGP (b) at eps=0.30 (1 decimal)",
+            ),
+            "MondWifLoThirtyFamC": (
+                f"{exp4['correlated_noise']['0.30']['mondrian_oracle_conformal']['t1_width_inflation_factor']:.1f}",
+                "Mondrian clean-T1 WIF on DGP (c) at eps=0.30 (1 decimal)",
             ),
         }
     )
@@ -424,6 +605,8 @@ def run_data_invariants(data: dict) -> list[tuple[str, bool]]:
     exp1 = data["experiment1_calibration_collapse"]
     exp2 = data["experiment2_oracle_aliasing"]
     exp3 = data["experiment3_residual_diagnostic"]
+    exp4 = data["experiment4_mondrian_conformal"]
+    exp5 = data["experiment5_physical_benchmark"]
 
     checks.append(("master seed == 20261111", meta["seed"] == 20261111))
     checks.append(("nominal coverage == 0.90", abs(meta["nominal_coverage"] - 0.90) < 1e-9))
@@ -437,6 +620,8 @@ def run_data_invariants(data: dict) -> list[tuple[str, bool]]:
         for mk in EXP2_METHOD_TAGS:
             c = exp2[fam]["0.00"][mk]["coverage"]
             base_ok = base_ok and (0.87 <= c <= 0.94)
+        cm = exp4[fam]["0.00"]["mondrian_oracle_conformal"]["coverage"]
+        base_ok = base_ok and (0.87 <= cm <= 0.94)
     checks.append(("all paradigms calibrated within [0.87, 0.94] at epsilon=0", base_ok))
 
     # Tangent-space stealth mechanism
@@ -565,6 +750,52 @@ def run_data_invariants(data: dict) -> list[tuple[str, bool]]:
                 abs(stress[nk]["mean_sigma_rice"] - stress[nk]["true_sigma"]) / stress[nk]["true_sigma"] < 0.015
                 for nk in NOISE_TAGS
             ),
+        )
+    )
+
+    # Experiment 4: Residual-Stratified (Mondrian) Oracle Conformal Calibration
+    checks.append(
+        (
+            "Exp4 Mondrian Q_LB Oracle CP maintains marginal coverage in [0.87, 0.93] across all 21 cells",
+            all(
+                0.87 <= exp4[fam][ek]["mondrian_oracle_conformal"]["coverage"] <= 0.93
+                for fam in FAM_TAGS
+                for ek in EPS_TAGS
+            ),
+        )
+    )
+    checks.append(
+        (
+            "Exp4 Mondrian slashes clean-T1 WIF > 10x on DGP (a) at eps=0.20 & 0.30 and reduces |Delta_cond| across all DGPs",
+            exp4["three_compartment"]["0.20"]["mondrian_oracle_conformal"]["t1_wif_reduction_factor"] > 10.0
+            and exp4["three_compartment"]["0.30"]["mondrian_oracle_conformal"]["t1_wif_reduction_factor"] > 15.0
+            and all(
+                exp4[fam][ek]["mondrian_oracle_conformal"]["abs_tercile_gap"]
+                < exp2[fam][ek]["oracle_split_conformal"]["abs_tercile_gap"]
+                for fam in FAM_TAGS
+                for ek in ("0.10", "0.15", "0.20", "0.25", "0.30")
+            ),
+        )
+    )
+
+    # Experiment 5: Experimental Physical 1H NMR CPMG T2 Relaxometry Benchmark
+    p_d1 = exp5["diagnostics"]["one_compartment"]
+    p_d2 = exp5["diagnostics"]["two_compartment"]
+    p_m = exp5["methods"]
+    checks.append(
+        (
+            "Exp5 Physical CPMG: Rice noise invariant across 1c/2c, MMD rejects 1c (100%) and drops > 15x under 2c",
+            abs(p_d1["mean_sigma_rice"] - p_d2["mean_sigma_rice"]) < 5e-4
+            and p_d1["cohort_mmd_power_n60"] == 1.0
+            and p_d2["mmd2_reduction_factor"] > 15.0,
+        )
+    )
+    checks.append(
+        (
+            "Exp5 Physical CPMG: Mondrian Q_LB cuts 1c clean-T1 WIF > 4.5x and narrows |Delta_cond| on disjoint specimens",
+            0.86 <= p_m["mondrian_oracle_scp_1c"]["coverage"] <= 0.95
+            and p_m["mondrian_oracle_scp_1c"]["t1_wif_reduction_factor"] > 4.5
+            and p_m["mondrian_oracle_scp_1c"]["abs_tercile_gap"] < p_m["pooled_oracle_scp_1c"]["abs_tercile_gap"],
         )
     )
     return checks

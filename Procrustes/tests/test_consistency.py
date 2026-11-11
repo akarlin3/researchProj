@@ -13,13 +13,16 @@ FORBIDDEN_TOKENS = ("ivim", "gauge", "sextant", "lebihan", "casali", "osipi")
 
 def test_required_artifacts_exist_and_nonempty() -> None:
     expected = [
+        ROOT / "procrustes" / "data" / "nmr_cpmg_benchmark.npz",
         ROOT / "results" / "procrustes_results.json",
         ROOT / "figures" / "fig1_aliasing_mechanism.pdf",
         ROOT / "figures" / "fig2_coverage_vs_epsilon.pdf",
         ROOT / "figures" / "fig3_residual_diagnostic.pdf",
+        ROOT / "figures" / "fig4_physical_benchmark.pdf",
         ROOT / "paper" / "figures" / "fig1_aliasing_mechanism.pdf",
         ROOT / "paper" / "figures" / "fig2_coverage_vs_epsilon.pdf",
         ROOT / "paper" / "figures" / "fig3_residual_diagnostic.pdf",
+        ROOT / "paper" / "figures" / "fig4_physical_benchmark.pdf",
         ROOT / "paper" / "procrustes.tex",
         ROOT / "paper" / "numbers.tex",
         ROOT / "paper" / "procrustes.pdf",

@@ -1,12 +1,16 @@
-%% Chaos: An Interdisciplinary Journal of Nonlinear Science (AIP Publishing, revtex4-2) submission build.
-\documentclass[aip,cha,preprint,floatfix,superscriptaddress,amsmath,amssymb]{revtex4-2}
+%% Physica D: Nonlinear Phenomena (Elsevier) submission build.
+\documentclass[11pt]{article}
 
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{mathptmx}
-\usepackage{amsfonts}
 \usepackage{booktabs}
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{authblk}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
 \emergencystretch=1.5em
@@ -16,25 +20,31 @@
 
 \begin{document}
 
-\title[Fractional SINDy Identifiability and Weak-Form Mitigation]{Identifiability, noise fragility, and weak-form mitigation of fractional sparse regression in a vascular--stromal reaction--diffusion model, with cautions on data-driven Lyapunov estimation}
+\title{Identifiability, noise fragility, and weak-form mitigation of fractional sparse regression in a vascular--stromal reaction--diffusion model, with cautions on data-driven Lyapunov estimation}
 
-\author{Avery Karlin}
-\thanks{ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}}
-\email{ak5232@columbia.edu}
-\affiliation{Department of Applied Physics and Applied Mathematics, Columbia University, New York, New York 10027, USA}
-\affiliation{Department of Computer Science, University of Colorado Boulder, Boulder, Colorado 80309, USA}
+\author[1,2,3]{Avery Karlin\thanks{Corresponding author. E-mail address: \href{mailto:ak5232@columbia.edu}{ak5232@columbia.edu}; ORCID: \href{https://orcid.org/0000-0003-3848-6782}{0000-0003-3848-6782}.}}
+\affil[1]{Department of Applied Physics and Applied Mathematics, Columbia University, New York, NY 10027, USA}
+\affil[2]{Department of Computer Science, University of Colorado Boulder, Boulder, CO 80309, USA}
+\affil[3]{AveryCorp Institute}
 
 \date{\today}
+
+\maketitle
 
 \begin{abstract}
 Separating integer-order from fractional-order dynamics via Sparse Identification of Nonlinear Dynamics (SINDy) faces severe operator-induced fragility under measurement noise. We pursue three methodological objectives on a coupled three-field reaction--diffusion system governing interstitial fluid pressure $p(x,t)$, oxygen tension $c(x,t)$, and vascular density $n(x,t)$: \textbf{(O1)} establish the two-sided identifiability boundary of Gr\"unwald--Letnikov (GL) fractional SINDy (f-SINDy); \textbf{(O2)} quantify noise amplification across $5\text{--}80\text{ dB}$ ($N_{\text{trials}}=500$ Monte Carlo realizations per level) and derive the mechanism driving candidate-order floor railing ($\hat{\alpha}_t \to 0.20$); and \textbf{(O3)} benchmark weak-form test-function projections against pointwise GL differentiation ($\mathcal{D}_t^{\alpha}$), Tikhonov pre-smoothing, and bootstrap Ensemble-SINDy. While noise-free f-SINDy achieves exact two-sided identifiability ($R^2 = 0.99247$ at $\alpha_t = 1.0$; $|\hat{\alpha}_t - \alpha_t| = 0$ for $\alpha_t \in \{0.5, 0.7, 0.9\}$), pointwise $\mathcal{D}_t^{\alpha}$ amplifies noise variance by $A(\alpha) = \Delta t^{-2\alpha}\|\mathbf{w}^{(\alpha)}\|_2^2 \in [17.6, 19920.1]$, breaking down at $35\text{--}45\text{ dB}$ and railing to $\hat{\alpha}_t = 0.200$ below $25\text{ dB}$. Transferring $\mathcal{D}_t^{\alpha}$ onto compactly supported $C^p$ weak test functions lowers the oracle breakdown bracket across all orders to $[15\text{ dB}, 20\text{ dB}]$ ($15\text{--}25\text{ dB}$ gain; Cohen's $h = 2.99\text{--}3.14$) and outperforms all alternatives by $15\text{--}30\text{ dB}$ under deployment-realistic noisy validation ($30\text{--}45\text{ dB}$ vs.\ $60\text{--}70\text{ dB}$), reproducing on a fractional Van der Pol benchmark. Finally, tangent-space Benettin integration proves global asymptotic stability ($\lambda_{\max} = -0.073362$), refuting spurious positive Rosenstein Lyapunov exponents ($+0.010285$ to $+0.043278$).
 \end{abstract}
 
-\maketitle
+\noindent\textbf{Highlights}
+\begin{itemize}
+  \item Gr\"unwald--Letnikov f-SINDy achieves exact noise-free temporal order recovery.
+  \item Noise amplification $A(\alpha) \propto \Delta t^{-2\alpha}$ drives sub-$25\text{ dB}$ candidate floor railing.
+  \item Weak-form projections lower breakdown thresholds by $15\text{--}30\text{ dB}$ over pointwise GL.
+  \item Tikhonov pre-smoothing distorts memory kernels and underperforms weak-form GL.
+  \item Variational Benettin analysis refutes spurious positive Rosenstein exponents.
+\end{itemize}
 
-\begin{quotation}
-\noindent \textbf{Discovering the governing partial differential equations of complex spatiotemporal systems directly from noisy time-series data has become a cornerstone of modern nonlinear science, yet extending sparse regression (SINDy) to fractional-order memory operators introduces a severe, operator-driven identifiability trap. Because the discrete Gr\"unwald--Letnikov fractional derivative $\mathcal{D}_t^{\alpha}$ amplifies high-frequency measurement noise in direct proportion to $\Delta t^{-2\alpha}$, candidate-order sweeps under realistic noise systematically misidentify noisy trajectories as strongly subdiffusive ($\hat{\alpha}_t \to 0.20$), while purely data-driven delay-coordinate Lyapunov estimators on the same overdamped reaction--diffusion trajectories mistake transient relaxation and solver noise floors for positive chaotic divergence. Here, we derive the exact spectral variance-amplification mechanism governing this breakdown across low- to high-SNR regimes ($5\text{--}80\text{ dB}$ over $N_{\text{trials}} = 500$ Monte Carlo realizations), demonstrate that transferring $\mathcal{D}_t^{\alpha}$ onto compactly supported weak-form test functions lowers the identification breakdown threshold by $15\text{--}30\text{ dB}$ where pre-smoothing and bootstrap ensembles fail, and prove via tangent-space variational integration that model-based anchoring is essential for both fractional equation discovery and nonlinear stability diagnostics.}
-\end{quotation}
+\noindent\textbf{Keywords:} fractional partial differential equations; sparse identification of nonlinear dynamics; weak-form system identification; Gr\"unwald--Letnikov derivative; reaction--diffusion systems; Lyapunov exponents.
 
 \section{Introduction}
 \label{sec:intro}
@@ -509,20 +519,19 @@ By pursuing three explicit methodological objectives---\textbf{(O1)} characteriz
 \end{enumerate}
 Future work should address the computational scaling of tensor-product weak test functions in two- and three-dimensional spatial domains and develop noise-variance-compensated validation criteria to narrow the gap between deployment-realistic selection and the theoretical weak-form identifiability ceiling.
 
-\section*{AUTHOR DECLARATIONS}
+\section*{CRediT authorship contribution statement}
+\textbf{Avery Karlin:} Conceptualization, Methodology, Software, Formal analysis, Investigation, Writing -- original draft, Writing -- review \& editing, Visualization.
 
-\subsection*{Conflict of Interest}
-The author has no conflicts to disclose.
+\section*{Declaration of competing interest}
+The author declares no competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
-\subsection*{Author Contributions}
-\textbf{Avery Karlin:} Conceptualization (lead); Data curation (lead); Formal analysis (lead); Investigation (lead); Methodology (lead); Software (lead); Validation (lead); Visualization (lead); Writing -- original draft (lead); Writing -- review \& editing (lead).
+\section*{Data and code availability}
+The data, simulation codes, Monte Carlo driver scripts, and figure-generation routines that support the findings of this study are openly available on GitHub at \url{https://github.com/akarlin3/researchProj} and \url{https://github.com/akarlin3/projOuroboros}, and are permanently archived on Zenodo at DOI: \href{https://doi.org/\zenododoiversion}{\texttt{\zenododoiversion}} (release v1.1; Concept DOI: \href{https://doi.org/\zenododoi}{\texttt{\zenododoi}}).
 
-\subsection*{Disclosure of Generative AI and AI-Assisted Technologies}
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
 During the preparation of this work, the author used Claude (Anthropic) to assist with drafting and editing the manuscript text and with developing and debugging the analysis and figure-generation code. After using this tool, the author reviewed, verified, and edited all content and results and takes full responsibility for the content of the publication.
 
-\section*{DATA AVAILABILITY}
-The data, simulation codes, Monte Carlo driver scripts, and figure-generation routines that support the findings of this study are openly available on GitHub at \url{https://github.com/akarlin3/researchProj} (and \url{https://github.com/akarlin3/projOuroboros}) and are permanently archived on Zenodo at DOI: \href{https://doi.org/\zenododoiversion}{\texttt{\zenododoiversion}} (release v1.1; the concept DOI \href{https://doi.org/\zenododoi}{\texttt{\zenododoi}} always resolves to the latest version).
-
+\bibliographystyle{unsrtnat}
 \bibliography{refs}
 
 \end{document}

@@ -17,7 +17,7 @@ what the project does, its headline result, and how it is laid out internally.
   - [`Caliper/` — IVIM calibration toolkit (software)](#caliper--ivim-calibration-toolkit-software)
   - [`Datum/` — IVIM calibration benchmark (software)](#datum--ivim-calibration-benchmark-software)
   - [`Fashion/` — Do IVIM fitting methods report honest uncertainty?](#fashion--do-ivim-fitting-methods-report-honest-uncertainty)
-  - [`Forge/` — Monte Carlo dose-simulation feasibility benchmark](#forge--monte-carlo-dose-simulation-feasibility-benchmark)
+  - [`Forge/` — In-silico dose-painting UQ benchmark](#forge--in-silico-dose-painting-uq-benchmark)
   - [`Gauge/` — Distribution-free conformal coverage for IVIM](#gauge--distribution-free-conformal-coverage-for-ivim)
   - [`Gnomon/` — Clean-room reproduce-or-refute of Fashion's ruler (software)](#gnomon--clean-room-reproduce-or-refute-of-fashions-ruler-software)
   - [`Lattice/` — A UQ-calibration reference object (DRO) for IVIM](#lattice--a-uq-calibration-reference-object-dro-for-ivim)
@@ -45,12 +45,12 @@ what the project does, its headline result, and how it is laid out internally.
 | [`Caliper/`](Caliper/) | *(research software — no standalone paper)* IVIM uncertainty-quantification calibration toolkit | Research software |
 | [`Datum/`](Datum/) | *(research software — no standalone paper)* IVIM uncertainty-calibration **benchmark** (fixed task + curated baselines + reference numbers, on Fashion's ruler) | Research software — benchmark |
 | [`Fashion/`](Fashion/) | *Boundary-railing of conventional NLLS fits as an assumption-free pseudo-diffusion identifiability diagnostic in IVIM MRI* (retooled, boundary-railing-first; in review at *NMR in Biomedicine*) | IVIM diffusion-MRI — an assumption-free identifiability signature; calibration ruler demoted to scoped secondary |
-| [`Forge/`](Forge/) | *(no manuscript — feasibility benchmark)* Monte Carlo dose-simulation timing & Electron Return Effect validation | Medical physics — MR-Linac simulation infrastructure |
+| [`Forge/`](Forge/) | *End-to-end in-silico radiotherapy dose-painting feasibility and uncertainty-propagation benchmark on synthetic IVIM-DWI DROs* (manuscript built, `paper/forge.pdf`; target *Physics in Medicine & Biology*) | Medical physics — robust dose-painting optimization under propagated IVIM uncertainty |
 | [`Gauge/`](Gauge/) | *Distribution-Free Conformal Coverage for IVIM Parameter Maps, and the Identifiability Wall in the Pseudo-Diffusion Compartment* | IVIM diffusion-MRI — conformal coverage & the D\* identifiability limit |
 | [`Gnomon/`](Gnomon/) | *(research software — no standalone paper by default)* Clean-room **reproduce-or-refute** rebuild of Fashion's calibration ruler (independent forward model + NLLS railing + Laplace/MCMC + MAF + ruler; targets pinned before running) | Research software — independent reproduction (the hedge to the Fashion retool) |
 | [`Lattice/`](Lattice/) | *(research software — no standalone paper)* IVIM UQ-calibration digital reference object (DRO) | Research software — synthetic ground-truth cohorts & alternative-model generators |
 | [`Lethe/`](Lethe/) | *(constrained-validation results; Echo portion — verdict: **Lethe**)* What test–retest repeatability validates about conformal interval **scale** in IVIM | IVIM diffusion-MRI — does the error bar have the right *size*? |
-| [`Levy/`](Levy/) | *(clean-room subrepo — CP0; target *Nonlinear Dynamics*; verdict: WALL STANDS, scoped)* Can the fractional order α of anomalous diffusion be recovered jointly with D, S₀ from finite-b, Rician-noise MRI signal? | Diffusion-MRI — identifiability/CRLB wall for a fractional-order stretched-exponential model |
+| [`Levy/`](Levy/) | *"Identifiability Phase Transitions, Boundary Railing, and Conformal Calibration of Fractional Diffusion Orders in Anomalous Diffusion MRI"* (manuscript built, `paper/levy.pdf`; target *Nonlinear Dynamics*) | Diffusion-MRI — a b_max-driven identifiability phase transition for KWW/CTRW fractional-order models, validated in vivo on human DWI |
 | [`Limbo/`](Limbo/) | *(field review — PROVISIONAL, not publish-gated)* Trustworthy uncertainty quantification for quantitative/diffusion body MRI and its decision-use in MR-guided adaptive radiotherapy; a **trust → value-of-information → action** survey + gap map over 59 verified references | Field review — synthesis, taxonomy, gap-identification (target: *Physics in Medicine & Biology*) |
 | [`Matrix/`](Matrix/) | *(research software — no standalone paper)* Synthetic-twin **closed-loop** harness (scan→posterior→trust gate→action gate→dose replan→re-scan); Keystone's no-scanner mode, consuming Fashion/Minos/Forge behind stubbed interfaces | Adaptive quantitative-MRI dosing — a working closed loop on a synthetic twin (no scanner, no patient data) |
 | [`Minos/`](Minos/) | *Minos: the decision value of a calibrated uncertainty — A decision–calibration gap and a label-free validity floor for quantitative MRI* | Quantitative MRI — when does a calibrated error bar change a decision? |
@@ -211,21 +211,35 @@ residual high-D\* gap. The earlier dramatic *marginal* severity (0.30/0.67) is
 - `npe/` — neural-posterior-estimator work, CRLB comparisons, in-vivo robustness.
 - `figures/`, `phantoms/`, `tests/`, and `REVIEWER_RESPONSE*.md` (two review rounds).
 
-### `Forge/` — Monte Carlo dose-simulation feasibility benchmark
+### `Forge/` — In-silico dose-painting UQ benchmark
 
-*No manuscript — a timing/feasibility study, not a paper.* Forge benchmarks Monte
-Carlo dose simulation for an MR-Linac (MR-guided linear accelerator) workflow to
-decide whether generating a 10,000-case dataset is feasible before a December 2026
-deadline. It uses the TOPAS engine with a 7 MV flattening-filter-free photon beam
-in a 1.5 T field (Elekta Unity-class), and validates the **Electron Return Effect**
-(ERE) — the magnetic-field-induced dose enhancement at tissue boundaries that is
-load-bearing for MR-Linac commissioning. A notable correctness finding: an early
-benchmark set was contaminated by protons (the machine is a photon source); the
-corrected photon timing and ERE gate are pending a run on the TOPAS host.
+*Manuscript built, `paper/forge.pdf` (target *Physics in Medicine & Biology*);
+purely in-silico — zero clinical trial data, patient scans, or scanner blobs, no
+efficacy claim.* Forge is an end-to-end dose-painting feasibility and
+uncertainty-propagation benchmark on synthetic quantitative IVIM-DWI digital
+reference objects (DROs). It asks whether propagating calibrated split-conformal
+uncertainty from noisy IVIM maps into a robust dose-painting-by-numbers (DPBN)
+optimizer changes outcomes versus a naive plug-in point-estimate painter, across
+hypoxic/normoxic synthetic tumor DROs with a pencil-beam/Monte-Carlo dose engine
+(including the 1.5 T electron-return effect) and standard TCP/NTCP radiobiology.
+This project superseded Forge's original scope — a TOPAS Monte Carlo dose-timing
+and Electron Return Effect validation benchmark for a 10,000-case MR-Linac
+dataset — which remains preserved as a legacy study.
 
-- `forge/` — `geom.py` (phantom + 7 MV FFF photon-spectrum generator), `benchmark.py`, `benchmark_fidelity.py`, `check_ere.py`, `run_case.py`; `decks/` holds TOPAS input templates.
-- `cases/` — 12 randomized benchmark cases (voxel phantoms + decks) with `manifest.json`.
-- `RESULTS_mc_floor*.md` — smoke-test floor, the proton-contamination discovery, and the (superseded) fidelity timing.
+Headline results (seed 20261111, N = 1,000 Monte Carlo): at low IVIM SNR (15) and
+sub-voxel dose blur (σ\_dose = 1.5 mm), naive DPBN's spurious normoxic hot-spots
+surge to 14.8% and expected TCP falls to 0.478 (0.264 below the post-blur oracle
+ceiling); propagating calibrated 90% split-conformal intervals (empirical coverage
+0.902–0.906) into a robust CVaR-minimax DPBN recovers TCP to 0.579 (+10.1
+percentage points over naive, 95% paired-bootstrap CI [0.098, 0.105]) while keeping
+worst-case OAR NTCP under the 5% cap in all 1,000 realizations. A third experiment
+maps a Π\_blur = σ\_dose/dx\_img = 1 phase boundary separating the regime where
+explicit UQ propagation is mandatory from one where physical dose blur alone
+regularizes the naive painter.
+
+- `forge/` — `phantom.py` (2D/3D synthetic tumor DRO + IVIM forward models + split-conformal calibration), `dose_engine.py` (pencil-beam + Monte Carlo dose kernels, TCP/NTCP, `ForgeDoseEngine` Matrix adapter), `prescriptions.py` (naive/robust/uniform-SOC/oracle DPBN strategies), `experiments.py`, `make_figures.py`.
+- `paper/` — *Physics in Medicine & Biology* manuscript (`forge.tex` → `forge.pdf`), cover letter, `consistency.py` traceability gate (→ `numbers.tex`), `build.sh`.
+- Legacy TOPAS/Geant4 ERE-validation feasibility study (Forge's original scope) remains preserved in `forge/geom.py`, `forge/benchmark*.py`, `forge/check_ere.py`, `cases/`, `RESULTS_mc_floor*.md`.
 
 ### `Gauge/` — Distribution-free conformal coverage for IVIM
 
@@ -349,26 +363,34 @@ real-world miscalibration magnitude.
 
 ### `Levy/` — Identifiability of the fractional order in diffusion-MRI
 
-*Clean-room subrepo (CP0); no standalone paper yet, target *Nonlinear Dynamics*, house
-template **Minos**; reuses **Ouroboros** tooling read-only.* **Levy** asks a single
-question: can the fractional order α of anomalous diffusion — the stretched-exponential
-lead lane of a joint CTRW / fractional Bloch–Torrey model, `S(b; S₀, D, α) =
-S₀·exp(−(bD)^α)` — be recovered **jointly with D and S₀** from a finite-b-value,
-Rician-noise magnitude MRI signal? The deliverable is the **recovery-collapse wall**:
-*where* α becomes unrecoverable as a function of SNR and b-design, with confidence
-intervals, scoped to its regime. A CRLB here is an identifiability/information
-statement, never an impossibility claim.
+*Paper:* **"Identifiability Phase Transitions, Boundary Railing, and Conformal
+Calibration of Fractional Diffusion Orders in Anomalous Diffusion MRI"** (manuscript
+built, `Levy/paper/levy.pdf`; target *Nonlinear Dynamics*). Supersedes the original
+CP0 clean-room scaffold (kept read-only for provenance) with a full study across two
+fractional-order forward models — the Kohlrausch–Williams–Watts (KWW)
+stretched-exponential decay and the CTRW Mittag-Leffler model — asking whether the
+fractional order α can be recovered jointly with the other model parameters from
+finite-b, Rician-noise MRI signal, and validating the answer **in vivo on human
+multi-shell brain DWI**.
 
-**Status — CP0: WALL STANDS (scoped), refute survived.** Under a realistic clinical
-few-b acquisition (n_b ≈ 4–6), α is information-limited within the realistic SNR band
-[20, 60]: the wall sits at **SNR\* ≈ 27.8 (analytic CRLB) / 29.9 (empirical bootstrap,
-95% CI [28.3, 31.1])** at the headline cell (α = 0.85, n_b = 4, b_max = 2000). The wall
-recedes below the band only with dense multi-b research acquisition (n_b ≥ 8), and the
-α–D degeneracy reaches ρ ≈ −0.87 when b_max is pushed with few b-values. See
-[`Levy/results/RESULTS_CP0.md`](Levy/results/RESULTS_CP0.md).
+Headline results (seed 20261111, N = 5,000 Monte Carlo + in-vivo validation): on
+standard clinical schedules (b\_max ∈ [800, 1000] s/mm²) the Jacobian collapses
+toward rank-1 column collinearity, railing 58.9% of 4-parameter CTRW NLLS fits to
+the α box bounds at SNR = 30, b\_max = 800; extending acquisition to
+b\_max = 3000–5000 s/mm² lowers the required Rician SNR floor from SNR\* ≈ 262
+(b\_max = 1000) to SNR\* ≈ 60–74, raising the power to separate subdiffusion
+(α = 0.75) from Gaussian diffusion (α = 1.0) at SNR = 50 from 26.0% to 99.4%.
+Conformalized quantile regression holds exact 90% marginal coverage throughout,
+honestly reporting near-support-spanning widths under non-identifiable schedules
+and contracting sharply above the high-b transition. Subsampling real in-vivo
+multi-shell DWI reproduces the wall out-of-simulation: whole-slice CTRW boundary
+railing rises from 17.9% (full research schedule) to 52.3% (clinical, 4-parameter)
+and 11.3% to 34.2% (3-parameter), while the full schedule resolves coherent
+white-vs-gray-matter subdiffusion contrast (α̂\_WM ≈ 0.52 vs. α̂\_GM ≈ 0.89).
 
-- `levy-core/` — flat-layout package (own `pyproject.toml`): `levy/forward.py` (forward model + closed-form Jacobian), `levy/noise.py` (Rician sampling + Fisher-info factor), `levy/fisher.py` (Fisher matrix + CRLB + α–D degeneracy), `levy/identifiability.py` (Rician MLE, profile-likelihood CI, parametric bootstrap). `POSITIONING.md`, `DESIGN_CP0.md`.
-- `_paths.py` (read-only Ouroboros wiring, cross-check only), `ASSUMPTIONS.md` (pinned versions, regime scoping, clean-IP gate — fully synthetic), `VERIFICATION.md`, `verify_cp0.py`, `reproduce.sh` (FAST default; `FULL=1` for full-N bootstrap), `results/RESULTS_CP0.md`.
+- `levy/` — `forward.py` (KWW & CTRW Mittag-Leffler forward models + Rician noise), `fim.py` (analytical/autodiff Jacobians, FIM, CRLB, Taylor collinearity), `estimators.py` (bounded NLLS, boundary-railing detector, split-conformal & CQR), `invivo.py` (human multi-shell DWI subsampling audit), `experiments.py` (deterministic driver + 4-figure generator).
+- `paper/` — `levy.tex` + `consistency.py` / `verify_citations.py` gates (29-reference bibliography) → `levy.pdf`, `build.sh`.
+- `levy-core/`, `_paths.py` (read-only Ouroboros wiring), `verify_cp0.py` / `verify_cp1.py` — the original CP0/CP1 clean-room scaffold, kept for provenance.
 
 ### `Limbo/` — Field review of trustworthy UQ for body MRI in adaptive RT
 
@@ -503,6 +525,8 @@ stability on transient trajectories.
 - **Synthetic-to-real calibration collapse (`procrustes/experiments.py`):** Calibrating intervals on well-specified simulations ($\varepsilon_{\mathrm{cal}} = 0$) loses marginal 90% coverage (`0.888–0.923` $\to$ `0.165–0.170` for Split Conformal at $\varepsilon = 0.30$), with sharper heteroscedastic CQR (`0.153`) and amortized Mixture Density Networks (`0.138–0.153`) failing faster than constant-width conformal intervals, matching our analytical folded-normal law.
 - **Oracle bias-into-width aliasing (`procrustes/experiments.py`):** Calibrating Split Conformal on held-out observations from the true generating process via broadband high-SNR oracle projection restores marginal 90% coverage (`0.868–0.921`) *only* by inflating median interval widths globally up to **58.7×**, **21.4×**, and **2.8×**, over-covering clean strata (`1.000`) while high-heterogeneity conditional coverage collapses (`0.656–0.802`).
 - **Label-free residual orthogonality gate (`procrustes/diagnostics.py`):** Studentizing NLLS residuals via a Rice second-difference noise estimator keeps false-alarm rates at **4.0%–8.0%** under 2×–3× pure white-noise inflation (where naive residual RMSE false-alarms at **100.0%**) while achieving **96%–100%** cohort kernel MMD detection power for $\varepsilon \ge 0.05$.
+- **Residual-stratified (Mondrian) oracle calibration (`procrustes/methods.py`):** Conditioning oracle conformal quantiles on terciles of single-specimen studentized Ljung–Box autocorrelation ($Q_{\mathrm{LB}}$, `MondrianOracleConformal`) preserves marginal coverage (`0.880–0.925`) while slashing clean-stratum width inflation **10.6×–18.6×** on 3-compartment spectra (`29.07× → 2.74×` at $\varepsilon = 0.20$; `58.72× → 3.16×` at $\varepsilon = 0.30$).
+- **Physical $^1\mathrm{H}$ NMR CPMG $T_2$ benchmark (`procrustes/physical.py`):** Across **33** laboratory Berea/Cottaer sandstone CPMG spin-echo trains (**261** 64-echo windows, **174** hardware quadrature-coil thermal-noise traces), $\hat{\sigma}_{\mathrm{Rice}}$ is invariant to model order and tracks physical receiver-coil noise; 2-compartment expansion cuts cohort MMD by **21.1×** and $Q_{\mathrm{LB}}$-Mondrian calibration cuts clean-stratum width inflation **5.1×** on disjoint test specimens.
 - Package & artifacts: `Procrustes/procrustes/`, `Procrustes/results/procrustes_results.json`, vector figures in `Procrustes/figures/`, `Procrustes/paper/consistency.py` (100% JSON-to-LaTeX parity gate), `Procrustes/tests/`, and `Procrustes/reproduce.sh`.
 
 ### `Proteus/` — Structure-first mining of the dark proteome

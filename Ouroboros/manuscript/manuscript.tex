@@ -438,12 +438,12 @@ Having established how weak-form projection mitigates $\mathcal{D}_t^{\alpha}$ n
 \lambda_{\max}^{\text{Benettin}} = -0.073362 < 0,
 \label{eq:benettin_val}
 \end{equation}
-proving that the reaction--diffusion trajectory converges exponentially to a stable, non-chaotic steady state (Fig.~\ref{fig:diagnostics_caution}(a)).
+proving that the reaction--diffusion trajectory converges exponentially to a stable, non-chaotic steady state (Fig.~\ref{fig:diagnostics_caution}, top panel).
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{../figures/diagnostics_caution.png}
-\caption{Comparison of variational tangent-space versus delay-coordinate Lyapunov diagnostics on the reaction--diffusion system~\eqref{eq:p}--\eqref{eq:n}. (a) Convergence of the 300-dimensional variational Benettin estimator~\eqref{eq:benettin} to its true negative asymptotic value ($\lambda_{\max}^{\text{Benettin}} = -0.073362$). (b) Logarithmic neighbor-divergence curves $\langle \ln d_j(i) \rangle$ from the delay-coordinate Rosenstein estimator ($\tau^* = 39$, $m = 2$) on the transient window ($t \in [0, 150]$) and stationary tail ($t \in [100, 250]$), exhibiting spurious positive slopes that falsely indicate chaos.}
+\caption{Delay-coordinate Rosenstein Lyapunov diagnostics on the reaction--diffusion system~\eqref{eq:p}--\eqref{eq:n} ($\tau^* = 39$, $m = 2$). (Top) Spatial mean pressure trajectory $\langle p(x,t) \rangle$ over $t \in [0, 300]$, highlighting the transient ($t \in [0, 50]$, shaded red) and asymptotic ($t \in [100, 250]$, shaded green) regimes. (Middle) Rosenstein average logarithmic divergence $\langle \ln d(t) \rangle$ with the transient included ($T = [0, 150]$, red curve, linear fit $\text{LLE} = +0.0103$). (Bottom) Rosenstein average logarithmic divergence without the transient ($T = [100, 250]$, green curve, linear fit $\text{LLE} = +0.0433$). Both windows exhibit spurious positive slopes despite global stability ($\lambda_{\max}^{\text{Benettin}} = -0.073362$).}
 \label{fig:diagnostics_caution}
 \end{figure}
 
@@ -455,8 +455,8 @@ In stark contrast, applying the delay-coordinate Rosenstein estimator (Section~\
 \end{itemize}
 These false positives arise from two distinct mechanisms tied directly to the AMI delay-embedding structure in~\eqref{eq:ami}:
 \begin{enumerate}
-  \item \textbf{Overdamped Transient Kinematic Distortion:} Because $s(t)$ relaxes monotonically without oscillation, the AMI curve $I(\tau)$ in~\eqref{eq:ami} lacks a true recurrence minimum; selecting the first histogram dip ($\tau^* = 39$) or $e^{-1}$ lag projects a 1D contracting ray into $\mathbb{R}^m$. Because the Theiler window excludes temporally adjacent points, nearest neighbors in $\mathbb{R}^m$ pair distinct epochs of the decelerating trajectory, whose chordal speed mismatch produces apparent local divergence along the curve (Fig.~\ref{fig:diagnostics_caution}(b), blue curve) \cite{kantz1994robust, hegger1999practical}.
-  \item \textbf{Stationary Solver-Precision Floor Expansion:} On $t \in [100, 250]$, $|s(t) - p^*| \lesssim 10^{-8}$ reaches the Radau solver tolerance floor. Nearest neighbors initialized at $\sim 10^{-8}$ separation diffuse across the numerical noise ball to $\sim 10^{-7}$, generating a steep logarithmic slope ($\hat{\lambda}_{\max}^{\text{Ros}} = +0.043278$; Fig.~\ref{fig:diagnostics_caution}(b), orange curve).
+  \item \textbf{Overdamped Transient Kinematic Distortion:} Because $s(t)$ relaxes monotonically without oscillation, the AMI curve $I(\tau)$ in~\eqref{eq:ami} lacks a true recurrence minimum; selecting the first histogram dip ($\tau^* = 39$) or $e^{-1}$ lag projects a 1D contracting ray into $\mathbb{R}^m$. Because the Theiler window excludes temporally adjacent points, nearest neighbors in $\mathbb{R}^m$ pair distinct epochs of the decelerating trajectory, whose chordal speed mismatch produces apparent local divergence along the curve (Fig.~\ref{fig:diagnostics_caution}, middle panel, red curve) \cite{kantz1994robust, hegger1999practical}.
+  \item \textbf{Stationary Solver-Precision Floor Expansion:} On $t \in [100, 250]$, $|s(t) - p^*| \lesssim 10^{-8}$ reaches the Radau solver tolerance floor. Nearest neighbors initialized at $\sim 10^{-8}$ separation diffuse across the numerical noise ball to $\sim 10^{-7}$, generating a steep logarithmic slope ($\hat{\lambda}_{\max}^{\text{Ros}} = +0.043278$; Fig.~\ref{fig:diagnostics_caution}, bottom panel, green curve).
 \end{enumerate}
 
 To confirm that no Turing or Hopf instability exists anywhere near the baseline parameter regime, we evaluated the dispersion Jacobian $\mathbf{J}(k)$ in~\eqref{eq:jacobian} across the 1000-point $(\rho, \gamma_n, D_v)$ grid and its extrapolated boundary corners (Table~\ref{tab:stability_corner} and Fig.~\ref{fig:stability_map}). Every configuration satisfies $\max_{k \in [0, 30]} \mathrm{Re}\,\lambda(\mathbf{J}(k)) \le -0.000716 < 0$, proving global linear stability and confirming that the positive Rosenstein exponents are purely methodological artifacts.

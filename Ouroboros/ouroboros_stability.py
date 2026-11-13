@@ -214,14 +214,14 @@ def main():
             vmin=-0.1, vmax=0.1
         )
         
-        ax.set_title(f"Dn = {dn_slice:.4f} (Dn/Dp = {dn_slice/0.05:.2f})")
+        ax.set_title(rf"$D_v = {dn_slice:.4f}$ ($D_v/D_p = {dn_slice/0.05:.2f}$)")
         ax.set_xlabel("Vessel Regression Rate (gam_n)")
         if idx == 0:
             ax.set_ylabel("Vessel Growth Rate (rho)")
         ax.grid(True, linestyle='--', alpha=0.5)
         fig.colorbar(im, ax=ax, label=r"Leading $\text{Re}(\lambda)$")
         
-    plt.suptitle("OUROBOROS Linear Stability Map (Leading Growth Rate)", fontsize=14, y=1.02)
+    plt.suptitle("Linear Dispersion Stability Map (Leading Growth Rate)", fontsize=14, y=1.02)
     plt.tight_layout()
     os.makedirs('figures', exist_ok=True)
     plt.savefig('figures/stability_map.png', dpi=150, bbox_inches='tight')

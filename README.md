@@ -17,7 +17,7 @@ what the project does, its headline result, and how it is laid out internally.
   - [`Caliper/` — IVIM calibration toolkit (software)](#caliper--ivim-calibration-toolkit-software)
   - [`Datum/` — IVIM calibration benchmark (software)](#datum--ivim-calibration-benchmark-software)
   - [`Fashion/` — Do IVIM fitting methods report honest uncertainty?](#fashion--do-ivim-fitting-methods-report-honest-uncertainty)
-  - [`Forge/` — Monte Carlo dose-simulation feasibility benchmark](#forge--monte-carlo-dose-simulation-feasibility-benchmark)
+  - [`Forge/` — In-silico dose-painting uncertainty-propagation benchmark](#forge--in-silico-dose-painting-uncertainty-propagation-benchmark)
   - [`Gauge/` — Distribution-free conformal coverage for IVIM](#gauge--distribution-free-conformal-coverage-for-ivim)
   - [`Gnomon/` — Clean-room reproduce-or-refute of Fashion's ruler (software)](#gnomon--clean-room-reproduce-or-refute-of-fashions-ruler-software)
   - [`Lattice/` — A UQ-calibration reference object (DRO) for IVIM](#lattice--a-uq-calibration-reference-object-dro-for-ivim)
@@ -45,7 +45,7 @@ what the project does, its headline result, and how it is laid out internally.
 | [`Caliper/`](Caliper/) | *(research software — no standalone paper)* IVIM uncertainty-quantification calibration toolkit | Research software |
 | [`Datum/`](Datum/) | *(research software — no standalone paper)* IVIM uncertainty-calibration **benchmark** (fixed task + curated baselines + reference numbers, on Fashion's ruler) | Research software — benchmark |
 | [`Fashion/`](Fashion/) | *Boundary-railing of conventional NLLS fits as an assumption-free pseudo-diffusion identifiability diagnostic in IVIM MRI* (retooled, boundary-railing-first; in review at *NMR in Biomedicine*) | IVIM diffusion-MRI — an assumption-free identifiability signature; calibration ruler demoted to scoped secondary |
-| [`Forge/`](Forge/) | *(no manuscript — feasibility benchmark)* Monte Carlo dose-simulation timing & Electron Return Effect validation | Medical physics — MR-Linac simulation infrastructure |
+| [`Forge/`](Forge/) | *Forge: an in-silico benchmark for uncertainty propagation, hot-spot instability, and penumbra regularization in quantitative-MRI dose painting* (manuscript built, `paper/forge.pdf`; target *Physics in Medicine & Biology*) | Medical physics — dose-painting UQ propagation on synthetic IVIM-DWI DROs |
 | [`Gauge/`](Gauge/) | *Distribution-Free Conformal Coverage for IVIM Parameter Maps, and the Identifiability Wall in the Pseudo-Diffusion Compartment* | IVIM diffusion-MRI — conformal coverage & the D\* identifiability limit |
 | [`Gnomon/`](Gnomon/) | *(research software — no standalone paper by default)* Clean-room **reproduce-or-refute** rebuild of Fashion's calibration ruler (independent forward model + NLLS railing + Laplace/MCMC + MAF + ruler; targets pinned before running) | Research software — independent reproduction (the hedge to the Fashion retool) |
 | [`Lattice/`](Lattice/) | *(research software — no standalone paper)* IVIM UQ-calibration digital reference object (DRO) | Research software — synthetic ground-truth cohorts & alternative-model generators |
@@ -211,21 +211,32 @@ residual high-D\* gap. The earlier dramatic *marginal* severity (0.30/0.67) is
 - `npe/` — neural-posterior-estimator work, CRLB comparisons, in-vivo robustness.
 - `figures/`, `phantoms/`, `tests/`, and `REVIEWER_RESPONSE*.md` (two review rounds).
 
-### `Forge/` — Monte Carlo dose-simulation feasibility benchmark
+### `Forge/` — In-silico dose-painting uncertainty-propagation benchmark
 
-*No manuscript — a timing/feasibility study, not a paper.* Forge benchmarks Monte
-Carlo dose simulation for an MR-Linac (MR-guided linear accelerator) workflow to
-decide whether generating a 10,000-case dataset is feasible before a December 2026
-deadline. It uses the TOPAS engine with a 7 MV flattening-filter-free photon beam
-in a 1.5 T field (Elekta Unity-class), and validates the **Electron Return Effect**
-(ERE) — the magnetic-field-induced dose enhancement at tissue boundaries that is
-load-bearing for MR-Linac commissioning. A notable correctness finding: an early
-benchmark set was contaminated by protons (the machine is a photon source); the
-corrected photon timing and ERE gate are pending a run on the TOPAS host.
+*Paper:* **"Forge: an in-silico benchmark for uncertainty propagation, hot-spot
+instability, and penumbra regularization in quantitative-MRI dose painting"**
+(manuscript built, `paper/forge.pdf`; target *Physics in Medicine & Biology*).
 
-- `forge/` — `geom.py` (phantom + 7 MV FFF photon-spectrum generator), `benchmark.py`, `benchmark_fidelity.py`, `check_ere.py`, `run_case.py`; `decks/` holds TOPAS input templates.
-- `cases/` — 12 randomized benchmark cases (voxel phantoms + decks) with `manifest.json`.
-- `RESULTS_mc_floor*.md` — smoke-test floor, the proton-contamination discovery, and the (superseded) fidelity timing.
+Forge is an end-to-end *in-silico* radiotherapy dose-painting feasibility and
+uncertainty-propagation benchmark on synthetic quantitative IVIM-DWI digital
+reference objects (DROs) — zero clinical trial data, patient scans, or scanner
+blobs. Dropping IVIM-DWI SNR from 50 to 15 causes naive point-estimate dose
+painting to spike spurious normoxic hot-spots (3.8% → 14.8%), erode hypoxic-core
+D95 by 5.2 Gy, and breach the 5% OAR NTCP cap in 29.4% of realizations; propagating
+calibrated 90% split-conformal intervals into a robust minimax-CVaR objective
+rescues expected TCP by +10.1 points over naive (and +13.5 over uniform
+standard-of-care) while bounding worst-case NTCP strictly under 5% in all 1,000
+realizations. A third experiment maps a penumbra-vs-voxel-resolution phase diagram:
+Π_blur = σ_dose / dx_img = 1 is the boundary between mandatory explicit UQ
+propagation (Π_blur < 1) and passive dose-blur regularization (Π_blur ≥ 1).
+
+Earlier TOPAS/Geant4 Monte Carlo dose-simulation timing and Electron Return Effect
+(ERE) validation work (MR-Linac commissioning feasibility) is preserved as legacy
+infrastructure alongside the new benchmark.
+
+- `forge/` — `phantom.py` (2D/3D synthetic tumor DRO + IVIM forward models + conformal calibration), `dose_engine.py` (pencil-beam + Monte Carlo dose kernels, TCP/NTCP, `ForgeDoseEngine` Matrix adapter), `prescriptions.py` (naive/robust/uniform/oracle dose-painting strategies), `experiments.py`, `make_figures.py`.
+- `paper/` — *Physics in Medicine & Biology* manuscript (`forge.tex` → `forge.pdf`), `consistency.py` → `numbers.tex` traceability gate, `build.sh`.
+- Legacy TOPAS/Geant4 feasibility studies: `forge/geom.py`, `benchmark*.py`, `check_ere.py`, `cases/`, `RESULTS_mc_floor*.md`.
 
 ### `Gauge/` — Distribution-free conformal coverage for IVIM
 
@@ -468,9 +479,9 @@ construction (it assumes Fashion and Gauge survive to publication as submitted).
 
 ### `Ouroboros/` — Identifiability limits of fractional SINDy
 
-*Paper:* **"Identifiability, noise fragility, and weak-form mitigation of
-fractional sparse regression in a vascular–stromal reaction–diffusion model, with
-cautions on data-driven Lyapunov estimation"** (in review at *CNSNS*).
+*Paper:* **"Identifiability, operator noise amplification, and weak-form recovery
+in fractional sparse regression for reaction–diffusion PDEs"** (manuscript built,
+`manuscript/manuscript.pdf`; target *Physica D: Nonlinear Phenomena*).
 
 Ouroboros is a *cautionary characterization* — not a solution — of whether sparse
 regression (SINDy) can reliably tell integer-order from fractional-order temporal
@@ -652,7 +663,7 @@ downstream and are flagged **PROVISIONAL** (see `Vernier/ASSUMPTIONS.md`).
 
 ## How the IVIM projects fit together
 
-Eleven folders form one IVIM diffusion-MRI uncertainty program:
+Ten folders form one IVIM diffusion-MRI uncertainty program:
 
 - **Fashion** (retooled, boundary-railing-first; in review at *NMR in Biomedicine*) leads with the assumption-free fact that conventional NLLS D\* fits *rail to a bound* on open in-vivo data, and demotes the calibration ruler to a scoped, ground-truth-only secondary whose honest-CRLB under-coverage of D\* is *conditional* (high-D\* tercile), not the dropped marginal 0.30/0.67.
 - **Gauge** approaches the same problem from distribution-free conformal prediction and reveals the high-D\* under-coverage as an irreducible identifiability wall.

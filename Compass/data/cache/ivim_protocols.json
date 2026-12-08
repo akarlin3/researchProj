@@ -1,0 +1,192 @@
+{
+  "data_source": "public_cached",
+  "osipi_metadata": {
+    "reachable": true,
+    "readme_bytes": 5169,
+    "readme_sha256": "af71a0dbab9ff00549ef305162d2ece8b7b431d3e8379748c7f967fcd108e3e3",
+    "title_excerpt": "# TF2.4_IVIM_code_collection",
+    "url": "https://raw.githubusercontent.com/OSIPI/TF2.4_IVIM-MRI_CodeCollection/main/README.md"
+  },
+  "references": [
+    "OSIPI Task Force 2.4 IVIM-MRI Code Collection (https://github.com/OSIPI/TF2.4_IVIM-MRI_CodeCollection)",
+    "Le Bihan et al. (1988) Radiology 168(2):497-505",
+    "Lemke et al. (2011) Magnetic Resonance Imaging 29(6):766-776",
+    "Gurney-Champion et al. (2018) PLoS ONE 13(4):e0194590"
+  ],
+  "schedules": {
+    "candidate_pool": [
+      0.0,
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      25.0,
+      30.0,
+      40.0,
+      50.0,
+      60.0,
+      75.0,
+      90.0,
+      110.0,
+      130.0,
+      160.0,
+      200.0,
+      250.0,
+      320.0,
+      420.0,
+      550.0,
+      700.0,
+      850.0,
+      1000.0
+    ],
+    "clinical_by_budget": {
+      "12": [
+        0.0,
+        10.0,
+        20.0,
+        30.0,
+        50.0,
+        80.0,
+        120.0,
+        200.0,
+        300.0,
+        500.0,
+        750.0,
+        1000.0
+      ],
+      "16": [
+        0.0,
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        40.0,
+        60.0,
+        80.0,
+        100.0,
+        150.0,
+        200.0,
+        300.0,
+        400.0,
+        600.0,
+        800.0,
+        1000.0
+      ],
+      "4": [
+        0.0,
+        40.0,
+        200.0,
+        800.0
+      ],
+      "6": [
+        0.0,
+        20.0,
+        60.0,
+        150.0,
+        400.0,
+        800.0
+      ],
+      "8": [
+        0.0,
+        10.0,
+        20.0,
+        40.0,
+        80.0,
+        200.0,
+        400.0,
+        800.0
+      ]
+    },
+    "osipi_clinical_16b": [
+      0.0,
+      5.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      60.0,
+      80.0,
+      100.0,
+      150.0,
+      200.0,
+      300.0,
+      400.0,
+      600.0,
+      800.0,
+      1000.0
+    ],
+    "osipi_clinical_8b": [
+      0.0,
+      10.0,
+      20.0,
+      40.0,
+      80.0,
+      200.0,
+      400.0,
+      800.0
+    ]
+  },
+  "schema_version": "0.2.0",
+  "tissue_priors": {
+    "kidney": {
+      "d_range": [
+        0.0013,
+        0.0019
+      ],
+      "d_star_range": [
+        0.014,
+        0.03
+      ],
+      "description": "Renal cortex/medulla (structured tubular + vascular flow)",
+      "f_range": [
+        0.16,
+        0.28
+      ]
+    },
+    "liver": {
+      "d_range": [
+        0.0009,
+        0.0014
+      ],
+      "d_star_range": [
+        0.035,
+        0.065
+      ],
+      "description": "Normal hepatic parenchyma (high blood volume, rapid pseudo-diffusion)",
+      "f_range": [
+        0.18,
+        0.3
+      ]
+    },
+    "pancreas": {
+      "d_range": [
+        0.001,
+        0.0016
+      ],
+      "d_star_range": [
+        0.018,
+        0.036
+      ],
+      "description": "Normal pancreatic parenchyma (moderate perfusion fraction & D*)",
+      "f_range": [
+        0.14,
+        0.24
+      ]
+    },
+    "tumor": {
+      "d_range": [
+        0.0006,
+        0.0012
+      ],
+      "d_star_range": [
+        0.006,
+        0.015
+      ],
+      "description": "Hypo- to moderately vascular solid abdominal lesion (low-f, slow-D* wall)",
+      "f_range": [
+        0.07,
+        0.16
+      ]
+    }
+  }
+}

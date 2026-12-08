@@ -1,0 +1,11 @@
+{
+  "data_source": "public_cached",
+  "files": {
+    "ivim_protocols.json": {
+      "bytes": 3378,
+      "sha256": "07eb121ef6651659a374850d7c04f9695a6b968270315e85deee42ce1c2d2567"
+    }
+  },
+  "project": "Compass",
+  "version": "0.2.0"
+}

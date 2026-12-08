@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avery-compass"
+version = "1.0.0"
+description = "Rician-Aware Adaptive Fisher-Conformal OED Acquisition Designer for Quantitative IVIM Diffusion MRI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Avery Karlin", email = "ak5232@columbia.edu" }]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7"]
+
+[project.scripts]
+compass-design = "compass.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["compass*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

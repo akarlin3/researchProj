@@ -1,0 +1,181 @@
+{
+  "budget_bvalues": 10,
+  "by_snr": {
+    "snr_25": {
+      "compass_adaptive": {
+        "conformal_coverage": 0.966667,
+        "conformal_mean_width": 0.054099,
+        "dstar_median_rel_err": 0.326589,
+        "dstar_rmse": 0.01907,
+        "f_rmse": 0.083607,
+        "median_rel_crlb_dstar": 0.633128,
+        "railing_rate": 0.158333,
+        "steered_b_quantiles": {
+          "hypervascular": [
+            15.0,
+            20.0,
+            100.0
+          ],
+          "medium": [
+            20.0,
+            50.0,
+            200.0
+          ],
+          "slow": [
+            40.0,
+            305.0,
+            350.0
+          ]
+        }
+      },
+      "static_clinical": {
+        "conformal_coverage": 0.95,
+        "conformal_mean_width": 0.059305,
+        "dstar_median_rel_err": 0.446209,
+        "dstar_rmse": 0.023377,
+        "f_rmse": 0.082313,
+        "median_rel_crlb_dstar": 0.717925,
+        "railing_rate": 0.225,
+        "steered_b_quantiles": {}
+      },
+      "static_uniform": {
+        "conformal_coverage": 0.933333,
+        "conformal_mean_width": 0.066112,
+        "dstar_median_rel_err": 0.637658,
+        "dstar_rmse": 0.034871,
+        "f_rmse": 0.096075,
+        "median_rel_crlb_dstar": 2.389187,
+        "railing_rate": 0.475,
+        "steered_b_quantiles": {}
+      }
+    },
+    "snr_40": {
+      "compass_adaptive": {
+        "conformal_coverage": 0.933333,
+        "conformal_mean_width": 0.038752,
+        "dstar_median_rel_err": 0.232958,
+        "dstar_rmse": 0.017041,
+        "f_rmse": 0.051113,
+        "median_rel_crlb_dstar": 0.368417,
+        "railing_rate": 0.133333,
+        "steered_b_quantiles": {
+          "hypervascular": [
+            15.0,
+            25.0,
+            100.0
+          ],
+          "medium": [
+            20.0,
+            50.0,
+            200.0
+          ],
+          "slow": [
+            37.5,
+            260.0,
+            350.0
+          ]
+        }
+      },
+      "static_clinical": {
+        "conformal_coverage": 0.925,
+        "conformal_mean_width": 0.044707,
+        "dstar_median_rel_err": 0.249838,
+        "dstar_rmse": 0.017385,
+        "f_rmse": 0.051674,
+        "median_rel_crlb_dstar": 0.448703,
+        "railing_rate": 0.091667,
+        "steered_b_quantiles": {}
+      },
+      "static_uniform": {
+        "conformal_coverage": 0.891667,
+        "conformal_mean_width": 0.061337,
+        "dstar_median_rel_err": 0.57531,
+        "dstar_rmse": 0.031154,
+        "f_rmse": 0.084884,
+        "median_rel_crlb_dstar": 1.493242,
+        "railing_rate": 0.441667,
+        "steered_b_quantiles": {}
+      }
+    },
+    "snr_60": {
+      "compass_adaptive": {
+        "conformal_coverage": 0.95,
+        "conformal_mean_width": 0.028768,
+        "dstar_median_rel_err": 0.174009,
+        "dstar_rmse": 0.009985,
+        "f_rmse": 0.029656,
+        "median_rel_crlb_dstar": 0.248523,
+        "railing_rate": 0.033333,
+        "steered_b_quantiles": {
+          "hypervascular": [
+            15.0,
+            25.0,
+            100.0
+          ],
+          "medium": [
+            20.0,
+            40.0,
+            150.0
+          ],
+          "slow": [
+            61.25,
+            260.0,
+            350.0
+          ]
+        }
+      },
+      "static_clinical": {
+        "conformal_coverage": 0.958333,
+        "conformal_mean_width": 0.033951,
+        "dstar_median_rel_err": 0.208178,
+        "dstar_rmse": 0.013287,
+        "f_rmse": 0.034715,
+        "median_rel_crlb_dstar": 0.299135,
+        "railing_rate": 0.1,
+        "steered_b_quantiles": {}
+      },
+      "static_uniform": {
+        "conformal_coverage": 0.891667,
+        "conformal_mean_width": 0.054803,
+        "dstar_median_rel_err": 0.551199,
+        "dstar_rmse": 0.032498,
+        "f_rmse": 0.040257,
+        "median_rel_crlb_dstar": 0.995495,
+        "railing_rate": 0.391667,
+        "steered_b_quantiles": {}
+      }
+    }
+  },
+  "headline": {
+    "anchor_snr": 40,
+    "clinical_conformal_width": 0.045988,
+    "clinical_dstar_rmse": 0.018016,
+    "clinical_railing_pct": 13.89,
+    "clinical_rel_crlb": 0.488588,
+    "compass_conformal_coverage": 0.95,
+    "compass_conformal_width": 0.04054,
+    "compass_dstar_rmse": 0.015365,
+    "compass_railing_pct": 10.83,
+    "compass_rel_crlb": 0.416689,
+    "crlb_reduction_vs_clinical_pct": 14.72,
+    "hypervascular_steered_b_median": 25.0,
+    "railing_reduction_vs_clinical_pct": 22.0,
+    "railing_reduction_vs_uniform_pct": 75.16,
+    "rmse_reduction_vs_clinical_pct": 14.71,
+    "slow_steered_b_median": 260.0,
+    "uniform_dstar_rmse": 0.032841,
+    "uniform_railing_pct": 43.61,
+    "width_reduction_vs_clinical_pct": 11.85
+  },
+  "n_cal": 90,
+  "n_test": 120,
+  "project": "Compass",
+  "rng": "PCG64",
+  "seed": 42,
+  "snr_grid": [
+    25,
+    40,
+    60
+  ],
+  "version": "0.1.0"
+}

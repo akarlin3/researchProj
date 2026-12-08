@@ -1,0 +1,1278 @@
+{
+  "project": "Synapse",
+  "checkpoint": "CP2",
+  "seed": 42,
+  "rng": "PCG64",
+  "synthetic_only": true,
+  "axes": {
+    "spectral_decays": [
+      0.06,
+      0.18,
+      0.32,
+      0.5,
+      0.72
+    ],
+    "snrs_db": [
+      5.0,
+      10.0,
+      15.0,
+      20.0,
+      28.0,
+      35.0
+    ],
+    "sensor_counts": [
+      8,
+      12,
+      16,
+      24,
+      36
+    ],
+    "fixed_sensor_decay": 0.22,
+    "n_sources": 12,
+    "base_sensors": 24
+  },
+  "headline": {
+    "n_phase_cells": 30,
+    "n_sensor_cells": 30,
+    "n_trials_per_cell": 6,
+    "identifiable_phase_cells": 14,
+    "collapsed_phase_cells": 16,
+    "overall_collapse_fraction": 0.55,
+    "erank_gamma06": 11.74858,
+    "erank_gamma32": 7.67228,
+    "erank_gamma72": 3.85019,
+    "crlb_gamma06_snr35": 0.013819,
+    "crlb_gamma06_snr05": 0.420356,
+    "crlb_gamma32_snr20": 0.379901,
+    "crlb_gamma72_snr35": 3.972431,
+    "crlb_gamma72_snr05": 92.484534,
+    "erank_m08": 7.11088,
+    "rmse_m08_snr10": 0.705601,
+    "rmse_m08_snr35": 0.588074,
+    "leak_m08_snr10": 0.459505,
+    "leak_m08_snr35": 0.333341,
+    "erank_m12": 9.38615,
+    "rmse_m12_snr10": 0.582384,
+    "rmse_m12_snr35": 0.048781,
+    "leak_m12_snr10": 0.345732,
+    "leak_m12_snr35": 0.000194,
+    "erank_m16": 9.38615,
+    "rmse_m16_snr10": 0.520103,
+    "rmse_m16_snr20": 0.22324,
+    "rmse_m16_snr35": 0.03848,
+    "leak_m16_snr10": 0.258778,
+    "leak_m16_snr20": 0.026693,
+    "leak_m16_snr35": 7.2e-05,
+    "erank_m24": 9.38615,
+    "rmse_m24_snr10": 0.502611,
+    "rmse_m24_snr35": 0.03189,
+    "leak_m24_snr10": 0.216531,
+    "leak_m24_snr35": 3.3e-05,
+    "erank_m36": 9.38615,
+    "rmse_m36_snr10": 0.376426,
+    "rmse_m36_snr35": 0.024822,
+    "leak_m36_snr10": 0.119989,
+    "leak_m36_snr35": 1.4e-05
+  },
+  "matrices": {
+    "effective_rank": [
+      [
+        11.74858,
+        11.74858,
+        11.74858,
+        11.74858,
+        11.74858,
+        11.74858
+      ],
+      [
+        10.09497,
+        10.09497,
+        10.09497,
+        10.09497,
+        10.09497,
+        10.09497
+      ],
+      [
+        7.67228,
+        7.67228,
+        7.67228,
+        7.67228,
+        7.67228,
+        7.67228
+      ],
+      [
+        5.39843,
+        5.39843,
+        5.39843,
+        5.39843,
+        5.39843,
+        5.39843
+      ],
+      [
+        3.85019,
+        3.85019,
+        3.85019,
+        3.85019,
+        3.85019,
+        3.85019
+      ]
+    ],
+    "fisher_condition_number": [
+      [
+        3.7434,
+        3.7434,
+        3.7434,
+        3.7434,
+        3.7434,
+        3.7434
+      ],
+      [
+        52.4573,
+        52.4573,
+        52.4573,
+        52.4573,
+        52.4573,
+        52.4573
+      ],
+      [
+        1141.3876,
+        1141.3876,
+        1141.3876,
+        1141.3876,
+        1141.3876,
+        1141.3876
+      ],
+      [
+        59874.1417,
+        59874.1417,
+        59874.1417,
+        59874.1417,
+        59874.1417,
+        59874.1417
+      ],
+      [
+        7572243.8875,
+        7572243.888,
+        7572243.8895,
+        7572243.8884,
+        7572243.888,
+        7572243.887
+      ]
+    ],
+    "log10_fisher_cond": [
+      [
+        0.57327,
+        0.57327,
+        0.57327,
+        0.57327,
+        0.57327,
+        0.57327
+      ],
+      [
+        1.71981,
+        1.71981,
+        1.71981,
+        1.71981,
+        1.71981,
+        1.71981
+      ],
+      [
+        3.05743,
+        3.05743,
+        3.05743,
+        3.05743,
+        3.05743,
+        3.05743
+      ],
+      [
+        4.77724,
+        4.77724,
+        4.77724,
+        4.77724,
+        4.77724,
+        4.77724
+      ],
+      [
+        6.87922,
+        6.87922,
+        6.87922,
+        6.87922,
+        6.87922,
+        6.87922
+      ]
+    ],
+    "relative_crlb_rms": [
+      [
+        0.420356,
+        0.24034,
+        0.137189,
+        0.076819,
+        0.031195,
+        0.013819
+      ],
+      [
+        0.71354,
+        0.402674,
+        0.268879,
+        0.122036,
+        0.047235,
+        0.023502
+      ],
+      [
+        2.001304,
+        1.432687,
+        0.761891,
+        0.379901,
+        0.165846,
+        0.056229
+      ],
+      [
+        12.069543,
+        6.071604,
+        3.974765,
+        2.331243,
+        0.866035,
+        0.410728
+      ],
+      [
+        92.484534,
+        70.790946,
+        43.683691,
+        20.183241,
+        6.561134,
+        3.972431
+      ]
+    ],
+    "log10_rel_crlb": [
+      [
+        -0.37638,
+        -0.61917,
+        -0.86268,
+        -1.11453,
+        -1.50592,
+        -1.85952
+      ],
+      [
+        -0.14658,
+        -0.39505,
+        -0.57044,
+        -0.91351,
+        -1.32574,
+        -1.62889
+      ],
+      [
+        0.30131,
+        0.15615,
+        -0.11811,
+        -0.42033,
+        -0.7803,
+        -1.25004
+      ],
+      [
+        1.08169,
+        0.7833,
+        0.59931,
+        0.36759,
+        -0.06246,
+        -0.38645
+      ],
+      [
+        1.96607,
+        1.84998,
+        1.64032,
+        1.30499,
+        0.81698,
+        0.59906
+      ]
+    ],
+    "inverse_relative_rmse": [
+      [
+        0.461964,
+        0.261515,
+        0.141322,
+        0.0783,
+        0.031555,
+        0.013699
+      ],
+      [
+        0.626738,
+        0.397357,
+        0.274011,
+        0.132321,
+        0.048159,
+        0.023608
+      ],
+      [
+        0.731472,
+        0.644542,
+        0.498077,
+        0.349932,
+        0.173562,
+        0.058122
+      ],
+      [
+        0.782564,
+        0.763605,
+        0.677324,
+        0.59539,
+        0.42497,
+        0.329208
+      ],
+      [
+        0.867582,
+        0.814127,
+        0.783388,
+        0.719585,
+        0.687732,
+        0.606898
+      ]
+    ],
+    "nullspace_leakage_fraction": [
+      [
+        0.138563,
+        0.029056,
+        0.004146,
+        0.000458,
+        1.3e-05,
+        1e-06
+      ],
+      [
+        0.289509,
+        0.121645,
+        0.050912,
+        0.004773,
+        0.000127,
+        9e-06
+      ],
+      [
+        0.471168,
+        0.382109,
+        0.237839,
+        0.101414,
+        0.017398,
+        0.000444
+      ],
+      [
+        0.639751,
+        0.519896,
+        0.45243,
+        0.369906,
+        0.204073,
+        0.098818
+      ],
+      [
+        0.699024,
+        0.671569,
+        0.612637,
+        0.527299,
+        0.392431,
+        0.333554
+      ]
+    ],
+    "collapse_fraction": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.33333,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.16667
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "sensor_effective_rank": [
+      [
+        7.11088,
+        7.11088,
+        7.11088,
+        7.11088,
+        7.11088,
+        7.11088
+      ],
+      [
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615
+      ],
+      [
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615
+      ],
+      [
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615
+      ],
+      [
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615,
+        9.38615
+      ]
+    ],
+    "sensor_inverse_relative_rmse": [
+      [
+        0.790249,
+        0.705601,
+        0.633357,
+        0.603881,
+        0.549571,
+        0.588074
+      ],
+      [
+        0.750931,
+        0.582384,
+        0.429064,
+        0.242835,
+        0.106872,
+        0.048781
+      ],
+      [
+        0.707525,
+        0.520103,
+        0.36774,
+        0.22324,
+        0.096534,
+        0.03848
+      ],
+      [
+        0.621109,
+        0.502611,
+        0.333615,
+        0.219089,
+        0.063964,
+        0.03189
+      ],
+      [
+        0.592821,
+        0.376426,
+        0.258013,
+        0.142364,
+        0.05805,
+        0.024822
+      ]
+    ],
+    "sensor_nullspace_leakage": [
+      [
+        0.609618,
+        0.459505,
+        0.36709,
+        0.340419,
+        0.33351,
+        0.333341
+      ],
+      [
+        0.510231,
+        0.345732,
+        0.132295,
+        0.043195,
+        0.003598,
+        0.000194
+      ],
+      [
+        0.438797,
+        0.258778,
+        0.109145,
+        0.026693,
+        0.002061,
+        7.2e-05
+      ],
+      [
+        0.39774,
+        0.216531,
+        0.070607,
+        0.02215,
+        0.000416,
+        3.3e-05
+      ],
+      [
+        0.315328,
+        0.119989,
+        0.058684,
+        0.01035,
+        0.000309,
+        1.4e-05
+      ]
+    ],
+    "sensor_collapse_fraction": [
+      [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        0.33333,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.83333,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "cells": [
+    {
+      "spectral_decay": 0.06,
+      "snr_db": 5.0,
+      "n_sensors": 24,
+      "effective_rank": 11.74858,
+      "fisher_condition_number": 3.7434,
+      "log10_fisher_cond": 0.57327,
+      "relative_crlb_rms": 0.420356,
+      "log10_rel_crlb": -0.37638,
+      "inverse_relative_rmse": 0.461964,
+      "nullspace_leakage_fraction": 0.138563,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.06,
+      "snr_db": 10.0,
+      "n_sensors": 24,
+      "effective_rank": 11.74858,
+      "fisher_condition_number": 3.7434,
+      "log10_fisher_cond": 0.57327,
+      "relative_crlb_rms": 0.24034,
+      "log10_rel_crlb": -0.61917,
+      "inverse_relative_rmse": 0.261515,
+      "nullspace_leakage_fraction": 0.029056,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.06,
+      "snr_db": 15.0,
+      "n_sensors": 24,
+      "effective_rank": 11.74858,
+      "fisher_condition_number": 3.7434,
+      "log10_fisher_cond": 0.57327,
+      "relative_crlb_rms": 0.137189,
+      "log10_rel_crlb": -0.86268,
+      "inverse_relative_rmse": 0.141322,
+      "nullspace_leakage_fraction": 0.004146,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.06,
+      "snr_db": 20.0,
+      "n_sensors": 24,
+      "effective_rank": 11.74858,
+      "fisher_condition_number": 3.7434,
+      "log10_fisher_cond": 0.57327,
+      "relative_crlb_rms": 0.076819,
+      "log10_rel_crlb": -1.11453,
+      "inverse_relative_rmse": 0.0783,
+      "nullspace_leakage_fraction": 0.000458,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.06,
+      "snr_db": 28.0,
+      "n_sensors": 24,
+      "effective_rank": 11.74858,
+      "fisher_condition_number": 3.7434,
+      "log10_fisher_cond": 0.57327,
+      "relative_crlb_rms": 0.031195,
+      "log10_rel_crlb": -1.50592,
+      "inverse_relative_rmse": 0.031555,
+      "nullspace_leakage_fraction": 1.3e-05,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.06,
+      "snr_db": 35.0,
+      "n_sensors": 24,
+      "effective_rank": 11.74858,
+      "fisher_condition_number": 3.7434,
+      "log10_fisher_cond": 0.57327,
+      "relative_crlb_rms": 0.013819,
+      "log10_rel_crlb": -1.85952,
+      "inverse_relative_rmse": 0.013699,
+      "nullspace_leakage_fraction": 1e-06,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.18,
+      "snr_db": 5.0,
+      "n_sensors": 24,
+      "effective_rank": 10.09497,
+      "fisher_condition_number": 52.4573,
+      "log10_fisher_cond": 1.71981,
+      "relative_crlb_rms": 0.71354,
+      "log10_rel_crlb": -0.14658,
+      "inverse_relative_rmse": 0.626738,
+      "nullspace_leakage_fraction": 0.289509,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.18,
+      "snr_db": 10.0,
+      "n_sensors": 24,
+      "effective_rank": 10.09497,
+      "fisher_condition_number": 52.4573,
+      "log10_fisher_cond": 1.71981,
+      "relative_crlb_rms": 0.402674,
+      "log10_rel_crlb": -0.39505,
+      "inverse_relative_rmse": 0.397357,
+      "nullspace_leakage_fraction": 0.121645,
+      "collapse_fraction": 0.33333
+    },
+    {
+      "spectral_decay": 0.18,
+      "snr_db": 15.0,
+      "n_sensors": 24,
+      "effective_rank": 10.09497,
+      "fisher_condition_number": 52.4573,
+      "log10_fisher_cond": 1.71981,
+      "relative_crlb_rms": 0.268879,
+      "log10_rel_crlb": -0.57044,
+      "inverse_relative_rmse": 0.274011,
+      "nullspace_leakage_fraction": 0.050912,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.18,
+      "snr_db": 20.0,
+      "n_sensors": 24,
+      "effective_rank": 10.09497,
+      "fisher_condition_number": 52.4573,
+      "log10_fisher_cond": 1.71981,
+      "relative_crlb_rms": 0.122036,
+      "log10_rel_crlb": -0.91351,
+      "inverse_relative_rmse": 0.132321,
+      "nullspace_leakage_fraction": 0.004773,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.18,
+      "snr_db": 28.0,
+      "n_sensors": 24,
+      "effective_rank": 10.09497,
+      "fisher_condition_number": 52.4573,
+      "log10_fisher_cond": 1.71981,
+      "relative_crlb_rms": 0.047235,
+      "log10_rel_crlb": -1.32574,
+      "inverse_relative_rmse": 0.048159,
+      "nullspace_leakage_fraction": 0.000127,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.18,
+      "snr_db": 35.0,
+      "n_sensors": 24,
+      "effective_rank": 10.09497,
+      "fisher_condition_number": 52.4573,
+      "log10_fisher_cond": 1.71981,
+      "relative_crlb_rms": 0.023502,
+      "log10_rel_crlb": -1.62889,
+      "inverse_relative_rmse": 0.023608,
+      "nullspace_leakage_fraction": 9e-06,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.32,
+      "snr_db": 5.0,
+      "n_sensors": 24,
+      "effective_rank": 7.67228,
+      "fisher_condition_number": 1141.3876,
+      "log10_fisher_cond": 3.05743,
+      "relative_crlb_rms": 2.001304,
+      "log10_rel_crlb": 0.30131,
+      "inverse_relative_rmse": 0.731472,
+      "nullspace_leakage_fraction": 0.471168,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.32,
+      "snr_db": 10.0,
+      "n_sensors": 24,
+      "effective_rank": 7.67228,
+      "fisher_condition_number": 1141.3876,
+      "log10_fisher_cond": 3.05743,
+      "relative_crlb_rms": 1.432687,
+      "log10_rel_crlb": 0.15615,
+      "inverse_relative_rmse": 0.644542,
+      "nullspace_leakage_fraction": 0.382109,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.32,
+      "snr_db": 15.0,
+      "n_sensors": 24,
+      "effective_rank": 7.67228,
+      "fisher_condition_number": 1141.3876,
+      "log10_fisher_cond": 3.05743,
+      "relative_crlb_rms": 0.761891,
+      "log10_rel_crlb": -0.11811,
+      "inverse_relative_rmse": 0.498077,
+      "nullspace_leakage_fraction": 0.237839,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.32,
+      "snr_db": 20.0,
+      "n_sensors": 24,
+      "effective_rank": 7.67228,
+      "fisher_condition_number": 1141.3876,
+      "log10_fisher_cond": 3.05743,
+      "relative_crlb_rms": 0.379901,
+      "log10_rel_crlb": -0.42033,
+      "inverse_relative_rmse": 0.349932,
+      "nullspace_leakage_fraction": 0.101414,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.32,
+      "snr_db": 28.0,
+      "n_sensors": 24,
+      "effective_rank": 7.67228,
+      "fisher_condition_number": 1141.3876,
+      "log10_fisher_cond": 3.05743,
+      "relative_crlb_rms": 0.165846,
+      "log10_rel_crlb": -0.7803,
+      "inverse_relative_rmse": 0.173562,
+      "nullspace_leakage_fraction": 0.017398,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.32,
+      "snr_db": 35.0,
+      "n_sensors": 24,
+      "effective_rank": 7.67228,
+      "fisher_condition_number": 1141.3876,
+      "log10_fisher_cond": 3.05743,
+      "relative_crlb_rms": 0.056229,
+      "log10_rel_crlb": -1.25004,
+      "inverse_relative_rmse": 0.058122,
+      "nullspace_leakage_fraction": 0.000444,
+      "collapse_fraction": 0.0
+    },
+    {
+      "spectral_decay": 0.5,
+      "snr_db": 5.0,
+      "n_sensors": 24,
+      "effective_rank": 5.39843,
+      "fisher_condition_number": 59874.1417,
+      "log10_fisher_cond": 4.77724,
+      "relative_crlb_rms": 12.069543,
+      "log10_rel_crlb": 1.08169,
+      "inverse_relative_rmse": 0.782564,
+      "nullspace_leakage_fraction": 0.639751,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.5,
+      "snr_db": 10.0,
+      "n_sensors": 24,
+      "effective_rank": 5.39843,
+      "fisher_condition_number": 59874.1417,
+      "log10_fisher_cond": 4.77724,
+      "relative_crlb_rms": 6.071604,
+      "log10_rel_crlb": 0.7833,
+      "inverse_relative_rmse": 0.763605,
+      "nullspace_leakage_fraction": 0.519896,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.5,
+      "snr_db": 15.0,
+      "n_sensors": 24,
+      "effective_rank": 5.39843,
+      "fisher_condition_number": 59874.1417,
+      "log10_fisher_cond": 4.77724,
+      "relative_crlb_rms": 3.974765,
+      "log10_rel_crlb": 0.59931,
+      "inverse_relative_rmse": 0.677324,
+      "nullspace_leakage_fraction": 0.45243,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.5,
+      "snr_db": 20.0,
+      "n_sensors": 24,
+      "effective_rank": 5.39843,
+      "fisher_condition_number": 59874.1417,
+      "log10_fisher_cond": 4.77724,
+      "relative_crlb_rms": 2.331243,
+      "log10_rel_crlb": 0.36759,
+      "inverse_relative_rmse": 0.59539,
+      "nullspace_leakage_fraction": 0.369906,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.5,
+      "snr_db": 28.0,
+      "n_sensors": 24,
+      "effective_rank": 5.39843,
+      "fisher_condition_number": 59874.1417,
+      "log10_fisher_cond": 4.77724,
+      "relative_crlb_rms": 0.866035,
+      "log10_rel_crlb": -0.06246,
+      "inverse_relative_rmse": 0.42497,
+      "nullspace_leakage_fraction": 0.204073,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.5,
+      "snr_db": 35.0,
+      "n_sensors": 24,
+      "effective_rank": 5.39843,
+      "fisher_condition_number": 59874.1417,
+      "log10_fisher_cond": 4.77724,
+      "relative_crlb_rms": 0.410728,
+      "log10_rel_crlb": -0.38645,
+      "inverse_relative_rmse": 0.329208,
+      "nullspace_leakage_fraction": 0.098818,
+      "collapse_fraction": 0.16667
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 5.0,
+      "n_sensors": 24,
+      "effective_rank": 3.85019,
+      "fisher_condition_number": 7572243.8875,
+      "log10_fisher_cond": 6.87922,
+      "relative_crlb_rms": 92.484534,
+      "log10_rel_crlb": 1.96607,
+      "inverse_relative_rmse": 0.867582,
+      "nullspace_leakage_fraction": 0.699024,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 10.0,
+      "n_sensors": 24,
+      "effective_rank": 3.85019,
+      "fisher_condition_number": 7572243.888,
+      "log10_fisher_cond": 6.87922,
+      "relative_crlb_rms": 70.790946,
+      "log10_rel_crlb": 1.84998,
+      "inverse_relative_rmse": 0.814127,
+      "nullspace_leakage_fraction": 0.671569,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 15.0,
+      "n_sensors": 24,
+      "effective_rank": 3.85019,
+      "fisher_condition_number": 7572243.8895,
+      "log10_fisher_cond": 6.87922,
+      "relative_crlb_rms": 43.683691,
+      "log10_rel_crlb": 1.64032,
+      "inverse_relative_rmse": 0.783388,
+      "nullspace_leakage_fraction": 0.612637,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 20.0,
+      "n_sensors": 24,
+      "effective_rank": 3.85019,
+      "fisher_condition_number": 7572243.8884,
+      "log10_fisher_cond": 6.87922,
+      "relative_crlb_rms": 20.183241,
+      "log10_rel_crlb": 1.30499,
+      "inverse_relative_rmse": 0.719585,
+      "nullspace_leakage_fraction": 0.527299,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 28.0,
+      "n_sensors": 24,
+      "effective_rank": 3.85019,
+      "fisher_condition_number": 7572243.888,
+      "log10_fisher_cond": 6.87922,
+      "relative_crlb_rms": 6.561134,
+      "log10_rel_crlb": 0.81698,
+      "inverse_relative_rmse": 0.687732,
+      "nullspace_leakage_fraction": 0.392431,
+      "collapse_fraction": 1.0
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 35.0,
+      "n_sensors": 24,
+      "effective_rank": 3.85019,
+      "fisher_condition_number": 7572243.887,
+      "log10_fisher_cond": 6.87922,
+      "relative_crlb_rms": 3.972431,
+      "log10_rel_crlb": 0.59906,
+      "inverse_relative_rmse": 0.606898,
+      "nullspace_leakage_fraction": 0.333554,
+      "collapse_fraction": 1.0
+    }
+  ],
+  "sensor_cells": [
+    {
+      "n_sensors": 8,
+      "snr_db": 5.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 4,
+      "effective_rank": 7.11088,
+      "inverse_relative_rmse": 0.790249,
+      "nullspace_leakage_fraction": 0.609618,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 8,
+      "snr_db": 10.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 4,
+      "effective_rank": 7.11088,
+      "inverse_relative_rmse": 0.705601,
+      "nullspace_leakage_fraction": 0.459505,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 8,
+      "snr_db": 15.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 4,
+      "effective_rank": 7.11088,
+      "inverse_relative_rmse": 0.633357,
+      "nullspace_leakage_fraction": 0.36709,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 8,
+      "snr_db": 20.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 4,
+      "effective_rank": 7.11088,
+      "inverse_relative_rmse": 0.603881,
+      "nullspace_leakage_fraction": 0.340419,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 8,
+      "snr_db": 28.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 4,
+      "effective_rank": 7.11088,
+      "inverse_relative_rmse": 0.549571,
+      "nullspace_leakage_fraction": 0.33351,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 8,
+      "snr_db": 35.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 4,
+      "effective_rank": 7.11088,
+      "inverse_relative_rmse": 0.588074,
+      "nullspace_leakage_fraction": 0.333341,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 12,
+      "snr_db": 5.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.750931,
+      "nullspace_leakage_fraction": 0.510231,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 12,
+      "snr_db": 10.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.582384,
+      "nullspace_leakage_fraction": 0.345732,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 12,
+      "snr_db": 15.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.429064,
+      "nullspace_leakage_fraction": 0.132295,
+      "collapse_fraction": 0.33333
+    },
+    {
+      "n_sensors": 12,
+      "snr_db": 20.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.242835,
+      "nullspace_leakage_fraction": 0.043195,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 12,
+      "snr_db": 28.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.106872,
+      "nullspace_leakage_fraction": 0.003598,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 12,
+      "snr_db": 35.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.048781,
+      "nullspace_leakage_fraction": 0.000194,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 16,
+      "snr_db": 5.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.707525,
+      "nullspace_leakage_fraction": 0.438797,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 16,
+      "snr_db": 10.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.520103,
+      "nullspace_leakage_fraction": 0.258778,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 16,
+      "snr_db": 15.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.36774,
+      "nullspace_leakage_fraction": 0.109145,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 16,
+      "snr_db": 20.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.22324,
+      "nullspace_leakage_fraction": 0.026693,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 16,
+      "snr_db": 28.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.096534,
+      "nullspace_leakage_fraction": 0.002061,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 16,
+      "snr_db": 35.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.03848,
+      "nullspace_leakage_fraction": 7.2e-05,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 24,
+      "snr_db": 5.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.621109,
+      "nullspace_leakage_fraction": 0.39774,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 24,
+      "snr_db": 10.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.502611,
+      "nullspace_leakage_fraction": 0.216531,
+      "collapse_fraction": 0.83333
+    },
+    {
+      "n_sensors": 24,
+      "snr_db": 15.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.333615,
+      "nullspace_leakage_fraction": 0.070607,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 24,
+      "snr_db": 20.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.219089,
+      "nullspace_leakage_fraction": 0.02215,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 24,
+      "snr_db": 28.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.063964,
+      "nullspace_leakage_fraction": 0.000416,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 24,
+      "snr_db": 35.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.03189,
+      "nullspace_leakage_fraction": 3.3e-05,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 36,
+      "snr_db": 5.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.592821,
+      "nullspace_leakage_fraction": 0.315328,
+      "collapse_fraction": 1.0
+    },
+    {
+      "n_sensors": 36,
+      "snr_db": 10.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.376426,
+      "nullspace_leakage_fraction": 0.119989,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 36,
+      "snr_db": 15.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.258013,
+      "nullspace_leakage_fraction": 0.058684,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 36,
+      "snr_db": 20.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.142364,
+      "nullspace_leakage_fraction": 0.01035,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 36,
+      "snr_db": 28.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.05805,
+      "nullspace_leakage_fraction": 0.000309,
+      "collapse_fraction": 0.0
+    },
+    {
+      "n_sensors": 36,
+      "snr_db": 35.0,
+      "spectral_decay": 0.22,
+      "structural_nullity": 0,
+      "effective_rank": 9.38615,
+      "inverse_relative_rmse": 0.024822,
+      "nullspace_leakage_fraction": 1.4e-05,
+      "collapse_fraction": 0.0
+    }
+  ],
+  "payload_sha256": "7e18970c44358c92df656e7fdf76273486d5febdb43d13539b7ff5746397b6c8"
+}

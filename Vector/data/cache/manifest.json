@@ -1,0 +1,68 @@
+{
+  "dataset": "delphi-epidata:fluview",
+  "api_url": "https://api.delphi.cmu.edu/epidata/fluview/",
+  "regions": [
+    "nat",
+    "hhs2",
+    "hhs4",
+    "hhs6",
+    "hhs9"
+  ],
+  "epiweeks": "201040-202020",
+  "vintages": [
+    "lag0",
+    "lag1",
+    "lag2",
+    "lag4",
+    "lag8",
+    "final"
+  ],
+  "queries": [
+    {
+      "vintage": "lag0",
+      "url": "https://api.delphi.cmu.edu/epidata/fluview/?regions=nat,hhs2,hhs4,hhs6,hhs9&epiweeks=201040-202020&lag=0",
+      "n_rows": 2265
+    },
+    {
+      "vintage": "lag1",
+      "url": "https://api.delphi.cmu.edu/epidata/fluview/?regions=nat,hhs2,hhs4,hhs6,hhs9&epiweeks=201040-202020&lag=1",
+      "n_rows": 2266
+    },
+    {
+      "vintage": "lag2",
+      "url": "https://api.delphi.cmu.edu/epidata/fluview/?regions=nat,hhs2,hhs4,hhs6,hhs9&epiweeks=201040-202020&lag=2",
+      "n_rows": 2251
+    },
+    {
+      "vintage": "lag4",
+      "url": "https://api.delphi.cmu.edu/epidata/fluview/?regions=nat,hhs2,hhs4,hhs6,hhs9&epiweeks=201040-202020&lag=4",
+      "n_rows": 2221
+    },
+    {
+      "vintage": "lag8",
+      "url": "https://api.delphi.cmu.edu/epidata/fluview/?regions=nat,hhs2,hhs4,hhs6,hhs9&epiweeks=201040-202020&lag=8",
+      "n_rows": 2161
+    },
+    {
+      "vintage": "final",
+      "url": "https://api.delphi.cmu.edu/epidata/fluview/?regions=nat,hhs2,hhs4,hhs6,hhs9&epiweeks=201040-202020",
+      "n_rows": 2510
+    }
+  ],
+  "license": "Delphi Epidata API terms (public, attribution); underlying CDC ILINet data are public domain",
+  "snapshot_file": "delphi_fluview_vintages.csv",
+  "snapshot_sha256": "3888248e5f8a5bd17d5dd81ac06c33fb3de1c4c254129818c34631b1a6cedd60",
+  "snapshot_bytes": 620527,
+  "n_rows": 13674,
+  "columns": [
+    "region",
+    "epiweek",
+    "vintage",
+    "issue",
+    "lag",
+    "num_ili",
+    "num_patients",
+    "wili"
+  ],
+  "fetched_utc": "2026-12-03T09:08:54Z"
+}

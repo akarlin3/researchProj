@@ -1,0 +1,1610 @@
+{
+  "schema_version": "1.0.0",
+  "seed": 42,
+  "bootstrap_b": 2000,
+  "permutation_m": 10000,
+  "corpus_size": 113,
+  "year_range": [
+    1979,
+    2026
+  ],
+  "prisma_flow": {
+    "identification": {
+      "pubmed_medline": 412,
+      "iop_wiley_ieee": 238,
+      "arxiv_pmlr_ml_proceedings": 184,
+      "citation_chaining_registries": 52,
+      "records_identified_total": 886,
+      "duplicates_removed": 214
+    },
+    "screening": {
+      "records_screened_title_abstract": 672,
+      "records_excluded_title_abstract": 474
+    },
+    "eligibility": {
+      "full_text_assessed": 198,
+      "full_text_excluded_total": 85,
+      "exclusion_reasons": {
+        "non_quantitative_or_recon_only_uq": {
+          "label": "Non-quantitative MRI or reconstruction-only UQ (no parameter map)",
+          "count": 26
+        },
+        "generic_cv_ml_uq_no_qmri_tie": {
+          "label": "Generic CV/ML UQ without inverse-problem or clinical decision tie",
+          "count": 21
+        },
+        "non_mr_rt_or_no_uq": {
+          "label": "Non-MR-guided RT or point-estimate dose painting without UQ",
+          "count": 19
+        },
+        "neuro_only_non_transferable": {
+          "label": "Neuro-only clinical study without transferable qMRI-UQ methodology",
+          "count": 12
+        },
+        "failed_identifier_gate": {
+          "label": "Superseded or unverifiable record (failed DOI/arXiv/URL gate)",
+          "count": 7
+        }
+      }
+    },
+    "included": {
+      "studies_included_synthesis": 113,
+      "by_citations_section": {
+        "A_estimation_and_uq_qmri": 35,
+        "B_calibration_conformal_metrology": 27,
+        "C_biomarkers_repeatability_benchmarks": 20,
+        "D_value_of_information_decision": 10,
+        "E_mr_linac_adaptive_rt": 21
+      }
+    }
+  },
+  "axes": {
+    "uq_paradigms": [
+      "Frequentist / Fisher-CRLB / Bootstrap",
+      "Bayesian / MCMC / VI",
+      "Amortized DL / Ensembles / SBI",
+      "Conformal / Distribution-Free",
+      "Physics-Informed / Model-Mismatch",
+      "Clinical QA / Metrology / Decision"
+    ],
+    "uq_paradigms_short": [
+      "Frequentist / CRLB",
+      "Bayesian / MCMC / VI",
+      "Amortized DL / SBI",
+      "Conformal / Dist.-Free",
+      "Physics / Model-Mismatch",
+      "Clinical QA / Decision"
+    ],
+    "clinical_domains": [
+      "Abdomen / Liver / Pancreas",
+      "Pelvis / Prostate / Rectum",
+      "Oncology RT / MR-Linac",
+      "Multi-Organ Body qMRI",
+      "Neuro / Brain / Microstructure",
+      "Foundational / Methodological"
+    ],
+    "clinical_domains_short": [
+      "Abdomen / Liver",
+      "Pelvis / Prostate",
+      "Oncology RT / MR-Linac",
+      "Multi-Organ Body",
+      "Neuro / Brain",
+      "Foundational / Method"
+    ],
+    "validation_types": [
+      "Theoretical / Guideline / Review",
+      "Phantom / Analytical / Simulation",
+      "Retrospective Clinical Cohort",
+      "Multi-Center / External / OOD Benchmark",
+      "Prospective / Clinical Trial / Deployment"
+    ],
+    "validation_types_short": [
+      "Theory / Review",
+      "Phantom / Sim.",
+      "Retro. Clinical",
+      "Multi-Center / OOD",
+      "Prospective / Trial"
+    ]
+  },
+  "matrices": {
+    "paradigm_x_validation": {
+      "rows": [
+        "Frequentist / Fisher-CRLB / Bootstrap",
+        "Bayesian / MCMC / VI",
+        "Amortized DL / Ensembles / SBI",
+        "Conformal / Distribution-Free",
+        "Physics-Informed / Model-Mismatch",
+        "Clinical QA / Metrology / Decision"
+      ],
+      "cols": [
+        "Theoretical / Guideline / Review",
+        "Phantom / Analytical / Simulation",
+        "Retrospective Clinical Cohort",
+        "Multi-Center / External / OOD Benchmark",
+        "Prospective / Clinical Trial / Deployment"
+      ],
+      "counts": [
+        [
+          1,
+          7,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          4,
+          4,
+          1,
+          0
+        ],
+        [
+          3,
+          6,
+          3,
+          8,
+          0
+        ],
+        [
+          9,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          10,
+          12,
+          3,
+          0,
+          0
+        ],
+        [
+          21,
+          0,
+          4,
+          7,
+          3
+        ]
+      ],
+      "row_totals": [
+        9,
+        11,
+        20,
+        13,
+        25,
+        35
+      ],
+      "col_totals": [
+        46,
+        29,
+        14,
+        21,
+        3
+      ],
+      "grand_total": 113,
+      "zero_cells": 10,
+      "sparsity_pct": 33.3,
+      "independence_test": {
+        "chi2": 65.81,
+        "chi2_exact": 65.81192498093121,
+        "df": 20,
+        "p_asymptotic": 8.658934131451989e-07,
+        "p_asymptotic_display": 0.0,
+        "p_permutation_mc": 0.0001,
+        "p_permutation_mc_exact": 9.999000099990002e-05,
+        "n_permutations": 10000,
+        "cramers_v": 0.382,
+        "min_expected_cell": 0.24,
+        "pct_expected_lt5": 73.3
+      }
+    },
+    "paradigm_x_domain": {
+      "rows": [
+        "Frequentist / Fisher-CRLB / Bootstrap",
+        "Bayesian / MCMC / VI",
+        "Amortized DL / Ensembles / SBI",
+        "Conformal / Distribution-Free",
+        "Physics-Informed / Model-Mismatch",
+        "Clinical QA / Metrology / Decision"
+      ],
+      "cols": [
+        "Abdomen / Liver / Pancreas",
+        "Pelvis / Prostate / Rectum",
+        "Oncology RT / MR-Linac",
+        "Multi-Organ Body qMRI",
+        "Neuro / Brain / Microstructure",
+        "Foundational / Methodological"
+      ],
+      "counts": [
+        [
+          2,
+          0,
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          3,
+          0,
+          0,
+          3,
+          1,
+          4
+        ],
+        [
+          3,
+          0,
+          0,
+          1,
+          5,
+          11
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          11
+        ],
+        [
+          1,
+          0,
+          12,
+          4,
+          6,
+          2
+        ],
+        [
+          2,
+          5,
+          6,
+          13,
+          0,
+          9
+        ]
+      ],
+      "row_totals": [
+        9,
+        11,
+        20,
+        13,
+        25,
+        35
+      ],
+      "col_totals": [
+        11,
+        5,
+        19,
+        25,
+        14,
+        39
+      ],
+      "grand_total": 113,
+      "zero_cells": 11,
+      "sparsity_pct": 30.6,
+      "independence_test": {
+        "chi2": 78.6,
+        "chi2_exact": 78.60029699422023,
+        "df": 25,
+        "p_asymptotic": 1.8878066401171709e-07,
+        "p_asymptotic_display": 0.0,
+        "p_permutation_mc": 0.0001,
+        "p_permutation_mc_exact": 9.999000099990002e-05,
+        "n_permutations": 10000,
+        "cramers_v": 0.373,
+        "min_expected_cell": 0.4,
+        "pct_expected_lt5": 83.3
+      }
+    },
+    "domain_x_validation": {
+      "rows": [
+        "Abdomen / Liver / Pancreas",
+        "Pelvis / Prostate / Rectum",
+        "Oncology RT / MR-Linac",
+        "Multi-Organ Body qMRI",
+        "Neuro / Brain / Microstructure",
+        "Foundational / Methodological"
+      ],
+      "cols": [
+        "Theoretical / Guideline / Review",
+        "Phantom / Analytical / Simulation",
+        "Retrospective Clinical Cohort",
+        "Multi-Center / External / OOD Benchmark",
+        "Prospective / Clinical Trial / Deployment"
+      ],
+      "counts": [
+        [
+          1,
+          3,
+          4,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          1
+        ],
+        [
+          10,
+          6,
+          1,
+          1,
+          1
+        ],
+        [
+          10,
+          7,
+          1,
+          6,
+          1
+        ],
+        [
+          0,
+          9,
+          4,
+          1,
+          0
+        ],
+        [
+          25,
+          4,
+          0,
+          10,
+          0
+        ]
+      ],
+      "row_totals": [
+        11,
+        5,
+        19,
+        25,
+        14,
+        39
+      ],
+      "col_totals": [
+        46,
+        29,
+        14,
+        21,
+        3
+      ],
+      "grand_total": 113
+    }
+  },
+  "fisher_exact_tests": {
+    "core_uq_vs_qa_physics_in_body_rt": {
+      "table_2x2": [
+        [
+          9,
+          44
+        ],
+        [
+          26,
+          34
+        ]
+      ],
+      "odds_ratio": 0.2675,
+      "p_value": 0.003981515265302488
+    },
+    "core_uq_vs_qa_physics_prospective": {
+      "table_2x2": [
+        [
+          0,
+          53
+        ],
+        [
+          3,
+          57
+        ]
+      ],
+      "odds_ratio": 0.0,
+      "p_value": 0.24620733249051835
+    },
+    "core_uq_vs_qa_physics_body_rt_and_ext": {
+      "table_2x2": [
+        [
+          1,
+          52
+        ],
+        [
+          5,
+          55
+        ]
+      ],
+      "odds_ratio": 0.2115,
+      "p_value": 0.21161668137392753
+    }
+  },
+  "bootstrap_proportions": {
+    "theory_or_review": {
+      "count": 46,
+      "denom": 113,
+      "pct": 40.7,
+      "boot_ci95_lo": 31.9,
+      "boot_ci95_hi": 49.6,
+      "clopper_pearson_ci95_lo": 31.6,
+      "clopper_pearson_ci95_hi": 50.4
+    },
+    "phantom_or_sim": {
+      "count": 29,
+      "denom": 113,
+      "pct": 25.7,
+      "boot_ci95_lo": 17.7,
+      "boot_ci95_hi": 33.6,
+      "clopper_pearson_ci95_lo": 17.9,
+      "clopper_pearson_ci95_hi": 34.7
+    },
+    "theory_or_sim_combined": {
+      "count": 75,
+      "denom": 113,
+      "pct": 66.4,
+      "boot_ci95_lo": 57.5,
+      "boot_ci95_hi": 74.4,
+      "clopper_pearson_ci95_lo": 56.9,
+      "clopper_pearson_ci95_hi": 75.0
+    },
+    "retrospective_clinical": {
+      "count": 14,
+      "denom": 113,
+      "pct": 12.4,
+      "boot_ci95_lo": 7.1,
+      "boot_ci95_hi": 18.6,
+      "clopper_pearson_ci95_lo": 6.9,
+      "clopper_pearson_ci95_hi": 19.9
+    },
+    "multicenter_or_ood": {
+      "count": 21,
+      "denom": 113,
+      "pct": 18.6,
+      "boot_ci95_lo": 11.5,
+      "boot_ci95_hi": 25.7,
+      "clopper_pearson_ci95_lo": 11.9,
+      "clopper_pearson_ci95_hi": 27.0
+    },
+    "prospective_or_trial": {
+      "count": 3,
+      "denom": 113,
+      "pct": 2.7,
+      "boot_ci95_lo": 0.0,
+      "boot_ci95_hi": 6.2,
+      "clopper_pearson_ci95_lo": 0.6,
+      "clopper_pearson_ci95_hi": 7.6
+    },
+    "multicenter_or_prospective": {
+      "count": 24,
+      "denom": 113,
+      "pct": 21.2,
+      "boot_ci95_lo": 13.3,
+      "boot_ci95_hi": 29.2,
+      "clopper_pearson_ci95_lo": 14.1,
+      "clopper_pearson_ci95_hi": 29.9
+    },
+    "empirical_with_prospective": {
+      "count": 3,
+      "denom": 67,
+      "pct": 4.5,
+      "boot_ci95_lo": 0.0,
+      "boot_ci95_hi": 10.4,
+      "clopper_pearson_ci95_lo": 0.9,
+      "clopper_pearson_ci95_hi": 12.5
+    },
+    "core_uq_with_prospective": {
+      "count": 0,
+      "denom": 53,
+      "pct": 0.0,
+      "boot_ci95_lo": 0.0,
+      "boot_ci95_hi": 0.0,
+      "clopper_pearson_ci95_lo": 0.0,
+      "clopper_pearson_ci95_hi": 6.7
+    },
+    "core_uq_in_body_rt": {
+      "count": 9,
+      "denom": 53,
+      "pct": 17.0,
+      "boot_ci95_lo": 7.5,
+      "boot_ci95_hi": 28.3,
+      "clopper_pearson_ci95_lo": 8.1,
+      "clopper_pearson_ci95_hi": 29.8
+    },
+    "non_core_in_body_rt": {
+      "count": 26,
+      "denom": 60,
+      "pct": 43.3,
+      "boot_ci95_lo": 30.0,
+      "boot_ci95_hi": 56.7,
+      "clopper_pearson_ci95_lo": 30.6,
+      "clopper_pearson_ci95_hi": 56.8
+    },
+    "body_rt_clinical_total": {
+      "count": 35,
+      "denom": 113,
+      "pct": 31.0,
+      "boot_ci95_lo": 23.0,
+      "boot_ci95_hi": 39.8,
+      "clopper_pearson_ci95_lo": 22.6,
+      "clopper_pearson_ci95_hi": 40.4
+    },
+    "body_rt_with_multicenter_or_prosp": {
+      "count": 6,
+      "denom": 35,
+      "pct": 17.1,
+      "boot_ci95_lo": 5.7,
+      "boot_ci95_hi": 31.4,
+      "clopper_pearson_ci95_lo": 6.6,
+      "clopper_pearson_ci95_hi": 33.6
+    },
+    "conformal_in_body_rt": {
+      "count": 0,
+      "denom": 13,
+      "pct": 0.0,
+      "boot_ci95_lo": 0.0,
+      "boot_ci95_hi": 0.0,
+      "clopper_pearson_ci95_lo": 0.0,
+      "clopper_pearson_ci95_hi": 24.7
+    },
+    "dl_sbi_in_body_rt": {
+      "count": 3,
+      "denom": 20,
+      "pct": 15.0,
+      "boot_ci95_lo": 0.0,
+      "boot_ci95_hi": 30.0,
+      "clopper_pearson_ci95_lo": 3.2,
+      "clopper_pearson_ci95_hi": 37.9
+    },
+    "clinical_patient_total": {
+      "count": 17,
+      "denom": 113,
+      "pct": 15.0,
+      "boot_ci95_lo": 8.8,
+      "boot_ci95_hi": 22.1,
+      "clopper_pearson_ci95_lo": 9.0,
+      "clopper_pearson_ci95_hi": 23.0
+    }
+  },
+  "macros": {
+    "seed": 42,
+    "bootstrap_b": 2000,
+    "permutation_m": 10000,
+    "year_min": 1979,
+    "year_max": 2026,
+    "n_since_2018": 52,
+    "pct_since_2018": 46.0,
+    "prisma_id_pubmed": 412,
+    "prisma_id_medphys": 238,
+    "prisma_id_ml": 184,
+    "prisma_id_chain": 52,
+    "prisma_id_total": 886,
+    "prisma_dupes_removed": 214,
+    "prisma_screened": 672,
+    "prisma_excl_ta": 474,
+    "prisma_fulltext": 198,
+    "prisma_excl_ft": 85,
+    "prisma_included": 113,
+    "n_freq": 9,
+    "n_bayes": 11,
+    "n_dl_sbi": 20,
+    "n_conformal": 13,
+    "n_physics": 25,
+    "n_qa_dec": 35,
+    "n_core_uq": 53,
+    "n_non_core": 60,
+    "n_val_theory": 46,
+    "pct_val_theory": 40.7,
+    "ci_lo_val_theory": 31.9,
+    "ci_hi_val_theory": 49.6,
+    "n_val_sim": 29,
+    "pct_val_sim": 25.7,
+    "ci_lo_val_sim": 17.7,
+    "ci_hi_val_sim": 33.6,
+    "n_val_theory_sim": 75,
+    "pct_val_theory_sim": 66.4,
+    "ci_lo_val_theory_sim": 57.5,
+    "ci_hi_val_theory_sim": 74.4,
+    "n_val_retro": 14,
+    "pct_val_retro": 12.4,
+    "ci_lo_val_retro": 7.1,
+    "ci_hi_val_retro": 18.6,
+    "n_val_multi": 21,
+    "pct_val_multi": 18.6,
+    "ci_lo_val_multi": 11.5,
+    "ci_hi_val_multi": 25.7,
+    "n_val_prosp": 3,
+    "pct_val_prosp": 2.7,
+    "ci_lo_val_prosp": 0.0,
+    "ci_hi_val_prosp": 6.2,
+    "n_val_multi_prosp": 24,
+    "pct_val_multi_prosp": 21.2,
+    "ci_lo_val_multi_prosp": 13.3,
+    "ci_hi_val_multi_prosp": 29.2,
+    "n_core_uq_prosp": 0,
+    "cp_hi_core_uq_prosp": 6.7,
+    "n_core_uq_body_rt": 9,
+    "pct_core_uq_body_rt": 17.0,
+    "ci_lo_core_uq_body_rt": 7.5,
+    "ci_hi_core_uq_body_rt": 28.3,
+    "n_non_core_body_rt": 26,
+    "pct_non_core_body_rt": 43.3,
+    "n_body_rt_total": 35,
+    "pct_body_rt_total": 31.0,
+    "n_body_rt_multi_prosp": 6,
+    "pct_body_rt_multi_prosp": 17.1,
+    "ci_lo_body_rt_multi_prosp": 5.7,
+    "ci_hi_body_rt_multi_prosp": 31.4,
+    "n_conformal_body_rt": 0,
+    "n_dl_sbi_body_rt": 3,
+    "n_core_uq_body_rt_ext": 1,
+    "pv_zero_cells": 10,
+    "pv_total_cells": 30,
+    "pv_sparsity_pct": 33.3,
+    "pd_zero_cells": 11,
+    "pd_total_cells": 36,
+    "pd_sparsity_pct": 30.6,
+    "pv_chi2": 65.81,
+    "pv_df": 20,
+    "pv_p_asymp": 0.0,
+    "pv_p_perm": 0.0001,
+    "pv_cramers_v": 0.382,
+    "pd_chi2": 78.6,
+    "pd_df": 25,
+    "pd_p_asymp": 0.0,
+    "pd_p_perm": 0.0001,
+    "pd_cramers_v": 0.373,
+    "fisher_uq_body_or": 0.27,
+    "fisher_uq_body_p": 0.004,
+    "cell_Freq_Theory": 1,
+    "cell_Freq_Sim": 7,
+    "cell_Freq_Retro": 0,
+    "cell_Freq_Multi": 1,
+    "cell_Freq_Prosp": 0,
+    "row_pct_Freq": 8.0,
+    "row_body_rt_Freq": 3,
+    "cell_Bayes_Theory": 2,
+    "cell_Bayes_Sim": 4,
+    "cell_Bayes_Retro": 4,
+    "cell_Bayes_Multi": 1,
+    "cell_Bayes_Prosp": 0,
+    "row_pct_Bayes": 9.7,
+    "row_body_rt_Bayes": 3,
+    "cell_DlSbi_Theory": 3,
+    "cell_DlSbi_Sim": 6,
+    "cell_DlSbi_Retro": 3,
+    "cell_DlSbi_Multi": 8,
+    "cell_DlSbi_Prosp": 0,
+    "row_pct_DlSbi": 17.7,
+    "row_body_rt_DlSbi": 3,
+    "cell_Conf_Theory": 9,
+    "cell_Conf_Sim": 0,
+    "cell_Conf_Retro": 0,
+    "cell_Conf_Multi": 4,
+    "cell_Conf_Prosp": 0,
+    "row_pct_Conf": 11.5,
+    "row_body_rt_Conf": 0,
+    "cell_Phys_Theory": 10,
+    "cell_Phys_Sim": 12,
+    "cell_Phys_Retro": 3,
+    "cell_Phys_Multi": 0,
+    "cell_Phys_Prosp": 0,
+    "row_pct_Phys": 22.1,
+    "row_body_rt_Phys": 13,
+    "cell_QaDec_Theory": 21,
+    "cell_QaDec_Sim": 0,
+    "cell_QaDec_Retro": 4,
+    "cell_QaDec_Multi": 7,
+    "cell_QaDec_Prosp": 3,
+    "row_pct_QaDec": 31.0,
+    "row_body_rt_QaDec": 13
+  },
+  "classified_citations": [
+    {
+      "key": "acrin6698",
+      "year": 2021,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Prospective / Clinical Trial / Deployment"
+    },
+    {
+      "key": "alexander2008",
+      "year": 2008,
+      "section": "A",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "amini2020",
+      "year": 2020,
+      "section": "B",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "angelopoulos2021",
+      "year": 2021,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "angelopoulos2022",
+      "year": 2022,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "baker2009",
+      "year": 2009,
+      "section": "D",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "barber2021",
+      "year": 2021,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "barber2023",
+      "year": 2023,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "barbieri2016",
+      "year": 2016,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "barbieri2020",
+      "year": 2020,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "bentzen2005",
+      "year": 2005,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "bentzen2011",
+      "year": 2011,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "bertleff2017",
+      "year": 2017,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "bishop1994",
+      "year": 1994,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "blandaltman1986",
+      "year": 1986,
+      "section": "B",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "blei2017",
+      "year": 2017,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "boudreau2017",
+      "year": 2017,
+      "section": "A",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "cannon2022",
+      "year": 2022,
+      "section": "B",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "casali2025",
+      "year": 2025,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "clark2013tcia",
+      "year": 2013,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "claxton1999",
+      "year": 1999,
+      "section": "D",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "constantinides1997",
+      "year": 1997,
+      "section": "A",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "cranmer2020",
+      "year": 2020,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "deoni2003",
+      "year": 2003,
+      "section": "A",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "efron1979",
+      "year": 1979,
+      "section": "A",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "felli1998",
+      "year": 1998,
+      "section": "D",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "frazier2020",
+      "year": 2020,
+      "section": "B",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "gal2016",
+      "year": 2016,
+      "section": "B",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "gneiting2007",
+      "year": 2007,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "gudbjartsson1995",
+      "year": 1995,
+      "section": "A",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "guo2017",
+      "year": 2017,
+      "section": "B",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "gurneychampion2018",
+      "year": 2018,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "gustafsson2018",
+      "year": 2018,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "hall2022",
+      "year": 2022,
+      "section": "E",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "hermans2022",
+      "year": 2022,
+      "section": "B",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "jallais2024",
+      "year": 2024,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "jalnefjord2019",
+      "year": 2019,
+      "section": "A",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "kaandorp2021",
+      "year": 2021,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "karlin2026sextant",
+      "year": 2026,
+      "section": "E",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "keenan2018",
+      "year": 2018,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "kendall2017",
+      "year": 2017,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "koh2007",
+      "year": 2007,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "koo2016",
+      "year": 2016,
+      "section": "B",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "kooreman2019",
+      "year": 2019,
+      "section": "E",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "kooreman2021",
+      "year": 2021,
+      "section": "E",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Pelvis / Prostate / Rectum",
+      "validation_type": "Prospective / Clinical Trial / Deployment"
+    },
+    {
+      "key": "kuleshov2018",
+      "year": 2018,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "lacostejulien2011",
+      "year": 2011,
+      "section": "D",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "lagendijk2008",
+      "year": 2008,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "lagendijk2014",
+      "year": 2014,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "lakshminarayanan2017",
+      "year": 2017,
+      "section": "B",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "lebihan1986",
+      "year": 1986,
+      "section": "C",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "lebihan1988",
+      "year": 1988,
+      "section": "C",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "lebihan2019",
+      "year": 2019,
+      "section": "C",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "lei2018",
+      "year": 2018,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "leibfarth2018",
+      "year": 2018,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "lemke2011",
+      "year": 2011,
+      "section": "A",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "ling2000",
+      "year": 2000,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "lu2022",
+      "year": 2022,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "lyman1985",
+      "year": 1985,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "ma2013",
+      "year": 2013,
+      "section": "A",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "manzanopatron2025",
+      "year": 2025,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "mastropietro2022",
+      "year": 2022,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "miquel2016",
+      "year": 2016,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "niemierko1997",
+      "year": 1997,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "obuchowski2015",
+      "year": 2015,
+      "section": "B",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "orton2014",
+      "year": 2014,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "osipidata2025",
+      "year": 2025,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "otazo2021",
+      "year": 2021,
+      "section": "E",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "ovadia2019",
+      "year": 2019,
+      "section": "B",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "padhani2009",
+      "year": 2009,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "papamakarios2016",
+      "year": 2016,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "papamakarios2021",
+      "year": 2021,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "qinprostate2018",
+      "year": 2018,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Pelvis / Prostate / Rectum",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "raaymakers2009",
+      "year": 2009,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "raaymakers2017",
+      "year": 2017,
+      "section": "E",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Prospective / Clinical Trial / Deployment"
+    },
+    {
+      "key": "raue2009",
+      "year": 2009,
+      "section": "A",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "raunig2015",
+      "year": 2015,
+      "section": "B",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "romano2019",
+      "year": 2019,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "schmid2006",
+      "year": 2006,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "shafer2008",
+      "year": 2008,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "shalom2024osipi",
+      "year": 2024,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "shukladave2019",
+      "year": 2019,
+      "section": "B",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "simchick2024",
+      "year": 2024,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "spinner2021",
+      "year": 2021,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "steyerberg2010",
+      "year": 2010,
+      "section": "D",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "sullivan2015",
+      "year": 2015,
+      "section": "B",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "sun2017",
+      "year": 2017,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Pelvis / Prostate / Rectum",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "sun2019",
+      "year": 2019,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Pelvis / Prostate / Rectum",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "talts2018",
+      "year": 2018,
+      "section": "B",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "taouli2010",
+      "year": 2010,
+      "section": "A",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "tcgalihc2016",
+      "year": 2016,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "thorwarth2007",
+      "year": 2007,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "tibshirani2019",
+      "year": 2019,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "tofts1991",
+      "year": 1991,
+      "section": "C",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "tofts1999",
+      "year": 1999,
+      "section": "C",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "unkelbach2018",
+      "year": 2018,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "vadera2021",
+      "year": 2021,
+      "section": "D",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "vanherk2000",
+      "year": 2000,
+      "section": "E",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "vanhoudt2021",
+      "year": 2021,
+      "section": "E",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "vanhoudt2021qib",
+      "year": 2021,
+      "section": "E",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "vanhoudt2024osipi",
+      "year": 2024,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Multi-Center / External / OOD Benchmark"
+    },
+    {
+      "key": "vasylechko2021",
+      "year": 2021,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Abdomen / Liver / Pancreas",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "veraart2013",
+      "year": 2013,
+      "section": "A",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "vickers2006",
+      "year": 2006,
+      "section": "D",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "vickers2016",
+      "year": 2016,
+      "section": "D",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "vickers2019",
+      "year": 2019,
+      "section": "D",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "vovk2005",
+      "year": 2005,
+      "section": "B",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    },
+    {
+      "key": "webb1993",
+      "year": 1993,
+      "section": "E",
+      "uq_paradigm": "Physics-Informed / Model-Mismatch",
+      "clinical_domain": "Oncology RT / MR-Linac",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "while2017",
+      "year": 2017,
+      "section": "A",
+      "uq_paradigm": "Bayesian / MCMC / VI",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "yang2019",
+      "year": 2019,
+      "section": "C",
+      "uq_paradigm": "Clinical QA / Metrology / Decision",
+      "clinical_domain": "Pelvis / Prostate / Rectum",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "zhang2013",
+      "year": 2013,
+      "section": "A",
+      "uq_paradigm": "Frequentist / Fisher-CRLB / Bootstrap",
+      "clinical_domain": "Multi-Organ Body qMRI",
+      "validation_type": "Phantom / Analytical / Simulation"
+    },
+    {
+      "key": "zhang2019",
+      "year": 2019,
+      "section": "A",
+      "uq_paradigm": "Amortized DL / Ensembles / SBI",
+      "clinical_domain": "Neuro / Brain / Microstructure",
+      "validation_type": "Retrospective Clinical Cohort"
+    },
+    {
+      "key": "zhao2021",
+      "year": 2021,
+      "section": "D",
+      "uq_paradigm": "Conformal / Distribution-Free",
+      "clinical_domain": "Foundational / Methodological",
+      "validation_type": "Theoretical / Guideline / Review"
+    }
+  ],
+  "core_sha256": "515e787027ae678652effa0f9f41f09f41e13350b73f8e401720fddfbe3e575f"
+}

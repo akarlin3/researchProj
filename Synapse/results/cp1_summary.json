@@ -1,0 +1,233 @@
+{
+  "project": "Synapse",
+  "division": "Division 14 \u2014 Neuroscience Research",
+  "status": "In Drafting",
+  "seed": 42,
+  "rng": "PCG64",
+  "synthetic_only": true,
+  "parameters": {
+    "spectral_decays": [
+      0.08,
+      0.25,
+      0.48,
+      0.72
+    ],
+    "snrs_db": [
+      35.0,
+      25.0,
+      15.0,
+      8.0
+    ],
+    "n_sources": 12,
+    "n_sensors": 24,
+    "n_steps": 320,
+    "dt_sec": 0.05,
+    "collapse_rel_crlb_threshold": 0.5
+  },
+  "metrics": {
+    "n_sources": 12,
+    "n_sensors": 24,
+    "n_grid_cells": 16,
+    "identifiable_cells": 7,
+    "collapsed_cells": 9,
+    "well_eff_rank": 11.561,
+    "wall_eff_rank": 3.8502,
+    "well_cond_number": 5.8124,
+    "wall_cond_number": 7572243.8881,
+    "cond_inflation_ratio": 1302774.05,
+    "well_rel_crlb": 0.016359,
+    "mid_rel_crlb": 0.09389,
+    "ill_high_snr_rel_crlb": 2.371324,
+    "wall_rel_crlb": 71.0226,
+    "well_inv_rmse": 0.016333,
+    "mid_inv_rmse": 0.095156,
+    "wall_inv_rmse": 0.901228,
+    "well_leakage": 1e-06,
+    "wall_leakage": 0.675767,
+    "bold_highfreq_atten_db": 73.2258
+  },
+  "grid": [
+    {
+      "spectral_decay": 0.08,
+      "snr_db": 35.0,
+      "effective_rank": 11.561,
+      "fisher_condition_number": 5.8124,
+      "relative_crlb_rms": 0.016359,
+      "inverse_relative_rmse": 0.016333,
+      "nullspace_leakage_fraction": 1e-06,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": true
+    },
+    {
+      "spectral_decay": 0.08,
+      "snr_db": 25.0,
+      "effective_rank": 11.561,
+      "fisher_condition_number": 5.8124,
+      "relative_crlb_rms": 0.047419,
+      "inverse_relative_rmse": 0.046854,
+      "nullspace_leakage_fraction": 7.4e-05,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": true
+    },
+    {
+      "spectral_decay": 0.08,
+      "snr_db": 15.0,
+      "effective_rank": 11.561,
+      "fisher_condition_number": 5.8124,
+      "relative_crlb_rms": 0.148053,
+      "inverse_relative_rmse": 0.156307,
+      "nullspace_leakage_fraction": 0.005877,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": true
+    },
+    {
+      "spectral_decay": 0.08,
+      "snr_db": 8.0,
+      "effective_rank": 11.561,
+      "fisher_condition_number": 5.8124,
+      "relative_crlb_rms": 0.338396,
+      "inverse_relative_rmse": 0.376905,
+      "nullspace_leakage_fraction": 0.082209,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": true
+    },
+    {
+      "spectral_decay": 0.25,
+      "snr_db": 35.0,
+      "effective_rank": 8.852,
+      "fisher_condition_number": 244.6919,
+      "relative_crlb_rms": 0.051208,
+      "inverse_relative_rmse": 0.050473,
+      "nullspace_leakage_fraction": 0.000217,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": true
+    },
+    {
+      "spectral_decay": 0.25,
+      "snr_db": 25.0,
+      "effective_rank": 8.852,
+      "fisher_condition_number": 244.6919,
+      "relative_crlb_rms": 0.09389,
+      "inverse_relative_rmse": 0.095156,
+      "nullspace_leakage_fraction": 0.002136,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": true
+    },
+    {
+      "spectral_decay": 0.25,
+      "snr_db": 15.0,
+      "effective_rank": 8.852,
+      "fisher_condition_number": 244.6919,
+      "relative_crlb_rms": 0.524006,
+      "inverse_relative_rmse": 0.508141,
+      "nullspace_leakage_fraction": 0.174237,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.25,
+      "snr_db": 8.0,
+      "effective_rank": 8.852,
+      "fisher_condition_number": 244.6919,
+      "relative_crlb_rms": 0.732331,
+      "inverse_relative_rmse": 0.465881,
+      "nullspace_leakage_fraction": 0.262283,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.48,
+      "snr_db": 35.0,
+      "effective_rank": 5.5966,
+      "fisher_condition_number": 38561.1279,
+      "relative_crlb_rms": 0.288432,
+      "inverse_relative_rmse": 0.24122,
+      "nullspace_leakage_fraction": 0.060849,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": true
+    },
+    {
+      "spectral_decay": 0.48,
+      "snr_db": 25.0,
+      "effective_rank": 5.5966,
+      "fisher_condition_number": 38561.1279,
+      "relative_crlb_rms": 0.911801,
+      "inverse_relative_rmse": 0.564769,
+      "nullspace_leakage_fraction": 0.223895,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.48,
+      "snr_db": 15.0,
+      "effective_rank": 5.5966,
+      "fisher_condition_number": 38561.1279,
+      "relative_crlb_rms": 2.354623,
+      "inverse_relative_rmse": 0.666018,
+      "nullspace_leakage_fraction": 0.384478,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.48,
+      "snr_db": 8.0,
+      "effective_rank": 5.5966,
+      "fisher_condition_number": 38561.1279,
+      "relative_crlb_rms": 7.563512,
+      "inverse_relative_rmse": 0.890222,
+      "nullspace_leakage_fraction": 0.58583,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 35.0,
+      "effective_rank": 3.8502,
+      "fisher_condition_number": 7572243.8883,
+      "relative_crlb_rms": 2.371324,
+      "inverse_relative_rmse": 0.460639,
+      "nullspace_leakage_fraction": 0.282779,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 25.0,
+      "effective_rank": 3.8502,
+      "fisher_condition_number": 7572243.8873,
+      "relative_crlb_rms": 8.451948,
+      "inverse_relative_rmse": 0.862173,
+      "nullspace_leakage_fraction": 0.430102,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 15.0,
+      "effective_rank": 3.8502,
+      "fisher_condition_number": 7572243.8885,
+      "relative_crlb_rms": 29.59332,
+      "inverse_relative_rmse": 0.719282,
+      "nullspace_leakage_fraction": 0.574179,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    },
+    {
+      "spectral_decay": 0.72,
+      "snr_db": 8.0,
+      "effective_rank": 3.8502,
+      "fisher_condition_number": 7572243.8881,
+      "relative_crlb_rms": 71.0226,
+      "inverse_relative_rmse": 0.901228,
+      "nullspace_leakage_fraction": 0.675767,
+      "bold_highfreq_attenuation_db": 73.2258,
+      "identifiable": false
+    }
+  ],
+  "refutation_checks": {
+    "R1_rank_degradation_collapses_crlb": true,
+    "R2_tikhonov_leakage_exceeds_half_in_wall": true,
+    "R3_hemodynamic_filter_attenuates_fast_modes": true
+  },
+  "payload_sha256": "14f17fb6ffbea9696ace2214440fb5b82e976e08abd4283c5c80bb1c3d9e75d2"
+}

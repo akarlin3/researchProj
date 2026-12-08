@@ -1,0 +1,70 @@
+{
+  "dataset": "physionet:eegmmidb/1.0.0",
+  "base_url": "https://physionet.org/files/eegmmidb/1.0.0",
+  "subject": "S001",
+  "runs": [
+    {
+      "run": "R01",
+      "label": "baseline_eyes_open",
+      "url": "https://physionet.org/files/eegmmidb/1.0.0/S001/S001R01.edf",
+      "raw_sha256": "4743b736131a7e147c150e8b37711029b6cda5e356c4b3e8261a03cdcaaf8b0c",
+      "n_bytes": 1275936,
+      "n_samples": 9760
+    },
+    {
+      "run": "R03",
+      "label": "motor_execution_fists",
+      "url": "https://physionet.org/files/eegmmidb/1.0.0/S001/S001R03.edf",
+      "raw_sha256": "3427c8d01bff1380bc9ab9f27a35ece2af5dfadf3e291bbc05eb66e4dadbfe2e",
+      "n_bytes": 2596896,
+      "n_samples": 20000
+    },
+    {
+      "run": "R04",
+      "label": "motor_imagery_fists",
+      "url": "https://physionet.org/files/eegmmidb/1.0.0/S001/S001R04.edf",
+      "raw_sha256": "3d161f88e1c00632585287d2ce584c2bc0f08862438eb255ea8723e00fac693d",
+      "n_bytes": 2596896,
+      "n_samples": 20000
+    }
+  ],
+  "preprocessing": "mean removal; zero-phase FFT band-pass 1-40 Hz; split-half sample covariance per run",
+  "license": "Open Data Commons Attribution License v1.0 (PhysioNet)",
+  "snapshot_file": "eegbci_snapshot.npz",
+  "snapshot_sha256": "1ca05fe1f35ddcfe27351df901669fc27ebd41865b52bad28bff4cca0dcdccec",
+  "snapshot_bytes": 198714,
+  "fetched_utc": "2026-12-03T08:47:22Z",
+  "schema": {
+    "cov_halves": [
+      [
+        3,
+        2,
+        64,
+        64
+      ],
+      "float64"
+    ],
+    "channel_names": [
+      [
+        64
+      ],
+      "<U3"
+    ],
+    "runs": [
+      [
+        3
+      ],
+      "<U3"
+    ],
+    "sfreq_hz": [
+      [],
+      "float64"
+    ],
+    "n_samples": [
+      [
+        3
+      ],
+      "int64"
+    ]
+  }
+}

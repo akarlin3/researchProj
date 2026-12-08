@@ -1,0 +1,171 @@
+{
+  "dataset": "openslr:SLR28/rirs_noises",
+  "zip_url": "https://www.openslr.org/resources/28/rirs_noises.zip",
+  "zip_bytes": 1311166223,
+  "members": [
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_booth_0_1.wav",
+      "raw_sha256": "c2726f89e5e266c8fb960cc27b7737c5ce7a2ad5d4e6b4929d852690d05bb0ca",
+      "n_bytes": 43732,
+      "n_channels": 2,
+      "kept_samples": 10922
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_office_0_1.wav",
+      "raw_sha256": "44d3bdd9b3caa52d156cf3f0ad297bd4aa1aeb5e6ddf7d07e766238ac2591a61",
+      "n_bytes": 43732,
+      "n_channels": 2,
+      "kept_samples": 10922
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_meeting_0_1.wav",
+      "raw_sha256": "6418e7c8d00662de92837484298c1a7f2714c64fd25a17e5a6eb7189568d3918",
+      "n_bytes": 43732,
+      "n_channels": 2,
+      "kept_samples": 10922
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_lecture_0_1.wav",
+      "raw_sha256": "ba7007e1a0075617f8b210334e87e11341c9d5e9fb78aa201b7b69921c01e19e",
+      "n_bytes": 87424,
+      "n_channels": 2,
+      "kept_samples": 21845
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_stairway_1_1_90.wav",
+      "raw_sha256": "f64e6927e3a379833a3f6f9e368662d1f6be613f4a0a20524d1c6aeb883c41ed",
+      "n_bytes": 128044,
+      "n_channels": 2,
+      "kept_samples": 32000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_aula_carolina_1_1_90_3.wav",
+      "raw_sha256": "636e18d7a69c1da55c5bfffb8061ff6080b072b00343cfcd47441197df9949b0",
+      "n_bytes": 639212,
+      "n_channels": 2,
+      "kept_samples": 64000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_aula_carolina_1_3_90_3.wav",
+      "raw_sha256": "9c060a34b9bce936bbd524ea44adc3956ab94026ec62fdf082a0bea79d1224ca",
+      "n_bytes": 639212,
+      "n_channels": 2,
+      "kept_samples": 64000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/air_type1_air_binaural_aula_carolina_1_5_90_3.wav",
+      "raw_sha256": "13634563468465940497a808885e8878dff2cf6b954309b8b2a2d2c034c0cd02",
+      "n_bytes": 639212,
+      "n_channels": 2,
+      "kept_samples": 64000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_smallroom1_near_angla.wav",
+      "raw_sha256": "234b6432832f85919100c4fdfcd41887cb8f860250117409da42b6062ac70fe9",
+      "n_bytes": 256080,
+      "n_channels": 8,
+      "kept_samples": 16000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_mediumroom1_near_angla.wav",
+      "raw_sha256": "8337925d21db4426ae00a88f5a4f15e24162f64c983e011f5022a06ebef7cd55",
+      "n_bytes": 256080,
+      "n_channels": 8,
+      "kept_samples": 16000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_largeroom1_near_angla.wav",
+      "raw_sha256": "94a67f3fc07295851b090f97cfdc8445084d9f81f4e58d7eaf8372b4396715e2",
+      "n_bytes": 256080,
+      "n_channels": 8,
+      "kept_samples": 16000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RVB2014_type1_rir_largeroom1_far_angla.wav",
+      "raw_sha256": "1986582572bcb25790fae11ff0c96c6eebb13741b49d247b2c6cc6aede7b38ca",
+      "n_bytes": 256080,
+      "n_channels": 8,
+      "kept_samples": 16000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RWCP_type1_rir_circle_ane_imp090.wav",
+      "raw_sha256": "14212030fd188d43a40fca6de7234578991d213886087dfb0d1dc5bd744f6a52",
+      "n_bytes": 53424,
+      "n_channels": 16,
+      "kept_samples": 1667
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RWCP_type1_rir_circle_e1a_imp090.wav",
+      "raw_sha256": "b6ee624c0a58b5a2ae1adc16e87c02bf9ca92a54d7232913c37973cc294274f4",
+      "n_bytes": 128080,
+      "n_channels": 16,
+      "kept_samples": 4000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RWCP_type1_rir_circle_e1b_imp090.wav",
+      "raw_sha256": "74a5af7ac148c330704cb0f205c8c49eb2817646b745bf3b4f03a0a69af5c193",
+      "n_bytes": 320080,
+      "n_channels": 16,
+      "kept_samples": 10000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RWCP_type1_rir_circle_e1c_imp090.wav",
+      "raw_sha256": "da8b5e644672f9d0a34dbdc9f192ea3be6b395f11c3aa81307c4cada180d56de",
+      "n_bytes": 384080,
+      "n_channels": 16,
+      "kept_samples": 12000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RWCP_type1_rir_cirline_e2a_imp090.wav",
+      "raw_sha256": "9b98493911935eb8ca5b7b1d2878b5f21c1b60740034e5556dc231f6e1524019",
+      "n_bytes": 600080,
+      "n_channels": 30,
+      "kept_samples": 10000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RWCP_type1_rir_cirline_jr1_imp090.wav",
+      "raw_sha256": "1ef46582dc87a9f0d2f3cd17d8f774db98902877df604a118f4f7ad56a0f26d3",
+      "n_bytes": 1200080,
+      "n_channels": 30,
+      "kept_samples": 20000
+    },
+    {
+      "member": "RIRS_NOISES/real_rirs_isotropic_noises/RWCP_type1_rir_cirline_ofc_imp090.wav",
+      "raw_sha256": "405862f6bfdaba7cf752dfe61827f368ccec1147eb31e94b0e4c3f59ad335b2c",
+      "n_bytes": 1500080,
+      "n_channels": 30,
+      "kept_samples": 25000
+    }
+  ],
+  "license": "Apache License 2.0 (OpenSLR SLR28)",
+  "preprocessing": "channel 0, 16-bit PCM, truncated to <= 4 s; zero-padded rows",
+  "snapshot_file": "slr28_rirs_snapshot.npz",
+  "snapshot_sha256": "53b441abb49f4873eed75afffe262e1a912fb38960a7e20ffe2627d82c257398",
+  "snapshot_bytes": 418677,
+  "fetched_utc": "2026-12-03T09:05:06Z",
+  "schema": {
+    "rir_int16": [
+      [
+        19,
+        64000
+      ],
+      "int16"
+    ],
+    "lengths": [
+      [
+        19
+      ],
+      "int64"
+    ],
+    "names": [
+      [
+        19
+      ],
+      "<U49"
+    ],
+    "fs_hz": [
+      [],
+      "int64"
+    ]
+  }
+}

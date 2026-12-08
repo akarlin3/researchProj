@@ -1,0 +1,39 @@
+{
+  "project": "Vector",
+  "division": "Division 18 \u2014 Epidemiology Research",
+  "status": "In Drafting",
+  "seed": 42,
+  "rng": "PCG64",
+  "synthetic_only": true,
+  "parameters": {
+    "n_trajectories": 64,
+    "n_days": 96,
+    "surge_start_day": 44,
+    "forecast_horizon_days": 5,
+    "alpha": 0.1,
+    "cost_unmitigated_overflow": 8.5,
+    "cost_false_mobilization": 1.0
+  },
+  "metrics": {
+    "n_trajectories": 64,
+    "n_days": 96,
+    "forecast_horizon_days": 5,
+    "nominal_coverage": 0.9,
+    "prelim_underreport_ratio": 0.14811,
+    "naive_surge_cov": 0.0,
+    "static_conformal_surge_cov": 0.36028,
+    "regime_aci_surge_cov": 0.94471,
+    "naive_regret": 7.27072,
+    "static_regret": 0.09499,
+    "regime_aci_regret": 0.08041,
+    "regret_reduction_pct": 98.894,
+    "naive_trigger_delay_days": 17.0625,
+    "aci_trigger_delay_days": 0.0
+  },
+  "refutation_checks": {
+    "R1_reporting_lag_severely_undercovers_naive_surge_bands": true,
+    "R2_regime_aware_aci_outperforms_static_conformal_coverage": true,
+    "R3_nowcast_aci_slashes_asymmetric_regret_and_trigger_delay": true
+  },
+  "payload_sha256": "0e9d738137dbf180cf14f9f625130dc947e931b89de060b3ed182363043382f5"
+}

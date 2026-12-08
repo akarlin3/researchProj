@@ -1,0 +1,27 @@
+{
+  "dataset": "nist-pfhub:benchmark1",
+  "spec_url": "https://pages.nist.gov/pfhub/benchmarks/benchmark1.ipynb/",
+  "spec_sha256": "a938573c49a4e49e674c08cff7a0a401f7a0809fe6e00916a71323e612936e2c",
+  "result_pages": [
+    {
+      "variant": "1a",
+      "url": "https://pages.nist.gov/pfhub/results/benchmark1a.1.ipynb/",
+      "raw_sha256": "57067eaadeec07b49d37962676babe41c60f69e75f4dee326840639e918949da",
+      "n_bytes": 6219823,
+      "n_traces": 15
+    },
+    {
+      "variant": "1b",
+      "url": "https://pages.nist.gov/pfhub/results/benchmark1b.1.ipynb/",
+      "raw_sha256": "02c6f6e56cbd96f7d256fe123dfd20fa1f5fc54222ebf97515f235bb5d02fb0e",
+      "n_bytes": 4566885,
+      "n_traces": 20
+    }
+  ],
+  "license": "NIST public-domain software/data (PFHub, usnistgov/pfhub)",
+  "preprocessing": "Plotly free-energy traces; >240-point uploads subsampled on a log-spaced index grid (exact uploaded values retained)",
+  "snapshot_file": "pfhub_bm1_reference.json",
+  "snapshot_sha256": "f906d87726c632f7418dd38d07bf8f5819223417dcf72406ec9854d8445d5f5c",
+  "snapshot_bytes": 118649,
+  "fetched_utc": "2026-12-03T08:54:53Z"
+}

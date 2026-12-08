@@ -1,0 +1,330 @@
+{
+  "bridge_verification": {
+    "errors": [],
+    "passed": true,
+    "theme_count": 5
+  },
+  "per_basin_panel": {
+    "USGS-03460000": {
+      "boundary_railing_rate": 0.0,
+      "drought_aliasing_ratio": 2.514629,
+      "ews_false_alarm_rate": 0.078431,
+      "ews_hit_rate": 0.248677,
+      "hydro_archetype": "humid_appalachian_pluvial",
+      "jacobian_condition_number": 7.73887,
+      "max_whiplash_index": 4.838714,
+      "mean_daily_flashiness": 2.662,
+      "n_eff": 1.280073,
+      "n_months": 240,
+      "name": "Cataloochee Creek near Cataloochee, NC",
+      "precip_efolding_months": 0.5806,
+      "storage_efolding_months": 1.1725,
+      "tail_calibrated_brier": 0.157012,
+      "tail_calibrated_cov_80": 0.845638,
+      "tail_calibrated_ece": 0.043517,
+      "tail_calibrated_log_loss": 0.497235,
+      "tail_calibrated_signed_prob_bias": 0.014294,
+      "transition_window_fraction": 0.820833,
+      "unadjusted_brier": 0.174771,
+      "unadjusted_cov_80": 0.50604,
+      "unadjusted_ece": 0.142866,
+      "unadjusted_log_loss": 0.774556,
+      "unadjusted_signed_prob_bias": -0.130114
+    },
+    "USGS-06191500": {
+      "boundary_railing_rate": 0.468468,
+      "drought_aliasing_ratio": 1.534568,
+      "ews_false_alarm_rate": 0.5,
+      "ews_hit_rate": 0.121951,
+      "hydro_archetype": "continental_snowmelt",
+      "jacobian_condition_number": 9.147178,
+      "max_whiplash_index": 4.864627,
+      "mean_daily_flashiness": 1.4101,
+      "n_eff": 1.343446,
+      "n_months": 240,
+      "name": "Yellowstone River at Corwin Springs, MT",
+      "precip_efolding_months": 0.7078,
+      "storage_efolding_months": 2.7038,
+      "tail_calibrated_brier": 0.090478,
+      "tail_calibrated_cov_80": 0.84698,
+      "tail_calibrated_ece": 0.072789,
+      "tail_calibrated_log_loss": 0.334697,
+      "tail_calibrated_signed_prob_bias": 0.032597,
+      "transition_window_fraction": 0.704167,
+      "unadjusted_brier": 0.090587,
+      "unadjusted_cov_80": 0.55302,
+      "unadjusted_ece": 0.077832,
+      "unadjusted_log_loss": 0.407869,
+      "unadjusted_signed_prob_bias": -0.036758
+    },
+    "USGS-09498500": {
+      "boundary_railing_rate": 0.612613,
+      "drought_aliasing_ratio": 1.825304,
+      "ews_false_alarm_rate": 0.096774,
+      "ews_hit_rate": 0.277228,
+      "hydro_archetype": "arid_monsoon_flashy",
+      "jacobian_condition_number": 9.43591,
+      "max_whiplash_index": 4.989756,
+      "mean_daily_flashiness": 2.4032,
+      "n_eff": 1.246225,
+      "n_months": 240,
+      "name": "Salt River near Roosevelt, AZ",
+      "precip_efolding_months": 0.7997,
+      "storage_efolding_months": 2.2958,
+      "tail_calibrated_brier": 0.089202,
+      "tail_calibrated_cov_80": 0.825503,
+      "tail_calibrated_ece": 0.042521,
+      "tail_calibrated_log_loss": 0.331977,
+      "tail_calibrated_signed_prob_bias": -0.000822,
+      "transition_window_fraction": 0.875,
+      "unadjusted_brier": 0.09876,
+      "unadjusted_cov_80": 0.455034,
+      "unadjusted_ece": 0.088289,
+      "unadjusted_log_loss": 0.459221,
+      "unadjusted_signed_prob_bias": -0.05151
+    },
+    "USGS-11266500": {
+      "boundary_railing_rate": 0.072072,
+      "drought_aliasing_ratio": 2.073893,
+      "ews_false_alarm_rate": 0.170213,
+      "ews_hit_rate": 0.204188,
+      "hydro_archetype": "sierra_ar_whiplash",
+      "jacobian_condition_number": 4.003129,
+      "max_whiplash_index": 5.677169,
+      "mean_daily_flashiness": 2.2555,
+      "n_eff": 1.229475,
+      "n_months": 240,
+      "name": "Merced River at Happy Isles Bridge near Yosemite, CA",
+      "precip_efolding_months": 1.2593,
+      "storage_efolding_months": 4.01,
+      "tail_calibrated_brier": 0.125898,
+      "tail_calibrated_cov_80": 0.822819,
+      "tail_calibrated_ece": 0.044419,
+      "tail_calibrated_log_loss": 0.434385,
+      "tail_calibrated_signed_prob_bias": -0.01453,
+      "transition_window_fraction": 0.816667,
+      "unadjusted_brier": 0.136262,
+      "unadjusted_cov_80": 0.45906,
+      "unadjusted_ece": 0.10655,
+      "unadjusted_log_loss": 0.610379,
+      "unadjusted_signed_prob_bias": -0.097691
+    }
+  },
+  "schema_version": "monsoon.diagnostics_bridge.v1",
+  "seed": 20261127,
+  "source_project": "Monsoon",
+  "themes": {
+    "theme_1_cross_scale_coarse_graining": {
+      "diagnostic_proposition": "prop1_coarse_graining_jensen_bias",
+      "diagnostic_proposition_passed": true,
+      "empirical_concordance": true,
+      "fixture_evidence": {
+        "efolding_memory_months": {
+          "drought_idx": 12.5606,
+          "precip": 1.217,
+          "runoff": 5.0168,
+          "soil_storage": 2.5707
+        },
+        "mean_daily_flashiness": 2.4035,
+        "memory_amplification_storage_vs_precip": 2.1124,
+        "observable_chain": [
+          "precip_mm",
+          "soil_storage_mm",
+          "runoff_anomaly_z",
+          "climate_index"
+        ],
+        "storage_variance_attenuation_ratio": 0.575254
+      },
+      "formal_epistemic_mechanism": "Nonlinear subsurface storage acts as a low-pass coarse-graining filter over heterogeneous daily storm pulses (precip -> soil_storage -> runoff -> drought_idx), amplifying e-folding memory while attenuating high-frequency variance.",
+      "live_panel_evidence": {
+        "efolding_memory_months": {
+          "drought_idx": 16.3046,
+          "precip": 0.8368,
+          "runoff": 2.5711,
+          "soil_storage": 2.5455
+        },
+        "mean_daily_flashiness": 2.1827,
+        "memory_amplification_storage_vs_precip": 2.9737,
+        "observable_chain": [
+          "precip_mm",
+          "soil_storage_mm",
+          "runoff_anomaly_z",
+          "climate_index"
+        ],
+        "storage_variance_attenuation_ratio": 0.499844
+      }
+    },
+    "theme_2_non_equilibrium_tipping_vs_transients": {
+      "diagnostic_proposition": "prop2_transient_vs_structural_persistence",
+      "diagnostic_proposition_passed": true,
+      "empirical_concordance": true,
+      "fixture_evidence": {
+        "ews_false_alarm_rate": 0.24,
+        "ews_transition_hit_rate": 0.22619,
+        "max_whiplash_index": 5.155071,
+        "self_healing_fraction": 0.181818,
+        "self_healing_transient_count": 20,
+        "transition_variance_ratio": 1.211683,
+        "transition_window_fraction": 0.733333,
+        "weather_excursion_count": 110,
+        "whiplash_months": 26
+      },
+      "formal_epistemic_mechanism": "Single-month precipitation blips frequently self-heal via unsaturated catchment storage buffering, creating an explicit hit-rate vs. false-alarm trade-off for lag-1 autocorrelation and rolling-variance early-warning indicators.",
+      "live_panel_evidence": {
+        "ews_false_alarm_rate": 0.19,
+        "ews_transition_hit_rate": 0.217158,
+        "max_whiplash_index": 5.677169,
+        "self_healing_fraction": 0.149648,
+        "self_healing_transient_count": 85,
+        "transition_variance_ratio": 0.928537,
+        "transition_window_fraction": 0.804167,
+        "weather_excursion_count": 568,
+        "whiplash_months": 140
+      }
+    },
+    "theme_3_identifiability_aliasing_and_railing": {
+      "diagnostic_proposition": "prop3_underdetermination_false_precision",
+      "diagnostic_proposition_passed": true,
+      "empirical_concordance": true,
+      "fixture_evidence": {
+        "drought_boundary_railing_rate": 0.0,
+        "drought_storage_recession_aliasing": 1.915186,
+        "drought_to_wet_aliasing_amplification": 1.290073,
+        "normal_boundary_railing_rate": 0.0,
+        "overall_boundary_railing_rate": 0.009009,
+        "overall_collinearity_index": 2.46632,
+        "overall_effective_rank": 3.480478,
+        "overall_jacobian_condition_number": 5.04359,
+        "wet_storage_recession_aliasing": 1.484556,
+        "whiplash_boundary_railing_rate": 0.071429
+      },
+      "formal_epistemic_mechanism": "When saturation-excess pathways remain unexcited during drought baseflow, active storage capacity aliases with recession rate and bounded NLLS estimates pin against box boundaries (KKT railing), risking false precision.",
+      "live_panel_evidence": {
+        "drought_boundary_railing_rate": 0.322835,
+        "drought_storage_recession_aliasing": 2.021087,
+        "drought_to_wet_aliasing_amplification": 1.929634,
+        "normal_boundary_railing_rate": 0.287081,
+        "overall_boundary_railing_rate": 0.288288,
+        "overall_collinearity_index": 1.64867,
+        "overall_effective_rank": 3.6842,
+        "overall_jacobian_condition_number": 3.017531,
+        "wet_storage_recession_aliasing": 1.047394,
+        "whiplash_boundary_railing_rate": 0.266667
+      }
+    },
+    "theme_4_epistemic_reliability_and_neff_collapse": {
+      "diagnostic_proposition": "prop4_correlated_consensus_neff_hygiene",
+      "diagnostic_proposition_passed": true,
+      "empirical_concordance": true,
+      "fixture_evidence": {
+        "nominal_members": 20,
+        "overall_member_error_corr": 0.603501,
+        "overall_multi_source_error_corr": 0.852461,
+        "overall_n_eff": 1.604297,
+        "overall_source_n_eff": 1.109089,
+        "steady_regime_n_eff": 1.636781,
+        "transition_window_n_eff": 1.590862,
+        "whiplash_n_eff": 1.449005
+      },
+      "formal_epistemic_mechanism": "Shared dynamical forcing and hydrological routing errors induce strong inter-member and cross-source error correlation, collapsing 20-member ensembles to n_eff < 3.",
+      "live_panel_evidence": {
+        "nominal_members": 20,
+        "overall_member_error_corr": 0.809859,
+        "overall_multi_source_error_corr": 0.885907,
+        "overall_n_eff": 1.220455,
+        "overall_source_n_eff": 1.082323,
+        "steady_regime_n_eff": 1.239054,
+        "transition_window_n_eff": 1.216952,
+        "whiplash_n_eff": 1.243
+      }
+    },
+    "theme_5_tail_calibration_and_delayed_feedback": {
+      "diagnostic_proposition": "prop5_delayed_feedback_rational_abstention",
+      "diagnostic_proposition_passed": true,
+      "empirical_concordance": true,
+      "fixture_evidence": {
+        "multi_season_6m_12m_oos": {
+          "tail_calibrated_brier": 0.05942,
+          "tail_calibrated_coverage_80": 0.838798,
+          "tail_calibrated_ece": 0.024597,
+          "tail_calibrated_log_loss": 0.221442,
+          "tail_calibrated_signed_prob_bias": 0.015802,
+          "unadjusted_brier": 0.062739,
+          "unadjusted_coverage_80": 0.663934,
+          "unadjusted_ece": 0.051503,
+          "unadjusted_log_loss": 0.240633,
+          "unadjusted_signed_prob_bias": 0.026639
+        },
+        "nominal_interval_level": 0.8,
+        "overall_oos": {
+          "regime_aware_coverage_80": 0.845638,
+          "tail_calibrated_brier": 0.03709,
+          "tail_calibrated_coverage_80": 0.834899,
+          "tail_calibrated_ece": 0.015843,
+          "tail_calibrated_log_loss": 0.136079,
+          "tail_calibrated_signed_prob_bias": 0.007128,
+          "unadjusted_brier": 0.037776,
+          "unadjusted_coverage_80": 0.685906,
+          "unadjusted_ece": 0.023403,
+          "unadjusted_log_loss": 0.142544,
+          "unadjusted_signed_prob_bias": 0.016329
+        },
+        "short_1m_3m_oos": {
+          "tail_calibrated_brier": 0.015526,
+          "tail_calibrated_coverage_80": 0.831135,
+          "tail_calibrated_ece": 0.020132,
+          "tail_calibrated_log_loss": 0.053643,
+          "tail_calibrated_signed_prob_bias": -0.001249,
+          "unadjusted_brier": 0.013669,
+          "unadjusted_coverage_80": 0.707124,
+          "unadjusted_ece": 0.016082,
+          "unadjusted_log_loss": 0.047819,
+          "unadjusted_signed_prob_bias": 0.006372
+        },
+        "tail_threshold_z": 1.35
+      },
+      "formal_epistemic_mechanism": "Multi-season realization lag (6M-12M plus QA release delay) degrades raw ensemble coverage and discrete tail probabilities; strictly causal regime- & horizon-aware tail calibration restores 80% coverage while reducing z >= 1.35 Brier, log-loss, and ECE.",
+      "live_panel_evidence": {
+        "multi_season_6m_12m_oos": {
+          "tail_calibrated_brier": 0.120689,
+          "tail_calibrated_coverage_80": 0.829235,
+          "tail_calibrated_ece": 0.062679,
+          "tail_calibrated_log_loss": 0.419058,
+          "tail_calibrated_signed_prob_bias": 0.015394,
+          "unadjusted_brier": 0.129237,
+          "unadjusted_coverage_80": 0.51571,
+          "unadjusted_ece": 0.105331,
+          "unadjusted_log_loss": 0.581177,
+          "unadjusted_signed_prob_bias": -0.062094
+        },
+        "nominal_interval_level": 0.8,
+        "overall_oos": {
+          "regime_aware_coverage_80": 0.857718,
+          "tail_calibrated_brier": 0.115648,
+          "tail_calibrated_coverage_80": 0.835235,
+          "tail_calibrated_ece": 0.045527,
+          "tail_calibrated_log_loss": 0.399573,
+          "tail_calibrated_signed_prob_bias": 0.007885,
+          "unadjusted_brier": 0.125095,
+          "unadjusted_coverage_80": 0.493289,
+          "unadjusted_ece": 0.098247,
+          "unadjusted_log_loss": 0.563007,
+          "unadjusted_signed_prob_bias": -0.079018
+        },
+        "short_1m_3m_oos": {
+          "tail_calibrated_brier": 0.11078,
+          "tail_calibrated_coverage_80": 0.841029,
+          "tail_calibrated_ece": 0.029076,
+          "tail_calibrated_log_loss": 0.380757,
+          "tail_calibrated_signed_prob_bias": 0.000634,
+          "unadjusted_brier": 0.121095,
+          "unadjusted_coverage_80": 0.471636,
+          "unadjusted_ece": 0.100376,
+          "unadjusted_log_loss": 0.545459,
+          "unadjusted_signed_prob_bias": -0.095363
+        },
+        "tail_threshold_z": 1.35
+      }
+    }
+  }
+}

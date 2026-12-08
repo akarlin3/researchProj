@@ -1,0 +1,1130 @@
+{
+  "project": "Vector",
+  "checkpoint": "CP2b",
+  "benchmark": "CMU Delphi Epidata FluView (CDC ILINet) reporting-lag vintages, 2010w40-2020w20",
+  "data_source": "public_benchmark_cached",
+  "dataset": "delphi-epidata:fluview",
+  "snapshot_sha256": "3888248e5f8a5bd17d5dd81ac06c33fb3de1c4c254129818c34631b1a6cedd60",
+  "inference_config": {
+    "bootstrap_method": "stratified_moving_block_bootstrap",
+    "bootstrap_reps": 2000,
+    "bootstrap_block_len_weeks": 8,
+    "bootstrap_seed": 42,
+    "rng": "PCG64",
+    "dm_hac_kernel": "bartlett",
+    "dm_hac_bandwidth_weeks": 4,
+    "wilcoxon_unit": "region_season",
+    "block_perm_reps": 2000,
+    "abstain_point_floor": 0.85
+  },
+  "per_region": {
+    "hhs2": {
+      "n_scored": 396,
+      "n_surge": 58,
+      "lookahead_checks": 491,
+      "naive_lag": {
+        "coverage": 0.8207070707070707,
+        "surge_coverage": 0.6724137931034483,
+        "rel_width": 0.9837512485700816,
+        "mean_regret": 0.23656071187023076,
+        "surge_mean_regret": 0.14737009018010053,
+        "false_mob_regret": 0.22672830304797276,
+        "overflow_regret": 0.009832408822257986,
+        "trigger_rate": 0.5707070707070707,
+        "n_regret": 396
+      },
+      "static_conformal": {
+        "coverage": 0.8787878787878788,
+        "surge_coverage": 0.7413793103448276,
+        "rel_width": 0.9144862215949584,
+        "mean_regret": 0.290995328274274,
+        "surge_mean_regret": 0.11726141317030594,
+        "false_mob_regret": 0.2878157080536146,
+        "overflow_regret": 0.003179620220659367,
+        "trigger_rate": 0.6388888888888888,
+        "n_regret": 396
+      },
+      "regime_aci": {
+        "coverage": 0.8863636363636364,
+        "surge_coverage": 0.7758620689655172,
+        "rel_width": 1.170725825208453,
+        "mean_regret": 0.31306581985077525,
+        "surge_mean_regret": 0.12789348471007517,
+        "false_mob_regret": 0.30832897703085677,
+        "overflow_regret": 0.004736842819918495,
+        "trigger_rate": 0.6616161616161617,
+        "n_regret": 396
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.8863636363636364,
+        "surge_coverage": 0.7758620689655172,
+        "rel_width": 1.170725825208453,
+        "mean_regret": 0.17391154735936343,
+        "surge_mean_regret": 0.14496219907830984,
+        "false_mob_regret": 0.16021960737567154,
+        "overflow_regret": 0.013691939983691897,
+        "trigger_rate": 0.49747474747474746,
+        "abstention_rate": 0.16414141414141414,
+        "n_regret": 396
+      }
+    },
+    "hhs4": {
+      "n_scored": 396,
+      "n_surge": 83,
+      "lookahead_checks": 491,
+      "naive_lag": {
+        "coverage": 0.7449494949494949,
+        "surge_coverage": 0.5421686746987951,
+        "rel_width": 0.9964756508875596,
+        "mean_regret": 0.15171084283833164,
+        "surge_mean_regret": 0.14009349072338212,
+        "false_mob_regret": 0.1309668825234346,
+        "overflow_regret": 0.020743960314896996,
+        "trigger_rate": 0.4722222222222222,
+        "n_regret": 396
+      },
+      "static_conformal": {
+        "coverage": 0.9722222222222222,
+        "surge_coverage": 0.963855421686747,
+        "rel_width": 1.799519893189361,
+        "mean_regret": 0.2670291546257616,
+        "surge_mean_regret": 0.16241221885722834,
+        "false_mob_regret": 0.2670291546257616,
+        "overflow_regret": 0.0,
+        "trigger_rate": 0.6212121212121212,
+        "n_regret": 396
+      },
+      "regime_aci": {
+        "coverage": 0.8939393939393939,
+        "surge_coverage": 0.8313253012048193,
+        "rel_width": 1.3670933500255782,
+        "mean_regret": 0.24930781954530412,
+        "surge_mean_regret": 0.12843501439883054,
+        "false_mob_regret": 0.23834402804858773,
+        "overflow_regret": 0.010963791496716436,
+        "trigger_rate": 0.5858585858585859,
+        "n_regret": 396
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.8939393939393939,
+        "surge_coverage": 0.8313253012048193,
+        "rel_width": 1.3670933500255782,
+        "mean_regret": 0.14213983109290904,
+        "surge_mean_regret": 0.13789423714844454,
+        "false_mob_regret": 0.11112360298175875,
+        "overflow_regret": 0.031016228111150276,
+        "trigger_rate": 0.44696969696969696,
+        "abstention_rate": 0.1388888888888889,
+        "n_regret": 396
+      }
+    },
+    "hhs6": {
+      "n_scored": 396,
+      "n_surge": 74,
+      "lookahead_checks": 491,
+      "naive_lag": {
+        "coverage": 0.8484848484848485,
+        "surge_coverage": 0.6891891891891891,
+        "rel_width": 1.0447102900599932,
+        "mean_regret": 0.3071904643582522,
+        "surge_mean_regret": 0.355232910326913,
+        "false_mob_regret": 0.20923559023743465,
+        "overflow_regret": 0.09795487412081755,
+        "trigger_rate": 0.5505050505050505,
+        "n_regret": 396
+      },
+      "static_conformal": {
+        "coverage": 0.9671717171717171,
+        "surge_coverage": 0.9054054054054054,
+        "rel_width": 2.249278859611729,
+        "mean_regret": 0.488047639690753,
+        "surge_mean_regret": 0.21495509183597125,
+        "false_mob_regret": 0.43398306498490935,
+        "overflow_regret": 0.05406457470584358,
+        "trigger_rate": 0.7777777777777778,
+        "n_regret": 396
+      },
+      "regime_aci": {
+        "coverage": 0.9015151515151515,
+        "surge_coverage": 0.7837837837837838,
+        "rel_width": 1.7695660953876486,
+        "mean_regret": 0.4385035956713835,
+        "surge_mean_regret": 0.3957734508674536,
+        "false_mob_regret": 0.340548721550566,
+        "overflow_regret": 0.09795487412081755,
+        "trigger_rate": 0.6818181818181818,
+        "n_regret": 396
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.9015151515151515,
+        "surge_coverage": 0.7837837837837838,
+        "rel_width": 1.7695660953876486,
+        "mean_regret": 0.2427611417595566,
+        "surge_mean_regret": 0.2807192380420013,
+        "false_mob_regret": 0.14480626763873902,
+        "overflow_regret": 0.09795487412081755,
+        "trigger_rate": 0.48484848484848486,
+        "abstention_rate": 0.19696969696969696,
+        "n_regret": 396
+      }
+    },
+    "hhs9": {
+      "n_scored": 396,
+      "n_surge": 59,
+      "lookahead_checks": 491,
+      "naive_lag": {
+        "coverage": 0.6590909090909091,
+        "surge_coverage": 0.4067796610169492,
+        "rel_width": 2.373253982823771,
+        "mean_regret": 0.292364982801452,
+        "surge_mean_regret": 0.3919616693918705,
+        "false_mob_regret": 0.24812180205411932,
+        "overflow_regret": 0.04424318074733271,
+        "trigger_rate": 0.4696969696969697,
+        "n_regret": 396
+      },
+      "static_conformal": {
+        "coverage": 1.0,
+        "surge_coverage": 1.0,
+        "rel_width": 9.61040800204879,
+        "mean_regret": 0.6996585292593235,
+        "surge_mean_regret": 0.6059147624014147,
+        "false_mob_regret": 0.6996585292593235,
+        "overflow_regret": 0.0,
+        "trigger_rate": 0.9444444444444444,
+        "n_regret": 396
+      },
+      "regime_aci": {
+        "coverage": 0.9116161616161617,
+        "surge_coverage": 0.8813559322033898,
+        "rel_width": 3.3163430072721525,
+        "mean_regret": 0.5127898423906369,
+        "surge_mean_regret": 0.436423236977686,
+        "false_mob_regret": 0.5127898423906369,
+        "overflow_regret": 0.0,
+        "trigger_rate": 0.7575757575757576,
+        "n_regret": 396
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.9116161616161617,
+        "surge_coverage": 0.8813559322033898,
+        "rel_width": 3.3163430072721525,
+        "mean_regret": 0.3130288654186285,
+        "surge_mean_regret": 0.35261574564288495,
+        "false_mob_regret": 0.28804236764316204,
+        "overflow_regret": 0.024986497775466465,
+        "trigger_rate": 0.5202020202020202,
+        "abstention_rate": 0.23737373737373738,
+        "n_regret": 396
+      }
+    },
+    "nat": {
+      "n_scored": 435,
+      "n_surge": 65,
+      "lookahead_checks": 491,
+      "naive_lag": {
+        "coverage": 0.6367816091954023,
+        "surge_coverage": 0.5538461538461539,
+        "rel_width": 0.6510273020284776,
+        "mean_regret": 0.07579670240386463,
+        "surge_mean_regret": 0.03839087347291695,
+        "false_mob_regret": 0.06994527202005209,
+        "overflow_regret": 0.005851430383812551,
+        "trigger_rate": 0.3816091954022989,
+        "n_regret": 435
+      },
+      "static_conformal": {
+        "coverage": 0.9977011494252873,
+        "surge_coverage": 0.9846153846153847,
+        "rel_width": 1.474607992768277,
+        "mean_regret": 0.2928114924500736,
+        "surge_mean_regret": 0.12288490645690463,
+        "false_mob_regret": 0.2928114924500736,
+        "overflow_regret": 0.0,
+        "trigger_rate": 0.6114942528735632,
+        "n_regret": 435
+      },
+      "regime_aci": {
+        "coverage": 0.8804597701149425,
+        "surge_coverage": 0.8769230769230769,
+        "rel_width": 0.7162506079378042,
+        "mean_regret": 0.21694942348455637,
+        "surge_mean_regret": 0.06134644491844308,
+        "false_mob_regret": 0.21694942348455637,
+        "overflow_regret": 0.0,
+        "trigger_rate": 0.535632183908046,
+        "n_regret": 435
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.8804597701149425,
+        "surge_coverage": 0.8769230769230769,
+        "rel_width": 0.7162506079378042,
+        "mean_regret": 0.13648965336961383,
+        "surge_mean_regret": 0.030577214149212308,
+        "false_mob_regret": 0.13648965336961383,
+        "overflow_regret": 0.0,
+        "trigger_rate": 0.45517241379310347,
+        "abstention_rate": 0.08045977011494253,
+        "n_regret": 435
+      }
+    }
+  },
+  "per_season": [
+    {
+      "season": 2011,
+      "season_label": "2011/12",
+      "n_scored": 144,
+      "n_surge": 5,
+      "lag0_median_ratio": 0.7304,
+      "cov_naive_lag": 0.5903,
+      "cov_static_conformal": 0.9306,
+      "cov_regime_aci": 0.9375,
+      "surgecov_naive_lag": 0.0,
+      "surgecov_regime_aci": 1.0,
+      "regret_naive_lag": 0.1458,
+      "regret_static_conformal": 0.4861,
+      "regret_regime_aci": 0.5833,
+      "regret_abstention_gated_aci": 0.1736,
+      "abstention_rate": 0.4097
+    },
+    {
+      "season": 2012,
+      "season_label": "2012/13",
+      "n_scored": 169,
+      "n_surge": 31,
+      "lag0_median_ratio": 0.8,
+      "cov_naive_lag": 0.6627,
+      "cov_static_conformal": 0.9704,
+      "cov_regime_aci": 0.9645,
+      "surgecov_naive_lag": 0.5161,
+      "surgecov_regime_aci": 0.9355,
+      "regret_naive_lag": 0.1689,
+      "regret_static_conformal": 0.3514,
+      "regret_regime_aci": 0.3455,
+      "regret_abstention_gated_aci": 0.1823,
+      "abstention_rate": 0.2071
+    },
+    {
+      "season": 2013,
+      "season_label": "2013/14",
+      "n_scored": 246,
+      "n_surge": 38,
+      "lag0_median_ratio": 0.8186,
+      "cov_naive_lag": 0.6463,
+      "cov_static_conformal": 0.9431,
+      "cov_regime_aci": 0.8659,
+      "surgecov_naive_lag": 0.2895,
+      "surgecov_regime_aci": 0.8158,
+      "regret_naive_lag": 0.2273,
+      "regret_static_conformal": 0.4093,
+      "regret_regime_aci": 0.3275,
+      "regret_abstention_gated_aci": 0.243,
+      "abstention_rate": 0.1463
+    },
+    {
+      "season": 2014,
+      "season_label": "2014/15",
+      "n_scored": 265,
+      "n_surge": 43,
+      "lag0_median_ratio": 0.8278,
+      "cov_naive_lag": 0.7396,
+      "cov_static_conformal": 0.9698,
+      "cov_regime_aci": 0.8906,
+      "surgecov_naive_lag": 0.5581,
+      "surgecov_regime_aci": 0.7674,
+      "regret_naive_lag": 0.2332,
+      "regret_static_conformal": 0.3508,
+      "regret_regime_aci": 0.3274,
+      "regret_abstention_gated_aci": 0.1999,
+      "abstention_rate": 0.1434
+    },
+    {
+      "season": 2015,
+      "season_label": "2015/16",
+      "n_scored": 260,
+      "n_surge": 38,
+      "lag0_median_ratio": 0.871,
+      "cov_naive_lag": 0.7308,
+      "cov_static_conformal": 0.9885,
+      "cov_regime_aci": 0.9269,
+      "surgecov_naive_lag": 0.4211,
+      "surgecov_regime_aci": 0.8158,
+      "regret_naive_lag": 0.1892,
+      "regret_static_conformal": 0.5073,
+      "regret_regime_aci": 0.3919,
+      "regret_abstention_gated_aci": 0.1626,
+      "abstention_rate": 0.2308
+    },
+    {
+      "season": 2016,
+      "season_label": "2016/17",
+      "n_scored": 260,
+      "n_surge": 41,
+      "lag0_median_ratio": 0.8933,
+      "cov_naive_lag": 0.7462,
+      "cov_static_conformal": 0.9654,
+      "cov_regime_aci": 0.8577,
+      "surgecov_naive_lag": 0.561,
+      "surgecov_regime_aci": 0.878,
+      "regret_naive_lag": 0.2028,
+      "regret_static_conformal": 0.4569,
+      "regret_regime_aci": 0.3098,
+      "regret_abstention_gated_aci": 0.2252,
+      "abstention_rate": 0.0846
+    },
+    {
+      "season": 2017,
+      "season_label": "2017/18",
+      "n_scored": 260,
+      "n_surge": 56,
+      "lag0_median_ratio": 0.9079,
+      "cov_naive_lag": 0.8615,
+      "cov_static_conformal": 0.9577,
+      "cov_regime_aci": 0.9385,
+      "surgecov_naive_lag": 0.8214,
+      "surgecov_regime_aci": 0.8929,
+      "regret_naive_lag": 0.2354,
+      "regret_static_conformal": 0.4082,
+      "regret_regime_aci": 0.3171,
+      "regret_abstention_gated_aci": 0.1874,
+      "abstention_rate": 0.1615
+    },
+    {
+      "season": 2018,
+      "season_label": "2018/19",
+      "n_scored": 260,
+      "n_surge": 53,
+      "lag0_median_ratio": 0.936,
+      "cov_naive_lag": 0.8654,
+      "cov_static_conformal": 0.9885,
+      "cov_regime_aci": 0.9077,
+      "surgecov_naive_lag": 0.6604,
+      "surgecov_regime_aci": 0.7925,
+      "regret_naive_lag": 0.1663,
+      "regret_static_conformal": 0.3615,
+      "regret_regime_aci": 0.2384,
+      "regret_abstention_gated_aci": 0.1435,
+      "abstention_rate": 0.1038
+    },
+    {
+      "season": 2019,
+      "season_label": "2019/20",
+      "n_scored": 155,
+      "n_surge": 34,
+      "lag0_median_ratio": 0.9393,
+      "cov_naive_lag": 0.7032,
+      "cov_static_conformal": 0.9355,
+      "cov_regime_aci": 0.7419,
+      "surgecov_naive_lag": 0.7059,
+      "surgecov_regime_aci": 0.7059,
+      "regret_naive_lag": 0.326,
+      "regret_static_conformal": 0.2893,
+      "regret_regime_aci": 0.3692,
+      "regret_abstention_gated_aci": 0.3176,
+      "abstention_rate": 0.0516
+    }
+  ],
+  "by_input_lag": {
+    "lag0": {
+      "input_lag_weeks": 0,
+      "eff_horizon_weeks": 2,
+      "n_scored": 2019,
+      "n_surge": 339,
+      "n_lookahead_checks": 2455,
+      "naive_lag": {
+        "coverage": 0.74,
+        "coverage_ci95": [
+          0.7157,
+          0.7657
+        ],
+        "surge_coverage": 0.5752,
+        "surge_coverage_ci95": [
+          0.5142,
+          0.6408
+        ],
+        "mean_regret": 0.2101,
+        "mean_regret_ci95": [
+          0.1735,
+          0.2598
+        ]
+      },
+      "static_conformal": {
+        "coverage": 0.9638,
+        "coverage_ci95": [
+          0.9534,
+          0.9742
+        ],
+        "surge_coverage": 0.9233,
+        "surge_coverage_ci95": [
+          0.8889,
+          0.9533
+        ],
+        "mean_regret": 0.4055,
+        "mean_regret_ci95": [
+          0.3625,
+          0.446
+        ]
+      },
+      "regime_aci": {
+        "coverage": 0.8945,
+        "coverage_ci95": [
+          0.8727,
+          0.9143
+        ],
+        "surge_coverage": 0.8289,
+        "surge_coverage_ci95": [
+          0.7781,
+          0.875
+        ],
+        "mean_regret": 0.3436,
+        "mean_regret_ci95": [
+          0.2943,
+          0.3931
+        ]
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.8945,
+        "coverage_ci95": [
+          0.8727,
+          0.9143
+        ],
+        "surge_coverage": 0.8289,
+        "surge_coverage_ci95": [
+          0.7781,
+          0.875
+        ],
+        "mean_regret": 0.2004,
+        "mean_regret_ci95": [
+          0.1646,
+          0.2502
+        ]
+      }
+    },
+    "lag1": {
+      "input_lag_weeks": 1,
+      "eff_horizon_weeks": 3,
+      "n_scored": 2027,
+      "n_surge": 341,
+      "n_lookahead_checks": 2455,
+      "naive_lag": {
+        "coverage": 0.8525,
+        "coverage_ci95": [
+          0.8382,
+          0.8722
+        ],
+        "surge_coverage": 0.6979,
+        "surge_coverage_ci95": [
+          0.6557,
+          0.7429
+        ],
+        "mean_regret": 0.3167,
+        "mean_regret_ci95": [
+          0.2837,
+          0.3543
+        ]
+      },
+      "static_conformal": {
+        "coverage": 0.9048,
+        "coverage_ci95": [
+          0.892,
+          0.9186
+        ],
+        "surge_coverage": 0.8446,
+        "surge_coverage_ci95": [
+          0.8091,
+          0.8806
+        ],
+        "mean_regret": 0.3734,
+        "mean_regret_ci95": [
+          0.3369,
+          0.4146
+        ]
+      },
+      "regime_aci": {
+        "coverage": 0.9023,
+        "coverage_ci95": [
+          0.8855,
+          0.9176
+        ],
+        "surge_coverage": 0.8123,
+        "surge_coverage_ci95": [
+          0.7679,
+          0.855
+        ],
+        "mean_regret": 0.3769,
+        "mean_regret_ci95": [
+          0.3365,
+          0.4187
+        ]
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.9023,
+        "coverage_ci95": [
+          0.8855,
+          0.9176
+        ],
+        "surge_coverage": 0.8123,
+        "surge_coverage_ci95": [
+          0.7679,
+          0.855
+        ],
+        "mean_regret": 0.1957,
+        "mean_regret_ci95": [
+          0.1683,
+          0.2281
+        ]
+      }
+    },
+    "lag2": {
+      "input_lag_weeks": 2,
+      "eff_horizon_weeks": 4,
+      "n_scored": 2007,
+      "n_surge": 336,
+      "n_lookahead_checks": 2455,
+      "naive_lag": {
+        "coverage": 0.8515,
+        "coverage_ci95": [
+          0.8326,
+          0.8754
+        ],
+        "surge_coverage": 0.7083,
+        "surge_coverage_ci95": [
+          0.65,
+          0.7584
+        ],
+        "mean_regret": 0.2816,
+        "mean_regret_ci95": [
+          0.2481,
+          0.3135
+        ]
+      },
+      "static_conformal": {
+        "coverage": 0.866,
+        "coverage_ci95": [
+          0.851,
+          0.8894
+        ],
+        "surge_coverage": 0.7679,
+        "surge_coverage_ci95": [
+          0.7181,
+          0.8212
+        ],
+        "mean_regret": 0.301,
+        "mean_regret_ci95": [
+          0.2645,
+          0.3357
+        ]
+      },
+      "regime_aci": {
+        "coverage": 0.8864,
+        "coverage_ci95": [
+          0.8685,
+          0.9098
+        ],
+        "surge_coverage": 0.7887,
+        "surge_coverage_ci95": [
+          0.7368,
+          0.8364
+        ],
+        "mean_regret": 0.3396,
+        "mean_regret_ci95": [
+          0.2999,
+          0.3777
+        ]
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.8864,
+        "coverage_ci95": [
+          0.8685,
+          0.9098
+        ],
+        "surge_coverage": 0.7887,
+        "surge_coverage_ci95": [
+          0.7368,
+          0.8364
+        ],
+        "mean_regret": 0.1913,
+        "mean_regret_ci95": [
+          0.1569,
+          0.2317
+        ]
+      }
+    },
+    "lag4": {
+      "input_lag_weeks": 4,
+      "eff_horizon_weeks": 6,
+      "n_scored": 1967,
+      "n_surge": 319,
+      "n_lookahead_checks": 2455,
+      "naive_lag": {
+        "coverage": 0.8668,
+        "coverage_ci95": [
+          0.8429,
+          0.8897
+        ],
+        "surge_coverage": 0.7053,
+        "surge_coverage_ci95": [
+          0.638,
+          0.7676
+        ],
+        "mean_regret": 0.3243,
+        "mean_regret_ci95": [
+          0.2776,
+          0.3597
+        ]
+      },
+      "static_conformal": {
+        "coverage": 0.8231,
+        "coverage_ci95": [
+          0.7987,
+          0.8505
+        ],
+        "surge_coverage": 0.6677,
+        "surge_coverage_ci95": [
+          0.5993,
+          0.7337
+        ],
+        "mean_regret": 0.2925,
+        "mean_regret_ci95": [
+          0.2495,
+          0.3254
+        ]
+      },
+      "regime_aci": {
+        "coverage": 0.8963,
+        "coverage_ci95": [
+          0.8734,
+          0.9187
+        ],
+        "surge_coverage": 0.7712,
+        "surge_coverage_ci95": [
+          0.7111,
+          0.8283
+        ],
+        "mean_regret": 0.3478,
+        "mean_regret_ci95": [
+          0.2994,
+          0.3851
+        ]
+      },
+      "abstention_gated_aci": {
+        "coverage": 0.8963,
+        "coverage_ci95": [
+          0.8734,
+          0.9187
+        ],
+        "surge_coverage": 0.7712,
+        "surge_coverage_ci95": [
+          0.7111,
+          0.8283
+        ],
+        "mean_regret": 0.2265,
+        "mean_regret_ci95": [
+          0.1787,
+          0.2656
+        ]
+      }
+    }
+  },
+  "revision_by_lag": {
+    "lag0": {
+      "n": 2265,
+      "median_ratio": 0.8634238698518069,
+      "median_ratio_ci95_lo": 0.8488325696586502,
+      "median_ratio_ci95_hi": 0.8753680078508341,
+      "p05_ratio": 0.3647011447285045,
+      "frac_within_5pct": 0.1620309050772627,
+      "frac_within_5pct_ci95_lo": 0.13420529801324504,
+      "frac_within_5pct_ci95_hi": 0.18588300220750548
+    },
+    "lag1": {
+      "n": 2266,
+      "median_ratio": 0.9440806119125946,
+      "median_ratio_ci95_lo": 0.9378990133488102,
+      "median_ratio_ci95_hi": 0.9501041667979964,
+      "p05_ratio": 0.6862665527713357,
+      "frac_within_5pct": 0.44483671668137686,
+      "frac_within_5pct_ci95_lo": 0.4099735216240071,
+      "frac_within_5pct_ci95_hi": 0.4797109443954104
+    },
+    "lag2": {
+      "n": 2251,
+      "median_ratio": 0.9660892001474383,
+      "median_ratio_ci95_lo": 0.9628908484812541,
+      "median_ratio_ci95_hi": 0.9697500505288689,
+      "p05_ratio": 0.7851482350246022,
+      "frac_within_5pct": 0.6006219458018658,
+      "frac_within_5pct_ci95_lo": 0.5690804087072412,
+      "frac_within_5pct_ci95_hi": 0.6370613060861839
+    },
+    "lag4": {
+      "n": 2221,
+      "median_ratio": 0.9823529411764705,
+      "median_ratio_ci95_lo": 0.9803523035230353,
+      "median_ratio_ci95_hi": 0.9851494696239151,
+      "p05_ratio": 0.8613728129205922,
+      "frac_within_5pct": 0.7627194957226474,
+      "frac_within_5pct_ci95_lo": 0.7325416479063485,
+      "frac_within_5pct_ci95_hi": 0.7928860873480414
+    },
+    "lag8": {
+      "n": 2161,
+      "median_ratio": 0.9944827586206897,
+      "median_ratio_ci95_lo": 0.99306303073795,
+      "median_ratio_ci95_hi": 0.9958146487294469,
+      "p05_ratio": 0.9229857819905213,
+      "frac_within_5pct": 0.8500694123091161,
+      "frac_within_5pct_ci95_lo": 0.8209162424803331,
+      "frac_within_5pct_ci95_hi": 0.8782970846830171
+    }
+  },
+  "bootstrap_ci95": {
+    "naive_lag": {
+      "coverage": [
+        0.7157,
+        0.7657
+      ],
+      "surge_coverage": [
+        0.5142,
+        0.6408
+      ],
+      "rel_width": [
+        1.1537,
+        1.245
+      ],
+      "mean_regret": [
+        0.1735,
+        0.2598
+      ],
+      "surge_mean_regret": [
+        0.1239,
+        0.3479
+      ],
+      "false_mob_regret": [
+        0.1525,
+        0.2009
+      ],
+      "overflow_regret": [
+        0.0102,
+        0.0797
+      ]
+    },
+    "static_conformal": {
+      "coverage": [
+        0.9534,
+        0.9742
+      ],
+      "surge_coverage": [
+        0.8889,
+        0.9533
+      ],
+      "rel_width": [
+        3.1761,
+        3.1761
+      ],
+      "mean_regret": [
+        0.3625,
+        0.446
+      ],
+      "surge_mean_regret": [
+        0.178,
+        0.2901
+      ],
+      "false_mob_regret": [
+        0.3525,
+        0.4327
+      ],
+      "overflow_regret": [
+        0.0,
+        0.037
+      ]
+    },
+    "regime_aci": {
+      "coverage": [
+        0.8727,
+        0.9143
+      ],
+      "surge_coverage": [
+        0.7781,
+        0.875
+      ],
+      "rel_width": [
+        1.4777,
+        1.7927
+      ],
+      "mean_regret": [
+        0.2943,
+        0.3931
+      ],
+      "surge_mean_regret": [
+        0.1404,
+        0.3589
+      ],
+      "false_mob_regret": [
+        0.2819,
+        0.3553
+      ],
+      "overflow_regret": [
+        0.001,
+        0.0652
+      ]
+    },
+    "abstention_gated_aci": {
+      "coverage": [
+        0.8727,
+        0.9143
+      ],
+      "surge_coverage": [
+        0.7781,
+        0.875
+      ],
+      "rel_width": [
+        1.4777,
+        1.7927
+      ],
+      "mean_regret": [
+        0.1646,
+        0.2502
+      ],
+      "surge_mean_regret": [
+        0.1025,
+        0.3197
+      ],
+      "false_mob_regret": [
+        0.1448,
+        0.1933
+      ],
+      "overflow_regret": [
+        0.0086,
+        0.0769
+      ]
+    }
+  },
+  "paired_tests": {
+    "cov_aci_vs_naive": {
+      "description": "Overall coverage: Regime ACI - Lag-naive",
+      "mean_diff": 0.1545,
+      "diff_ci95_lo": 0.1293,
+      "diff_ci95_hi": 0.1768,
+      "hac_se": 0.012,
+      "dm_stat": 12.887,
+      "dm_pvalue": 5.300097367886459e-38,
+      "hac_bandwidth": 4,
+      "n_obs": 2019,
+      "wilcoxon_n_pairs": 45,
+      "wilcoxon_stat": 29.0,
+      "wilcoxon_pvalue": 3.4864705822764934e-08,
+      "block_perm_pvalue": 0.0005
+    },
+    "surgecov_aci_vs_naive": {
+      "description": "Surge coverage: Regime ACI - Lag-naive",
+      "mean_diff": 0.2537,
+      "diff_ci95_lo": 0.1956,
+      "diff_ci95_hi": 0.3136,
+      "hac_se": 0.0348,
+      "dm_stat": 7.283,
+      "dm_pvalue": 3.2654491139514373e-13,
+      "hac_bandwidth": 4,
+      "n_obs": 339,
+      "wilcoxon_n_pairs": 42,
+      "wilcoxon_stat": 5.5,
+      "wilcoxon_pvalue": 2.993915702788958e-06,
+      "block_perm_pvalue": 0.0005
+    },
+    "width_aci_vs_static": {
+      "description": "Relative width: Regime ACI - Static conformal",
+      "mean_diff": -1.5265,
+      "diff_ci95_lo": -1.6985,
+      "diff_ci95_hi": -1.3834,
+      "hac_se": 0.1354,
+      "dm_stat": -11.278,
+      "dm_pvalue": 1.6826107817893733e-29,
+      "hac_bandwidth": 4,
+      "n_obs": 2019,
+      "wilcoxon_n_pairs": 45,
+      "wilcoxon_stat": 201.0,
+      "wilcoxon_pvalue": 0.00021205022778758575,
+      "block_perm_pvalue": 0.0005
+    },
+    "regret_aci_vs_static": {
+      "description": "Asymmetric regret: Regime ACI - Static conformal",
+      "mean_diff": -0.0619,
+      "diff_ci95_lo": -0.0932,
+      "diff_ci95_hi": -0.0317,
+      "hac_se": 0.0144,
+      "dm_stat": -4.285,
+      "dm_pvalue": 1.8233999235270834e-05,
+      "hac_bandwidth": 4,
+      "n_obs": 2019,
+      "wilcoxon_n_pairs": 45,
+      "wilcoxon_stat": 210.5,
+      "wilcoxon_pvalue": 0.0073264517474112886,
+      "block_perm_pvalue": 0.0005
+    },
+    "regret_abstain_vs_aci": {
+      "description": "Asymmetric regret: Abstention-gated ACI - Regime ACI",
+      "mean_diff": -0.1432,
+      "diff_ci95_lo": -0.1666,
+      "diff_ci95_hi": -0.1117,
+      "hac_se": 0.013,
+      "dm_stat": -10.99,
+      "dm_pvalue": 4.251508803042074e-28,
+      "hac_bandwidth": 4,
+      "n_obs": 2019,
+      "wilcoxon_n_pairs": 45,
+      "wilcoxon_stat": 7.0,
+      "wilcoxon_pvalue": 1.8295741460728415e-08,
+      "block_perm_pvalue": 0.0005
+    },
+    "regret_abstain_vs_static": {
+      "description": "Asymmetric regret: Abstention-gated ACI - Static conformal",
+      "mean_diff": -0.2051,
+      "diff_ci95_lo": -0.2391,
+      "diff_ci95_hi": -0.162,
+      "hac_se": 0.0185,
+      "dm_stat": -11.06,
+      "dm_pvalue": 1.9581955411139354e-28,
+      "hac_bandwidth": 4,
+      "n_obs": 2019,
+      "wilcoxon_n_pairs": 45,
+      "wilcoxon_stat": 44.0,
+      "wilcoxon_pvalue": 9.054650771192935e-08,
+      "block_perm_pvalue": 0.0005
+    },
+    "regret_abstain_vs_naive": {
+      "description": "Asymmetric regret: Abstention-gated ACI - Lag-naive",
+      "mean_diff": -0.0097,
+      "diff_ci95_lo": -0.0265,
+      "diff_ci95_hi": 0.0067,
+      "hac_se": 0.0085,
+      "dm_stat": -1.136,
+      "dm_pvalue": 0.25609427034281984,
+      "hac_bandwidth": 4,
+      "n_obs": 2019,
+      "wilcoxon_n_pairs": 45,
+      "wilcoxon_stat": 362.0,
+      "wilcoxon_pvalue": 0.5186343182830697,
+      "block_perm_pvalue": 0.2989
+    },
+    "surge_regret_abstain_vs_aci": {
+      "description": "Surge regret: Abstention-gated ACI - Regime ACI",
+      "mean_diff": -0.0404,
+      "diff_ci95_lo": -0.0805,
+      "diff_ci95_hi": 0.0119,
+      "hac_se": 0.0244,
+      "dm_stat": -1.655,
+      "dm_pvalue": 0.09784735897444934,
+      "hac_bandwidth": 4,
+      "n_obs": 339,
+      "wilcoxon_n_pairs": 42,
+      "wilcoxon_stat": 68.0,
+      "wilcoxon_pvalue": 0.2771920054090605,
+      "block_perm_pvalue": 0.0585
+    }
+  },
+  "headline": {
+    "n_regions": 5,
+    "n_seasons": 9,
+    "n_weeks": 2510,
+    "n_scored": 2019,
+    "n_surge": 339,
+    "n_lookahead_checks": 2455,
+    "horizon_weeks": 2,
+    "nominal_coverage": 0.9,
+    "bootstrap_reps": 2000,
+    "bootstrap_block_len": 8,
+    "bootstrap_seed": 42,
+    "hac_bandwidth": 4,
+    "abstain_point_floor": 0.85,
+    "syn_prelim_underreport": 0.14811,
+    "syn_aci_surge_cov": 0.94471,
+    "rev_median_lag0": 0.863,
+    "rev_median_ci_lo_lag0": 0.849,
+    "rev_median_ci_hi_lag0": 0.875,
+    "rev_p05_lag0": 0.365,
+    "rev_within5_lag0": 0.162,
+    "rev_median_lag1": 0.944,
+    "rev_median_ci_lo_lag1": 0.938,
+    "rev_median_ci_hi_lag1": 0.95,
+    "rev_p05_lag1": 0.686,
+    "rev_within5_lag1": 0.445,
+    "rev_median_lag2": 0.966,
+    "rev_median_ci_lo_lag2": 0.963,
+    "rev_median_ci_hi_lag2": 0.97,
+    "rev_p05_lag2": 0.785,
+    "rev_within5_lag2": 0.601,
+    "rev_median_lag4": 0.982,
+    "rev_median_ci_lo_lag4": 0.98,
+    "rev_median_ci_hi_lag4": 0.985,
+    "rev_p05_lag4": 0.861,
+    "rev_within5_lag4": 0.763,
+    "rev_median_lag8": 0.994,
+    "rev_median_ci_lo_lag8": 0.993,
+    "rev_median_ci_hi_lag8": 0.996,
+    "rev_p05_lag8": 0.923,
+    "rev_within5_lag8": 0.85,
+    "cov_naive_lag": 0.74,
+    "cov_ci_lo_naive_lag": 0.716,
+    "cov_ci_hi_naive_lag": 0.766,
+    "surgecov_naive_lag": 0.575,
+    "surgecov_ci_lo_naive_lag": 0.514,
+    "surgecov_ci_hi_naive_lag": 0.641,
+    "width_naive_lag": 1.199,
+    "width_ci_lo_naive_lag": 1.154,
+    "width_ci_hi_naive_lag": 1.245,
+    "regret_naive_lag": 0.2101,
+    "regret_ci_lo_naive_lag": 0.1735,
+    "regret_ci_hi_naive_lag": 0.2598,
+    "surge_regret_naive_lag": 0.2126,
+    "false_mob_regret_naive_lag": 0.1749,
+    "overflow_regret_naive_lag": 0.0351,
+    "cov_static_conformal": 0.964,
+    "cov_ci_lo_static_conformal": 0.953,
+    "cov_ci_hi_static_conformal": 0.974,
+    "surgecov_static_conformal": 0.923,
+    "surgecov_ci_lo_static_conformal": 0.889,
+    "surgecov_ci_hi_static_conformal": 0.953,
+    "width_static_conformal": 3.176,
+    "width_ci_lo_static_conformal": 3.176,
+    "width_ci_hi_static_conformal": 3.176,
+    "regret_static_conformal": 0.4055,
+    "regret_ci_lo_static_conformal": 0.3625,
+    "regret_ci_hi_static_conformal": 0.446,
+    "surge_regret_static_conformal": 0.2358,
+    "false_mob_regret_static_conformal": 0.3943,
+    "overflow_regret_static_conformal": 0.0112,
+    "cov_regime_aci": 0.895,
+    "cov_ci_lo_regime_aci": 0.873,
+    "cov_ci_hi_regime_aci": 0.914,
+    "surgecov_regime_aci": 0.829,
+    "surgecov_ci_lo_regime_aci": 0.778,
+    "surgecov_ci_hi_regime_aci": 0.875,
+    "width_regime_aci": 1.65,
+    "width_ci_lo_regime_aci": 1.478,
+    "width_ci_hi_regime_aci": 1.793,
+    "regret_regime_aci": 0.3436,
+    "regret_ci_lo_regime_aci": 0.2943,
+    "regret_ci_hi_regime_aci": 0.3931,
+    "surge_regret_regime_aci": 0.2274,
+    "false_mob_regret_regime_aci": 0.3213,
+    "overflow_regret_regime_aci": 0.0223,
+    "cov_abstention_gated_aci": 0.895,
+    "cov_ci_lo_abstention_gated_aci": 0.873,
+    "cov_ci_hi_abstention_gated_aci": 0.914,
+    "surgecov_abstention_gated_aci": 0.829,
+    "surgecov_ci_lo_abstention_gated_aci": 0.778,
+    "surgecov_ci_hi_abstention_gated_aci": 0.875,
+    "width_abstention_gated_aci": 1.65,
+    "width_ci_lo_abstention_gated_aci": 1.478,
+    "width_ci_hi_abstention_gated_aci": 1.793,
+    "regret_abstention_gated_aci": 0.2004,
+    "regret_ci_lo_abstention_gated_aci": 0.1646,
+    "regret_ci_hi_abstention_gated_aci": 0.2502,
+    "surge_regret_abstention_gated_aci": 0.1871,
+    "false_mob_regret_abstention_gated_aci": 0.1675,
+    "overflow_regret_abstention_gated_aci": 0.0329,
+    "abstention_rate_gated_aci": 0.162,
+    "abstain_regret_reduction_vs_aci_pct": 41.7
+  },
+  "payload_sha256": "73e778f2e4f703cc2aae16f34b83ae3626d1ee2273440fbe75e0570f0d2e719f"
+}

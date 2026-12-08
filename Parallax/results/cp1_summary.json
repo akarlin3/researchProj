@@ -1,0 +1,94 @@
+{
+  "project": "Parallax",
+  "division": "Division 15 \u2014 Astrophysics Research",
+  "status": "In Drafting",
+  "seed": 42,
+  "rng": "PCG64",
+  "synthetic_only": true,
+  "parameters": {
+    "n_targets_per_regime": 180,
+    "bands_um": [
+      0.44,
+      0.55,
+      0.65,
+      0.8,
+      1.25,
+      2.15
+    ],
+    "assumed_rv": 3.1,
+    "misspec_eps_high": 0.28
+  },
+  "metrics": {
+    "n_targets_per_regime": 180,
+    "n_bands": 6,
+    "nominal_coverage": 0.9,
+    "clean_low_crlb_av": 0.86062,
+    "clean_high_crlb_av": 0.21438,
+    "crlb_snr_shrink_ratio": 4.0145,
+    "teff_av_degeneracy_corr": 0.99794,
+    "clean_high_cov90_av": 0.88889,
+    "clean_high_cov90_parallax": 0.92222,
+    "misspec_low_cov90_av": 0.98889,
+    "misspec_high_cov90_av": 0.0,
+    "misspec_analytic_bias_av": -1.04078,
+    "misspec_empirical_bias_av": -0.9863,
+    "misspec_high_rmse_av": 1.00041,
+    "alias_to_crlb_ratio_high_snr": 4.6316
+  },
+  "regimes": {
+    "clean_low_snr": {
+      "snr_scale": 0.6,
+      "misspec_eps": 0.0,
+      "crlb_parallax_mas": 0.26785,
+      "crlb_av_mag": 0.86062,
+      "teff_av_corr": 0.99794,
+      "analytic_alias_av_bias": 0.0,
+      "empirical_av_bias": 0.07112,
+      "empirical_av_rmse": 0.78729,
+      "coverage_90_av": 0.95556,
+      "coverage_90_parallax": 0.86111
+    },
+    "clean_high_snr": {
+      "snr_scale": 2.4,
+      "misspec_eps": 0.0,
+      "crlb_parallax_mas": 0.06681,
+      "crlb_av_mag": 0.21438,
+      "teff_av_corr": 0.99794,
+      "analytic_alias_av_bias": 0.0,
+      "empirical_av_bias": 0.03372,
+      "empirical_av_rmse": 0.2181,
+      "coverage_90_av": 0.88889,
+      "coverage_90_parallax": 0.92222
+    },
+    "misspec_low_snr": {
+      "snr_scale": 0.6,
+      "misspec_eps": 0.28,
+      "crlb_parallax_mas": 0.26757,
+      "crlb_av_mag": 0.8564,
+      "teff_av_corr": 0.99795,
+      "analytic_alias_av_bias": -1.04134,
+      "empirical_av_bias": -0.73831,
+      "empirical_av_rmse": 0.96427,
+      "coverage_90_av": 0.98889,
+      "coverage_90_parallax": 0.9
+    },
+    "misspec_high_snr": {
+      "snr_scale": 2.4,
+      "misspec_eps": 0.28,
+      "crlb_parallax_mas": 0.06678,
+      "crlb_av_mag": 0.21295,
+      "teff_av_corr": 0.99794,
+      "analytic_alias_av_bias": -1.04078,
+      "empirical_av_bias": -0.9863,
+      "empirical_av_rmse": 1.00041,
+      "coverage_90_av": 0.0,
+      "coverage_90_parallax": 0.91111
+    }
+  },
+  "refutation_checks": {
+    "R1_well_specified_achieves_nominal_crlb_coverage": true,
+    "R2_tangent_aliasing_matches_empirical_wls_bias": true,
+    "R3_high_snr_amplifies_misspecification_undercoverage": true
+  },
+  "payload_sha256": "ff42fcba29cb608c2026d45d99c60fe53d9d3b2952d5d8a0399a3f765e2e2817"
+}

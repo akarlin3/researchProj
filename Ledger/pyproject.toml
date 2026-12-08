@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-ledger"
+version = "0.1.0"
+description = "Empirical macro and inflation uncertainty-calibration library and CLI with strict vintage/look-ahead discipline."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+ledger-eval = "ledger.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ledger*"]

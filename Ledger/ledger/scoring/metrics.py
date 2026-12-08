@@ -1,0 +1,43 @@
+"""Plumb metrics module: point errors, interval coverage, proper scoring, ECE, and consistency gates."""
+
+from ledger.scoring.core import (
+    CalibrationBin,
+    CalibrationResult,
+    CoverageResult,
+    bias,
+    brier_decomposition,
+    brier_score,
+    evaluate_asymmetric_decision_loss,
+    evaluate_historical_episodes,
+    evaluate_records,
+    evaluate_threshold_cutoffs,
+    expected_calibration_error,
+    expected_paper_macros,
+    interval_coverage,
+    log_loss,
+    mae,
+    rmse,
+    verify_artifact_parity,
+    verify_consistency,
+)
+
+__all__ = [
+    "CoverageResult",
+    "CalibrationBin",
+    "CalibrationResult",
+    "mae",
+    "rmse",
+    "bias",
+    "brier_score",
+    "log_loss",
+    "brier_decomposition",
+    "interval_coverage",
+    "expected_calibration_error",
+    "evaluate_records",
+    "evaluate_threshold_cutoffs",
+    "evaluate_historical_episodes",
+    "evaluate_asymmetric_decision_loss",
+    "verify_consistency",
+    "expected_paper_macros",
+    "verify_artifact_parity",
+]

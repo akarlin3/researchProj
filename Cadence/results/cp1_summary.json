@@ -1,0 +1,43 @@
+{
+  "project": "Cadence",
+  "division": "Division 17 \u2014 Acoustics Research",
+  "status": "In Drafting",
+  "seed": 42,
+  "rng": "PCG64",
+  "synthetic_only": true,
+  "parameters": {
+    "n_notes": 72,
+    "f0_hz": 110.0,
+    "n_partials": 44,
+    "true_t60_sec": 0.95,
+    "erb_bands": [
+      32,
+      6
+    ]
+  },
+  "metrics": {
+    "n_notes": 72,
+    "n_partials": 44,
+    "true_t60_sec": 0.95,
+    "rir_t60_measured_sec": 0.9451,
+    "matched_fine_crlb_f2": 0.01414,
+    "matched_coarse_crlb_f2": 0.0465,
+    "coarse_crlb_inflation": 3.2877,
+    "matched_fine_cond": 15.35,
+    "matched_coarse_cond": 10.36,
+    "matched_fine_f2_rmse": 0.0128,
+    "matched_coarse_f2_rmse": 0.04804,
+    "matched_fine_tilt_rmse": 0.03122,
+    "misspec_fine_tilt_rmse": 3.47535,
+    "misspec_coarse_f2_rmse": 0.71961,
+    "tilt_rmse_inflation": 111.3255,
+    "matched_fine_cov90_tilt": 0.875,
+    "misspec_fine_cov90_tilt": 0.0
+  },
+  "refutation_checks": {
+    "R1_psychoacoustic_erb_coarse_graining_inflates_formant_crlb": true,
+    "R2_room_misspecification_aliases_into_spectral_tilt": true,
+    "R3_compounded_room_and_erb_wall_degrades_formant_recovery": true
+  },
+  "payload_sha256": "150665169a00724cf0f5e8f88e1d902040df8b5901ab0ac578480d617dd3674f"
+}

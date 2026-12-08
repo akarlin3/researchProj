@@ -1,0 +1,10 @@
+# Raw downloaded public macro/survey CSVs
+data/raw/
+*.tmp
+
+# LaTeX build intermediates (keep compiled PDF)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out

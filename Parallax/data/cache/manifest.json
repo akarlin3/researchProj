@@ -1,0 +1,89 @@
+{
+  "dataset": "esa-gaia:dr3/gaia_source+bailer-jones2021",
+  "esa_tap_sync": "https://gea.esac.esa.int/tap-server/tap/sync",
+  "esa_adql_template": "SELECT g.source_id, g.l, g.b, g.parallax, g.parallax_error, g.parallax_over_error, g.phot_g_mean_mag, g.bp_rp, g.ag_gspphot, g.ruwe, d.r_med_geo, d.r_lo_geo, d.r_hi_geo FROM gaiadr3.gaia_source AS g LEFT OUTER JOIN external.gaiaedr3_distance AS d ON g.source_id = d.source_id WHERE 1 = CONTAINS(POINT('ICRS', g.ra, g.dec), CIRCLE('ICRS', 0.0, 0.0, 1.0)) AND g.ag_gspphot IS NOT NULL AND g.parallax IS NOT NULL",
+  "vizier_catalogues": [
+    "I/355/gaiadr3 (Gaia DR3 gaia_source)",
+    "I/352/gedr3dis (Bailer-Jones+ 2021)"
+  ],
+  "fields": [
+    {
+      "field": "ngp",
+      "ra_deg": 192.86,
+      "dec_deg": 27.13,
+      "radius_deg": 1.0,
+      "endpoint": "cds_vizier_mirror:vizier.cfa.harvard.edu",
+      "urls": [
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F355%2Fgaiadr3&-out=Source%2CGLON%2CGLAT%2CPlx%2Ce_Plx%2CRPlx%2CGmag%2CBP-RP%2CAG%2CRUWE&AG=%3E%3D0&-c=%2B192.8600+%2B27.1300&-c.rd=1.0&-out.max=100000",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F352%2Fgedr3dis&-out=Source%2Crgeo%2Cb_rgeo%2CB_rgeo&-c=%2B192.8600+%2B27.1300&-c.rd=1.0&-out.max=100000"
+      ],
+      "n_rows": 2891
+    },
+    {
+      "field": "taurus",
+      "ra_deg": 60.0,
+      "dec_deg": 20.0,
+      "radius_deg": 0.7,
+      "endpoint": "cds_vizier_mirror:vizier.cfa.harvard.edu",
+      "urls": [
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F355%2Fgaiadr3&-out=Source%2CGLON%2CGLAT%2CPlx%2Ce_Plx%2CRPlx%2CGmag%2CBP-RP%2CAG%2CRUWE&AG=%3E%3D0&-c=%2B60.0000+%2B20.0000&-c.rd=0.7&-out.max=100000",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F352%2Fgedr3dis&-out=Source%2Crgeo%2Cb_rgeo%2CB_rgeo&-c=%2B60.0000+%2B20.0000&-c.rd=0.7&-out.max=100000"
+      ],
+      "n_rows": 5014
+    },
+    {
+      "field": "bulge",
+      "ra_deg": 270.0,
+      "dec_deg": -30.0,
+      "radius_deg": 0.1,
+      "endpoint": "cds_vizier_mirror:vizier.cfa.harvard.edu",
+      "urls": [
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F355%2Fgaiadr3&-out=Source%2CGLON%2CGLAT%2CPlx%2Ce_Plx%2CRPlx%2CGmag%2CBP-RP%2CAG%2CRUWE&AG=%3E%3D0&-c=%2B270.0000+-30.0000&-c.rd=0.1&-out.max=100000",
+        "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F352%2Fgedr3dis&-out=Source%2Crgeo%2Cb_rgeo%2CB_rgeo&-c=%2B270.0000+-30.0000&-c.rd=0.1&-out.max=100000"
+      ],
+      "n_rows": 5568
+    }
+  ],
+  "strata": [
+    [
+      "low",
+      -Infinity,
+      5.0
+    ],
+    [
+      "medium",
+      5.0,
+      20.0
+    ],
+    [
+      "high",
+      20.0,
+      Infinity
+    ]
+  ],
+  "per_stratum": 1000,
+  "n_pooled": 13473,
+  "license": "ESA Gaia data: CC BY-SA 3.0 IGO (cite Gaia Collaboration)",
+  "snapshot_file": "gaia_dr3_sample.csv",
+  "snapshot_sha256": "9625a456bdca1b16887040597c1a6c5487b7ccff3ded0740da375bc2a4c88404",
+  "snapshot_bytes": 362294,
+  "n_rows": 3000,
+  "columns": [
+    "source_id",
+    "field",
+    "l",
+    "b",
+    "parallax",
+    "parallax_error",
+    "parallax_over_error",
+    "phot_g_mean_mag",
+    "bp_rp",
+    "ag_gspphot",
+    "ruwe",
+    "r_med_geo",
+    "r_lo_geo",
+    "r_hi_geo",
+    "snr_stratum"
+  ],
+  "fetched_utc": "2026-12-03T09:20:40Z"
+}

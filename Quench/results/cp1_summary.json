@@ -1,0 +1,66 @@
+{
+  "project": "Quench",
+  "division": "Division 16 \u2014 Condensed Matter Research",
+  "status": "In Drafting",
+  "seed": 42,
+  "rng": "PCG64",
+  "synthetic_only": true,
+  "parameters": {
+    "sizes": [
+      16,
+      24,
+      32
+    ],
+    "n_replicas": 48,
+    "n_steps": 160,
+    "dt": 0.06,
+    "block_scales": [
+      2,
+      4,
+      8
+    ]
+  },
+  "metrics": {
+    "n_replicas": 48,
+    "l16_median_lifetime": 5.85,
+    "l24_median_lifetime": 5.82,
+    "l32_median_lifetime": 5.7,
+    "l24_weibull_k": 9.93706,
+    "shallow_survived_frac": 0.0,
+    "deep_survived_frac": 1.0,
+    "deep_median_lifetime": 9.6,
+    "closure_defect_b2": 0.12119,
+    "closure_defect_b4": 0.15899,
+    "closure_defect_b8": 0.17827,
+    "closure_defect_deep_b4": 0.04964,
+    "continuum_rmse_shallow": 0.6731,
+    "continuum_rmse_deep": 0.02879,
+    "var_ratio_b4": 0.17829
+  },
+  "finite_size_scaling": {
+    "L16": {
+      "lattice_size": 16,
+      "survived_fraction": 0.0,
+      "median_passage_time": 5.85,
+      "weibull_shape_k": 7.15384
+    },
+    "L24": {
+      "lattice_size": 24,
+      "survived_fraction": 0.0,
+      "median_passage_time": 5.82,
+      "weibull_shape_k": 9.93706
+    },
+    "L32": {
+      "lattice_size": 32,
+      "survived_fraction": 0.0,
+      "median_passage_time": 5.7,
+      "weibull_shape_k": 10.0
+    }
+  },
+  "refutation_checks": {
+    "R1_deep_quench_prolongs_metastable_survival": true,
+    "R2_nucleation_hazard_exhibits_aging_weibull_gt_1": true,
+    "R3_subgrid_cubic_closure_error_grows_with_coarse_scale_and_criticality": true
+  },
+  "payload_sha256": "d26bfdf24aa004b26ca930a15b3ed5f88c6bf19b79dad235823fdcaccae1bd24"
+}

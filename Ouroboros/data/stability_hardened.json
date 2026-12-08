@@ -1,0 +1,118 @@
+{
+  "past_corner_points": [
+    {
+      "rho": 0.05,
+      "gam_n": 5.0,
+      "Dn": 0.001,
+      "label": "Lower growth rate (rho=0.05)",
+      "max_re": -0.0008601757393980039,
+      "status": "stable"
+    },
+    {
+      "rho": 0.1,
+      "gam_n": 6.0,
+      "Dn": 0.001,
+      "label": "Higher regression rate (gam_n=6.0)",
+      "max_re": -0.0014368593634424924,
+      "status": "stable"
+    },
+    {
+      "rho": 0.1,
+      "gam_n": 5.0,
+      "Dn": 0.0005,
+      "label": "Lower vessel diffusion (Dn=0.0005)",
+      "max_re": -0.0017262996283850768,
+      "status": "stable"
+    },
+    {
+      "rho": 0.05,
+      "gam_n": 6.0,
+      "Dn": 0.0005,
+      "label": "Extrapolated corner (rho=0.05, gam_n=6.0, Dn=0.0005)",
+      "max_re": -0.0007163744111687081,
+      "status": "stable"
+    }
+  ],
+  "non_swept_variations": [
+    {
+      "regime": "Baseline Swept Params",
+      "rho": 0.2,
+      "gam_n": 0.1,
+      "Dn": 0.01,
+      "gam_c": 0.05,
+      "Sc": 0.1,
+      "max_re": -0.016656146391253998,
+      "status": "stable"
+    },
+    {
+      "regime": "Baseline Swept Params",
+      "rho": 0.2,
+      "gam_n": 0.1,
+      "Dn": 0.01,
+      "gam_c": 0.05,
+      "Sc": 0.6,
+      "max_re": -0.01817844459723029,
+      "status": "stable"
+    },
+    {
+      "regime": "Baseline Swept Params",
+      "rho": 0.2,
+      "gam_n": 0.1,
+      "Dn": 0.01,
+      "gam_c": 0.5,
+      "Sc": 0.1,
+      "max_re": -0.019052459345347036,
+      "status": "stable"
+    },
+    {
+      "regime": "Baseline Swept Params",
+      "rho": 0.2,
+      "gam_n": 0.1,
+      "Dn": 0.01,
+      "gam_c": 0.5,
+      "Sc": 0.6,
+      "max_re": -0.08065062956449429,
+      "status": "stable"
+    },
+    {
+      "regime": "Corner Swept Params",
+      "rho": 0.1,
+      "gam_n": 5.0,
+      "Dn": 0.001,
+      "gam_c": 0.05,
+      "Sc": 0.1,
+      "max_re": -0.000494938217069907,
+      "status": "stable"
+    },
+    {
+      "regime": "Corner Swept Params",
+      "rho": 0.1,
+      "gam_n": 5.0,
+      "Dn": 0.001,
+      "gam_c": 0.05,
+      "Sc": 0.6,
+      "max_re": -0.00083742862268951,
+      "status": "stable"
+    },
+    {
+      "regime": "Corner Swept Params",
+      "rho": 0.1,
+      "gam_n": 5.0,
+      "Dn": 0.001,
+      "gam_c": 0.5,
+      "Sc": 0.1,
+      "max_re": -0.0009232094452933441,
+      "status": "stable"
+    },
+    {
+      "regime": "Corner Swept Params",
+      "rho": 0.1,
+      "gam_n": 5.0,
+      "Dn": 0.001,
+      "gam_c": 0.5,
+      "Sc": 0.6,
+      "max_re": -0.003904320140685124,
+      "status": "stable"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "project": "Tracer",
+  "schema_version": "1.0",
+  "data_source": "public_benchmark_cached",
+  "cache_file": "dce_mri_snapshot.npz",
+  "cache_bytes": 48513,
+  "cache_sha256": "d2a8f2dd5ceba2c58ecee167dc3c12947f3fbda885224d70d9e6e3fea568e0ec",
+  "spgr_clinical_constants": {
+    "t10_tissue_s": 1.44,
+    "t10_blood_s": 1.66,
+    "r1_per_mm_s": 4.1,
+    "hematocrit": 0.42
+  },
+  "tcia_qin_breast": {
+    "collection": "QIN-BREAST",
+    "doi": "10.7937/K9/TCIA.2016.21JUEBH0",
+    "api_series_endpoint": "https://services.cancerimagingarchive.net/nbia-api/services/v1/getSeries?Collection=QIN-BREAST&Modality=MR",
+    "n_patients": 4,
+    "total_lesion_rois": 32,
+    "patients": [
+      {
+        "patient_id": "QIN-BREAST-01-0048",
+        "series_instance_uid": "1.3.6.1.4.1.14519.5.2.1.8162.7003.296776831803444356239666956421",
+        "download_url": "https://services.cancerimagingarchive.net/nbia-api/services/v1/getImage?SeriesInstanceUID=1.3.6.1.4.1.14519.5.2.1.8162.7003.296776831803444356239666956421",
+        "raw_archive": "QIN-BREAST-01-0048.zip",
+        "raw_sha256": "451f6f878f981e7cc0472637c0473229fc34f08595b026f2f11d2ef0898ff857",
+        "n_dicom_files": 500,
+        "n_slices": 20,
+        "n_timepoints": 25,
+        "n_vascular_voxels": 25,
+        "n_lesion_rois": 8,
+        "median_dt_s": 16.428,
+        "duration_s": 397.09,
+        "cp_vasc_peak_mm": 2.1294,
+        "dicom_metadata": {
+          "manufacturer": "Philips Medical Systems",
+          "series_description": "dynamic",
+          "rows": 192,
+          "columns": 192,
+          "tr_ms": 7.9401,
+          "te_ms": 4.604,
+          "flip_angle_deg": 20.0,
+          "field_strength_t": 3.0
+        }
+      },
+      {
+        "patient_id": "QIN-BREAST-01-0050",
+        "series_instance_uid": "1.3.6.1.4.1.14519.5.2.1.8162.7003.182667785335822558005083168254",
+        "download_url": "https://services.cancerimagingarchive.net/nbia-api/services/v1/getImage?SeriesInstanceUID=1.3.6.1.4.1.14519.5.2.1.8162.7003.182667785335822558005083168254",
+        "raw_archive": "QIN-BREAST-01-0050.zip",
+        "raw_sha256": "14396d0dd35aef150c160cbde9720a886c3105a2825ecd5cd24b28a325bb6528",
+        "n_dicom_files": 500,
+        "n_slices": 20,
+        "n_timepoints": 25,
+        "n_vascular_voxels": 25,
+        "n_lesion_rois": 8,
+        "median_dt_s": 16.583,
+        "duration_s": 420.3,
+        "cp_vasc_peak_mm": 2.7433,
+        "dicom_metadata": {
+          "manufacturer": "Philips Medical Systems",
+          "series_description": "dynamic",
+          "rows": 192,
+          "columns": 192,
+          "tr_ms": 8.0148,
+          "te_ms": 4.604,
+          "flip_angle_deg": 20.0,
+          "field_strength_t": 3.0
+        }
+      },
+      {
+        "patient_id": "QIN-BREAST-01-0052",
+        "series_instance_uid": "1.3.6.1.4.1.14519.5.2.1.8162.7003.229050888001654032547283266801",
+        "download_url": "https://services.cancerimagingarchive.net/nbia-api/services/v1/getImage?SeriesInstanceUID=1.3.6.1.4.1.14519.5.2.1.8162.7003.229050888001654032547283266801",
+        "raw_archive": "QIN-BREAST-01-0052.zip",
+        "raw_sha256": "180d19333b17c9221f56845dcb875bd7a93d833d7bde9441e2a4befe86519dc0",
+        "n_dicom_files": 500,
+        "n_slices": 20,
+        "n_timepoints": 25,
+        "n_vascular_voxels": 25,
+        "n_lesion_rois": 8,
+        "median_dt_s": 16.648,
+        "duration_s": 410.61,
+        "cp_vasc_peak_mm": 3.6116,
+        "dicom_metadata": {
+          "manufacturer": "Philips Medical Systems",
+          "series_description": "dynamic",
+          "rows": 192,
+          "columns": 192,
+          "tr_ms": 8.0464,
+          "te_ms": 4.605,
+          "flip_angle_deg": 20.0,
+          "field_strength_t": 3.0
+        }
+      },
+      {
+        "patient_id": "QIN-BREAST-01-0053",
+        "series_instance_uid": "1.3.6.1.4.1.14519.5.2.1.8162.7003.247579821152432154717998984947",
+        "download_url": "https://services.cancerimagingarchive.net/nbia-api/services/v1/getImage?SeriesInstanceUID=1.3.6.1.4.1.14519.5.2.1.8162.7003.247579821152432154717998984947",
+        "raw_archive": "QIN-BREAST-01-0053.zip",
+        "raw_sha256": "d7d2e9ede0be4733741109ab9ea7c2369cd6266a0a41d8410e92471f70cc9d1e",
+        "n_dicom_files": 500,
+        "n_slices": 20,
+        "n_timepoints": 25,
+        "n_vascular_voxels": 25,
+        "n_lesion_rois": 8,
+        "median_dt_s": 16.883,
+        "duration_s": 428.88,
+        "cp_vasc_peak_mm": 5.0626,
+        "dicom_metadata": {
+          "manufacturer": "Philips Medical Systems",
+          "series_description": "dynamic",
+          "rows": 192,
+          "columns": 192,
+          "tr_ms": 8.1598,
+          "te_ms": 4.604,
+          "flip_angle_deg": 20.0,
+          "field_strength_t": 3.0
+        }
+      }
+    ]
+  },
+  "zenodo_qiba_v10_dro": {
+    "dataset_name": "QIBA v10 Tofts DCE-MRI Digital Reference Object (3T Siemens DICOM)",
+    "doi": "10.5281/zenodo.10257261",
+    "download_url": "https://zenodo.org/api/records/10257261/files/QIBA_v10_Tofts.zip/content",
+    "raw_archive": "QIBA_v10_Tofts.zip",
+    "raw_sha256": "efec973e12cb78f2bb1424fe730cbe81410005c6cb4e895bc7d5a2c0ef2a5df8",
+    "n_dicom_files": 661,
+    "n_timepoints": 661,
+    "dt_s": 0.5,
+    "duration_s": 330.0,
+    "n_patches": 30,
+    "ktrans_grid_per_min": [
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.35
+    ],
+    "ve_grid": [
+      0.01,
+      0.05,
+      0.1,
+      0.2,
+      0.5
+    ],
+    "cp_peak_mm": 9.4497,
+    "dicom_metadata": {
+      "tr_ms": 5.0,
+      "flip_angle_deg": 25.0,
+      "field_strength_t": 3.0,
+      "t10_tissue_s": 1.5,
+      "t10_blood_s": 1.932,
+      "r1_per_mm_s": 3.7,
+      "hematocrit": 0.45
+    }
+  }
+}

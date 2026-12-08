@@ -1,0 +1,38 @@
+id,role,type,accession,note
+IsPETase,positive,structure,6EQE,apo 0.92A; alt 5XJH/5XG0; triad S160/H237/D206
+LCC_WT,reference,structure,4EB0,wild-type leaf-branch compost cutinase; catalytic S165
+LCC_ICCG,positive,structure,6THS,S165A inactivated — revert A165S in silico for docking
+GuaPA,recovery,sequence,marcottelab/GuaPA,archaeal PETase (Acosta 2025); UNRESOLVED — GitHub repo not reachable; needs GCE fold to enter S4/S5 calibration
+MG8,recovery,sequence,EIAMTHONG_2022_SI,saliva-metagenome PETase (Angew Chem 2022); UNRESOLVED — no PDB and SI accession not located; needs GCE fold
+PET46,recovery,structure,8B4U,archaeal PETase from Candidatus Bathyarchaeota (Erickson/Streit 2023); most-divergent positive STRUCTURE standing in for the unresolvable GuaPA/MG8; held out from the IsPETase/LCC anchor
+Cut190,recovery,structure,4WFI,thermostable cutinase Cut190 from Saccharomonospora viridis; PET-active actinomycete cutinase; divergent positive (held out)
+TfCut2,recovery,structure,4CG1,cutinase TfCut2 from Thermobifida fusca; PET-active actinomycete cutinase; divergent positive (held out)
+Cut190_Ca,benchmark_positive,structure,4WFJ,thermostable cutinase Cut190 Ca2+-bound from Saccharomonospora viridis; PET-active actinomycete cutinase; triad S176/H254/D222
+BhrPETase,benchmark_positive,structure,7EOA,thermophilic PETase BhrPETase from bacterium HR29; PET-active bacterial hydrolase; triad S130/H208/D176
+PHL7,benchmark_positive,structure,7NEI,compost metagenome polyester hydrolase PHL7 (PES-H1); high-activity amorphous PET hydrolase; triad S131/H209/D177
+Est119,benchmark_positive,structure,3WYN,cutinase Est119 from Thermobifida alba AHK119; PET-active actinomycete cutinase; triad S169/H247/D215
+HiC,benchmark_positive,structure,4OYY,thermostable fungal cutinase HiC from Humicola insolens; industrial PET-active fungal cutinase; triad S105/H173/D160
+CalB,negative,structure,1TCA,Candida antarctica lipase B; lid-bearing lipase; alpha/beta-hydrolase; no PET activity
+AChE_Tc,negative,structure,1EA5,Torpedo californica acetylcholinesterase; deep-gorge serine hydrolase S200/H440/E327; no PET activity
+CRL,negative,structure,1CRL,Candida rugosa lipase 1; lid-bearing alpha/beta-hydrolase S209/H449/E341; no PET activity
+Est2,negative,structure,1EVQ,Alicyclobacillus acidocaldarius esterase-2 Est2; bacterial carboxylesterase; alpha/beta-hydrolase; no PET activity
+Bgl,benchmark_negative,structure,1CVL,Burkholderia glumae triacylglycerol lipase; lid-bearing bacterial alpha/beta-hydrolase S87/H285/D263; no PET activity
+Pal,benchmark_negative,structure,1EX9,Pseudomonas aeruginosa triacylglycerol lipase; bacterial alpha/beta-hydrolase S82/H251/D229; no PET activity
+Ppl,benchmark_negative,structure,1ETH,Sus scrofa pancreatic triacylglycerol lipase; mammalian alpha/beta-hydrolase S153/H264/D177; no PET activity
+Gcl,benchmark_negative,structure,1THG,Geotrichum candidum triacylglycerol lipase; fungal alpha/beta-hydrolase S217/H463/E354; no PET activity
+PnbEst,benchmark_negative,structure,1QE3,Bacillus subtilis p-nitrobenzyl esterase; bacterial carboxylesterase alpha/beta-hydrolase S189/H399/E310; no PET activity
+Bsal,benchmark_negative,structure,1AQL,Bos taurus bile-salt activated lipase / cholesterol esterase; alpha/beta-hydrolase S194/H435/D320; no PET activity
+hCE1,benchmark_negative,structure,1YA8,Homo sapiens liver carboxylesterase 1; mammalian alpha/beta-hydrolase S221/H468/E354; no PET activity
+AnFaeA,benchmark_negative,structure,1USW,Aspergillus niger feruloyl esterase A; fungal alpha/beta-hydrolase S133/H247/D194; no PET activity
+AxEst,benchmark_negative,structure,1G66,Penicillium purpurogenum acetylxylan esterase II; carbohydrate esterase alpha/beta-hydrolase S90/H187/D175; no PET activity
+hAChE,benchmark_negative,structure,4EY4,Homo sapiens acetylcholinesterase; deep-gorge alpha/beta-hydrolase S203/H447/E334; no PET activity
+mAChE,benchmark_negative,structure,1J06,Mus musculus acetylcholinesterase; deep-gorge alpha/beta-hydrolase S203/H447/E334; no PET activity
+hBChE,benchmark_negative,structure,1P0I,Homo sapiens butyrylcholinesterase; deep-gorge alpha/beta-hydrolase S198/H438/E325; no PET activity
+bBChE,benchmark_negative,structure,2BCE,Bos taurus butyrylcholinesterase; deep-gorge alpha/beta-hydrolase S194/H438/E325; no PET activity
+EeAChE,benchmark_negative,structure,1C2B,Electrophorus electricus acetylcholinesterase; deep-gorge alpha/beta-hydrolase S203/H447/E334; no PET activity
+POP,benchmark_negative,structure,1QFS,Sus scrofa prolyl oligopeptidase; alpha/beta-hydrolase-fold serine peptidase S554/H680/D641; no PET activity
+Chymotrypsin,benchmark_negative,structure,1ACB,Bos taurus alpha-chymotrypsin; PA-clan serine endopeptidase S195/H57/D102; no PET activity
+ProteinaseK,benchmark_negative,structure,2PKC,Parengyodontium album proteinase K; subtilisin-clan serine endopeptidase S224/H69/D39; no PET activity
+SubtilisinC,benchmark_negative,structure,1CSE,Bacillus licheniformis subtilisin Carlsberg; subtilisin-clan serine protease S221/H64/D32; no PET activity
+SgTrypsin,benchmark_negative,structure,1SGT,Streptomyces griseus trypsin; bacterial PA-clan serine protease S195/H57/D102; no PET activity
+hHLE,benchmark_negative,structure,1PPF,Homo sapiens leukocyte elastase; mammalian PA-clan serine protease S195/H57/D102; no PET activity

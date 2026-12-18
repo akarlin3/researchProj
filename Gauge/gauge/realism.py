@@ -910,52 +910,57 @@ def _make_figure(payload, v):
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from gauge.plot_style import apply_mrm_style, save_dual_pdf
     except Exception as e:                                      # pragma: no cover
         print(f"[realism figures] skipped ({e})")
         return
+    apply_mrm_style(plt, base=10.5)
     a = payload["armA_published"]
     arm_b = payload["armB"]
-    fig, ax = plt.subplots(1, 4, figsize=(17.2, 4.2))
+    fig, axs = plt.subplots(2, 2, figsize=(11.8, 8.2))
+    ax = axs.ravel()
 
     # Panel A -- Arm A marginal coverage naive vs recal.
     x = np.arange(3)
     wd = 0.36
-    ax[0].bar(x - wd / 2, a["naive"]["cqr_marg"], wd, label="naive transfer", color="#c0392b")
-    ax[0].bar(x + wd / 2, a["recal"]["cqr_marg"], wd, label="recalibrated", color="#2c7fb8")
-    ax[0].axhline(NOMINAL, ls="--", c="k", lw=1, label=f"nominal {NOMINAL:.2f}")
-    ax[0].set_xticks(x); ax[0].set_xticklabels(PARAM_NAMES)
-    ax[0].set_ylim(0, 1.02); ax[0].set_ylabel("marginal coverage")
-    ax[0].set_title("(A) Arm A: marginal coverage (realistic prior)")
-    ax[0].legend(fontsize=8, loc="lower left")
+    ax[0].bar(x - wd / 2, a["naive"]["cqr_marg"], wd, label="Naive transfer", color="#c0392b")
+    ax[0].bar(x + wd / 2, a["recal"]["cqr_marg"], wd, label="Recalibrated", color="#2c7fb8")
+    ax[0].axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
+    ax[0].set_xticks(x); ax[0].set_xticklabels(PARAM_NAMES, fontsize=10.0)
+    ax[0].set_ylim(0, 1.04); ax[0].set_ylabel("Marginal coverage", fontsize=10.5)
+    ax[0].set_title("(A) Arm A: marginal coverage (realistic prior)", fontsize=11.2)
+    ax[0].legend(fontsize=9.5, loc="lower left")
+    ax[0].grid(axis="y", alpha=0.22)
 
     # Panel B -- Arm A hi-D* tercile coverage (recal), fixed vs per-dist.
     t = np.arange(3)
-    ax[1].plot(t, a["recal"]["cqr_terc_fixed"], "s-", c="#2c7fb8", label="fixed edges")
-    ax[1].plot(t, a["recal"]["cqr_terc"], "o--", c="#16a085", label="per-distribution")
-    ax[1].axhline(NOMINAL, ls="--", c="k", lw=1)
-    ax[1].set_xticks(t); ax[1].set_xticklabels(["lo D*", "mid D*", "hi D*"])
-    ax[1].set_ylim(0, 1.02); ax[1].set_ylabel("conditional coverage (recal)")
-    ax[1].set_title(f"(B) Arm A: high-D* tercile coverage "
-                    f"(prev={a['hi_prevalence_fixed']:.2f})")
-    ax[1].legend(fontsize=8, loc="lower left")
+    ax[1].plot(t, a["recal"]["cqr_terc_fixed"], "s-", lw=2.0, ms=5.5, c="#2c7fb8", label="Fixed edges")
+    ax[1].plot(t, a["recal"]["cqr_terc"], "o--", lw=2.0, ms=5.5, c="#16a085", label="Per-distribution")
+    ax[1].axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
+    ax[1].set_xticks(t); ax[1].set_xticklabels(["Low $D^*$", "Mid $D^*$", "High $D^*$"], fontsize=10.0)
+    ax[1].set_ylim(0, 1.04); ax[1].set_ylabel("Conditional coverage (recal.)", fontsize=10.5)
+    ax[1].set_title(f"(B) Arm A: high-$D^*$ tercile coverage (prev={a['hi_prevalence_fixed']:.2f})",
+                    fontsize=11.2)
+    ax[1].legend(fontsize=9.5, loc="lower left")
+    ax[1].grid(alpha=0.22)
 
-    # Panel C -- Arm B degradation + monitor AUC vs eta. Plot D coverage (the
-    # parameter the nuisance actually biases; the already-wide D* interval is held).
+    # Panel C -- Arm B degradation + monitor AUC vs eta.
     etas = [r["eta"] for r in arm_b]
     cov_d = [r["cqr_marg"][0] for r in arm_b]
     cov_dstar = [r["cqr_marg"][DSTAR] for r in arm_b]
     aucs = [r["monitor_auc"] for r in arm_b]
-    ax[2].plot(etas, cov_d, "o-", c="#8e44ad", label="marg D coverage")
-    ax[2].plot(etas, cov_dstar, "o:", c="#9b59b6", lw=1, label="marg D* (held)")
-    ax[2].axhline(NOMINAL, ls="--", c="k", lw=1, label=f"nominal {NOMINAL:.2f}")
-    ax[2].plot(etas, aucs, "^-", c="#e67e22", label="monitor AUC")
-    ax[2].set_xlabel("nuisance magnitude eta")
+    ax[2].plot(etas, cov_d, "o-", lw=2.0, ms=5.0, c="#8e44ad", label="Marg. $D$ coverage")
+    ax[2].plot(etas, cov_dstar, "o:", lw=1.5, ms=4.5, c="#9b59b6", label="Marg. $D^*$ (held)")
+    ax[2].axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
+    ax[2].plot(etas, aucs, "^-", lw=2.0, ms=5.5, c="#e67e22", label="Monitor AUC")
+    ax[2].set_xlabel(r"Nuisance magnitude $\eta$", fontsize=10.5)
+    ax[2].set_ylabel("Coverage / Monitor AUC", fontsize=10.5)
     ax[2].set_ylim(0, 1.05)
-    ax[2].set_title("(C) Arm B: nuisance degradation + monitor")
-    ax[2].legend(fontsize=8, loc="lower left")
+    ax[2].set_title("(C) Arm B: nuisance degradation & monitor", fontsize=11.2)
+    ax[2].legend(fontsize=9.5, loc="lower left")
+    ax[2].grid(alpha=0.22)
 
-    # Panel D -- NF1 calibration-size control: fixed-edge hi-D* coverage under
-    # native vs count-matched calibration, against the uniform-prior anchor.
+    # Panel D -- Calibration-size control: fixed-edge hi-D* coverage under native vs count-matched calibration.
     cm = payload["armA_countmatch"]
     cv = payload["control_verdict"]
     if os.path.exists(_MULTISEED):
@@ -968,7 +973,7 @@ def _make_figure(payload, v):
         n_nat = int(round(ms_items["realism/armA/published/countmatch/native_hi_count"]["point"]))
         n_mat = int(round(ms_items["realism/armA/published/countmatch/matched_hi_count"]["point"]))
         fgc_pct = ms_items["realism/armA/published/countmatch/frac_gap_closed"]["point"] * 100.0
-        d_title = f"(D) Calibration-size control: {fgc_pct:.0f}% gap closed (16-seed mean)"
+        d_title = f"(D) Calibration-size control: {fgc_pct:.0f}% gap closed (16-seed)"
     else:
         bars = [float(a["recal"]["cqr_terc_fixed"][-1]),
                 float(cm["cm"]["cqr_terc_fixed"][-1]),
@@ -977,27 +982,25 @@ def _make_figure(payload, v):
         n_mat = cm["matched_hi_count"]
         fgc_pct = cv["frac_gap_closed"] * 100.0
         d_title = f"(D) Calibration-size control: {fgc_pct:.0f}% gap closed"
-    labels = [f"native\n(hi cal={n_nat})",
-              f"count-matched\n(hi cal={n_mat})",
-              "uniform\nanchor"]
+    labels = [f"Native\n(hi cal={n_nat})",
+              f"Count-matched\n(hi cal={n_mat})",
+              "Uniform\nanchor"]
     cols = ["#c0392b", "#2c7fb8", "#7f8c8d"]
     xb = np.arange(3)
-    ax[3].bar(xb, bars, 0.6, color=cols)
-    ax[3].axhline(NOMINAL, ls="--", c="k", lw=1, label=f"nominal {NOMINAL:.2f}")
+    ax[3].bar(xb, bars, 0.56, color=cols)
+    ax[3].axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
     for xi, vi in zip(xb, bars):
-        ax[3].text(xi, vi + 0.02, f"{vi:.2f}", ha="center", fontsize=8)
-    ax[3].set_xticks(xb); ax[3].set_xticklabels(labels, fontsize=7)
-    ax[3].set_ylim(0, 1.02); ax[3].set_ylabel("fixed-edge hi-D* coverage (recal)")
-    ax[3].set_title(d_title, fontsize=8.5)
-    ax[3].legend(fontsize=8, loc="lower left")
+        ax[3].text(xi, vi + 0.02, f"{vi:.2f}", ha="center", va="bottom", fontsize=9.8, fontweight="semibold")
+    ax[3].set_xticks(xb); ax[3].set_xticklabels(labels, fontsize=9.5)
+    ax[3].set_ylim(0, 1.08); ax[3].set_ylabel(r"Fixed-edge high-$D^*$ coverage", fontsize=10.5)
+    ax[3].set_title(d_title, fontsize=11.0)
+    ax[3].legend(fontsize=9.5, loc="upper left")
+    ax[3].grid(axis="y", alpha=0.22)
 
-    fig.suptitle("Realistic synthetic cohort: correlated/skewed prior (Arm A) "
-                 "and measurement nuisance (Arm B)", fontsize=10)
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
-    for d in (_FIG_DIR, _PAPER_FIG_DIR):
-        os.makedirs(d, exist_ok=True)
-        fig.savefig(os.path.join(d, "realism_cohort.pdf"), bbox_inches="tight")
-    plt.close(fig)
+    fig.suptitle("Realistic synthetic cohort: skewed prior (Arm A) and measurement nuisance (Arm B)",
+                 fontsize=12.0)
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    save_dual_pdf(fig, "realism_cohort.pdf", fig_dir=_FIG_DIR, paper_fig_dir=_PAPER_FIG_DIR)
     print(f"[realism figures] wrote realism_cohort.pdf -> {_FIG_DIR} and {_PAPER_FIG_DIR}")
 
 

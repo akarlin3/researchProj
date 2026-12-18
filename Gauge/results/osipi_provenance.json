@@ -18,7 +18,7 @@
   "citation_paper_pending": "Jalnefjord et al., 'An open-source code repository for intravoxel incoherent motion analysis: OSIPI', Magn Reson Med (2026, in press; DOI pending).",
   "posture": "download-on-demand; raw phantom NOT committed (data/ git-ignored)",
   "no_in_vivo_coverage_claim": true,
-  "fetched_utc": "2026-06-15T02:55:20.345203+00:00",
+  "fetched_utc": "2026-12-17T18:16:37.836101+00:00",
   "n_voxels": 5000,
   "entry_keys": [
    "D",
@@ -111,13 +111,13 @@
      0.788
     ],
     "naive_monitor_fires": true,
-    "naive_monitor_auc": 0.7507073333333332,
+    "naive_monitor_auc": 0.7501756666666667,
     "wall_crlb_over_width_lo_mid_hi": [
      0.5008542350551438,
      0.8452672511253745,
-     1.5248218466465593
+     1.5248218466465595
     ],
-    "wall_abs_growth": 3.375081749629442,
+    "wall_abs_growth": 3.3750817496294423,
     "wall_replicates": true
    },
    "native": {
@@ -152,7 +152,7 @@
      0.794
     ],
     "naive_monitor_fires": true,
-    "naive_monitor_auc": 0.6890153333333333,
+    "naive_monitor_auc": 0.6889573333333334,
     "wall_crlb_over_width_lo_mid_hi": [
      0.2339452060257622,
      0.2988487341845756,
@@ -162,6 +162,6 @@
     "wall_replicates": false
    }
   },
-  "computed_utc": "2026-06-15T03:00:45.170027+00:00"
+  "computed_utc": "2026-12-18T09:02:53.638593+00:00"
  }
 }

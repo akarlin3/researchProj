@@ -1,8 +1,8 @@
 """Gauge 04 -- CP2: in-vivo qualitative demonstration (HALT-ABLE on data).
 
 Conformal coverage is a guarantee about EXCHANGEABLE, LABELED data. In vivo there
-are no ground-truth IVIM parameters, so **coverage cannot be measured or claimed**
--- the Echo tension. What CAN be shown qualitatively, on real (or realistic)
+are no ground-truth IVIM parameters, so **coverage cannot be measured or claimed**.
+What CAN be shown qualitatively, on real (or realistic)
 voxels, is the *behavior* of the deployed pipeline:
 
   1. the conformalized interval map (point estimates + per-voxel band widths),
@@ -160,6 +160,7 @@ def deployed_calibration(b=DEFAULT_B_VALUES, alpha=ALPHA, seed=SEED,
 
     monitor = DeploymentMonitor(seed=seed).fit(cal_feat, cal_resid)
     return {"b": np.asarray(b, float), "q": q, "qreg": qreg, "levels": levels,
+            "train_sig": tr_sig, "train_params": tr_params, "cal_sig": cal_sig,
             "cal_params": cal_params, "cal_lo": cal_lo, "cal_hi": cal_hi,
             "cal_feat": cal_feat, "cal_resid": cal_resid, "monitor": monitor}
 
@@ -302,9 +303,9 @@ def main(force=False, dwi=None, bvals=None, seed=SEED):
         "label-free reason the synthetic")
     out("      coverage guarantee must NOT be transferred to this data without "
         "re-calibration on matched, LABELED")
-    out("      data -- which in vivo does not exist (the Echo tension). The "
+    out("      data -- which in vivo does not exist. The "
         "monitor turns 'no ground truth' into")
-    out("      an OBSERVABLE stop sign (CP0).")
+    out("      an OBSERVABLE stop sign.")
     if r["has_gt"]:
         out("-" * 92)
         pc = r["phantom_coverage"]
@@ -348,7 +349,7 @@ def _make_figure(r):
         print(f"[figures] skipped ({e})")
         return
     os.makedirs(_FIG_DIR, exist_ok=True)
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.2))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.7))
     # D* band width vs plug-in D-hat* (the wall: width grows with D*)
     dh = r["dstar_hat"] * 1e3
     ww = r["dstar_widths"] * 1e3
@@ -367,7 +368,7 @@ def _make_figure(r):
     ax2.set_title(f"D* band widths ({r['source']})\nmonitor: "
                   f"{'FIRES' if r['monitor_fires'] else 'silent'} "
                   f"(AUC {r['monitor_auc']:.2f})")
-    ax2.legend(fontsize=7)
+    ax2.legend(fontsize=9.5)
     fig.tight_layout()
     fig.savefig(os.path.join(_FIG_DIR, "invivo_demo.pdf"))
     paper_fig_dir = os.path.join(os.path.dirname(_FIG_DIR), "paper", "figures")
@@ -628,7 +629,7 @@ def main_real(data_dir, seed=SEED, use_tumor_mask=False):
     out("       Family-1. That firing is the honest, label-free reason the synthetic "
         "coverage guarantee correctly")
     out("       REFUSES to transfer to this data -- matched LABELED in-vivo data does "
-        "not exist (the Echo tension).")
+        "not exist.")
     if not r["monitor_fires"]:
         out("       >> FINDING: the monitor did NOT fire -- surfaced as a result "
             "(unexpected on a 4-b transfer).")
@@ -1101,7 +1102,8 @@ def _make_figure_retest(wD, dD, ci, n):
     except OSError as e:                                    # pragma: no cover
         print(f"[figures] paper copy skipped ({e})")
     plt.close(fig)
-    print(f"[figures] wrote {os.path.basename(_REAL_RETEST_FIG)} -> {_FIG_DIR}")
+    print(f"[figures] wrote {os.path.basename(_REAL_RETEST_FIG)} -> {_FIG_DIR} "
+          f"(+ paper/figures/)")
 
 
 # --------------------------------------------------------------------------- #
@@ -1193,10 +1195,473 @@ def make_real_image_maps(exam_dir, slice_idx=None, seed=SEED):
                  fontsize=9)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(_REAL_MAPS_FIG)
+    paper_fig_dir = os.path.join(os.path.dirname(_FIG_DIR), "paper", "figures")
+    if os.path.isdir(paper_fig_dir):
+        fig.savefig(os.path.join(paper_fig_dir, os.path.basename(_REAL_MAPS_FIG)))
     plt.close(fig)
     print(f"[figures] wrote {os.path.basename(_REAL_MAPS_FIG)} -> {_FIG_DIR} "
           f"(slice {slice_idx})")
     return slice_idx
+
+
+# =========================================================================== #
+# IVIM-OPTIMIZED REAL IN-VIVO MULTI-b VALIDATION (Zenodo 14605039, CC-BY-4.0)
+#   * Abdomen: 12 unique b-values [0,10,20,30,40,50,75,100,150,250,400,600]
+#   * Brain:   15 unique b-values [0,10,20,30,40,50,60,100,200,300,400,500,600,800,1000]
+# Strict download-on-demand posture & NO in-vivo coverage claim.
+# =========================================================================== #
+_IVIM_OPT_REPORT = os.path.join(_RESULTS_DIR, "invivo_ivim_opt_report.txt")
+_IVIM_OPT_PROVENANCE = os.path.join(_RESULTS_DIR, "invivo_ivim_opt_provenance.json")
+
+MULTIECHO_OPEN_DATA_SURVEY = [
+    {
+        "resource": "OpenNeuro ds004910 / PMC12246157 multi-TE brain dMRI",
+        "url_or_doi": "https://openneuro.org/datasets/ds004910",
+        "status": "excluded",
+        "reason": "Acquires b >= 700 s/mm^2 shells only; lacks low-b (<= 100 s/mm^2) perfusion sensitivity.",
+    },
+    {
+        "resource": "Stabinska et al. (MRM 2026) T2-IVIM renal MRI",
+        "url_or_doi": "10.1002/mrm.70278",
+        "status": "excluded",
+        "reason": "Code repository (github.com/stabinska/T2-IVIM) explicitly omits in-vivo multi-TE patient data due to institutional privacy restrictions.",
+    },
+    {
+        "resource": "Timms et al. (MRM 2026) multi-echo placenta/fetal IVIM",
+        "url_or_doi": "10.1002/mrm.70256",
+        "status": "excluded",
+        "reason": "No open-access public multi-TE patient archive available.",
+    },
+]
+
+
+def load_shell_averaged_nifti(nii_path, bval_path, mask_path=None, slice_idx=None,
+                              fg_quantile=0.25):
+    """Load 4D NIfTI, average repeated acquisitions per unique b-value, compute repeat SNR."""
+    import nibabel as nib
+
+    nii = nib.load(nii_path)
+    vol4d = np.asarray(nii.get_fdata(), dtype=float)
+    b_raw = np.loadtxt(bval_path).ravel()
+    assert vol4d.ndim == 4 and vol4d.shape[-1] == b_raw.size, "NIfTI/bval length mismatch"
+
+    b_round = np.round(b_raw, 1)
+    b_uniq = np.sort(np.unique(b_round))
+    counts = [int((b_round == bu).sum()) for bu in b_uniq]
+
+    nx, ny, nz, _ = vol4d.shape
+    shell4d = np.empty((nx, ny, nz, len(b_uniq)), dtype=float)
+    for k, bu in enumerate(b_uniq):
+        shell4d[:, :, :, k] = vol4d[:, :, :, b_round == bu].mean(axis=3)
+
+    # Empirical b=0 SNR from repeated baseline scans (if >=3 repeats)
+    snr_b0_single = None
+    snr_b0_avg = None
+    if counts[0] >= 3:
+        b0_reps = vol4d[:, :, :, b_round == b_uniq[0]]
+        b0_mean = b0_reps.mean(axis=3)
+        b0_sd = np.clip(b0_reps.std(axis=3, ddof=1), 1e-6, None)
+        snr_b0_single = b0_mean / b0_sd
+        snr_b0_avg = snr_b0_single * np.sqrt(float(counts[0]))
+
+    mask3d = None
+    if mask_path and os.path.exists(mask_path):
+        m_arr = np.asarray(nib.load(mask_path).get_fdata())
+        if m_arr.shape[:3] == (nx, ny, nz):
+            mask3d = m_arr > 0
+
+    b0_3d = shell4d[:, :, :, 0]
+    if slice_idx is None:
+        if mask3d is not None and np.any(mask3d):
+            slice_idx = int(np.argmax(mask3d.reshape(-1, nz).sum(axis=0)))
+        else:
+            pos_counts = (b0_3d > np.percentile(b0_3d[b0_3d > 0], 50)).reshape(-1, nz).sum(axis=0)
+            slice_idx = int(np.argmax(pos_counts))
+
+    # Foreground mask over whole 3D volume (and selected slice)
+    b0_pos = b0_3d[np.isfinite(b0_3d) & (b0_3d > 0)]
+    thr = fg_quantile * float(np.percentile(b0_pos, 99)) if b0_pos.size else 0.0
+    fg3d = np.isfinite(shell4d).all(axis=3) & (b0_3d > thr)
+    if mask3d is not None and np.any(mask3d & fg3d):
+        roi3d = mask3d & fg3d
+    else:
+        roi3d = fg3d
+
+    return {
+        "shell4d": shell4d,
+        "b_uniq": b_uniq,
+        "b_counts": counts,
+        "n_raw_vols": int(b_raw.size),
+        "shape": list(vol4d.shape),
+        "zooms": [float(z) for z in nii.header.get_zooms()[:3]],
+        "mask3d": mask3d,
+        "fg3d": fg3d,
+        "roi3d": roi3d,
+        "slice_idx": int(slice_idx),
+        "snr_b0_single": snr_b0_single,
+        "snr_b0_avg": snr_b0_avg,
+    }
+
+
+def run_ivim_opt_organ(organ_name, nii_path, bval_path, mask_path=None,
+                       sub_masks=None, seed=SEED, max_voxels=4000,
+                       n_train=3000, n_cal=2000, fig_name=None):
+    """Run protocol-matched CQR + conformalized-MDN + Seg/Sim-NLLS + monitor on one organ."""
+    from scipy.stats import spearmanr
+    from gauge.baselines import MDNDeepEnsemble, quantiles_from_samples
+    from gauge.estimators import fit_segmented_nlls_batch, fit_simultaneous_nlls_fast
+    from gauge.plot_style import apply_mrm_style, save_dual_pdf
+
+    loaded = load_shell_averaged_nifti(nii_path, bval_path, mask_path=mask_path)
+    b_uniq = loaded["b_uniq"]
+    shell4d = loaded["shell4d"]
+    nx, ny, nz, nb = shell4d.shape
+    sl_idx = loaded["slice_idx"]
+
+    # Sample up to max_voxels across foreground/ROI for monitor + summary statistics
+    roi_idx = np.flatnonzero(loaded["roi3d"].ravel())
+    rng = np.random.default_rng(seed + len(organ_name))
+    if roi_idx.size > max_voxels:
+        sel = rng.choice(roi_idx, size=max_voxels, replace=False)
+    else:
+        sel = roi_idx
+    flat_sig = shell4d.reshape(-1, nb)[sel]
+    sig_vox = _normalize_to_s0(flat_sig, b_uniq)
+
+    # As-deployed 22-b monitor (both Family 1 & Family 2 active since b_uniq >= 12)
+    cal_mon = deployed_calibration(b=DEFAULT_B_VALUES, seed=seed, n_train=n_train, n_cal=n_cal)
+    _, feat_real, resid_real = _observe(sig_vox, b_uniq)
+    mon = cal_mon["monitor"].evaluate(feat_real, resid_real)
+    _, w_test, _ = _importance_weights(cal_mon["cal_feat"], feat_real, seed=seed)
+
+    # Protocol-matched CQR & conformalized-MDN trained/calibrated at exact b_uniq
+    cal_band = deployed_calibration(b=b_uniq, seed=seed, n_train=n_train, n_cal=n_cal)
+    tr_sig = cal_band["train_sig"]
+    tr_prm = cal_band["train_params"]
+    ca_sig = cal_band["cal_sig"]
+    ca_prm = cal_band["cal_params"]
+
+    import torch
+    torch.use_deterministic_algorithms(True, warn_only=True)
+    _, mdn_s, _ = (int(s.generate_state(1)[0])
+                   for s in np.random.SeedSequence(seed).spawn(3))
+    mdn = MDNDeepEnsemble(n_members=5, n_comp=2, seed=mdn_s).fit(tr_sig, tr_prm)
+    samp_ca = mdn.predict_samples(ca_sig, rng=np.random.default_rng(seed + 7))
+    mdn_ca_lo, mdn_ca_hi = quantiles_from_samples(samp_ca, ALPHA)
+
+    def _eval_batch(sig_batch, need_sim=True):
+        w_cqr, lo_cqr, hi_cqr = _cqr_band_widths(sig_batch, cal_band)
+        med_cqr = 0.5 * (lo_cqr + hi_cqr)
+        sim_theta = (
+            fit_simultaneous_nlls_fast(sig_batch, b_uniq, dstar_bounds=(3.0, 300.0))
+            if need_sim else np.empty((sig_batch.shape[0], 3), dtype=float)
+        )
+        seg_theta = fit_segmented_nlls_batch(sig_batch, b_uniq, dstar_bounds=(10.0, 100.0))
+        samp = mdn.predict_samples(sig_batch, rng=np.random.default_rng(seed + 7))
+        m_lo_r, m_hi_r = quantiles_from_samples(samp, ALPHA)
+        m_mean = samp.mean(axis=2)
+        lo_mdn = np.empty_like(m_lo_r)
+        hi_mdn = np.empty_like(m_hi_r)
+        for j in range(3):
+            lj, hj, _ = cqr(mdn_ca_lo[:, j], mdn_ca_hi[:, j], ca_prm[:, j],
+                            m_lo_r[:, j], m_hi_r[:, j], ALPHA)
+            lo_mdn[:, j], hi_mdn[:, j] = lj, hj
+        w_mdn = interval_width(lo_mdn, hi_mdn)
+        return {
+            "w_cqr": w_cqr, "med_cqr": med_cqr,
+            "w_mdn": w_mdn, "mean_mdn": m_mean,
+            "sim_theta": sim_theta, "seg_theta": seg_theta,
+        }
+
+    vox_res = _eval_batch(sig_vox)
+    rho_cqr = spearmanr(vox_res["sim_theta"][:, 1], vox_res["w_cqr"][:, 1])
+    rho_mdn = spearmanr(vox_res["mean_mdn"][:, 1], vox_res["w_mdn"][:, 1])
+
+    # Empirical b=0 SNR quantiles across sampled ROI voxels
+    snr_stats = {}
+    if loaded["snr_b0_single"] is not None:
+        s1 = loaded["snr_b0_single"].ravel()[sel]
+        s_avg = loaded["snr_b0_avg"].ravel()[sel]
+        fin1 = np.isfinite(s1)
+        snr_stats = {
+            "n_b0_repeats": loaded["b_counts"][0],
+            "single_rep_b0_snr_q10_50_90": np.percentile(s1[fin1], [10, 50, 90]).round(2).tolist(),
+            "shell_avg_b0_snr_q10_50_90": np.percentile(s_avg[fin1], [10, 50, 90]).round(2).tolist(),
+        }
+
+    # Sub-ROI breakdown (e.g., brain GM vs WM)
+    sub_summary = {}
+    if sub_masks:
+        import nibabel as nib
+        for sname, mp in sub_masks.items():
+            if mp and os.path.exists(mp):
+                sm = (np.asarray(nib.load(mp).get_fdata()) > 0) & loaded["fg3d"]
+                sidx = np.flatnonzero(sm.ravel())
+                if sidx.size > 2000:
+                    sidx = rng.choice(sidx, size=2000, replace=False)
+                if sidx.size >= 20:
+                    ssig = _normalize_to_s0(shell4d.reshape(-1, nb)[sidx], b_uniq)
+                    sr = _eval_batch(ssig)
+                    sub_summary[sname] = {
+                        "n_vox": int(sidx.size),
+                        "cqr_median_D_e3": float(np.median(sr["sim_theta"][:, 0]) * 1e3),
+                        "cqr_median_Dstar_e3": float(np.median(sr["seg_theta"][:, 1]) * 1e3),
+                        "cqr_median_f": float(np.median(sr["sim_theta"][:, 2])),
+                        "cqr_wD_med_e3": float(np.median(sr["w_cqr"][:, 0]) * 1e3),
+                        "cqr_wDstar_med_e3": float(np.median(sr["w_cqr"][:, 1]) * 1e3),
+                        "cqr_wf_med": float(np.median(sr["w_cqr"][:, 2])),
+                        "mdn_wDstar_med_e3": float(np.median(sr["w_mdn"][:, 1]) * 1e3),
+                    }
+
+    # Full slice spatial maps
+    sl_sig2d = shell4d[:, :, sl_idx, :]
+    sl_fg = loaded["fg3d"][:, :, sl_idx]
+    fg_sl_flat = sl_sig2d[sl_fg]
+    sl_sig_norm = _normalize_to_s0(fg_sl_flat, b_uniq)
+    sl_res = _eval_batch(sl_sig_norm, need_sim=False)
+
+    def _to_map(vals_1d):
+        arr = np.full((nx, ny), np.nan, dtype=float)
+        arr[sl_fg] = vals_1d
+        return arr
+
+    maps = {
+        "b0": sl_sig2d[:, :, 0],
+        "D_hat": _to_map(sl_res["seg_theta"][:, 0] * 1e3),
+        "f_hat": _to_map(sl_res["seg_theta"][:, 2]),
+        "Dstar_hat": _to_map(sl_res["seg_theta"][:, 1] * 1e3),
+        "w_D": _to_map(sl_res["w_cqr"][:, 0] * 1e3),
+        "w_f": _to_map(sl_res["w_cqr"][:, 2]),
+        "w_Dstar": _to_map(sl_res["w_cqr"][:, 1] * 1e3),
+        "w_Dstar_mdn": _to_map(sl_res["w_mdn"][:, 1] * 1e3),
+    }
+
+    if fig_name:
+        import matplotlib.pyplot as plt
+        apply_mrm_style(plt, base=10.5)
+        ys, xs = np.where(sl_fg)
+        r0, r1 = max(int(ys.min()) - 6, 0), min(int(ys.max()) + 6, nx)
+        c0, c1 = max(int(xs.min()) - 6, 0), min(int(xs.max()) + 6, ny)
+        slc = (slice(r0, r1), slice(c0, c1))
+        roi_2d = (loaded["mask3d"][:, :, sl_idx]
+                  if loaded["mask3d"] is not None else None)
+
+        fig, axes = plt.subplots(2, 4, figsize=(13.2, 7.0))
+        panels = [
+            ("b0", f"(a) $b=0$ DWI\n{organ_name}", "gray", (0, None)),
+            ("D_hat", "(b) Seg-NLLS $\\hat{D}$\n($10^{-3}$ mm$^2$/s)", "viridis", (0.2, 3.0)),
+            ("f_hat", "(c) Seg-NLLS $\\hat{f}$\n(perfusion fraction)", "plasma", (0.0, 0.45)),
+            ("Dstar_hat", "(d) Seg-NLLS $\\hat{D}^*$\n($10^{-3}$ mm$^2$/s)", "magma", (10.0, 100.0)),
+            ("w_Dstar_mdn", "(e) Conf-MDN $w(D^*)$\n($10^{-3}$ mm$^2$/s)", "cividis", None),
+            ("w_D", "(f) CQR width $w(D)$\n($10^{-3}$ mm$^2$/s)", "viridis", None),
+            ("w_f", "(g) CQR width $w(f)$\n(dimensionless)", "plasma", None),
+            ("w_Dstar", "(h) CQR width $w(D^*)$\n($10^{-3}$ mm$^2$/s)", "magma", None),
+        ]
+        for ax, (k, ttl, cmap, bounds) in zip(axes.ravel(), panels):
+            arr = maps[k][slc]
+            fin = np.isfinite(arr) & (arr > 0 if k == "b0" else True)
+            if bounds is None:
+                vmin = float(np.nanpercentile(arr[fin], 2)) if np.any(fin) else 0.0
+                vmax = float(np.nanpercentile(arr[fin], 98)) if np.any(fin) else 1.0
+            else:
+                vmin = bounds[0] if bounds[0] is not None else 0.0
+                vmax = (bounds[1] if bounds[1] is not None
+                        else (float(np.nanpercentile(arr[fin], 99)) if np.any(fin) else 1.0))
+            im = ax.imshow(arr, cmap=cmap, origin="lower", vmin=vmin, vmax=vmax)
+            if roi_2d is not None and np.any(roi_2d[slc]):
+                ax.contour(roi_2d[slc], levels=[0.5], colors="#2ecc71" if k == "b0" else "white",
+                           linewidths=0.9, alpha=0.85)
+            ax.set_title(ttl)
+            ax.axis("off")
+            cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+            cb.ax.tick_params(labelsize=9.0)
+
+        fig.suptitle(
+            f"Real Human Multi-b IVIM Maps ({organ_name}, Zenodo 14605039; Qualitative Only, No Coverage Claim)",
+            y=0.965,
+        )
+        fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.935))
+        save_dual_pdf(fig, fig_name, pad_inches=0.18)
+
+    return {
+        "organ": organ_name,
+        "no_coverage_claim_in_vivo": True,
+        "n_raw_volumes": loaded["n_raw_vols"],
+        "volume_shape": loaded["shape"],
+        "voxel_zooms_mm": loaded["zooms"],
+        "b_unique_s_per_mm2": [float(x) for x in b_uniq],
+        "b_repeat_counts": loaded["b_counts"],
+        "slice_idx_0based": sl_idx,
+        "n_sampled_voxels": int(sig_vox.shape[0]),
+        "n_slice_fg_voxels": int(sl_fg.sum()),
+        "empirical_snr": snr_stats,
+        "cqr": {
+            "median_point_D_Dstar_f": [
+                float(np.median(vox_res["med_cqr"][:, 0]) * 1e3),
+                float(np.median(vox_res["med_cqr"][:, 1]) * 1e3),
+                float(np.median(vox_res["med_cqr"][:, 2])),
+            ],
+            "wD_pct_10_50_90_e3": np.percentile(vox_res["w_cqr"][:, 0] * 1e3, [10, 50, 90]).round(3).tolist(),
+            "wDstar_pct_10_50_90_e3": np.percentile(vox_res["w_cqr"][:, 1] * 1e3, [10, 50, 90]).round(2).tolist(),
+            "wf_pct_10_50_90": np.percentile(vox_res["w_cqr"][:, 2], [10, 50, 90]).round(4).tolist(),
+            "spearman_width_vs_dstar_hat": float(rho_cqr.statistic),
+        },
+        "conformalized_mdn": {
+            "median_point_D_Dstar_f": [
+                float(np.median(vox_res["mean_mdn"][:, 0]) * 1e3),
+                float(np.median(vox_res["mean_mdn"][:, 1]) * 1e3),
+                float(np.median(vox_res["mean_mdn"][:, 2])),
+            ],
+            "wD_pct_10_50_90_e3": np.percentile(vox_res["w_mdn"][:, 0] * 1e3, [10, 50, 90]).round(3).tolist(),
+            "wDstar_pct_10_50_90_e3": np.percentile(vox_res["w_mdn"][:, 1] * 1e3, [10, 50, 90]).round(2).tolist(),
+            "wf_pct_10_50_90": np.percentile(vox_res["w_mdn"][:, 2], [10, 50, 90]).round(4).tolist(),
+            "spearman_width_vs_dstar_hat": float(rho_mdn.statistic),
+        },
+        "nlls_point_medians": {
+            "seg_D_Dstar_f": [
+                float(np.median(vox_res["seg_theta"][:, 0]) * 1e3),
+                float(np.median(vox_res["seg_theta"][:, 1]) * 1e3),
+                float(np.median(vox_res["seg_theta"][:, 2])),
+            ],
+            "sim_D_Dstar_f": [
+                float(np.median(vox_res["sim_theta"][:, 0]) * 1e3),
+                float(np.median(vox_res["sim_theta"][:, 1]) * 1e3),
+                float(np.median(vox_res["sim_theta"][:, 2])),
+            ],
+        },
+        "sub_rois": sub_summary,
+        "deployed_monitor_22b": {
+            "fires": bool(mon["fires"]),
+            "auc": float(mon["auc"]),
+            "maha_stat": float(mon["maha"]["stat"]),
+            "maha_thr": float(mon["maha"]["threshold"]),
+            "maha_fires": bool(mon["maha"]["fires"]),
+            "maha_auc": float(mon["maha"]["auc"]),
+            "resid_stat": float(mon["resid"]["stat"]),
+            "resid_thr": float(mon["resid"]["threshold"]),
+            "resid_fires": bool(mon["resid"]["fires"]),
+            "resid_auc": float(mon["resid"]["auc"]),
+            "weight_spread": float(np.quantile(w_test, 0.9) / max(np.quantile(w_test, 0.1), 1e-9)),
+        },
+    }
+
+
+def main_ivim_opt(data_root=None, seed=SEED):
+    """Run IVIM-optimized real in-vivo multi-b validation (12-b abdomen + 15-b brain)."""
+    if data_root is None:
+        data_root = os.path.join(os.path.dirname(_RESULTS_DIR), "data", "invivo_ivim_opt")
+    data_dir = os.path.join(data_root, "Data")
+    abd_nii = os.path.join(data_dir, "abdomen.nii.gz")
+    abd_bval = os.path.join(data_dir, "abdomen.bval")
+    if not os.path.exists(abd_nii):
+        raise FileNotFoundError(
+            f"{abd_nii} not found; run `python scripts/fetch_invivo.py --ivim-opt` first."
+        )
+
+    abd = run_ivim_opt_organ(
+        "Human Abdomen (12-b IVIM)",
+        abd_nii,
+        abd_bval,
+        mask_path=os.path.join(data_dir, "mask_full_temp.nii.gz"),
+        sub_masks={
+            "homogeneous_parenchyma": os.path.join(data_dir, "mask_abdomen_homogeneous.nii.gz"),
+        },
+        seed=seed,
+        fig_name="invivo_ivim_opt_maps.pdf",
+    )
+
+    brain_nii = os.path.join(data_dir, "brain.nii.gz")
+    brain_bval = os.path.join(data_dir, "brain.bval")
+    br = None
+    if os.path.exists(brain_nii):
+        br = run_ivim_opt_organ(
+            "Human Brain (15-b IVIM)",
+            brain_nii,
+            brain_bval,
+            mask_path=os.path.join(data_dir, "brain_seg_all.nii.gz"),
+            sub_masks={
+                "gray_matter": os.path.join(data_dir, "brain_mask_gray_matter.nii.gz"),
+                "white_matter": os.path.join(data_dir, "brain_mask_white_matter.nii.gz"),
+            },
+            seed=seed,
+            fig_name="invivo_brain_ivim_maps.pdf",
+        )
+
+    prov = {}
+    if os.path.exists(_IVIM_OPT_PROVENANCE):
+        try:
+            prov = json.load(open(_IVIM_OPT_PROVENANCE))
+        except (json.JSONDecodeError, OSError):
+            prov = {}
+    prov.update({
+        "dataset": {
+            "name": "OSIPI TF2.4 Human Multi-b In-Vivo Abdomen & Brain DWI",
+            "source": "Zenodo record 14605039",
+            "doi": "10.5281/zenodo.14605039",
+            "license": "CC-BY-4.0",
+            "posture": "download-on-demand; pixel data NOT committed (data/ is git-ignored)",
+            "ground_truth_ivim": False,
+        },
+        "no_coverage_claim_in_vivo": True,
+        "multiecho_open_data_survey": MULTIECHO_OPEN_DATA_SURVEY,
+        "abdomen": abd,
+        "brain": br,
+        "computed_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    })
+    os.makedirs(_RESULTS_DIR, exist_ok=True)
+    with open(_IVIM_OPT_PROVENANCE, "w") as fh:
+        json.dump(prov, fh, indent=2)
+
+    lines = [
+        "#" * 100,
+        "GAUGE -- IVIM-OPTIMIZED REAL HUMAN MULTI-b IN-VIVO VALIDATION (Qualitative; NO Coverage Claim)",
+        "#" * 100,
+        "Dataset: OSIPI TF2.4 In-Vivo Human DWI (Zenodo 14605039, DOI 10.5281/zenodo.14605039, CC-BY-4.0)",
+        "no_coverage_claim_in_vivo: True (real human tissue has NO ground-truth (D, D*, f); repeatability/qualitative only).",
+    ]
+    for org in [o for o in (abd, br) if o is not None]:
+        mon = org["deployed_monitor_22b"]
+        cq = org["cqr"]
+        md = org["conformalized_mdn"]
+        lines += [
+            "",
+            "-" * 100,
+            f"ORGAN: {org['organ']} | b_unique ({len(org['b_unique_s_per_mm2'])}) = {org['b_unique_s_per_mm2']}",
+            f"  Raw 4D volumes: {org['n_raw_volumes']} | Repeat counts: {org['b_repeat_counts']} | Slice z={org['slice_idx_0based']} (fg={org['n_slice_fg_voxels']})",
+        ]
+        if org["empirical_snr"]:
+            es = org["empirical_snr"]
+            lines.append(
+                f"  Empirical b=0 SNR (n={es['n_b0_repeats']} repeats): single-rep median={es['single_rep_b0_snr_q10_50_90'][1]:.1f}, "
+                f"shell-avg 10/50/90th={es['shell_avg_b0_snr_q10_50_90']}"
+            )
+        lines += [
+            f"  Seg-NLLS median (D, D*, f): ({org['nlls_point_medians']['seg_D_Dstar_f'][0]:.2f}, "
+            f"{org['nlls_point_medians']['seg_D_Dstar_f'][1]:.1f}, {org['nlls_point_medians']['seg_D_Dstar_f'][2]:.3f})",
+            f"  CQR D* widths 10/50/90th (1e-3 mm^2/s): {cq['wDstar_pct_10_50_90_e3']} | w(D)={cq['wD_pct_10_50_90_e3']} | w(f)={cq['wf_pct_10_50_90']}",
+            f"  Conf-MDN D* widths 10/50/90th (1e-3):   {md['wDstar_pct_10_50_90_e3']} | rho(wD*, D*hat) CQR={cq['spearman_width_vs_dstar_hat']:+.2f}, MDN={md['spearman_width_vs_dstar_hat']:+.2f}",
+            f"  As-deployed 22-b monitor: {'FIRES' if mon['fires'] else 'silent'} (AUC={mon['auc']:.2f}; "
+            f"Family-1 Maha={mon['maha_stat']:.2f}/{mon['maha_thr']:.2f} AUC={mon['maha_auc']:.2f}; "
+            f"Family-2 Resid={mon['resid_stat']:.3f}/{mon['resid_thr']:.3f} AUC={mon['resid_auc']:.2f})",
+        ]
+        for sn, sv in org["sub_rois"].items():
+            lines.append(
+                f"    ROI [{sn}, n={sv['n_vox']}]: D={sv['cqr_median_D_e3']:.2f}, D*={sv['cqr_median_Dstar_e3']:.1f}, "
+                f"f={sv['cqr_median_f']:.3f}, w(D*) CQR={sv['cqr_wDstar_med_e3']:.1f}, MDN={sv['mdn_wDstar_med_e3']:.1f}"
+            )
+    lines += [
+        "",
+        "-" * 100,
+        "OPEN-ACCESS MULTI-ECHO (b, TE) IN-VIVO FEASIBILITY AUDIT:",
+    ]
+    for item in MULTIECHO_OPEN_DATA_SURVEY:
+        lines.append(f"  * {item['resource']} ({item['url_or_doi']}): {item['reason']}")
+    lines.append("#" * 100)
+
+    with open(_IVIM_OPT_REPORT, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+    return 0
 
 
 if __name__ == "__main__":
@@ -1204,13 +1669,15 @@ if __name__ == "__main__":
     argv = sys.argv[1:]
     if "--source" in argv:
         ap = argparse.ArgumentParser(prog="gauge.invivo")
-        ap.add_argument("--source", choices=["synthetic", "real", "retest"],
+        ap.add_argument("--source", choices=["synthetic", "real", "retest", "ivim-opt"],
                         default="synthetic")
-        ap.add_argument("--data", help="assembled exam dir (real) or data root (retest)")
+        ap.add_argument("--data", help="assembled exam dir (real) or data root (retest/ivim-opt)")
         ap.add_argument("--tumor-mask", action="store_true",
                         help="restrict to the whole-tumor ROI instead of b=0 foreground")
         ap.add_argument("--seed", type=int, default=SEED)
         a = ap.parse_args(argv)
+        if a.source == "ivim-opt":
+            raise SystemExit(main_ivim_opt(data_root=a.data, seed=a.seed))
         if a.source == "real":
             if not a.data:
                 ap.error("--source real needs --data <assembled exam dir>")

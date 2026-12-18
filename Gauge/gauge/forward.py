@@ -411,7 +411,7 @@ def design_crlb_dstar(b, D, Dstar, f, snr, S0=1.0, fix_s0=False,
     Infinities (locally unidentifiable voxels) are dropped from the mean so a
     scheme is not rewarded merely for making D* unidentifiable everywhere; the
     fraction dropped is the third return value. This is the acquisition-design
-    score CP1 minimises to build the CRLB-optimal scheme (acquisition-design optimization objective).
+    score CP1 minimises to build the CRLB-optimal scheme.
     """
     Dstar = np.asarray(Dstar, dtype=float)
     sd = crlb_dstar_batch(b, D, Dstar, f, snr, S0=S0, fix_s0=fix_s0)
@@ -505,8 +505,8 @@ def ivim_signal_2d(b, te, D, Dstar, f, S0=1.0,
     """
     b = np.asarray(b, dtype=float)
     te = np.asarray(te, dtype=float)
-    w_b = np.exp(-te / float(T2_blood))
-    w_t = np.exp(-te / float(T2_tissue))
+    w_b = np.exp(-te / np.asarray(T2_blood, dtype=float))
+    w_t = np.exp(-te / np.asarray(T2_tissue, dtype=float))
     return S0 * (f * w_b * np.exp(-b * Dstar) + (1.0 - f) * w_t * np.exp(-b * D))
 
 
@@ -522,8 +522,8 @@ def ivim_reference_signal_2d(te_min, f, S0=1.0,
     echoes suffer physical T2 attenuation relative to the fixed noise floor sigma.
     """
     f = np.asarray(f, dtype=float)
-    w_b0 = np.exp(-float(te_min) / float(T2_blood))
-    w_t0 = np.exp(-float(te_min) / float(T2_tissue))
+    w_b0 = np.exp(-float(te_min) / np.asarray(T2_blood, dtype=float))
+    w_t0 = np.exp(-float(te_min) / np.asarray(T2_tissue, dtype=float))
     return S0 * (f * w_b0 + (1.0 - f) * w_t0)
 
 
@@ -608,8 +608,14 @@ def crlb_dstar_2d_batch(b, te, D, Dstar, f, snr, S0=1.0,
     sigma = s_ref / snr
 
     bb = b[None, :]
-    w_b = np.exp(-te[None, :] / float(T2_blood))
-    w_t = np.exp(-te[None, :] / float(T2_tissue))
+    t2b = np.asarray(T2_blood, dtype=float)
+    t2t = np.asarray(T2_tissue, dtype=float)
+    if t2b.ndim == 1:
+        t2b = t2b[:, None]
+    if t2t.ndim == 1:
+        t2t = t2t[:, None]
+    w_b = np.exp(-te[None, :] / t2b)
+    w_t = np.exp(-te[None, :] / t2t)
     ed = w_t * np.exp(-bb * D[:, None])                   # (N, n_meas)
     eds = w_b * np.exp(-bb * Dstar[:, None])              # (N, n_meas)
     cols = [

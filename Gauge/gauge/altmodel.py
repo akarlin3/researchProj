@@ -550,59 +550,60 @@ def _make_figure(payload, v):
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from gauge.plot_style import apply_mrm_style, save_dual_pdf
     except Exception as e:                                  # pragma: no cover
         print(f"[altmodel figures] skipped ({e})")
         return
+    apply_mrm_style(plt, base=10.5)
     arm1, arm2 = payload["arm1"], payload["arm2"]
-    fig, ax = plt.subplots(1, 3, figsize=(14.0, 4.2))
+    fig, ax = plt.subplots(1, 3, figsize=(14.0, 4.7))
     t = np.arange(3)
 
     # Panel A -- Arm 1 conditional coverage by D*eff tercile (recal), A vs B.
-    ax[0].plot(t, arm1["A"]["recal"]["cqr_terc"], "o-", c="#2c7fb8",
-               label="surrogate A (mu)")
-    ax[0].plot(t, arm1["B"]["recal"]["cqr_terc"], "s--", c="#756bb1",
-               label="surrogate B (bi-exp fit)")
-    ax[0].plot(t, arm1["A"]["naive"]["cqr_terc"], "o:", c="#c0392b", alpha=0.6,
-               label="naive transfer (A)")
-    ax[0].axhline(NOMINAL, ls="--", c="k", lw=1)
-    ax[0].set_xticks(t); ax[0].set_xticklabels(["lo", "mid", "hi"])
-    ax[0].set_ylim(0.4, 1.02); ax[0].set_ylabel("conditional coverage")
-    ax[0].set_title(f"(A) Arm 1: D*eff-tercile coverage\non DISPERSION truth "
-                    f"(Branch {v['branch']})")
-    ax[0].legend(fontsize=7, loc="lower left")
+    ax[0].plot(t, arm1["A"]["recal"]["cqr_terc"], "o-", lw=2.0, ms=5.5, c="#2c7fb8",
+               label=r"Surrogate A ($\mu$)")
+    ax[0].plot(t, arm1["B"]["recal"]["cqr_terc"], "s--", lw=2.0, ms=5.5, c="#756bb1",
+               label="Surrogate B (bi-exp fit)")
+    ax[0].plot(t, arm1["A"]["naive"]["cqr_terc"], "o:", lw=1.8, ms=5.0, c="#c0392b", alpha=0.7,
+               label="Naive transfer (A)")
+    ax[0].axhline(NOMINAL, ls="--", c="k", lw=1.1)
+    ax[0].set_xticks(t); ax[0].set_xticklabels(["Low", "Mid", "High"], fontsize=10.0)
+    ax[0].set_ylim(0.4, 1.03); ax[0].set_ylabel("Conditional coverage", fontsize=10.5)
+    ax[0].set_title(f"(A) Arm 1: $D^*_{{\\mathrm{{eff}}}}$-tercile coverage\n(dispersion truth, Branch {v['branch']})", fontsize=11.2)
+    ax[0].legend(fontsize=9.5, loc="lower left")
+    ax[0].grid(axis="y", alpha=0.22)
 
     # Panel B -- Arm 2 marginal D* degradation vs deviation, per family.
     cols = {"dispersion": "#16a085", "triexp": "#e67e22", "stretched": "#8e44ad"}
     for model, rows in arm2.items():
         devs = [r["dev"] for r in rows]
         covd = [r["cqr_marg"][DSTAR] for r in rows]
-        ax[1].plot(devs, covd, "o-", c=cols[model], label=model)
-    ax[1].axhline(NOMINAL, ls="--", c="k", lw=1, label=f"nominal {NOMINAL:.2f}")
-    ax[1].axhline(NOMINAL - COV_FAIL_TOL, ls=":", c="#c0392b", lw=1)
-    ax[1].set_xlabel("deviation from bi-exponential")
-    ax[1].set_ylabel("marginal D* coverage")
-    ax[1].set_title("(B) Arm 2: coverage degradation curve")
-    ax[1].legend(fontsize=7, loc="lower left")
+        ax[1].plot(devs, covd, "o-", lw=2.0, ms=5.0, c=cols[model], label=model)
+    ax[1].axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
+    ax[1].axhline(NOMINAL - COV_FAIL_TOL, ls=":", c="#c0392b", lw=1.2)
+    ax[1].set_xlabel("Deviation from bi-exponential", fontsize=10.5)
+    ax[1].set_ylabel(r"Marginal $D^*$ coverage", fontsize=10.5)
+    ax[1].set_title("(B) Arm 2: coverage degradation curve", fontsize=11.2)
+    ax[1].legend(fontsize=9.5, loc="lower left")
+    ax[1].grid(alpha=0.22)
 
     # Panel C -- Arm 2 monitor AUC vs deviation.
     for model, rows in arm2.items():
         devs = [r["dev"] for r in rows]
         auc = [r["monitor_auc"] for r in rows]
-        ax[2].plot(devs, auc, "o-", c=cols[model], label=model)
-    ax[2].axhline(0.5, ls=":", c="0.5", lw=1)
-    ax[2].set_xlabel("deviation from bi-exponential")
-    ax[2].set_ylabel("monitor AUC (cal vs deviated)")
-    ax[2].set_ylim(0.4, 1.02)
-    ax[2].set_title("(C) Arm 2: monitor tracks off-model drift")
-    ax[2].legend(fontsize=7, loc="lower right")
+        ax[2].plot(devs, auc, "o-", lw=2.0, ms=5.0, c=cols[model], label=model)
+    ax[2].axhline(0.5, ls=":", c="0.5", lw=1.1)
+    ax[2].set_xlabel("Deviation from bi-exponential", fontsize=10.5)
+    ax[2].set_ylabel("Monitor AUC (cal vs. deviated)", fontsize=10.5)
+    ax[2].set_ylim(0.4, 1.03)
+    ax[2].set_title("(C) Arm 2: monitor tracks off-model drift", fontsize=11.2)
+    ax[2].legend(fontsize=9.5, loc="upper left")
+    ax[2].grid(alpha=0.22)
 
-    fig.suptitle("Alternative forward model: circularity break (Arm 1) + "
-                 "off-model envelope (Arm 2)", fontsize=10)
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
-    for d in (_FIG_DIR, _PAPER_FIG_DIR):
-        os.makedirs(d, exist_ok=True)
-        fig.savefig(os.path.join(d, "altmodel.pdf"), bbox_inches="tight")
-    plt.close(fig)
+    fig.suptitle("Alternative forward models: circularity test (Arm 1) and off-model envelope (Arm 2)",
+                 fontsize=12.0)
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    save_dual_pdf(fig, "altmodel.pdf", fig_dir=_FIG_DIR, paper_fig_dir=_PAPER_FIG_DIR)
     print(f"[altmodel figures] wrote altmodel.pdf -> {_FIG_DIR} and {_PAPER_FIG_DIR}")
 
 

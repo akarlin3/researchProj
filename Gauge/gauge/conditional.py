@@ -509,6 +509,9 @@ def make_continuous_dstar_figure(diag, fig_dir=None):
                                "figures")
     os.makedirs(fig_dir, exist_ok=True)
 
+    from gauge.plot_style import apply_mrm_style, save_dual_pdf
+    apply_mrm_style(plt, base=10.5)
+
     bc = np.array([b["bin_center"] * 1e3 for b in diag["bins"]])
     sc = np.array([s["dstar_center"] * 1e3 for s in diag["sliding"]])
 
@@ -528,69 +531,57 @@ def make_continuous_dstar_figure(diag, fig_dir=None):
     mdn_lo_s = np.array([s["mdn_lo_miss"] for s in diag["sliding"]])
     mdn_hi_s = np.array([s["mdn_hi_miss"] for s in diag["sliding"]])
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(13.5, 4.2))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(13.8, 4.6))
     nom = diag["nominal"]
 
     # Panel A: Realized coverage vs. true D*
-    ax1.axvspan(70.0, 100.0, color="0.90", label="high-D* tercile [70, 100]")
-    ax1.plot(sc, cqr_cov_s, "-", color="#2980b9", lw=2.0,
-             label="CQR (plain) sliding")
-    ax1.plot(bc, cqr_cov_b, "o", color="#2980b9", ms=4.5)
-    ax1.plot(sc, mdn_cov_s, "-", color="#8e44ad", lw=2.0,
-             label="conformalized-MDN sliding")
-    ax1.plot(bc, mdn_cov_b, "s", color="#8e44ad", ms=4.5)
-    ax1.axhline(nom, ls="--", color="k", lw=1.0, label=f"nominal ({nom:.2f})")
-    ax1.set_xlabel("true D* (10^-3 mm^2/s)")
-    ax1.set_ylabel("realized coverage")
+    ax1.axvspan(70.0, 100.0, color="0.90", label=r"High-$D^*$ [70, 100]")
+    ax1.plot(sc, cqr_cov_s, "-", color="#2980b9", lw=2.0, label="CQR (plain) sliding")
+    ax1.plot(bc, cqr_cov_b, "o", color="#2980b9", ms=5.0)
+    ax1.plot(sc, mdn_cov_s, "-", color="#8e44ad", lw=2.0, label="Conf-MDN sliding")
+    ax1.plot(bc, mdn_cov_b, "s", color="#8e44ad", ms=5.0)
+    ax1.axhline(nom, ls="--", color="k", lw=1.1, label=f"Nominal ({nom:.2f})")
+    ax1.set_xlabel(r"True $D^*$ ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
+    ax1.set_ylabel("Realized coverage")
     ax1.set_xlim(10, 100)
     ax1.set_ylim(0.45, 1.03)
-    ax1.set_title("(A) Realized coverage vs. true D*")
-    ax1.legend(loc="lower left", fontsize=7.5)
+    ax1.set_title(r"(A) Realized Coverage vs. True $D^*$")
+    ax1.legend(loc="lower left", fontsize=9.2)
     ax1.grid(alpha=0.25)
 
     # Panel B: Signed estimation bias vs. true D*
     ax2.axvspan(70.0, 100.0, color="0.90")
-    ax2.axhline(0.0, ls="--", color="k", lw=1.0)
-    ax2.plot(sc, bias_cqr_s, "-", color="#2980b9", lw=2.0,
-             label="CQR midpoint")
-    ax2.plot(bc, bias_cqr_b, "o", color="#2980b9", ms=4.5)
-    ax2.plot(sc, bias_mdn_s, "-", color="#8e44ad", lw=2.0,
-             label="MDN predictive mean")
-    ax2.plot(bc, bias_mdn_b, "s", color="#8e44ad", ms=4.5)
-    ax2.plot(sc, bias_nlls_s, "-.", color="#7f8c8d", lw=1.5,
-             label="NLLS (prior-clipped)")
-    ax2.set_xlabel("true D* (10^-3 mm^2/s)")
-    ax2.set_ylabel("signed bias E[D*-hat - D*] (10^-3 mm^2/s)")
+    ax2.axhline(0.0, ls="--", color="k", lw=1.1)
+    ax2.plot(sc, bias_cqr_s, "-", color="#2980b9", lw=2.0, label="CQR midpoint")
+    ax2.plot(bc, bias_cqr_b, "o", color="#2980b9", ms=5.0)
+    ax2.plot(sc, bias_mdn_s, "-", color="#8e44ad", lw=2.0, label="MDN predictive mean")
+    ax2.plot(bc, bias_mdn_b, "s", color="#8e44ad", ms=5.0)
+    ax2.plot(sc, bias_nlls_s, "-.", color="#7f8c8d", lw=1.7, label="NLLS (prior-clipped)")
+    ax2.set_xlabel(r"True $D^*$ ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
+    ax2.set_ylabel(r"Signed bias $\mathbb{E}[\hat{D}^* - D^*]$ ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
     ax2.set_xlim(10, 100)
-    ax2.set_title("(B) Signed estimation bias vs. true D*")
-    ax2.legend(loc="upper right", fontsize=7.5)
+    ax2.set_title(r"(B) Signed Estimation Bias vs. True $D^*$")
+    ax2.legend(loc="upper right", fontsize=9.2)
     ax2.grid(alpha=0.25)
 
     # Panel C: Direction of interval failures (lower vs. upper misses)
     ax3.axvspan(70.0, 100.0, color="0.90")
-    ax3.plot(sc, cqr_hi_s, "-", color="#c0392b", lw=2.0,
-             label="CQR upper miss (D* > U)")
-    ax3.plot(sc, cqr_lo_s, "--", color="#2980b9", lw=1.6,
-             label="CQR lower miss (D* < L)")
-    ax3.plot(sc, mdn_hi_s, "-", color="#d35400", lw=2.0,
-             label="MDN upper miss (D* > U)")
-    ax3.plot(sc, mdn_lo_s, "--", color="#8e44ad", lw=1.6,
-             label="MDN lower miss (D* < L)")
-    ax3.axhline(1.0 - nom, ls=":", color="k", lw=1.0,
-                label=f"nominal total miss ({1.0-nom:.2f})")
-    ax3.set_xlabel("true D* (10^-3 mm^2/s)")
-    ax3.set_ylabel("empirical miss rate")
+    ax3.plot(sc, cqr_hi_s, "-", color="#c0392b", lw=2.0, label=r"CQR upper miss ($D^* > U$)")
+    ax3.plot(sc, cqr_lo_s, "--", color="#2980b9", lw=1.8, label=r"CQR lower miss ($D^* < L$)")
+    ax3.plot(sc, mdn_hi_s, "-", color="#d35400", lw=2.0, label=r"MDN upper miss ($D^* > U$)")
+    ax3.plot(sc, mdn_lo_s, "--", color="#8e44ad", lw=1.8, label=r"MDN lower miss ($D^* < L$)")
+    ax3.axhline(1.0 - nom, ls=":", color="k", lw=1.1, label=f"Total miss ({1.0-nom:.2f})")
+    ax3.set_xlabel(r"True $D^*$ ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
+    ax3.set_ylabel("Empirical miss rate")
     ax3.set_xlim(10, 100)
     ax3.set_ylim(-0.01, 0.50)
-    ax3.set_title("(C) Interval miss direction vs. true D*")
-    ax3.legend(loc="upper left", fontsize=7.2)
+    ax3.set_title(r"(C) Interval Miss Direction vs. True $D^*$")
+    ax3.legend(loc="upper left", fontsize=9.0)
     ax3.grid(alpha=0.25)
 
     fig.tight_layout()
-    out_pdf = os.path.join(fig_dir, "continuous_dstar_diagnostics.pdf")
-    fig.savefig(out_pdf)
-    plt.close(fig)
-    print(f"[figures] wrote continuous_dstar_diagnostics.pdf -> {fig_dir}")
+    out_pdf = save_dual_pdf(fig, "continuous_dstar_diagnostics.pdf", fig_dir=fig_dir)
+    print(f"[figures] wrote continuous_dstar_diagnostics.pdf -> {fig_dir} (+ paper/figures/)")
     return out_pdf
 
 

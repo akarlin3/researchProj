@@ -338,52 +338,54 @@ def _make_figure(payload):
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from gauge.plot_style import apply_mrm_style, save_dual_pdf
     except Exception as e:                                      # pragma: no cover
         print(f"[osipi figures] skipped ({e})")
         return
+    apply_mrm_style(plt, base=10.5)
     c = payload["controlled"]
     naive, recal, wall = c["naive"], c["recal"], c["wall"]
-    fig, ax = plt.subplots(1, 3, figsize=(13.0, 4.2))
+    fig, ax = plt.subplots(1, 3, figsize=(13.6, 4.6))
 
     # Panel A -- marginal coverage vs nominal (CQR), naive vs recalibrated.
     x = np.arange(3)
     w = 0.36
-    ax[0].bar(x - w / 2, naive["cqr_marg"], w, label="naive transfer", color="#c0392b")
-    ax[0].bar(x + w / 2, recal["cqr_marg"], w, label="recalibrated", color="#2c7fb8")
-    ax[0].axhline(NOMINAL, ls="--", c="k", lw=1, label=f"nominal {NOMINAL:.2f}")
-    ax[0].set_xticks(x); ax[0].set_xticklabels(PARAM_NAMES)
-    ax[0].set_ylim(0, 1.02); ax[0].set_ylabel("marginal coverage")
-    ax[0].set_title("(A) Marginal coverage on OSIPI DRO")
-    ax[0].legend(fontsize=8, loc="lower left")
+    ax[0].bar(x - w / 2, naive["cqr_marg"], w, label="Naive transfer", color="#c0392b")
+    ax[0].bar(x + w / 2, recal["cqr_marg"], w, label="Recalibrated", color="#2c7fb8")
+    ax[0].axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
+    ax[0].set_xticks(x); ax[0].set_xticklabels(PARAM_NAMES, fontsize=10.0)
+    ax[0].set_ylim(0, 1.04); ax[0].set_ylabel("Marginal coverage", fontsize=10.5)
+    ax[0].set_title("(A) Marginal coverage on OSIPI DRO", fontsize=11.5)
+    ax[0].legend(fontsize=9.5, loc="lower left")
+    ax[0].grid(axis="y", alpha=0.22)
 
     # Panel B -- conditional coverage by TRUE D* tercile (CQR).
     t = np.arange(3)
-    ax[1].plot(t, naive["cqr_terc"], "o-", c="#c0392b", label="naive transfer")
-    ax[1].plot(t, recal["cqr_terc"], "s-", c="#2c7fb8", label="recalibrated")
-    ax[1].axhline(NOMINAL, ls="--", c="k", lw=1)
-    ax[1].set_xticks(t); ax[1].set_xticklabels(["lo D*", "mid D*", "hi D*"])
-    ax[1].set_ylim(0, 1.02); ax[1].set_ylabel("conditional coverage")
-    ax[1].set_title("(B) Conditional coverage by true-D* tercile")
-    ax[1].legend(fontsize=8, loc="lower left")
+    ax[1].plot(t, naive["cqr_terc"], "o-", lw=2.0, ms=5.5, c="#c0392b", label="Naive transfer")
+    ax[1].plot(t, recal["cqr_terc"], "s-", lw=2.0, ms=5.5, c="#2c7fb8", label="Recalibrated")
+    ax[1].axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
+    ax[1].set_xticks(t); ax[1].set_xticklabels(["Low $D^*$", "Mid $D^*$", "High $D^*$"], fontsize=10.0)
+    ax[1].set_ylim(0, 1.04); ax[1].set_ylabel("Conditional coverage", fontsize=10.5)
+    ax[1].set_title(r"(B) Coverage by true-$D^*$ tercile", fontsize=11.5)
+    ax[1].legend(fontsize=9.5, loc="lower left")
+    ax[1].grid(axis="y", alpha=0.22)
 
     # Panel C -- CRLB(D*)/tercile-width ratio by tercile.
-    ax[2].bar(t, wall["ratio"], 0.6, color="#756bb1")
-    ax[2].axhline(1.0, ls="--", c="k", lw=1, label="CRLB = tercile width")
-    ax[2].set_xticks(t); ax[2].set_xticklabels(["lo D*", "mid D*", "hi D*"])
-    ax[2].set_ylabel("CRLB(D*) / tercile width")
-    ax[2].set_title("(C) CRLB(D*) / tercile width ratio (OSIPI)")
-    ax[2].legend(fontsize=8, loc="upper left")
+    ax[2].bar(t, wall["ratio"], 0.56, color="#756bb1")
+    ax[2].axhline(1.0, ls="--", c="k", lw=1.1, label="CRLB = tercile width")
+    ax[2].set_xticks(t); ax[2].set_xticklabels(["Low $D^*$", "Mid $D^*$", "High $D^*$"], fontsize=10.0)
+    ax[2].set_ylabel(r"$\mathrm{CRLB}(D^*)$ / tercile width", fontsize=10.5)
+    ax[2].set_title(r"(C) $\mathrm{CRLB}(D^*)$ / width ratio (OSIPI)", fontsize=11.5)
+    ax[2].legend(fontsize=9.5, loc="upper left")
+    ax[2].grid(axis="y", alpha=0.22)
 
     fires = "FIRES" if naive["monitor_fires"] else "does not fire"
     fig.suptitle(
-        f"OSIPI external synthetic reference (DRO, n={c['n_test']} test) -- "
-        f"naive-transfer monitor {fires} (AUC={naive['monitor_auc']:.2f}); "
-        f"high-D* CRLB/width = {wall['hi_ratio']:.2f}", fontsize=10)
-    fig.tight_layout(rect=[0, 0, 1, 0.95])
-    for d in (_FIG_DIR, _PAPER_FIG_DIR):
-        os.makedirs(d, exist_ok=True)
-        fig.savefig(os.path.join(d, "osipi_coverage.pdf"), bbox_inches="tight")
-    plt.close(fig)
+        f"OSIPI TF2.4 external synthetic DRO (n={c['n_test']} test): "
+        f"naive monitor {fires} (AUC={naive['monitor_auc']:.2f}); "
+        f"high-$D^*$ CRLB/width={wall['hi_ratio']:.2f}", fontsize=11.8, y=0.965)
+    fig.tight_layout(rect=[0, 0, 1, 0.92])
+    save_dual_pdf(fig, "osipi_coverage.pdf", fig_dir=_FIG_DIR, paper_fig_dir=_PAPER_FIG_DIR, pad_inches=0.14)
     print(f"[osipi figures] wrote osipi_coverage.pdf -> {_FIG_DIR} and {_PAPER_FIG_DIR}")
 
 

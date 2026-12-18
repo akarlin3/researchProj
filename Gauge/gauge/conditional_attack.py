@@ -831,9 +831,8 @@ def main(force=False):
         "observable identifies the")
     out("    latent regime, so no label-free routing can target it. The wall is "
         "information, not method.")
-    out("  - Same unobservable-axis wall under hidden latent shift and "
-        "no-ground-truth problem --")
-    out("    a recurring thesis theme, not a one-off.")
+    out("  - Same unobservable-axis wall as any latent shift without ground truth --")
+    out("    a recurring identifiability limit, not a one-off.")
     out("")
 
     # ---- GATE 3 verdict (data-driven) ---------------------------------------
@@ -916,6 +915,8 @@ def _make_figures(payload, cc, methods, dtrue, regime):
     except Exception as e:                                # pragma: no cover
         print(f"[figures] skipped ({e})")
         return
+    from gauge.plot_style import apply_mrm_style, save_dual_pdf
+    apply_mrm_style(plt, base=10.5)
     os.makedirs(_FIG_DIR, exist_ok=True)
     nominal = payload["nominal"]
 
@@ -929,21 +930,20 @@ def _make_figures(payload, cc, methods, dtrue, regime):
     order = [o for o in order if o in cc]
     vals = [cc[o]["hi_marg"] for o in order]
     worst = [cc[o]["hi_worst"] for o in order]
-    fig, ax = plt.subplots(figsize=(11.5, 5))
+    fig, ax = plt.subplots(figsize=(11.8, 5.2))
     x = np.arange(len(order))
-    ax.bar(x - 0.2, vals, 0.4, label="hi-D* marginal", color="#3b6ea5")
-    ax.bar(x + 0.2, worst, 0.4, label="hi-D* worst-SNR cell", color="#c0504d")
-    ax.axhline(nominal, ls="--", c="k", lw=1, label=f"nominal {nominal:.2f}")
+    ax.bar(x - 0.2, vals, 0.4, label=r"High-$D^*$ tercile marginal", color="#3b6ea5")
+    ax.bar(x + 0.2, worst, 0.4, label=r"High-$D^*$ worst-SNR cell", color="#c0504d")
+    ax.axhline(nominal, ls="--", c="k", lw=1.1, label=f"Nominal {nominal:.2f}")
     ax.set_xticks(x)
-    ax.set_xticklabels(order, rotation=35, ha="right", fontsize=8)
-    ax.set_ylabel("coverage on high-D* (top true-D* tercile)")
-    ax.set_ylim(0.45, 1.0)
-    ax.set_title("High-D* conditional coverage across label-free "
-                 "conditioning methods")
-    ax.legend(loc="lower right", fontsize=8)
+    ax.set_xticklabels(order, rotation=32, ha="right", fontsize=9.8)
+    ax.set_ylabel(r"Coverage on high-$D^*$ (top true-$D^*$ tercile)")
+    ax.set_ylim(0.45, 1.03)
+    ax.set_title(r"High-$D^*$ Conditional Coverage Across Label-Free Conditioning Methods")
+    ax.legend(loc="upper right", ncol=2, fontsize=9.5)
+    ax.grid(axis="y", alpha=0.22)
     fig.tight_layout()
-    fig.savefig(os.path.join(_FIG_DIR, "highdstar_attack.pdf"))
-    plt.close(fig)
+    save_dual_pdf(fig, "highdstar_attack.pdf", fig_dir=_FIG_DIR)
 
     # (2) CRLB identifiability curve + width-vs-CRLB scatter
     dstars = payload["crlb_sweep"]["dstars"]
@@ -952,33 +952,32 @@ def _make_figures(payload, cc, methods, dtrue, regime):
     reg_edges = payload["reg_edges"]
     best_lo, best_hi = methods[payload["best_method"]]
     w = interval_width(best_lo, best_hi)
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 5))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.2, 5.0))
     for s in payload["snr_levels"]:
-        a1.plot(dstars * 1e3, crlb_abs[s] * 1e3, label=f"SNR {s}")
-    # mark the hi-D* tercile band; its width is the resolution scale to beat
-    a1.axvspan(reg_edges[-1] * 1e3, DSTAR_RANGE[1] * 1e3, color="0.85",
-               label="hi-D* tercile")
-    a1.set_xlabel("true D* (1e-3 mm^2/s)")
-    a1.set_ylabel("CRLB(D*) std (1e-3 mm^2/s)")
+        a1.plot(dstars * 1e3, crlb_abs[s] * 1e3, lw=1.9, label=f"SNR {s}")
+    a1.axvspan(reg_edges[-1] * 1e3, DSTAR_RANGE[1] * 1e3, color="0.88",
+               label=r"High-$D^*$ tercile")
+    a1.set_xlabel(r"True $D^*$ ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
+    a1.set_ylabel(r"CRLB($D^*$) SD ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
     a1.set_yscale("log")
-    a1.set_title("CRLB(D*) vs. true D*\n"
-                 "(lower bound on any unbiased estimator)")
-    a1.legend(fontsize=8)
+    a1.set_title(r"(A) CRLB($D^*$) vs. True $D^*$ (Unbiased Bound)")
+    a1.legend(loc="upper left", fontsize=9.2, ncol=2)
+    a1.grid(alpha=0.22)
     fin = np.isfinite(crlb_vox) & np.isfinite(w)
-    sc = a2.scatter(crlb_vox[fin] * 1e3, w[fin] * 1e3, s=4, alpha=0.3,
+    sc = a2.scatter(crlb_vox[fin] * 1e3, w[fin] * 1e3, s=6, alpha=0.35,
                     c=dtrue[fin] * 1e3, cmap="viridis")
-    a2.set_xlabel("per-voxel CRLB(D*) std (1e-3)")
-    a2.set_ylabel(f"conformal interval width (1e-3)\n[{payload['best_method']}]")
+    a2.set_xlabel(r"Per-voxel CRLB($D^*$) SD ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
+    a2.set_ylabel(f"Conformal interval width ($10^{{-3}}\\ \\mathrm{{mm}}^2/\\mathrm{{s}}$)\n[{payload['best_method']}]")
     a2.set_xscale("log")
     a2.set_yscale("log")
-    a2.set_title("Conformal D* interval width vs. per-voxel CRLB(D*)\n"
-                 "(log-log scale)")
-    fig.colorbar(sc, ax=a2, label="true D* (1e-3)")
+    a2.set_title(r"(B) Interval Width vs. Per-Voxel CRLB($D^*$)")
+    cb = fig.colorbar(sc, ax=a2)
+    cb.set_label(r"True $D^*$ ($10^{-3}\ \mathrm{mm}^2/\mathrm{s}$)")
+    cb.ax.tick_params(labelsize=9.5)
     fig.tight_layout()
-    fig.savefig(os.path.join(_FIG_DIR, "crlb_identifiability.pdf"))
-    plt.close(fig)
+    save_dual_pdf(fig, "crlb_identifiability.pdf", fig_dir=_FIG_DIR)
     print(f"[figures] wrote highdstar_attack.pdf, crlb_identifiability.pdf "
-          f"to {_FIG_DIR}")
+          f"to {_FIG_DIR} (+ paper/figures/)")
 
 
 if __name__ == "__main__":

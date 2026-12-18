@@ -1,0 +1,387 @@
+{
+  "download": {
+    "source": "Zenodo 14605039",
+    "doi": "10.5281/zenodo.14605039",
+    "license": "CC-BY-4.0",
+    "zip_md5": "e7b3fe1d811a7a45c5aaf6c604c82793",
+    "out_dir": "data/invivo_ivim_opt",
+    "files": {
+      "Data/abdomen.nii.gz": {
+        "path": "data/invivo_ivim_opt/Data/abdomen.nii.gz",
+        "bytes": 23698673,
+        "sha256": "a7b281edc5356d62adeeb1ad0b29872a5b151ad6216379d426d18ea7fa4b363d"
+      },
+      "Data/abdomen.bval": {
+        "path": "data/invivo_ivim_opt/Data/abdomen.bval",
+        "bytes": 339,
+        "sha256": "3c7107ec6e76bb64d51b8e34d28c3950bf4cfac0a0a8605d10df808404a9496e"
+      },
+      "Data/mask_abdomen_homogeneous.nii.gz": {
+        "path": "data/invivo_ivim_opt/Data/mask_abdomen_homogeneous.nii.gz",
+        "bytes": 1712,
+        "sha256": "377b58b0d8a45226ec422ff68ac6c55b627824f40ad2a66617ac369681efdca9"
+      },
+      "Data/mask_full_temp.nii.gz": {
+        "path": "data/invivo_ivim_opt/Data/mask_full_temp.nii.gz",
+        "bytes": 6600,
+        "sha256": "723919fd566ca4b9d96daa13c9fc328eee0f9053fdc881670867ccb8b12f65f3"
+      },
+      "Data/abdomen_readme.txt": {
+        "path": "data/invivo_ivim_opt/Data/abdomen_readme.txt",
+        "bytes": 84,
+        "sha256": "36b9fc04a211bd2ed38f9d470adf7d9fa815354f87a4bccefe2d1809da439164"
+      },
+      "Data/brain.nii.gz": {
+        "path": "data/invivo_ivim_opt/Data/brain.nii.gz",
+        "bytes": 36568932,
+        "sha256": "ac5f4fe64c5a0eff772dec4da8a2395dd778943106bc853456fddb85534452b0"
+      },
+      "Data/brain.bval": {
+        "path": "data/invivo_ivim_opt/Data/brain.bval",
+        "bytes": 309,
+        "sha256": "4b7fbebe3dd662127e1e0e1648201a166ced90cd59abd9f72f15eaa571cf4f3e"
+      },
+      "Data/brain_mask_gray_matter.nii.gz": {
+        "path": "data/invivo_ivim_opt/Data/brain_mask_gray_matter.nii.gz",
+        "bytes": 21029,
+        "sha256": "1b1f05fe2a47131de869e4dcfc6e9a77def796951f6c98bbc8a298bb8f51d0b0"
+      },
+      "Data/brain_mask_white_matter.nii.gz": {
+        "path": "data/invivo_ivim_opt/Data/brain_mask_white_matter.nii.gz",
+        "bytes": 14675,
+        "sha256": "5200ae601f77ab44e6f79075b3831bfcc997d4af992416413548abca9c67b177"
+      },
+      "Data/brain_seg_all.nii.gz": {
+        "path": "data/invivo_ivim_opt/Data/brain_seg_all.nii.gz",
+        "bytes": 47991,
+        "sha256": "a646cf9e02220e93a46600773dc1fdeaa8b7f79838032c089fa6c4b4ff039a9b"
+      },
+      "Data/brain_readme.txt": {
+        "path": "data/invivo_ivim_opt/Data/brain_readme.txt",
+        "bytes": 96,
+        "sha256": "75bb140581cb1ef88606cf1fd259706f49bb353a52b10a68ec4457bc64d690d7"
+      }
+    },
+    "fetched_utc": "2026-12-17T17:34:47.634447+00:00"
+  },
+  "dataset": {
+    "name": "OSIPI TF2.4 Human Multi-b In-Vivo Abdomen & Brain DWI",
+    "source": "Zenodo record 14605039",
+    "doi": "10.5281/zenodo.14605039",
+    "license": "CC-BY-4.0",
+    "posture": "download-on-demand; pixel data NOT committed (data/ is git-ignored)",
+    "ground_truth_ivim": false
+  },
+  "no_coverage_claim_in_vivo": true,
+  "multiecho_open_data_survey": [
+    {
+      "resource": "OpenNeuro ds004910 / PMC12246157 multi-TE brain dMRI",
+      "url_or_doi": "https://openneuro.org/datasets/ds004910",
+      "status": "excluded",
+      "reason": "Acquires b >= 700 s/mm^2 shells only; lacks low-b (<= 100 s/mm^2) perfusion sensitivity."
+    },
+    {
+      "resource": "Stabinska et al. (MRM 2026) T2-IVIM renal MRI",
+      "url_or_doi": "10.1002/mrm.70278",
+      "status": "excluded",
+      "reason": "Code repository (github.com/stabinska/T2-IVIM) explicitly omits in-vivo multi-TE patient data due to institutional privacy restrictions."
+    },
+    {
+      "resource": "Timms et al. (MRM 2026) multi-echo placenta/fetal IVIM",
+      "url_or_doi": "10.1002/mrm.70256",
+      "status": "excluded",
+      "reason": "No open-access public multi-TE patient archive available."
+    }
+  ],
+  "abdomen": {
+    "organ": "Human Abdomen (12-b IVIM)",
+    "no_coverage_claim_in_vivo": true,
+    "n_raw_volumes": 104,
+    "volume_shape": [
+      144,
+      144,
+      21,
+      104
+    ],
+    "voxel_zooms_mm": [
+      3.0,
+      3.0,
+      4.0
+    ],
+    "b_unique_s_per_mm2": [
+      0.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0,
+      75.0,
+      100.0,
+      150.0,
+      250.0,
+      400.0,
+      600.0
+    ],
+    "b_repeat_counts": [
+      15,
+      9,
+      9,
+      9,
+      9,
+      9,
+      4,
+      12,
+      4,
+      4,
+      4,
+      16
+    ],
+    "slice_idx_0based": 20,
+    "n_sampled_voxels": 4000,
+    "n_slice_fg_voxels": 1970,
+    "empirical_snr": {
+      "n_b0_repeats": 15,
+      "single_rep_b0_snr_q10_50_90": [
+        4.1,
+        14.91,
+        32.33
+      ],
+      "shell_avg_b0_snr_q10_50_90": [
+        15.88,
+        57.74,
+        125.23
+      ]
+    },
+    "cqr": {
+      "median_point_D_Dstar_f": [
+        1.8511706315545906,
+        54.52181744570196,
+        0.15579872851895407
+      ],
+      "wD_pct_10_50_90_e3": [
+        0.456,
+        0.691,
+        0.965
+      ],
+      "wDstar_pct_10_50_90_e3": [
+        48.16,
+        69.23,
+        77.59
+      ],
+      "wf_pct_10_50_90": [
+        0.0824,
+        0.1245,
+        0.1808
+      ],
+      "spearman_width_vs_dstar_hat": -0.3429319662591233
+    },
+    "conformalized_mdn": {
+      "median_point_D_Dstar_f": [
+        1.9255937693145884,
+        61.510759189583446,
+        0.12328093402786665
+      ],
+      "wD_pct_10_50_90_e3": [
+        0.269,
+        0.548,
+        1.045
+      ],
+      "wDstar_pct_10_50_90_e3": [
+        35.94,
+        63.58,
+        79.16
+      ],
+      "wf_pct_10_50_90": [
+        0.0566,
+        0.0886,
+        0.1626
+      ],
+      "spearman_width_vs_dstar_hat": -0.5973150975196936
+    },
+    "nlls_point_medians": {
+      "seg_D_Dstar_f": [
+        1.6590016931387332,
+        28.616515765894267,
+        0.1646504377297211
+      ],
+      "sim_D_Dstar_f": [
+        1.5010426057247939,
+        71.17138399432066,
+        0.17473376865032622
+      ]
+    },
+    "sub_rois": {
+      "homogeneous_parenchyma": {
+        "n_vox": 1034,
+        "cqr_median_D_e3": 0.7784954598468408,
+        "cqr_median_Dstar_e3": 19.534280760772848,
+        "cqr_median_f": 0.10260916969946356,
+        "cqr_wD_med_e3": 0.4966710528272933,
+        "cqr_wDstar_med_e3": 70.25958818571188,
+        "cqr_wf_med": 0.08536990106826933,
+        "mdn_wDstar_med_e3": 64.26846506553217
+      }
+    },
+    "deployed_monitor_22b": {
+      "fires": true,
+      "auc": 0.6571058750000001,
+      "maha_stat": 3.496110654469441,
+      "maha_thr": 2.5972460574787983,
+      "maha_fires": true,
+      "maha_auc": 0.6571058750000001,
+      "resid_stat": 0.0981774570927622,
+      "resid_thr": 0.17705106104565602,
+      "resid_fires": false,
+      "resid_auc": 0.321342375,
+      "weight_spread": 25.719133045251954
+    }
+  },
+  "brain": {
+    "organ": "Human Brain (15-b IVIM)",
+    "no_coverage_claim_in_vivo": true,
+    "n_raw_volumes": 85,
+    "volume_shape": [
+      112,
+      112,
+      56,
+      85
+    ],
+    "voxel_zooms_mm": [
+      2.4021739959716797,
+      2.4021739959716797,
+      2.880000114440918
+    ],
+    "b_unique_s_per_mm2": [
+      0.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0,
+      60.0,
+      100.0,
+      200.0,
+      300.0,
+      400.0,
+      500.0,
+      600.0,
+      800.0,
+      1000.0
+    ],
+    "b_repeat_counts": [
+      1,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "slice_idx_0based": 18,
+    "n_sampled_voxels": 4000,
+    "n_slice_fg_voxels": 2678,
+    "empirical_snr": {},
+    "cqr": {
+      "median_point_D_Dstar_f": [
+        0.7941419558731619,
+        52.015292429550726,
+        0.08973351443262029
+      ],
+      "wD_pct_10_50_90_e3": [
+        0.313,
+        0.435,
+        0.602
+      ],
+      "wDstar_pct_10_50_90_e3": [
+        63.34,
+        74.6,
+        85.11
+      ],
+      "wf_pct_10_50_90": [
+        0.0777,
+        0.0884,
+        0.1683
+      ],
+      "spearman_width_vs_dstar_hat": -0.505232124332798
+    },
+    "conformalized_mdn": {
+      "median_point_D_Dstar_f": [
+        0.7871600406936746,
+        34.07321908063634,
+        0.07759235176232532
+      ],
+      "wD_pct_10_50_90_e3": [
+        0.181,
+        0.284,
+        0.597
+      ],
+      "wDstar_pct_10_50_90_e3": [
+        37.37,
+        66.38,
+        78.04
+      ],
+      "wf_pct_10_50_90": [
+        0.0607,
+        0.0913,
+        0.166
+      ],
+      "spearman_width_vs_dstar_hat": 0.3831900830118801
+    },
+    "nlls_point_medians": {
+      "seg_D_Dstar_f": [
+        0.7799088993525165,
+        10.0,
+        0.09595873383968928
+      ],
+      "sim_D_Dstar_f": [
+        0.7180848147244966,
+        6.845607492959656,
+        0.15821550101631335
+      ]
+    },
+    "sub_rois": {
+      "gray_matter": {
+        "n_vox": 2000,
+        "cqr_median_D_e3": 0.745608743870961,
+        "cqr_median_Dstar_e3": 10.593595216369804,
+        "cqr_median_f": 0.16116124011098848,
+        "cqr_wD_med_e3": 0.3878636901147752,
+        "cqr_wDstar_med_e3": 74.06093731096796,
+        "cqr_wf_med": 0.08996270392128819,
+        "mdn_wDstar_med_e3": 65.64710263227073
+      },
+      "white_matter": {
+        "n_vox": 2000,
+        "cqr_median_D_e3": 0.6305800624452594,
+        "cqr_median_Dstar_e3": 10.0,
+        "cqr_median_f": 0.10737600458437369,
+        "cqr_wD_med_e3": 0.4266804404420885,
+        "cqr_wDstar_med_e3": 80.84525284594353,
+        "cqr_wf_med": 0.08314933944980041,
+        "mdn_wDstar_med_e3": 69.30267267505472
+      }
+    },
+    "deployed_monitor_22b": {
+      "fires": true,
+      "auc": 0.652359125,
+      "maha_stat": 3.0649183814244116,
+      "maha_thr": 2.5972460574787983,
+      "maha_fires": true,
+      "maha_auc": 0.652359125,
+      "resid_stat": 0.08947329158365244,
+      "resid_thr": 0.17705106104565602,
+      "resid_fires": false,
+      "resid_auc": 0.285715,
+      "weight_spread": 22.60636727956687
+    }
+  },
+  "computed_utc": "2026-12-18T09:00:43.976840+00:00"
+}

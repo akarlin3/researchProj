@@ -28,8 +28,8 @@ the data do not identify.*
 
 **This IS the contribution.** The paper frames as *"we characterize"*, not *"we
 solve"*: high-D\* regime-conditional coverage in IVIM is an identifiability wall,
-the same unobservable-axis wall under hidden latent shift and
-no-ground-truth problem — a recurring thesis theme, not a one-off.
+the same unobservable-axis wall as any latent shift without ground truth —
+a recurring identifiability limit, not a one-off.
 
 ---
 
@@ -168,8 +168,8 @@ widens where D\* is under-identified. The intervals are honest, not broken.
   in high D\*: the Fisher information for D\* collapses there (CRLB ≥ bin width), so
   no observable identifies the latent regime, so no label-free routing can target
   it. **The wall is information, not method.**
-- Same unobservable-axis wall under hidden latent shift and
-  no-ground-truth problem — a recurring thesis theme.
+- Same unobservable-axis wall as any latent shift without ground truth —
+  a recurring identifiability limit.
 
 ---
 

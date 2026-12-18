@@ -33,7 +33,7 @@ voxels: 4000   |   real b-values (s/mm^2): [0.0, 100.0, 600.0, 800.0]   |   grou
        INTERPRETATION: the synthetic-calibrated -> real-in-vivo transfer (sparse 4-b ADC protocol + real
        breast tissue) is a LARGE exchangeability break, and the as-deployed monitor detects it via
        Family-1. That firing is the honest, label-free reason the synthetic coverage guarantee correctly
-       REFUSES to transfer to this data -- matched LABELED in-vivo data does not exist (the Echo tension).
+       REFUSES to transfer to this data -- matched LABELED in-vivo data does not exist.
 ============================================================================================
 REAL-DATA PATH: the deployed pipeline RUNS on real in-vivo DWI; its qualitative outputs (interval
   map, heavy-tailed D* widths, as-deployed monitor firing on transfer) are clearly DELIMITED from the

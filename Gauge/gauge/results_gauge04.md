@@ -162,7 +162,7 @@ outputs are qualitative interval *behavior*.
   0.358/thr 0.177; domain-weight spread 7×). Synthetic-calibrated → deployment is
   itself a large exchangeability break, and the observable monitor detects it —
   the **honest, label-free reason** the synthetic guarantee must not transfer to
-  this data. The monitor turns "no ground truth" (the Echo tension) into an
+  this data. The monitor turns "no ground truth" into an
   observable stop sign (the CP0 cross-link).
 - **Phantom-only sanity** (the stand-in *has* GT; a true in-vivo run prints
   nothing here): coverage (D, D\*, f) = (0.805, 0.636, 0.744) — under-covers,
@@ -190,12 +190,11 @@ agreements). The demo therefore runs on a transparent **synthetic stand-in**.
 - **Tibshirani, Foygel Barber, Candès & Ramdas (2019)**, *Conformal prediction
   under covariate shift* (NeurIPS) — the likelihood-ratio-weighted conformal used
   as the shift-aware fix; weights estimated by a domain classifier.
-- Label-free deployment-validity monitoring under shift
-  (observable-AUC≈1 / hidden-AUC≈0.5) using two complementary detector families
-  (Mahalanobis summary-space, residual-conformal signal-space) is implemented
-  and validated independently here.
-- The high-D\* wall's acquisition-robustness (CP1) directly constrains
-  (acquisition-aware design): a CRLB-optimal scheme helps but does not close it.
+- **Label-free deployment-validity monitor** — two detector families
+  (Mahalanobis summary-space, residual-conformal signal-space) checking for
+  observable distribution shift (observable-AUC≈1 / hidden-AUC≈0.5).
+- The high-D\* wall's acquisition-robustness (CP1) constrains b-value
+  acquisition-aware design: a CRLB-optimal 1D scheme helps but does not close it.
 
 ## Reproduce
 

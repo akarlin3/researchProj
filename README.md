@@ -13,7 +13,7 @@ This repository contains strictly reproducible computational code, scripts, cach
 | Project | Domain | Study Subject | Zenodo DOI | One-Command Reproduction |
 | :--- | :--- | :--- | :--- | :--- |
 | [`Sextant/`](Sextant/) | Medical Imaging (IVIM MRI) | Boundary-railing of conventional NLLS fits as an assumption-free pseudo-diffusion identifiability diagnostic in IVIM MRI | [`10.5281/zenodo.20649669`](https://doi.org/10.5281/zenodo.20649669) | `cd Sextant && bash reproduce.sh` |
-| [`Gauge/`](Gauge/) | Medical Imaging (IVIM MRI) | Distribution-free conformal uncertainty calibration for IVIM parameter maps and high-$D^*$ conditional coverage limits | [`10.5281/zenodo.20686273`](https://doi.org/10.5281/zenodo.20686273) | `cd Gauge && PYTHONPATH=. pytest -q` |
+| [`Gauge/`](Gauge/) | Medical Imaging (IVIM MRI) | Distribution-free conformal uncertainty calibration for IVIM parameter maps, high-$D^*$ conditional coverage limits, NLLS-vs-ML bias, and multi-echo $T_2$-mismatch sensitivity | [`10.5281/zenodo.20686273`](https://doi.org/10.5281/zenodo.20686273) | `cd Gauge && PYTHONPATH=. pytest -q` |
 | [`Levy/`](Levy/) | Medical Imaging (Anomalous dMRI) | Identifiability phase transitions, boundary railing, and conformal calibration of fractional diffusion orders | — | `cd Levy && bash reproduce.sh` |
 | [`Limbo/`](Limbo/) | Medical Imaging / Adaptive RT | PRISMA evidence-gap matrix, UQ taxonomy benchmarks, and synthetic quantitative body MRI demonstrations for MRgART | — | `cd Limbo && bash reproduce.sh` |
 | [`Tracer/`](Tracer/) | Medical Imaging (DCE-MRI) | Arterial Input Function misspecification and temporal sampling lag aliasing vs. Fisher–CRLB noise variance in Tofts inference | — | `cd Tracer && bash reproduce.sh` |

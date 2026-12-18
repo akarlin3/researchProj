@@ -343,6 +343,24 @@ def collect_acq2d_seed(seed):
     return flat
 
 
+def collect_acq_full_seed(seed):
+    """Collect 16-seed full metrics (coverage, widths, errors, sub-regimes) for Table 4."""
+    seed = int(seed)
+    res = rob.eval_acq_full_seed(seed)
+    flat = {}
+    for sname, sdict in res.items():
+        for fam in ("cqr", "nlls"):
+            fd = sdict[fam]
+            for mk, val in fd.items():
+                if mk == "sub":
+                    for sub_k, sub_v in val.items():
+                        for sk, sv in sub_v.items():
+                            flat[f"acq_full/{sname}/{fam}/sub/{sub_k}/{sk}"] = float(sv)
+                else:
+                    flat[f"acq_full/{sname}/{fam}/{mk}"] = float(val)
+    return flat
+
+
 # --------------------------------------------------------------------------- #
 # Run / resume
 # --------------------------------------------------------------------------- #
@@ -408,7 +426,7 @@ def _agg_scalar(vals, key, seed0_val):
             "seed0": float(seed0_val)}
 
 
-def aggregate(seeds, verbose=True):
+def aggregate(seeds, verbose=True, refresh_acq_full=False):
     recs = _load_records(seeds)
     ms_path = os.path.join(_RESULTS_DIR, "multiseed.json")
     if len(recs) == len(seeds):
@@ -457,6 +475,18 @@ def aggregate(seeds, verbose=True):
                 out["items"][k] = _agg_scalar(vals, k, seed0_acq[k])
     else:
         raise RuntimeError("no seed records found in results/seeds/")
+
+    if refresh_acq_full or "acq_full/clinical (11 b)/cqr/hi_marg" not in out["items"]:
+        from concurrent.futures import ProcessPoolExecutor
+        if verbose:
+            print("[multiseed] evaluating 16-seed full acquisition widths, errors & sub-regimes...")
+        with ProcessPoolExecutor(max_workers=4) as ex:
+            full_list = list(ex.map(collect_acq_full_seed, seeds))
+        full_recs = {int(s): rec for s, rec in zip(seeds, full_list)}
+        seed0_full = full_recs[int(DEFAULT_SEED)]
+        for k in sorted(seed0_full.keys()):
+            vals = [full_recs[int(s)][k] for s in seeds]
+            out["items"][k] = _agg_scalar(vals, k, seed0_full[k])
 
     os.makedirs(_RESULTS_DIR, exist_ok=True)
     with open(ms_path, "w") as fh:
@@ -599,6 +629,69 @@ def _write_report(out, recs):
     for k in g:
         w(f"  {k.split('/',1)[1]:<46} {_fmt(it[k])}")
     w("=" * 100)
+
+    if "acq_full/clinical (11 b)/cqr/hi_marg" in it:
+        schemes = [
+            "clinical (11 b)", "CRLB-optimal (11 b)", "dense (22 b)",
+            "joint-(b,TE) (22: 11bx2TE)", "joint-(b,TE) (33: 11bx3TE)",
+            "joint-(b,TE) closer-T2 (22)", "joint-(b,TE) closer-T2 (33)",
+        ]
+        w(""); w("=" * 124)
+        w("(E) FULL 16-SEED ACQUISITION COMPARISON -- Coverage, D* Widths (1e-3 mm^2/s) & Point Errors (D/D* in 1e-3, f dimless)")
+        w("=" * 124)
+        for fam, flabel in (("cqr", "CQR (HGB median + CQR interval)"),
+                            ("nlls", "NLLS/VarPro (point + split-conformal)")):
+            w(""); w(f"--- {flabel} ---")
+            w(f"{'Scheme':<28} | {'MargD*':>10} | {'HiD*Cov':>10} | {'MeanW(D*)':>10} | "
+              f"{'MedW(D*)':>10} | {'HiMeanW':>10} | {'HiMedW':>10} | {'MAE(D*)':>9} | {'RMSE(D*)':>9} | {'Bias(D*)':>9}")
+            w("-" * 124)
+            for s in schemes:
+                def gf(k, dp=3):
+                    d = it[f"acq_full/{s}/{fam}/{k}"]
+                    return f"{d['mean']:.{dp}f}+/-{d['sd']:.{dp}f}"
+                def gfs(k, dp=1):
+                    d = it[f"acq_full/{s}/{fam}/{k}"]
+                    return f"{d['mean']:+.{dp}f}"
+                w(f"{s:<28} | {gf('marg_Dstar',3):>10} | {gf('hi_marg',3):>10} | "
+                  f"{gf('mean_w_Dstar',1):>10} | {gf('med_w_Dstar',1):>10} | "
+                  f"{gf('hi_mean_w_Dstar',1):>10} | {gf('hi_med_w_Dstar',1):>10} | "
+                  f"{gf('mae_Dstar',1):>9} | {gf('rmse_Dstar',1):>9} | {gfs('bias_Dstar',1):>9}")
+            w("")
+            w(f"{'Scheme (D, f & HiD* errs)':<28} | {'MargD':>10} | {'MeanW(D)':>10} | "
+              f"{'MAE(D)':>9} | {'RMSE(D)':>9} | {'Margf':>10} | {'MeanW(f)':>10} | {'MAE(f)':>9} | {'HiMAE(D*)':>9} | {'HiRMSE':>9}")
+            w("-" * 124)
+            for s in schemes:
+                def gf(k, dp=3):
+                    d = it[f"acq_full/{s}/{fam}/{k}"]
+                    return f"{d['mean']:.{dp}f}+/-{d['sd']:.{dp}f}"
+                w(f"{s:<28} | {gf('marg_D',3):>10} | {gf('mean_w_D',2):>10} | "
+                  f"{gf('mae_D',2):>9} | {gf('rmse_D',2):>9} | {gf('marg_f',3):>10} | "
+                  f"{gf('mean_w_f',3):>10} | {gf('mae_f',3):>9} | {gf('hi_mae_Dstar',1):>9} | {gf('hi_rmse_Dstar',1):>9}")
+
+        w(""); w("=" * 124)
+        w("(E) FULL 16-SEED SNR & PERFUSION-STRATIFIED HIGH-D* SUB-REGIMES (CQR mean +/- SD [lo5, hi95])")
+        w("=" * 124)
+        subs = [
+            ("hi_all", "All hi-D*"),
+            ("hi_snr_ge20", "hi-D* & SNR>=20"),
+            ("hi_snr_10", "hi-D* & SNR=10"),
+            ("hi_f_lt_015", "hi-D* & f<0.15"),
+            ("hi_f_ge_015", "hi-D* & f>=0.15"),
+            ("hi_snr10_f_lt_015", "hi-D* & SNR=10 & f<0.15"),
+        ]
+        for s in schemes:
+            w(f"--- {s} ---")
+            w(f"  {'Sub-regime':<24} | {'CQR Cov [5,95]':>24} | {'MeanW(D*)':>12} | {'MedW(D*)':>12} | {'CRLB/w':>10} | {'NLLS Cov':>12}")
+            for sk, slbl in subs:
+                cc = it[f"acq_full/{s}/cqr/sub/{sk}/cov"]
+                mw = it[f"acq_full/{s}/cqr/sub/{sk}/mean_w"]
+                mdw = it[f"acq_full/{s}/cqr/sub/{sk}/med_w"]
+                cr = it[f"acq_full/{s}/cqr/sub/{sk}/crlb_over_width"]
+                nc = it[f"acq_full/{s}/nlls/sub/{sk}/cov"]
+                w(f"  {slbl:<24} | {cc['mean']:.3f}+/-{cc['sd']:.3f} [{cc['lo5']:.3f},{cc['hi95']:.3f}] | "
+                  f"{mw['mean']:5.1f}+/-{mw['sd']:4.1f} | {mdw['mean']:5.1f}+/-{mdw['sd']:4.1f} | "
+                  f"{cr['mean']:4.2f}+/-{cr['sd']:4.2f} | {nc['mean']:.3f}+/-{nc['sd']:.3f}")
+
     with open(os.path.join(_RESULTS_DIR, "multiseed_report.txt"), "w") as fh:
         fh.write("\n".join(L) + "\n")
 
@@ -608,12 +701,13 @@ def main():
     ap.add_argument("--n", type=int, default=16)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--aggregate-only", action="store_true")
+    ap.add_argument("--refresh-acq-full", action="store_true")
     args = ap.parse_args()
     if args.aggregate_only:
-        aggregate(seed_list(args.n))
+        aggregate(seed_list(args.n), refresh_acq_full=args.refresh_acq_full)
         return 0
     seeds = run(n=args.n, force=args.force)
-    aggregate(seeds)
+    aggregate(seeds, refresh_acq_full=args.refresh_acq_full)
     return 0
 
 

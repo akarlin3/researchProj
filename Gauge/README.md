@@ -2,36 +2,29 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20686273.svg)](https://doi.org/10.5281/zenodo.20686273)
 
-**Distribution-free conformal coverage for IVIM parameter maps.**
+**Distribution-free conformal uncertainty calibration for intravoxel-incoherent-motion (IVIM) parameter maps.**
 
-Gauge brings finite-sample, distribution-free **conformal** prediction intervals to
-intravoxel-incoherent-motion (IVIM) parameter estimation (D, D*, f), and is built to
-be benchmarked against model-based calibration. This repository is **Gauge 01 — the
-foundation**: it confirms the positioning still holds (no prior-art collision) and
-that conformal coverage actually works on synthetic IVIM. It deliberately **stops
-before** the model-based benchmark (that is Gauge 02).
+Gauge provides finite-sample, distribution-free **conformal** prediction intervals for bi-exponential IVIM parameter estimation ($D$, $D^*$, $f$), benchmarked against model-based uncertainty quantification across synthetic single-echo and 2D multi-echo $(b, \mathrm{TE})$ cohorts, external digital reference objects (DROs), and qualitative download-on-demand human DWI evaluations.
 
-See [`POSITIONING.md`](POSITIONING.md) for the full prior-art sweep and contribution
-statement, and [`results/coverage_report.txt`](results/coverage_report.txt) for the
-verbatim coverage printout.
+All quantitative results in [`results/`](results/) regenerate deterministically from primary seed **`20260613`** (and 16-seed replications anchored to seed `20260613`). This public archive contains **code, serialized numeric results, provenance manifests, and tests only** — zero raw patient pixel arrays are redistributed, and no in-vivo coverage claim is made.
 
 ---
 
-## Headline result (both halt-able gates passed)
+## Key Findings
 
-- **GATE 0 (positioning + feasibility): PASS.** No paper provides conformal /
-  distribution-free coverage for IVIM *and* a model-based benchmark (ISMRM 2024
-  #2228 is relaxometry/B0 with no benchmark; Casali 2026 is model-based, not
-  conformal). And clean-signal recovery returns truth to ~1e-7 relative error.
-- **GATE 1 (conformal correctness): PASS.** Realized coverage tracks nominal within
-  **0.03 for all 24 cells** (2 methods × 3 parameters × 4 α) on the held-out test
-  split.
+- **Model-based UQ is broadly overconfident; conformal restores marginal coverage.** Across probabilistic NN, MDN deep-ensemble, deep-ensemble, and Bayesian MCMC baselines, marginal coverage tracks nominal $1-\alpha$ after conformal calibration (e.g., 24/24 cells within 0.03 in the CP1 foundation check; `conformalized-MDN` achieves the sharpest valid intervals, ~0.65–0.79× pure-CQR width at equal coverage).
+- **High-$D^*$ conditional under-coverage is an identifiability limit.** In single-echo acquisitions, Cramér–Rao lower bounds on $D^*$ approach or exceed the high-$D^*$ tercile width ($[70, 100]\times10^{-3}\ \mathrm{mm}^2/\mathrm{s}$). Label-free conditioning proxies cannot isolate this latent regime.
+- **Coverage–sharpness tradeoff & NLLS-vs-ML estimator audit (16 seeds).** Reaching nominal 90% high-$D^*$ conditional coverage via calibration-fitted inflation, asymmetric upper-tail scaling, or response-dependent (`Mondrian-in-Y`) inversion is possible only at substantial interval-width cost (or disconnected prediction sets). Two-step segmented NLLS, simultaneous constrained NLLS, GBDT quantile regression, and MDN ensembles all exhibit characteristic bias and high-$D^*$ coverage gaps across 22-$b$ and 11-$b$ protocols.
+- **2D multi-echo $(b, \mathrm{TE})$ & compartmental $T_2$ mismatch (16 seeds).** Adding orthogonal $\mathrm{TE}$ contrast contracts $D^*$ intervals and lowers high-$D^*$ CRLB ratios, while a 19-scenario $T_2$-misspecification sweep plus within-cohort recalibration controls separate exchangeability drift from structural model bias.
+- **Exchangeability breaks & label-free monitoring.** Covariate shifts (SNR, prior) are recoverable via likelihood-ratio-weighted conformal prediction; forward-model misspecification remains bounded/uneven. A two-family label-free deployment monitor (summary-space Mahalanobis + signal-space residual conformal) fires on observable shifts while remaining blind to latent in-distribution high-$D^*$ gaps.
 
-### CP1 coverage table (realized vs nominal, n_test = 3000; printed in-session)
+---
 
-`med width`: D, D* in 10⁻³ mm²/s; f is a fraction.
+## CP1 Foundation Coverage Table (`n_test = 3000`, seed `20260613`)
 
-**split-conformal (base = NLLS)**
+`med width`: $D$, $D^*$ in $10^{-3}\ \mathrm{mm}^2/\mathrm{s}$; $f$ is a fraction. Verbatim printout: [`results/coverage_report.txt`](results/coverage_report.txt).
+
+**Split-conformal (base = NLLS)**
 
 | param | α | nominal | realized | \|diff\| | med width | gate |
 |------:|:--:|:------:|:--------:|:-------:|:---------:|:----:|
@@ -65,126 +58,116 @@ verbatim coverage printout.
 | f  | 0.20 | 0.80 | 0.797 | 0.003 | 0.072  | OK |
 | f  | 0.30 | 0.70 | 0.703 | 0.003 | 0.054  | OK |
 
-### Sharpness & the ill-posed compartment (α = 0.10)
-
 ![interval width vs SNR](results/sharpness_vs_snr.png)
-
-Derived from the table/printout above:
-
-- **D\* is essentially unidentifiable per-voxel.** Its 90% interval (split: 123.7,
-  CQR: 63.1 ×10⁻³ mm²/s) is comparable to or **wider than the entire D\*
-  physiological range** (span 90 ×10⁻³). Identifiability ranking **D > f > D\***
-  matches the IVIM literature and Casali's documented D\* overconfidence — and is
-  the regime Gauge 02's benchmark targets.
-- **CQR is ~1.8–2.4× sharper than split-conformal** at equal coverage (D 1.78×,
-  D\* 1.96×, f 2.35× at α=0.10), because it adapts interval width to the input.
-- **Marginal vs conditional coverage.** Split-conformal uses one global radius per
-  parameter (flat lines in the figure), so it **under-covers low SNR and
-  over-covers high SNR** (e.g. D conditional coverage 0.65 at SNR 10 → 1.00 at SNR
-  100). CQR's SNR-adaptive width keeps conditional coverage much flatter (D:
-  0.81 → 0.97). Conformal guarantees *marginal* coverage only; the per-SNR spread
-  is expected and motivates Mondrian/group-conditional CP as future work.
 
 ---
 
-## Repository layout
+## Repository Layout
 
-```
+```text
 gauge/
-  forward.py      bi-exponential IVIM forward model + Rician noise
-  cohort.py       labeled synthetic cohort with train/cal/test splits
-  estimators.py   NLLS base estimator + gradient-boosted quantile regressor
-  conformal.py    split-conformal + CQR + coverage/width helpers
+  __init__.py             package marker
+  forward.py              1D bi-exp & 2D multi-echo (b, TE) IVIM forward models + Rician noise + CRLB
+  cohort.py               seeded synthetic train/cal/test cohort generator (seed 20260613)
+  estimators.py           simultaneous & segmented NLLS (with Wald SEs) + HGB quantile regressors
+  conformal.py            split-conformal, CQR, coverage, and interval-width helpers
+  ci_wire.py              CI table extraction helpers for serialized multiseed outputs
+  baselines.py            model-based UQ baselines (PNN, MDN deep ensemble, deep ensemble, MCMC)
+  benchmark.py            head-to-head conformal vs model-based UQ evaluation
+  conditional.py          conditional coverage diagnostics and continuous D* bias/miss profile
+  conditional_attack.py   label-free conditioning proxies & observable regime-classifier tests
+  robustness.py           exchangeability breaks, weighted conformal, 1D/2D acquisition CRLB sweep
+  nls_vs_ml.py            16-seed NLLS-vs-ML estimator bias audit & coverage-sharpness tradeoff
+  t2_mismatch.py          16-seed 2D multi-echo compartmental T2-misspecification sensitivity sweep
+  invivo.py               qualitative in-vivo pipeline (synthetic stand-in, ACRIN-6698, OSIPI multi-b)
+  dissociation.py         Bayesian-shrinkage baseline & point-precision vs coverage dissociation test
+  altmodel.py             alternative forward-model replication (gamma & log-normal dispersion)
+  osipi.py                external OSIPI TF2.4 synthetic DRO replication
+  realism.py              realistic correlated joint prior, nuisance envelope, & calibration-size control
+  multiseed.py            16-seed replication harness anchored at seed 20260613
+  monitor.py              two-family label-free deployment-validity monitor (Mahalanobis + residual)
+  plot_style.py           shared Matplotlib styling for print-scale vector PDF export
+  r2_figures.py           R2 figure generator (NLLS-vs-ML tradeoff, T2 mismatch, acquisition wall)
+  results.md              Gauge 02 benchmark summary notes
+  results_gauge03.md      Gauge 03 high-D* conditional coverage summary notes
+  results_gauge04.md      Gauge 04 robustness, acquisition, and in-vivo summary notes
 scripts/
-  sanity_forward.py   CP0 GATE 0 forward-model sanity (clean recovery -> truth)
-  run_coverage.py     CP1 GATE 1 coverage validation + sharpness vs SNR
-tests/            property/correctness tests (forward, estimators, conformal, cohort)
-results/          coverage_report.txt + sharpness_vs_snr.png (generated)
-POSITIONING.md    CP0 deliverable: prior art, contribution, GATE 0
+  sanity_forward.py       forward-model sanity check (clean signal recovery -> truth)
+  run_coverage.py         CP1 coverage validation + sharpness vs SNR plot
+  make_figures.py         core vector PDF figure generator
+  fetch_osipi.py          download-on-demand OSIPI TF2.4 DRO fetcher (Zenodo 10.5281/zenodo.14605039)
+  fetch_invivo.py         download-on-demand ACRIN-6698 & OSIPI multi-b human DWI fetcher
+results/                  committed deterministic *.txt / *.json outputs & provenance manifests
+tests/                    15 unit, determinism, and regression test modules
+requirements.txt          pinned core Python dependencies (install nibabel separately for NIfTI I/O)
 ```
 
-## Reproduce
+---
+
+## Setup
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-
-python scripts/sanity_forward.py   # CP0 / GATE 0 forward-model sanity
-python scripts/run_coverage.py     # CP1 / GATE 1 coverage + sharpness
-python -m pytest -q                # 36 property/correctness tests
+pip install nibabel   # required for real NIfTI loading and tests/test_invivo_ivim_opt.py
 ```
 
-Everything is seeded (cohort seed 20260613); reruns reproduce the tables above.
+---
 
-## Gauge 02 — the benchmark (conformal vs model-based UQ)
+## Reproduce (Primary Seed `20260613` & 16-Seed R2 Benchmarks)
 
-Gauge 02 runs the head-to-head on this same cohort. Full write-up with all tables
-and figures: [`gauge/results.md`](gauge/results.md). Honest headline:
-
-- **The marginal D\*/f hypothesis is NOT supported.** Model-based UQ (probabilistic
-  NN, MDN deep-ensemble à la Casali, deep-ensemble, Bayesian MCMC) is overconfident
-  **broadly** across D, D\*, f — for the NN ensembles D\* is even among the
-  better-covered marginally.
-- **Conformal supplies the guarantee they lack**, and **conformalizing the MDN is
-  the sharpest valid recipe** (0.65–0.79× pure-CQR width at equal coverage).
-- **The unstable compartment bites _conditionally_:** the high-D\* regime
-  under-covers across every method and every SNR (invisible marginally), and
-  **SNR-Mondrian cannot fix it** because the failure axis is the unknown true D\* —
-  the refined, IVIM-specific form of the original hypothesis, and a genuine open
-  problem.
-
-Modules: [`gauge/baselines.py`](gauge/baselines.py) (model-based UQ; CP0),
-[`gauge/benchmark.py`](gauge/benchmark.py) (CP1), [`gauge/conditional.py`](gauge/conditional.py)
-(CP2), figures in [`gauge/figures/`](gauge/figures/).
+### Core Synthetic Benchmarks & Diagnostics
 
 ```bash
-python -m gauge.baselines      # CP0 / GATE 0  (builds + caches predictions)
-python -m gauge.benchmark      # CP1 / GATE 1  (head-to-head)
-python -m gauge.conditional    # CP2 / GATE 2  (conditional coverage)
-python scripts/make_figures.py # CP3 figures (vector PDF)
+python scripts/sanity_forward.py      # clean-signal recovery check
+python scripts/run_coverage.py        # CP1 coverage table + sharpness_vs_snr.png
+python -m gauge.baselines             # train/cache model-based UQ baselines
+python -m gauge.benchmark             # conformal vs model-based head-to-head
+python -m gauge.conditional           # conditional coverage & continuous D* profile
+python -m gauge.conditional_attack    # label-free conditioning & regime-classifier audit
+python -m gauge.robustness            # shift stress, weighted conformal, & 1D/2D acquisition sweep
+python -m gauge.dissociation          # shrinkage baseline & point-vs-coverage dissociation
+python -m gauge.altmodel              # non-bi-exponential forward-model replication
+python -m gauge.realism               # realistic joint prior & calibration-size control
 ```
 
-## Gauge 03 — the open problem (high-D\* conditional coverage)
-
-Gauge 03 asks whether any **label-free** conditioning can recover the high-D\*
-conditional-coverage gap. Verdict: an **irreducible identifiability limit** — no
-observable proxy routes high-D\* voxels correctly because the Cramér–Rao bound on
-D\* reaches the tercile width there. Full write-up:
-[`gauge/results_gauge03.md`](gauge/results_gauge03.md);
-module [`gauge/conditional_attack.py`](gauge/conditional_attack.py).
-
-## Gauge 04 — robustness, exchangeability, and an in-vivo demonstration
-
-Gauge 04 stresses the guarantee where it should break and grounds it on (stand-in)
-real signal. Full write-up: [`gauge/results_gauge04.md`](gauge/results_gauge04.md).
-Honest headlines:
-
-- **Coverage is fragile to exchangeability breaks, but the breaks are observably
-  detectable.** Deliberate SNR / prior / tri-exponential / noise-model shifts
-  miscalibrate coverage (D\* as low as 0.515). **Weighted conformal** (Tibshirani
-  2019; Barber–Candès–Ramdas–Tibshirani 2023) recovers the covariate shifts and is
-  honestly limited on the P(y|x) misspecification. A **label-free deployment-validity
-  monitor** fires on every observable break *before* coverage fails, and is blind
-  to the latent high-D\* gap (observable-AUC≈1 / hidden-AUC≈0.5).
-- **The high-D\* wall is acquisition-ROBUST:** clinical, CRLB-optimal, and dense
-  b-schemes all keep CRLB(D\*)/tercile-width ≥ 1.05 — confirming the wall persists across b-value designs.
-- **In vivo, only qualitative claims are made**, and the deployment monitor
-  enforces that by firing on the synthetic→deployment transfer. Dataset choice,
-  licensing, and framing are a human sign-off (HALT-TO-REPORT).
-
-Modules: [`gauge/robustness.py`](gauge/robustness.py) (CP0 + CP1),
-[`gauge/invivo.py`](gauge/invivo.py) (CP2), [`gauge/monitor.py`](gauge/monitor.py)
-(the label-free deployment-validity monitor, reused by both).
+### 16-Seed Replication, NLLS-vs-ML Audit & Multi-Echo $T_2$ Mismatch
 
 ```bash
-python -m gauge.robustness     # CP0 (shift stress) + CP1 (acquisition) + figures
-python -m gauge.invivo         # CP2 in-vivo demo (synthetic stand-in; pluggable)
+python -m gauge.multiseed             # 16-seed replication anchored at seed 20260613 (supports --n, --aggregate-only)
+python -m gauge.nls_vs_ml             # 16-seed segmented/simultaneous NLLS vs ML bias & coverage-sharpness tradeoff
+python -m gauge.t2_mismatch           # 16-seed 2D multi-echo compartmental T2 misspecification sweep & recalibration control
+python scripts/make_figures.py        # core vector figures -> gauge/figures/
+python -m gauge.r2_figures            # R2 vector figures -> gauge/figures/
 ```
 
-## Verification
+### Download-on-Demand External Data & Qualitative In-Vivo Pipelines
 
-- **Code & Data Archive:** Zenodo DOI [`10.5281/zenodo.20686273`](https://doi.org/10.5281/zenodo.20686273)
+No raw patient pixel arrays are stored in this repository. External public datasets are downloaded on demand into ignored paths and verified against committed provenance manifests in `results/`:
+
+- **OSIPI TF2.4 synthetic DRO & multi-$b$ human DWI** (Zenodo [`10.5281/zenodo.14605039`](https://doi.org/10.5281/zenodo.14605039), CC-BY-4.0; manifests `results/osipi_provenance.json`, `results/invivo_ivim_opt_provenance.json`).
+- **ACRIN-6698 / I-SPY2 Breast DWI** (TCIA [`10.7937/tcia.kk02-6d95`](https://doi.org/10.7937/tcia.kk02-6d95), CC-BY-4.0; manifest `results/invivo_real_provenance.json`).
+
+All human DWI evaluations lack voxel-wise ground truth $(D, D^*, f)$ and are strictly qualitative/repeatability checks (**no in-vivo coverage claim**).
 
 ```bash
-PYTHONPATH=. pytest -q
+python scripts/fetch_osipi.py              # download OSIPI TF2.4 DRO
+python -m gauge.osipi                      # external DRO replication
+
+python scripts/fetch_invivo.py --ivim-opt  # download 12-b abdomen & 15-b brain multi-b human DWI
+python -m gauge.invivo --source ivim-opt   # qualitative width maps & monitor check (no coverage claim)
+
+python scripts/fetch_invivo.py             # download ACRIN-6698 4-b breast DWI (or --retest-arm)
+python -m gauge.invivo --source real       # qualitative 4-b check (and --source retest for scan-rescan)
+python -m gauge.invivo --source synthetic  # offline synthetic stand-in demo
+```
+
+---
+
+## Verification & Archive
+
+- **Code & Data Archive:** Zenodo concept DOI [`10.5281/zenodo.20686273`](https://doi.org/10.5281/zenodo.20686273)
+
+```bash
+PYTHONPATH=. pytest -q tests/
 ```

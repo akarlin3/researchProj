@@ -48,7 +48,8 @@ ARM A -- realistic PUBLISHED prior, clean acquisition (n_test=4000)
 
   VERDICT [ROBUST]: WALL ROBUST TO REALISTIC PRIOR: the high-D* conditional gap PERSISTS after within-distribution recalibration in BOTH tercile framings (fixed-edge recal hi-D* = 0.451, gap +0.449; per-distribution recal hi-D* = 0.786, gap +0.114; nominal 0.90). The wall is parameter-intrinsic, not an artifact of the uniform prior. The most severe under-coverage concentrates in a clinically RARE high-D* tail (fixed hi-D* prevalence = 0.044 < 0.05) -- a scoping caveat, not a refutation.
 
-  (ii) OSIPI sensitivity cross-check SKIPPED (DRO absent; run `python scripts/fetch_osipi.py`).
+  (ii) OSIPI sensitivity cross-check (external empirical joint):
+       recal marginal (D, D*, f) = [0.900, 0.898, 0.904]; fixed hi-D* recal coverage = 0.917; fixed hi-D* prevalence = 0.863
 
 ------------------------------------------------------------------------------------------------
 NF1 CALIBRATION-SIZE CONTROL -- rare-bin sparsity vs genuine wall (fixed-edge hi-D*)

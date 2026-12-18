@@ -10,11 +10,11 @@ CP0 (HALT-TO-REPORT) -- deliberately break calibration<->test exchangeability fo
     misspecification, Rician-vs-Gaussian noise-model misspecification) and measure
     per-parameter coverage decay. Test the shift-aware fix (weighted /
     nonexchangeable conformal: Tibshirani et al. 2019; Barber, Candes, Ramdas &
-    Tibshirani 2023). Does the label-free deployment-validity
+    Tibshirani 2023). Deployment check: does the label-free deployment-validity
     monitor fire BEFORE coverage silently fails?
 
 CP1 -- does the high-D* identifiability wall move with the b-value scheme
-    (clinical / CRLB-optimal / dense)? Evaluating acquisition-design sensitivity.
+    (clinical / CRLB-optimal / dense) or 2D (b, TE) acquisition design?
 
 Everything is deterministic from one seed. The deployed conformal calibration is
 the standard Rician cohort calibration split (Gauge 01); each shift perturbs the
@@ -426,7 +426,7 @@ def crlb_optimal_scheme(n_b=11, seed=SEED):
     tie-break). NOTE: this optimises D*-CRLB ONLY -- it is a single-objective
     acquisition design, not a balanced multi-parameter protocol (hence the lone
     high-b anchor for D among many low-b samples). This is the acquisition-design
-    score an optimal b-value design would optimise.
+    score optimised by greedy forward selection.
     """
     rng = np.random.default_rng(seed + 7)
     vox = _draw_params(300, rng)
@@ -466,9 +466,15 @@ def _simulate_2d(b_flat, te_flat, params, snr, rng,
     """
     N = params.shape[0]
     D, Dstar, f = params[:, 0], params[:, 1], params[:, 2]
+    t2t_2d = np.asarray(T2_tissue, dtype=float)
+    t2b_2d = np.asarray(T2_blood, dtype=float)
+    if t2t_2d.ndim == 1:
+        t2t_2d = t2t_2d[:, None]
+    if t2b_2d.ndim == 1:
+        t2b_2d = t2b_2d[:, None]
     clean = ivim_signal_2d(b_flat[None, :], te_flat[None, :],
                            D[:, None], Dstar[:, None], f[:, None],
-                           S0=1.0, T2_tissue=T2_tissue, T2_blood=T2_blood)
+                           S0=1.0, T2_tissue=t2t_2d, T2_blood=t2b_2d)
     s_ref = ivim_reference_signal_2d(np.min(te_flat), f, S0=1.0,
                                      T2_tissue=T2_tissue, T2_blood=T2_blood)
     if rng_extra is None or len(b_flat) <= n_base_meas:
@@ -851,6 +857,178 @@ def run_cp1(seed=SEED, include_2d_sens=False):
     return out
 
 
+def _cqr_fit_eval_with_med(train_feat, train_y, cal_feat, cal_y, test_feat,
+                           seed, alpha=ALPHA, seed_offset=0):
+    """Fit CQR quantile pair plus q=0.50 median point predictor."""
+    kw = dict(max_iter=200, max_depth=5, learning_rate=0.06,
+              min_samples_leaf=25)
+    m_lo = HistGradientBoostingRegressor(
+        loss="quantile", quantile=alpha / 2.0,
+        random_state=seed + 101 + seed_offset, **kw)
+    m_hi = HistGradientBoostingRegressor(
+        loss="quantile", quantile=1.0 - alpha / 2.0,
+        random_state=seed + 202 + seed_offset, **kw)
+    m_md = HistGradientBoostingRegressor(
+        loss="quantile", quantile=0.50,
+        random_state=seed + 151 + seed_offset, **kw)
+    m_lo.fit(train_feat, train_y)
+    m_hi.fit(train_feat, train_y)
+    m_md.fit(train_feat, train_y)
+    lo, hi, _ = cqr(m_lo.predict(cal_feat), m_hi.predict(cal_feat), cal_y,
+                    m_lo.predict(test_feat), m_hi.predict(test_feat), alpha)
+    return lo, hi, m_md.predict(test_feat)
+
+
+def eval_acq_full_seed(seed=SEED):
+    """Compute complete 16-seed metrics (coverage, widths, MAE/RMSE/bias for D/D*/f,
+    and SNR/perfusion sub-regime breakdowns) across all 7 1D & 2D acquisition schemes.
+    """
+    from gauge.conformal import interval_width
+    seed = int(seed)
+    snr_levels = sorted(set(int(s) for s in DEFAULT_SNR_GRID))
+    schemes_cfg = [
+        ("clinical (11 b)", False, CLINICAL_B, None, None, None),
+        ("CRLB-optimal (11 b)", False, crlb_optimal_scheme(11, seed=seed), None, None, None),
+        ("dense (22 b)", False, DEFAULT_B_VALUES, None, None, None),
+        ("joint-(b,TE) (22: 11bx2TE)", True, CLINICAL_B, DEFAULT_TE_GRID_2, DEFAULT_T2_TISSUE, DEFAULT_T2_BLOOD),
+        ("joint-(b,TE) (33: 11bx3TE)", True, CLINICAL_B, DEFAULT_TE_GRID_3, DEFAULT_T2_TISSUE, DEFAULT_T2_BLOOD),
+        ("joint-(b,TE) closer-T2 (22)", True, CLINICAL_B, DEFAULT_TE_GRID_2, DEFAULT_T2_TISSUE, CLOSER_T2_BLOOD),
+        ("joint-(b,TE) closer-T2 (33)", True, CLINICAL_B, DEFAULT_TE_GRID_3, DEFAULT_T2_TISSUE, CLOSER_T2_BLOOD),
+    ]
+    out = {}
+    for sname, is_2d, b_base, te_grid, t2_t, t2_b in schemes_cfg:
+        rng = np.random.default_rng(seed + 900)
+        rng_tr = np.random.default_rng(seed + 950)
+        cal_params = _draw_params(N_CAL, rng)
+        cal_snr = _draw_snr(N_CAL, rng, DEFAULT_SNR_GRID)
+        if is_2d:
+            b_flat = np.tile(b_base, len(te_grid))
+            te_flat = np.repeat(te_grid, len(b_base))
+            rng_ex = np.random.default_rng(seed + 905)
+            cal_sig = _simulate_2d(b_flat, te_flat, cal_params, cal_snr, rng,
+                                   T2_tissue=t2_t, T2_blood=t2_b, rng_extra=rng_ex)
+            test_params = _draw_params(N_TEST, rng)
+            test_snr = _draw_snr(N_TEST, rng, DEFAULT_SNR_GRID)
+            test_sig = _simulate_2d(b_flat, te_flat, test_params, test_snr, rng,
+                                    T2_tissue=t2_t, T2_blood=t2_b, rng_extra=rng_ex)
+            rng_tr_ex = np.random.default_rng(seed + 955)
+            train_params = _draw_params(2500, rng_tr)
+            train_snr = _draw_snr(2500, rng_tr, DEFAULT_SNR_GRID)
+            train_sig = _simulate_2d(b_flat, te_flat, train_params, train_snr, rng_tr,
+                                     T2_tissue=t2_t, T2_blood=t2_b, rng_extra=rng_tr_ex)
+            _, train_feat = _build_2d_cqr_features(train_sig, b_flat, te_flat, t2_t, t2_b)
+            cal_theta, cal_feat = _build_2d_cqr_features(cal_sig, b_flat, te_flat, t2_t, t2_b)
+            test_theta, test_feat = _build_2d_cqr_features(test_sig, b_flat, te_flat, t2_t, t2_b)
+            sd = crlb_dstar_2d_batch(b_flat, te_flat, test_params[:, 0], test_params[:, 1],
+                                     test_params[:, 2], test_snr, T2_tissue=t2_t, T2_blood=t2_b)
+        else:
+            cal_sig = _simulate(b_base, cal_params, cal_snr, rng)
+            cal_theta, _, _ = _observe(cal_sig, b_base)
+            test_params = _draw_params(N_TEST, rng)
+            test_snr = _draw_snr(N_TEST, rng, DEFAULT_SNR_GRID)
+            test_sig = _simulate(b_base, test_params, test_snr, rng)
+            test_theta, _, _ = _observe(test_sig, b_base)
+            train_params = _draw_params(2500, rng_tr)
+            train_snr = _draw_snr(2500, rng_tr, DEFAULT_SNR_GRID)
+            train_sig = _simulate(b_base, train_params, train_snr, rng_tr)
+            _, train_feat = _build_1d_cqr_features(train_sig, b_base)
+            _, cal_feat = _build_1d_cqr_features(cal_sig, b_base)
+            _, test_feat = _build_1d_cqr_features(test_sig, b_base)
+            sd = crlb_dstar_batch(b_base, test_params[:, 0], test_params[:, 1],
+                                  test_params[:, 2], test_snr)
+
+        # NLLS split-conformal intervals for (D, D*, f)
+        q_nlls = _calibrate(cal_theta, cal_params)
+        nlls_lo = [test_theta[:, j] - q_nlls[j] for j in range(3)]
+        nlls_hi = [test_theta[:, j] + q_nlls[j] for j in range(3)]
+
+        # CQR intervals & median predictions for (D, D*, f)
+        # Keep D* (j=1) offset=0 so random_states seed+101/202 match _cqr_fit_eval_dstar
+        lo_D, hi_D, med_D = _cqr_fit_eval_with_med(
+            train_feat, train_params[:, 0], cal_feat, cal_params[:, 0],
+            test_feat, seed=seed, alpha=ALPHA, seed_offset=200)
+        lo_Ds, hi_Ds, med_Ds = _cqr_fit_eval_with_med(
+            train_feat, train_params[:, 1], cal_feat, cal_params[:, 1],
+            test_feat, seed=seed, alpha=ALPHA, seed_offset=0)
+        lo_f, hi_f, med_f = _cqr_fit_eval_with_med(
+            train_feat, train_params[:, 2], cal_feat, cal_params[:, 2],
+            test_feat, seed=seed, alpha=ALPHA, seed_offset=400)
+        cqr_lo = [lo_D, lo_Ds, lo_f]
+        cqr_hi = [hi_D, hi_Ds, hi_f]
+        cqr_med = [med_D, med_Ds, med_f]
+
+        dstar_true = test_params[:, 1]
+        f_true = test_params[:, 2]
+        regime, _ = _regime_from_true(dstar_true)
+        hi_mask = regime == 2
+        finite = np.isfinite(sd)
+        tercile_lo = float(np.quantile(dstar_true, 2.0 / 3.0))
+        tercile_w = float(dstar_true[hi_mask].max() - tercile_lo)
+        sub_masks = {
+            "hi_all": hi_mask,
+            "hi_snr_ge20": hi_mask & (test_snr >= 20),
+            "hi_snr_10": hi_mask & (test_snr == 10),
+            "hi_f_lt_015": hi_mask & (f_true < 0.15),
+            "hi_f_ge_015": hi_mask & (f_true >= 0.15),
+            "hi_snr10_f_lt_015": hi_mask & (test_snr == 10) & (f_true < 0.15),
+        }
+
+        scheme_entry = {}
+        for fam, los, his, pts in (
+            ("cqr", cqr_lo, cqr_hi, cqr_med),
+            ("nlls", nlls_lo, nlls_hi, [test_theta[:, 0], test_theta[:, 1], test_theta[:, 2]]),
+        ):
+            cc = conditional_coverage(los[1], his[1], dstar_true, regime, test_snr, snr_levels)
+            wD = interval_width(los[0], his[0]) * 1e3
+            wDs = interval_width(los[1], his[1]) * 1e3
+            wf = interval_width(los[2], his[2])
+            eD = (pts[0] - test_params[:, 0]) * 1e3
+            eDs = (pts[1] - dstar_true) * 1e3
+            ef = pts[2] - f_true
+            fam_d = {
+                "marg_D": float(empirical_coverage(los[0], his[0], test_params[:, 0])),
+                "marg_Dstar": float(empirical_coverage(los[1], his[1], dstar_true)),
+                "marg_f": float(empirical_coverage(los[2], his[2], f_true)),
+                "hi_marg": float(cc["hi_marg"]),
+                "hi_worst": float(cc["hi_worst"]),
+                "mean_w_D": float(np.mean(wD)),
+                "med_w_D": float(np.median(wD)),
+                "mean_w_Dstar": float(np.mean(wDs)),
+                "med_w_Dstar": float(np.median(wDs)),
+                "hi_mean_w_Dstar": float(np.mean(wDs[hi_mask])),
+                "hi_med_w_Dstar": float(np.median(wDs[hi_mask])),
+                "mean_w_f": float(np.mean(wf)),
+                "med_w_f": float(np.median(wf)),
+                "mae_D": float(np.mean(np.abs(eD))),
+                "rmse_D": float(np.sqrt(np.mean(eD ** 2))),
+                "bias_D": float(np.mean(eD)),
+                "mae_Dstar": float(np.mean(np.abs(eDs))),
+                "rmse_Dstar": float(np.sqrt(np.mean(eDs ** 2))),
+                "bias_Dstar": float(np.mean(eDs)),
+                "hi_mae_Dstar": float(np.mean(np.abs(eDs[hi_mask]))),
+                "hi_rmse_Dstar": float(np.sqrt(np.mean(eDs[hi_mask] ** 2))),
+                "hi_bias_Dstar": float(np.mean(eDs[hi_mask])),
+                "mae_f": float(np.mean(np.abs(ef))),
+                "rmse_f": float(np.sqrt(np.mean(ef ** 2))),
+                "bias_f": float(np.mean(ef)),
+                "crlb_over_width": float(np.median(sd[hi_mask & finite]) / tercile_w)
+                if (np.any(hi_mask & finite) and tercile_w > 0) else float(np.inf),
+                "sub": {},
+            }
+            for sub_name, m in sub_masks.items():
+                fm = m & finite
+                crlb_m = float(np.median(sd[fm]) / tercile_w) if (np.any(fm) and tercile_w > 0) else float(np.inf)
+                fam_d["sub"][sub_name] = {
+                    "cov": float(empirical_coverage(los[1][m], his[1][m], dstar_true[m])) if np.any(m) else float("nan"),
+                    "mean_w": float(np.mean(wDs[m])) if np.any(m) else float("nan"),
+                    "med_w": float(np.median(wDs[m])) if np.any(m) else float("nan"),
+                    "crlb_over_width": crlb_m,
+                }
+            scheme_entry[fam] = fam_d
+        out[sname] = scheme_entry
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Orchestration: run everything (cached), print gates, write report + figures.
 # --------------------------------------------------------------------------- #
@@ -982,8 +1160,7 @@ def main(force=False):
                  if k != "in-dist (control)" and r["monitor"]["fires"])
     n_break = len(P["cp0"]) - 1
     L = P["latent"]
-    out("[0.3] Label-free deployment monitor (staleness detection "
-        "idea: staleness from")
+    out("[0.3] Label-free deployment monitor (staleness detection from")
     out("      observable statistics; Family-1 Mahalanobis + Family-2 residual "
         "conformal). Does it fire")
     out("      BEFORE coverage silently fails?")
@@ -1117,8 +1294,7 @@ def main(force=False):
 
     # ===================== CP1 ===========================================
     out("#" * 92)
-    out("GAUGE 04 -- CP1 / GATE 1: acquisition sensitivity of the high-D* wall "
-        "(acquisition-design sweep)")
+    out("GAUGE 04 -- CP1 / GATE 1: acquisition sensitivity of the high-D* wall")
     out("#" * 92)
     out("Does the high-D* identifiability wall move with the b-value scheme or "
         "orthogonal 2D (b, TE) relaxometry?")
@@ -1242,96 +1418,100 @@ def _make_figures(P):
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        from gauge.plot_style import apply_mrm_style, save_dual_pdf
     except Exception as e:                                  # pragma: no cover
         print(f"[figures] skipped ({e})")
         return
+    apply_mrm_style(plt, base=10.5)
     os.makedirs(_FIG_DIR, exist_ok=True)
-    paper_fig_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                 "paper", "figures")
 
     # Fig 1: coverage under shift (naive vs weighted), worst-parameter, + monitor
     names = [n for n in P["cp0"] if n != "in-dist (control)"]
     naive = [P["cp0"][n]["cov_naive"].min() for n in names]
     weig = [P["cp0"][n]["cov_weighted"].min() for n in names]
     fires = [P["cp0"][n]["monitor"]["fires"] for n in names]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.0, 4.9))
     x = np.arange(len(names))
-    ax1.bar(x - 0.2, naive, 0.38, label="naive split-conformal", color="#c0392b")
-    ax1.bar(x + 0.2, weig, 0.38, label="weighted (shift-aware)", color="#2980b9")
-    ax1.axhline(NOMINAL, ls="--", c="k", lw=1, label=f"nominal {NOMINAL:.2f}")
+    ax1.bar(x - 0.2, naive, 0.38, label="Naive split-conformal", color="#c0392b")
+    ax1.bar(x + 0.2, weig, 0.38, label="Weighted (shift-aware)", color="#2980b9")
+    ax1.axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
     for xi, fr in zip(x, fires):
-        ax1.text(xi, 0.02, "monitor\nFIRES" if fr else "silent", ha="center",
-                 va="bottom", fontsize=7,
-                 color="#27ae60" if fr else "#7f8c8d")
+        ax1.text(xi, 0.04, "Monitor\nFIRES" if fr else "Silent", ha="center",
+                 va="bottom", fontsize=9.0, fontweight="semibold",
+                 color="#1e8449" if fr else "#424949",
+                 bbox=dict(boxstyle="round,pad=0.2", fc="white",
+                           ec="#1e8449" if fr else "#99a3a4", alpha=0.92, lw=0.9))
     ax1.set_xticks(x)
-    ax1.set_xticklabels([n.replace(" ", "\n") for n in names], fontsize=7)
-    ax1.set_ylabel("worst-parameter coverage")
-    ax1.set_title("Coverage under exchangeability break\n"
-                  "(worst of D, D*, f)")
-    ax1.set_ylim(0, 1.0)
-    ax1.legend(fontsize=7, loc="upper right")
+    ax1.set_xticklabels([n.replace(" ", "\n") for n in names], fontsize=9.0)
+    ax1.set_ylabel("Worst-parameter coverage", fontsize=10.5)
+    ax1.set_title("(A) Coverage under exchangeability breaks\n(minimum across D, D*, f)", fontsize=11.2)
+    ax1.set_ylim(0, 1.16)
+    ax1.legend(fontsize=9.2, loc="upper right")
+    ax1.grid(axis="y", alpha=0.22)
 
     # Fig 1b: intensity sweep -- monitor fires before coverage fails
     sw = P["sweep"]
     snrs = [r["snr"] for r in sw]
     covmin = [r["cov_min"] for r in sw]
-    ax2.plot(snrs, covmin, "o-", c="#c0392b", label="min coverage")
-    ax2.axhline(NOMINAL, ls="--", c="k", lw=0.9, label=f"nominal ({NOMINAL:.2f})")
-    ax2.axhline(NOMINAL - COV_TOL, ls=":", c="#c0392b", lw=1,
-                label=f"alert threshold ({NOMINAL-COV_TOL:.2f})")
+    ax2.plot(snrs, covmin, "o-", lw=2.0, ms=5.5, c="#c0392b", label="Min coverage")
+    ax2.axhline(NOMINAL, ls="--", c="k", lw=1.0, label=f"Nominal ({NOMINAL:.2f})")
+    ax2.axhline(NOMINAL - COV_TOL, ls=":", c="#c0392b", lw=1.3,
+                label=f"Alert threshold ({NOMINAL-COV_TOL:.2f})")
     fire_snrs = [r["snr"] for r in sw if r["fires"]]
     if fire_snrs:
         ax2.axvspan(min(fire_snrs) - 0.5, max(snrs) + 5, color="#27ae60",
-                    alpha=0.10, label="monitor firing region")
-    ax2.set_xlabel("test SNR (severity increases leftward)")
-    ax2.set_ylabel("worst-parameter coverage")
-    ax2.set_title("Deployment monitor vs. SNR shift severity")
+                    alpha=0.11, label="Monitor firing region")
+    ax2.set_xlabel("Test SNR (severity increases leftward)", fontsize=10.5)
+    ax2.set_ylabel("Worst-parameter coverage", fontsize=10.5)
+    ax2.set_title("(B) Deployment monitor vs. SNR shift severity", fontsize=11.2)
     ax2.invert_xaxis()
-    ax2.legend(fontsize=7)
+    ax2.set_ylim(0.55, 1.02)
+    ax2.legend(fontsize=9.2, loc="lower left")
+    ax2.grid(alpha=0.22)
     fig.tight_layout()
-    shift_pdf = os.path.join(_FIG_DIR, "robustness_shift.pdf")
-    fig.savefig(shift_pdf)
-    if os.path.isdir(paper_fig_dir):
-        fig.savefig(os.path.join(paper_fig_dir, "robustness_shift.pdf"))
-    plt.close(fig)
+    save_dual_pdf(fig, "robustness_shift.pdf", fig_dir=_FIG_DIR)
 
-    # Fig 2: CP1 acquisition -- high-D* coverage + CRLB/width per scheme (1D vs 2D (b, TE))
+    # Fig 2: acquisition wall (prefer full 16-seed plot if multiseed acq_full is ready)
+    from gauge.r2_figures import plot_acquisition_wall_16seed
+    if plot_acquisition_wall_16seed() is not None:
+        print(f"[figures] wrote robustness_shift.pdf + 16-seed acquisition_wall.pdf -> {_FIG_DIR}")
+        return
+
     cp1 = P["cp1"]
     schemes = list(cp1.keys())
-    fig2, (a1, a2) = plt.subplots(1, 2, figsize=(12.2, 4.4))
+    fig2, (a1, a2) = plt.subplots(1, 2, figsize=(13.2, 4.9))
     himarg = [cp1[s]["hi_marg"] for s in schemes]
     hiworst = [cp1[s]["hi_worst"] for s in schemes]
     xx = np.arange(len(schemes))
-    a1.bar(xx - 0.2, himarg, 0.38, label="hi-D* marginal", color="#8e44ad")
-    a1.bar(xx + 0.2, hiworst, 0.38, label="hi-D* worst-SNR", color="#e67e22")
-    a1.axhline(NOMINAL, ls="--", c="k", lw=1, label=f"nominal {NOMINAL:.2f}")
-    a1.axvline(2.5, ls=":", c="#7f8c8d", lw=1.0)
+    a1.bar(xx - 0.2, himarg, 0.38, label=r"High-$D^*$ tercile", color="#7d3c98")
+    a1.bar(xx + 0.2, hiworst, 0.38, label="Worst-SNR cell", color="#e67e22")
+    a1.axhline(NOMINAL, ls="--", c="k", lw=1.1, label=f"Nominal {NOMINAL:.2f}")
+    a1.axvline(2.5, ls=":", c="#7f8c8d", lw=1.2)
     a1.set_xticks(xx)
-    a1.set_xticklabels([s.replace(" ", "\n") for s in schemes], fontsize=7)
-    a1.set_ylabel("coverage")
-    a1.set_ylim(0, 1.02)
-    a1.set_title("High-D* coverage vs. 1D b and 2D (b, TE) schemes")
-    a1.legend(fontsize=7, loc="lower right")
+    a1.set_xticklabels([s.replace(" ", "\n") for s in schemes], fontsize=9.0)
+    a1.set_ylabel("Realized coverage", fontsize=10.5)
+    a1.set_ylim(0, 1.04)
+    a1.set_title(r"(A) High-$D^*$ coverage: 1D b vs. 2D (b, TE)", fontsize=11.2)
+    a1.legend(fontsize=9.2, loc="lower right")
+    a1.grid(axis="y", alpha=0.22)
+
     cw = [cp1[s]["crlb_over_width"] for s in schemes]
     bar_colors = ["#16a085" if not cp1[s].get("is_2d") else "#2980b9"
                   for s in schemes]
-    a2.bar(xx, cw, 0.5, color=bar_colors)
-    a2.axhline(1.0, ls="--", c="#c0392b", lw=1, label="CRLB = tercile width")
-    a2.axvline(2.5, ls=":", c="#7f8c8d", lw=1.0)
+    a2.bar(xx, cw, 0.52, color=bar_colors)
+    a2.axhline(1.0, ls="--", c="#c0392b", lw=1.2, label="CRLB = tercile width")
+    a2.axvline(2.5, ls=":", c="#7f8c8d", lw=1.2)
     for xi, val in zip(xx, cw):
-        a2.text(xi, val + 0.03, f"{val:.2f}", ha="center", va="bottom", fontsize=7)
+        a2.text(xi, val + 0.04, f"{val:.2f}", ha="center", va="bottom", fontsize=9.5, fontweight="semibold")
     a2.set_xticks(xx)
-    a2.set_xticklabels([s.replace(" ", "\n") for s in schemes], fontsize=7)
-    a2.set_ylabel("hi-D* CRLB(D*) / tercile width")
-    a2.set_ylim(0, max(cw) * 1.18)
-    a2.set_title("CRLB(D*) / tercile width ratio (1D vs. 2D (b, TE))")
-    a2.legend(fontsize=7, loc="upper right")
+    a2.set_xticklabels([s.replace(" ", "\n") for s in schemes], fontsize=9.0)
+    a2.set_ylabel(r"High-$D^*$ CRLB($D^*$) / tercile width", fontsize=10.5)
+    a2.set_ylim(0, max(cw) * 1.20)
+    a2.set_title(r"(B) CRLB($D^*$) / tercile width ratio", fontsize=11.2)
+    a2.legend(fontsize=9.2, loc="upper right")
+    a2.grid(axis="y", alpha=0.22)
     fig2.tight_layout()
-    acq_pdf = os.path.join(_FIG_DIR, "acquisition_wall.pdf")
-    fig2.savefig(acq_pdf)
-    if os.path.isdir(paper_fig_dir):
-        fig2.savefig(os.path.join(paper_fig_dir, "acquisition_wall.pdf"))
-    plt.close(fig2)
+    save_dual_pdf(fig2, "acquisition_wall.pdf", fig_dir=_FIG_DIR)
     print(f"[figures] wrote robustness_shift.pdf, acquisition_wall.pdf -> {_FIG_DIR}")
 
 

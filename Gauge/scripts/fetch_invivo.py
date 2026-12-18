@@ -404,6 +404,87 @@ def write_provenance(records):
     return PROVENANCE
 
 
+IVIM_OPT_ZENODO_RECORD = "14605039"
+IVIM_OPT_ZENODO_DOI = "10.5281/zenodo.14605039"
+IVIM_OPT_ZIP_URL = (
+    f"https://zenodo.org/records/{IVIM_OPT_ZENODO_RECORD}/files/"
+    "OSIPI_TF24_data_phantoms.zip?download=1"
+)
+IVIM_OPT_ZIP_MD5 = "e7b3fe1d811a7a45c5aaf6c604c82793"
+IVIM_OPT_DIR = os.path.join(_ROOT, "data", "invivo_ivim_opt")
+IVIM_OPT_MEMBERS = [
+    "Data/abdomen.nii.gz",
+    "Data/abdomen.bval",
+    "Data/mask_abdomen_homogeneous.nii.gz",
+    "Data/mask_full_temp.nii.gz",
+    "Data/abdomen_readme.txt",
+    "Data/brain.nii.gz",
+    "Data/brain.bval",
+    "Data/brain_mask_gray_matter.nii.gz",
+    "Data/brain_mask_white_matter.nii.gz",
+    "Data/brain_seg_all.nii.gz",
+    "Data/brain_readme.txt",
+]
+
+
+def _file_hash(path, algo="md5"):
+    h = hashlib.new(algo)
+    with open(path, "rb") as fh:
+        while True:
+            blk = fh.read(1 << 20)
+            if not blk:
+                break
+            h.update(blk)
+    return h.hexdigest()
+
+
+def fetch_ivim_opt_arm(out_root=IVIM_OPT_DIR):
+    """Download on demand real human multi-b DWI (12-b abdomen + 15-b brain) from Zenodo 14605039."""
+    os.makedirs(out_root, exist_ok=True)
+    osipi_zip = os.path.join(_ROOT, "data", "osipi", "OSIPI_TF24_data_phantoms.zip")
+    local_zip = os.path.join(out_root, "OSIPI_TF24_data_phantoms.zip")
+    zip_path = local_zip
+    if os.path.exists(osipi_zip) and _file_hash(osipi_zip, "md5") == IVIM_OPT_ZIP_MD5:
+        zip_path = osipi_zip
+    elif not (os.path.exists(local_zip) and _file_hash(local_zip, "md5") == IVIM_OPT_ZIP_MD5):
+        print(f"[fetch-ivim-opt] downloading Zenodo {IVIM_OPT_ZENODO_RECORD} archive -> {local_zip}")
+        req = urllib.request.Request(
+            IVIM_OPT_ZIP_URL, headers={"User-Agent": "gauge-invivo/0.2"}
+        )
+        with urllib.request.urlopen(req, timeout=300) as resp, open(local_zip, "wb") as out_f:
+            while True:
+                chunk = resp.read(1 << 20)
+                if not chunk:
+                    break
+                out_f.write(chunk)
+        got_md5 = _file_hash(local_zip, "md5")
+        if got_md5 != IVIM_OPT_ZIP_MD5:
+            raise RuntimeError(f"Checksum mismatch: got {got_md5}, expected {IVIM_OPT_ZIP_MD5}")
+
+    extracted = {}
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        for member in IVIM_OPT_MEMBERS:
+            target = os.path.join(out_root, member)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            if not os.path.exists(target):
+                with zf.open(member) as src, open(target, "wb") as dst:
+                    dst.write(src.read())
+            extracted[member] = {
+                "path": os.path.relpath(target, _ROOT),
+                "bytes": int(os.path.getsize(target)),
+                "sha256": _file_hash(target, "sha256"),
+            }
+    return {
+        "source": f"Zenodo {IVIM_OPT_ZENODO_RECORD}",
+        "doi": IVIM_OPT_ZENODO_DOI,
+        "license": "CC-BY-4.0",
+        "zip_md5": IVIM_OPT_ZIP_MD5,
+        "out_dir": os.path.relpath(out_root, _ROOT),
+        "files": extracted,
+        "fetched_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--n-patients", type=int, default=1)
@@ -415,9 +496,29 @@ def main():
                          "into data/invivo_retest/ (the repeatability arm)")
     ap.add_argument("--list-retest-arm", action="store_true",
                     help="report same-day TrT0/TrT1 cells (count + split) and exit")
+    ap.add_argument("--ivim-opt", action="store_true",
+                    help="fetch IVIM-optimized real human multi-b DWI (12-b abdomen + "
+                         "15-b brain, Zenodo 14605039) into data/invivo_ivim_opt/")
     ap.add_argument("--max-patients", type=int, default=None,
                     help="cap the number of retest patients (debug)")
     args = ap.parse_args()
+
+    if args.ivim_opt:
+        out_root = args.out if args.out != DATA_DIR else IVIM_OPT_DIR
+        info = fetch_ivim_opt_arm(out_root)
+        prov_path = os.path.join(_ROOT, "results", "invivo_ivim_opt_provenance.json")
+        prov = {}
+        if os.path.exists(prov_path):
+            try:
+                prov = json.load(open(prov_path))
+            except (json.JSONDecodeError, OSError):
+                prov = {}
+        prov["download"] = info
+        os.makedirs(os.path.dirname(prov_path), exist_ok=True)
+        json.dump(prov, open(prov_path, "w"), indent=2)
+        print(f"[fetch-ivim-opt] extracted {len(info['files'])} files -> {info['out_dir']}/")
+        print(f"[fetch-ivim-opt] provenance -> {os.path.relpath(prov_path, _ROOT)}")
+        return 0
 
     if args.list_retest_arm:
         cells = list_test_retest_cells()
